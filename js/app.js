@@ -141,28 +141,51 @@ async function compartir(texto) {
 }
 /* Las ventanas emergentes se integran con el botón «Atrás» del móvil: al abrir una se añade una entrada al historial,
    y «Atrás» cierra la ventana (en vez de salir del juego). Si se cierra con un botón, esa entrada se retira. */
-const pilaModales = []; let saltosHist = 0, idModal = 0;
+/* Una sola entrada «centinela» en el historial mientras haya alguna ventana abierta (da igual cuántas): «Atrás» la consume y cierra la de encima;
+   si aún quedan ventanas se vuelve a poner. Al cerrar con un botón la centinela se retira con un pequeño retraso, así que si se abre otra ventana
+   enseguida (Configurar → empezar → tutorial) se reutiliza y el historial no se desincroniza. */
+const pilaModales = []; let saltosHist = 0, idModal = 0, centinela = false, retirando = 0;
+const ponerCentinela = () => { if (centinela) return; try { history.pushState({ jrModal: 1 }, ''); centinela = true; } catch (e) { /* sin historial */ } };
+function retirarCentinela() {
+  clearTimeout(retirando);
+  retirando = setTimeout(() => { if (!pilaModales.length && centinela) { centinela = false; saltosHist++; history.back(); } }, 120);
+}
+function altaModal(cerrar, ajena = null) { const id = ++idModal; pilaModales.push({ id, cerrar, ajena }); clearTimeout(retirando); ponerCentinela(); return id; }
+function bajaModal(id) { const i = pilaModales.findIndex(x => x.id === id); if (i >= 0) pilaModales.splice(i, 1); if (!pilaModales.length) retirarCentinela(); }
 window.addEventListener('popstate', e => {
   if (saltosHist > 0) { saltosHist--; return; }                              // retroceso hecho por nosotros mismos
-  if (pilaModales.length) { pilaModales[pilaModales.length - 1].cerrar(true); return; }   // «Atrás» con una ventana abierta: la cierra
-  if (e.state && e.state.jrModal) { saltosHist++; history.back(); }        // entrada de una ventana ya cerrada: se salta
+  if (pilaModales.length) {                                                  // «Atrás» con una ventana abierta: cierra la de encima
+    centinela = false; const top = pilaModales[pilaModales.length - 1];
+    if (top.ajena) {                                                         // ventana propia de un juego: se le pide cerrar con Esc; si no puede (hay que responder), se queda
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      if (!top.ajena.isConnected) bajaModal(top.id);
+    } else top.cerrar(true);
+    if (pilaModales.length) ponerCentinela();
+    return;
+  }
+  if (e.state && e.state.jrModal) { saltosHist++; history.back(); }        // entrada centinela sobrante: se salta
 });
+// Ventanas propias de los juegos (no creadas con hoja): se integran con «Atrás» igual que las demás
+const CLASES_AJENAS = ['htmodal', 'mtmodal', 'vic', 'tt'];
+new MutationObserver(ms => ms.forEach(m => {
+  m.addedNodes.forEach(n => { if (n.nodeType === 1 && CLASES_AJENAS.some(c => n.classList.contains(c)) && !n._atras) n._atras = altaModal(null, n); });
+  m.removedNodes.forEach(n => { if (n.nodeType === 1 && n._atras) { bajaModal(n._atras); n._atras = 0; } });
+})).observe(document.body, { childList: true });
 // Configurar partida: secciones automáticas por tema (si el juego no las indica con «seccion» en cada ajuste)
 const ICONOS_SEC = { Partida: '🎮', Dificultad: '🧠', Tablero: '🧩', Reglas: '📏', Opciones: '⚙️' };
 const SEC_PALABRAS = [['Dificultad', /nivel|dificultad|m[aá]quina|memoria|rival|oponente|cpu|ia\b|ayuda|pistas?|errores|tiempo|velocidad/i], ['Tablero', /tama[nñ]o|tablero|im[aá]genes|tema|ancho|alto|filas|columnas|fichas|cartas|baraja|dorso|mazo|colores|letras|palabras|categor/i], ['Partida', /modo|jugador|equipos?|partida|contra|turno|ronda|duraci|termina|objetivo|apuesta|dinero|puntos?/i]];
 function seccionDe(g) { const t = String(g.titulo || ''); const f = SEC_PALABRAS.find(([, re]) => re.test(t)); return f ? f[0] : 'Reglas'; }
 function hoja(contenido, alCerrar = null) {
   const m = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' }, el('div', { class: 'hoja' }, contenido));
-  let cerrada = false; const id = ++idModal;
+  let cerrada = false, id = 0;
   const cerrar = viaAtras => { if (cerrada) return; cerrada = true; m.remove(); document.removeEventListener('keydown', esc_);
-    const i = pilaModales.findIndex(x => x.id === id); if (i >= 0) pilaModales.splice(i, 1);
-    if (viaAtras !== true) setTimeout(() => { if (history.state && history.state.jrModal === id) { saltosHist++; history.back(); } }, 0);   // retira la entrada (si no se ha navegado a otra pantalla)
+    bajaModal(id);
     if (alCerrar) alCerrar(); };
   const esc_ = e => { if (e.key === 'Escape' && [...document.querySelectorAll('.modal')].pop() === m) cerrar(); };   // con ventanas apiladas, Esc cierra solo la de encima
   m.addEventListener('click', e => { if (e.target === m) cerrar(); });
   document.addEventListener('keydown', esc_);
   document.body.append(m);
-  try { history.pushState({ jrModal: id }, ''); pilaModales.push({ id, cerrar }); } catch (e) {}
+  id = altaModal(cerrar);
   return cerrar;
 }
 function modal(titulo, html) {

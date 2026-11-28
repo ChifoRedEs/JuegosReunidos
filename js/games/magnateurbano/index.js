@@ -197,7 +197,7 @@ function pintar() {
   $('#mtTurno').innerHTML = G.terminada ? `🏆 Gana <b>${esc(G.jug[G.ganador].nombre)}</b>` : `Turno de <b style="color:${col(p)}">${esc(p.nombre)}</b>${p.espera ? '<small>retenido en la Prisión</small>' : p.pierde ? '<small>pierde este turno</small>' : ''}`;
   $('#mtBote').textContent = `${G.reglas.bote ? `Bote: ${G.bote} M · ` : ''}Ronda ${G.ronda}${G.reglas.rondas ? ` de ${G.reglas.rondas}` : ''}`;
   if (D3) D3.activar(libre && !G.terminada, '');
-  $('#mtGo').textContent = G.terminada ? '🏆 Fin de la partida' : p.bot ? '⏳ Juega ' + p.nombre : libre ? (p.espera ? '🔓 Toca el tablero para intentar salir' : '🎲 Toca el tablero para tirar') : '';
+  $('#mtGo').textContent = G.terminada ? 'Fin de la partida' : p.bot ? 'Juega ' + p.nombre : libre ? (p.espera ? 'Toca el tablero para intentar salir' : 'Toca el tablero para tirar') : '';
   $('#mtGes').disabled = !libre; $('#mtTrato').disabled = !libre || G.jug.filter(q => !q.fuera).length < 2;
 }
 function log(html, clase = '') {
