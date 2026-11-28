@@ -41,7 +41,11 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); anim = false; api.borrar(); location.hash = '#/cat/tablero'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
-    config: { pantalla: () => nuevaSetup() } });
+    config: { valores: () => ({ jug: cfg.jug.map(j => [j[0], j[1]]), dados: cfg.dados, pozo: cfg.pozo }),
+      grupos: () => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: [0, 1, 2, 3].map(colF), minimo: 2, nota: 'Las personas se pasan el móvil por turnos.' },
+        { seccion: 'Reglas', icono: '📏', clave: 'dados', titulo: 'Dados', opciones: [[1, '1 dado'], [2, '2 dados']], nota: 'Con 2 dados, si en la primera tirada sacas 6 y 3 vas a la 26; con 5 y 4, a la 53.' },
+        { seccion: 'Reglas', clave: 'pozo', titulo: 'Pozo', opciones: [['rescate', 'Hasta que te rescaten'], ['turnos', '2 turnos']] }],
+      aplicar: v => { cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.dados = v.dados; cfg.pozo = v.pozo; clearTimeout(timer); anim = false; quitarDado(); api.borrar(); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }

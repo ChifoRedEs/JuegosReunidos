@@ -113,6 +113,7 @@ export function crear(cfg0 = {}) {
     n: TAMANOS.includes(cfg0.n) ? cfg0.n : 3, mapa: MAPAS[cfg0.mapa] ? cfg0.mapa : 'colinas', modo: cfg0.modo === 'dos' ? 'dos' : 'cpu',
     nivel: clamp(Math.trunc(num(cfg0.nivel, 1)), 0, 2), tiempo: TIEMPOS.includes(cfg0.tiempo) ? cfg0.tiempo : 30, cajas: cfg0.cajas !== false,
     semilla: Number.isInteger(cfg0.semilla) ? cfg0.semilla >>> 0 : (Math.random() * 4294967296) >>> 0,
+    nombres: Array.isArray(cfg0.nombres) ? [0, 1].map(i => String(cfg0.nombres[i] || '').replace(/[<>&]/g, '').slice(0, 14)) : ['', ''],
   };
   const S = base(cfg);
   const g = generarMascara(S.W, cfg.mapa, cfg.semilla); S.mask = g.mask;
@@ -137,7 +138,7 @@ export function crear(cfg0 = {}) {
   return S;
 }
 function base(cfg) {
-  const W = ANCHOS[cfg.n], eq = [0, 1].map(i => ({ nombre: cfg.modo === 'cpu' && i === 1 ? 'CPU' : EQUIPOS[i], color: COLORES[i], cpu: cfg.modo === 'cpu' && i === 1, mun: municionInicial(cfg.n), arma: 'misil', temp: 3, sig: -1 }));
+  const W = ANCHOS[cfg.n], eq = [0, 1].map(i => ({ nombre: cfg.modo === 'cpu' && i === 1 ? 'CPU' : (cfg.nombres && String(cfg.nombres[i] || '').trim().slice(0, 14)) || EQUIPOS[i], color: COLORES[i], cpu: cfg.modo === 'cpu' && i === 1, mun: municionInicial(cfg.n), arma: 'misil', temp: 3, sig: -1 }));
   return {
     v: 1, cfg, W, H: ALTO, mask: null, crateres: [], agua: ALTO - 40, viento: 0, ronda: 1, turnos: 0, gus: [], eq, tumbas: [], cajas: [], proy: [], aviones: [], fx: [], snd: [], reloj: 0,
     turno: { eq: 0, g: -1, fase: 'cambio', t: 1.2, ang: 30, pot: 0, arma: 'misil', temp: 3, disp: 0, usado: false, obj: null, espera: 0, bal: 0, reel: 0, primero: 0 },
@@ -559,7 +560,7 @@ export function validar(d) {
   const c = d.cfg;
   if (!TAMANOS.includes(c.n) || !Object.hasOwn(MAPAS, c.mapa) || !Number.isInteger(c.semilla) || c.semilla < 0 || c.semilla > 4294967295) return null;
   if (!Array.isArray(d.gus) || d.gus.length !== c.n * 2 || !Array.isArray(d.eq) || d.eq.length !== 2) return null;
-  const cfg = { n: c.n, mapa: c.mapa, modo: c.modo === 'dos' ? 'dos' : 'cpu', nivel: clamp(Math.trunc(num(c.nivel, 1)), 0, 2), tiempo: TIEMPOS.includes(c.tiempo) ? c.tiempo : 30, cajas: c.cajas !== false, semilla: c.semilla };
+  const cfg = { n: c.n, mapa: c.mapa, modo: c.modo === 'dos' ? 'dos' : 'cpu', nivel: clamp(Math.trunc(num(c.nivel, 1)), 0, 2), tiempo: TIEMPOS.includes(c.tiempo) ? c.tiempo : 30, cajas: c.cajas !== false, semilla: c.semilla, nombres: Array.isArray(c.nombres) ? [0, 1].map(i => String(c.nombres[i] || '').replace(/[<>&]/g, '').slice(0, 14)) : ['', ''] };
   const W = ANCHOS[cfg.n], gus = [];
   for (let i = 0; i < d.gus.length; i++) {
     const w = d.gus[i]; if (!w || typeof w !== 'object' || w.id !== i || (w.eq !== 0 && w.eq !== 1) || typeof w.nombre !== 'string') return null;

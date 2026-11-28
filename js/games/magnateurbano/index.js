@@ -10,7 +10,6 @@ import { Partida, REGLAS, validar as validarPartida } from './motor.js';
 
 const ABORTO = Symbol('aborto');                 // al salir del juego a mitad de turno
 const VELOCIDAD = { normal: { nombre: 'Normal', paso: 150, bot: 550, dado: 900 }, rapida: { nombre: 'Rápida', paso: 45, bot: 200, dado: 450 }, sin: { nombre: 'Sin animaciones', paso: 0, bot: 0, dado: 0 } };
-const secAb = new Set(['Jugadores', 'Partida']);   // secciones de Configurar partida abiertas
 let G = null, api = null, asp = null, root = null, vivo = false, jugando = false, reg = false, pendiente = null, onKey = null, sesion = 0, enPausa = false, D3 = null, tokD = 0;
 // sesion: cambia al salir del juego o empezar otra partida; los turnos que estuvieran a medias se cancelan (ABORTO)
 let cfg = { fich: null, jug: [['Tú', 'h'], ['CPU 1', 'c'], ['CPU 2', 'c'], ['CPU 3', 'n']], bote: true, subasta: true, dinero: 1600, rondas: 0, vel: 'normal', dobleEmbarque: false, unosPremio: false, mejoraLibre: false };
@@ -80,22 +79,23 @@ export async function mount(r, a) {
   if (c0 && Array.isArray(c0.jug) && c0.jug.length === 4) cfg = { ...cfg, ...c0, fich: Array.isArray(c0.fich) && c0.fich.length === 4 ? c0.fich.map(x => [String(x && x[0]), String(x && x[1])]) : null, vel: VELOCIDAD[c0.vel] ? c0.vel : 'normal', jug: c0.jug.map(([n, t]) => [String(n).slice(0, 14), ['h', 'c', 'n'].includes(t) ? t : 'n']) };
   const g = api.cargar(); reg = g ? g.reg : false;
   sesion++; G = g ? Partida.desde(g.g, crearGanchos(sesion)) : null;
-  root.addEventListener('click', clic); root.addEventListener('input', alEscribir); root.addEventListener('toggle', alSeccion, true);
+  root.addEventListener('click', clic); root.addEventListener('input', alEscribir);
   onKey = e => { if (e.code === 'Space' && !pendiente && G && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); jugar(); } };
   document.addEventListener('keydown', onKey);
   api.barra({ nueva: async () => { if (G && !G.terminada && !await api.confirmar('¿Abandonar la partida actual?')) return; sesion++; if (pendiente) { pendiente(ABORTO); pendiente = null; } enPausa = false; empezar(); },
     salir: () => { enPausa = false; sesion++; if (pendiente) { pendiente(ABORTO); pendiente = null; } api.borrar(); location.hash = '#/cat/tablero'; },
     pausar: () => { enPausa = true; },
     reanudar: () => { enPausa = false; },
-    config: { inicio: false, valores: () => ({ j0: cfg.jug[0][1], j1: cfg.jug[1][1], j2: cfg.jug[2][1], j3: cfg.jug[3][1], dinero: cfg.dinero, rondas: cfg.rondas, vel: cfg.vel, bote: cfg.bote, subasta: cfg.subasta, dobleEmbarque: !!cfg.dobleEmbarque, unosPremio: !!cfg.unosPremio, mejoraLibre: !!cfg.mejoraLibre }),
-      grupos: v => { const SN = [[true, 'Sí'], [false, 'No']]; return [...[0, 1, 2, 3].map(i => ({ seccion: 'Jugadores', icono: '👥', clave: 'j' + i, titulo: `Jugador ${i + 1} · ${cfg.jug[i][0]}`, opciones: [['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']] })),
+    config: { valores: () => ({ jug: cfg.jug.map(j => [j[0], j[1]]), dinero: cfg.dinero, rondas: cfg.rondas, vel: cfg.vel, bote: cfg.bote, subasta: cfg.subasta, dobleEmbarque: !!cfg.dobleEmbarque, unosPremio: !!cfg.unosPremio, mejoraLibre: !!cfg.mejoraLibre }),
+      grupos: v => { const SN = [[true, 'Sí'], [false, 'No']]; return [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', minimo: 2, colores: [0, 1, 2, 3].map(i => hexId(colorDe(i))), marca: i => figuraFicha(i), pintar: n => repintarFig(n),
+          boton: { texto: '🎨 Fichas', accion: (i, v) => { cfg.jug = v.jug.map(([n, t]) => [n, t]); return elegirFicha(i); } } },
         { seccion: 'Partida', icono: '🎮', clave: 'dinero', titulo: 'Dinero inicial', opciones: [1200, 1600, 2000].map(x => [x, x + ' M']) }, { seccion: 'Partida', clave: 'rondas', titulo: 'Duración', opciones: [[0, 'Hasta la bancarrota'], [20, '20 rondas'], [40, '40 rondas']] },
         { seccion: 'Partida', clave: 'vel', titulo: 'Velocidad', opciones: Object.entries(VELOCIDAD).map(([k, x]) => [k, x.nombre]) },
         { seccion: 'Reglas', icono: '📏', clave: 'bote', titulo: 'Bote del Paraíso Fiscal', opciones: SN, nota: 'Impuestos, multas y fianzas se acumulan para quien caiga en el Paraíso Fiscal.' }, { seccion: 'Reglas', clave: 'subasta', titulo: 'Subastas', opciones: SN, nota: 'Un destino libre que no se compra se subasta entre todos.' },
         { seccion: 'Reglas', clave: 'dobleEmbarque', titulo: 'Embarque doble', opciones: SN, nota: `Caer justo en Embarque paga ${2 * SALARIO} M; pasar de largo sigue pagando ${SALARIO} M.` },
         { seccion: 'Reglas', clave: 'unosPremio', titulo: 'Dos unos en los dados', opciones: SN, nota: `Sacar 1 y 1 da ${PREMIO_UNOS} M.` },
         { seccion: 'Reglas', clave: 'mejoraLibre', titulo: 'Mejoras de vuelo libres', opciones: SN, nota: 'Cada destino de una zona completa se mejora por separado, sin tener que hacerlo parejo.' }]; },
-      aplicar: v => { enPausa = false; if ([0, 1, 2, 3].filter(i => v['j' + i] !== 'n').length < 2) { api.aviso('Hacen falta al menos 2 jugadores'); return; } [0, 1, 2, 3].forEach(i => { cfg.jug[i][1] = v['j' + i]; }); cfg.dinero = v.dinero; cfg.rondas = v.rondas; cfg.vel = v.vel; cfg.bote = v.bote; cfg.subasta = v.subasta; cfg.dobleEmbarque = v.dobleEmbarque; cfg.unosPremio = v.unosPremio; cfg.mejoraLibre = v.mejoraLibre; api.setPref('cfg', cfg); empezar(); } } });
+      aplicar: v => { enPausa = false; cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.dinero = v.dinero; cfg.rondas = v.rondas; cfg.vel = v.vel; cfg.bote = v.bote; cfg.subasta = v.subasta; cfg.dobleEmbarque = v.dobleEmbarque; cfg.unosPremio = v.unosPremio; cfg.mejoraLibre = v.mejoraLibre; api.setPref('cfg', cfg); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🧳 Mis destinos', accion: () => gestionarDesdeBoton() }, { texto: '🤝 Negociar', accion: () => intercambioDesdeBoton() },
     { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (G && !G.terminada) { armar(); pintar(); log(`Partida recuperada: ronda ${G.ronda}.`); if (G.p().bot) jugar(); }
@@ -105,7 +105,7 @@ export function unmount() {
   vivo = false; enPausa = false; jugando = false; sesion++;
   if (pendiente) { pendiente(ABORTO); pendiente = null; }
   document.removeEventListener('keydown', onKey);
-  if (root) { root.removeEventListener('click', clic); root.removeEventListener('input', alEscribir); root.removeEventListener('toggle', alSeccion, true); }
+  if (root) { root.removeEventListener('click', clic); root.removeEventListener('input', alEscribir); }
   quitarDado(); G = null; asp = null;
 }
 function guardar() { if (!G) return; const d = { g: G.toJSON(), reg }; const r = resumen(d); api.guardar(d, r.texto, r.fin); }
@@ -117,18 +117,6 @@ function setup() {
   G = null; jugando = false; quitarDado();
   const n = cfg.jug.filter(j => j[1] !== 'n').length;
   root.innerHTML = `<p class="note">Compra billetes de destino, terminales y servicios del aeropuerto; con todos los destinos de una zona mejora tus vuelos y cobra más a tus rivales. Gana quien siga en pie cuando los demás quiebren${cfg.rondas ? ` o quien tenga más patrimonio tras ${cfg.rondas} rondas` : ''}.</p>
-    <div class="cfg-cont"><details class="cfg-sec" data-sec="Jugadores" ${secAb.has('Jugadores') ? 'open' : ''}><summary><span class="cfg-si">👥</span><b>Jugadores</b></summary><div class="cfg-sc">    ${cfg.jug.map(([nom, t], i) => `<div class="jugfila" style="--c:${colK(i)}"><input class="nom" data-name="${i}" maxlength="14" value="${esc(nom)}" aria-label="Nombre del jugador ${i + 1}"><button type="button" class="btn mtfbtn" data-ficha="${i}" aria-label="Fichas del jugador ${i + 1}"><span class="mtfichab" aria-hidden="true">${figuraFicha(i)}</span>Fichas</button><div class="seg">${[['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']].map(([k, l]) => `<button class="btn ${t === k ? 'on' : ''}" data-tipo="${i},${k}">${l}</button>`).join('')}</div></div>`).join('')}
-    </div></details><details class="cfg-sec" data-sec="Partida" ${secAb.has('Partida') ? 'open' : ''}><summary><span class="cfg-si">🎮</span><b>Partida</b></summary><div class="cfg-sc">
-    <div class="cfg-g"><span class="lbl">Dinero inicial</span><div class="seg">${[1200, 1600, 2000].map(v => `<button class="btn ${cfg.dinero === v ? 'on' : ''}" data-dinero="${v}">${v} M</button>`).join('')}</div></div>
-    <div class="cfg-g"><span class="lbl">Duración</span><div class="seg">${[[0, 'Hasta la bancarrota'], [20, '20 rondas'], [40, '40 rondas']].map(([v, l]) => `<button class="btn ${cfg.rondas === v ? 'on' : ''}" data-rondas="${v}">${l}</button>`).join('')}</div></div>
-    <div class="cfg-g"><span class="lbl">Velocidad</span><div class="seg">${Object.entries(VELOCIDAD).map(([k, v]) => `<button class="btn ${cfg.vel === k ? 'on' : ''}" data-vel="${k}">${v.nombre}</button>`).join('')}</div></div>
-    </div></details><details class="cfg-sec" data-sec="Reglas" ${secAb.has('Reglas') ? 'open' : ''}><summary><span class="cfg-si">📏</span><b>Reglas</b></summary><div class="cfg-sc">
-    <label class="chk"><input type="checkbox" data-op="bote" ${cfg.bote ? 'checked' : ''}><span><b>Bote del Paraíso Fiscal</b>: los impuestos, multas y fianzas se acumulan y se los lleva quien caiga en el Paraíso Fiscal.</span></label>
-    <label class="chk"><input type="checkbox" data-op="subasta" ${cfg.subasta ? 'checked' : ''}><span><b>Subastas</b>: si quien cae en un destino libre no lo compra, se subasta entre todos.</span></label>
-    <label class="chk"><input type="checkbox" data-op="dobleEmbarque" ${cfg.dobleEmbarque ? 'checked' : ''}><span><b>Embarque doble</b>: caer justo en Embarque paga ${2 * SALARIO} M (pasar de largo, ${SALARIO} M).</span></label>
-    <label class="chk"><input type="checkbox" data-op="unosPremio" ${cfg.unosPremio ? 'checked' : ''}><span><b>Dos unos</b>: sacar 1 y 1 en los dados da ${PREMIO_UNOS} M.</span></label>
-    <label class="chk"><input type="checkbox" data-op="mejoraLibre" ${cfg.mejoraLibre ? 'checked' : ''}><span><b>Mejoras libres</b>: mejora cada destino de la zona por separado, sin hacerlo parejo.</span></label>
-    </div></details></div>
     ${pieMenu({ deshabilitado: n < 2 })}
     <p class="note">${n < 2 ? 'Hacen falta al menos 2 jugadores.' : `${n} jugadores. Las personas se pasan el móvil por turnos. Cada jugador elige su figura y color con el botón «Fichas».`}</p>`;
   repintarFig(root);
@@ -518,7 +506,6 @@ function verJugador(i) {
 }
 
 /* ---------- entrada ---------- */
-function alSeccion(e) { const d = e.target; if (d.dataset && d.dataset.sec) { d.open ? secAb.add(d.dataset.sec) : secAb.delete(d.dataset.sec); } }
 function alEscribir(e) { const i = e.target.dataset.name; if (i != null) { cfg.jug[+i][0] = e.target.value; api.setPref('cfg', cfg); } }
 function clic(e) {
   const b = e.target.closest('button,[data-op]');

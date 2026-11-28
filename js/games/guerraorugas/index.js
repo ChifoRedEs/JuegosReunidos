@@ -17,7 +17,7 @@ let cam = { x: 0, y: 0, libre: false }, vistaW = 430, anims = [], parts = [], sh
 const punteros = new Map();
 let pinch = null;
 let eraPausa = false;
-let cfg = { n: 3, mapa: 'colinas', modo: 'cpu', nivel: 1, tiempo: 30, cajas: true };
+let cfg = { n: 3, mapa: 'colinas', modo: 'cpu', nivel: 1, tiempo: 30, cajas: true, nombres: ['', ''] };
 const ZOOM_MIN = 280;
 
 const PAL = {
@@ -72,7 +72,7 @@ export async function mount(r, a) {
     salir: () => { location.hash = '#/cat/arcade'; },
     pausar: () => { eraPausa = pausa; poner_pausa(true); },
     reanudar: o => { if (o === 'salir' && !eraPausa) poner_pausa(false); },
-    config: { valores: () => ({ modo: cfg.modo, nivel: cfg.nivel, n: cfg.n, mapa: cfg.mapa, tiempo: cfg.tiempo, cajas: cfg.cajas }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['cpu', '🤖 Contra la CPU'], ['dos', '👥 2 jugadores']] }, { clave: 'nivel', titulo: 'Nivel de la CPU', visible: v.modo === 'cpu', opciones: M.NIVELES.map((n, i) => [i, n]) }, { clave: 'n', titulo: 'Gusanos por equipo', opciones: M.TAMANOS.map(n => [n, String(n)]) }, { clave: 'mapa', titulo: 'Mapa', opciones: [...Object.entries(M.MAPAS), ['azar', '🎲 Al azar']] }, { clave: 'tiempo', titulo: 'Tiempo por turno', opciones: M.TIEMPOS.map(t => [t, t + ' s']) }, { clave: 'cajas', titulo: 'Cajas de suministros', opciones: [[true, '📦 Sí'], [false, 'No']] }], aplicar: v => { Object.assign(cfg, v); nuevaPartida(); } } });
+    config: { valores: () => ({ jug: [[cfg.nombres[0] || '', 'h'], [cfg.nombres[1] || '', cfg.modo === 'cpu' ? 'c' : 'h']], nivel: cfg.nivel, n: cfg.n, mapa: cfg.mapa, tiempo: cfg.tiempo, cajas: cfg.cajas }), grupos: v => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: ['#E0243A', '#2F6BFF'], ph: i => M.EQUIPOS[i], tipos: i => (i ? [['h', 'Persona'], ['c', 'CPU']] : [['h', 'Persona']]), nota: 'El segundo jugador puede ser otra persona (por turnos en el mismo móvil) o la CPU.' }, { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Nivel de la CPU', visible: v.jug[1][1] === 'c', opciones: M.NIVELES.map((n, i) => [i, n]) }, { seccion: 'Partida', icono: '🎮', clave: 'n', titulo: 'Gusanos por equipo', opciones: M.TAMANOS.map(n => [n, String(n)]) }, { seccion: 'Partida', clave: 'mapa', titulo: 'Mapa', opciones: [...Object.entries(M.MAPAS), ['azar', '🎲 Al azar']] }, { seccion: 'Reglas', icono: '📏', clave: 'tiempo', titulo: 'Tiempo por turno', opciones: M.TIEMPOS.map(t => [t, t + ' s']) }, { seccion: 'Reglas', clave: 'cajas', titulo: 'Cajas de suministros', opciones: [[true, '📦 Sí'], [false, 'No']] }], aplicar: v => { const { jug, ...r } = v; Object.assign(cfg, r); cfg.modo = jug[1][1] === 'c' ? 'cpu' : 'dos'; cfg.nombres = [jug[0][0], jug[1][0]]; nuevaPartida(); } } });
   api.menu([
     { texto: 'Nueva partida', accion: async () => { if (!S || S.turno.fase === 'fin' || await api.confirmar('¿Dejar la partida actual?')) ajustes(); } },
     { texto: '🎒 Armas', accion: () => armas() },
@@ -96,6 +96,7 @@ export const _depurar = () => ({ S, cam, asp, piloto });   // solo para pruebas
 const limpiarCfg = c => ({
   n: M.TAMANOS.includes(c.n) ? c.n : 3, mapa: c.mapa === 'azar' || Object.hasOwn(M.MAPAS, c.mapa) ? c.mapa : 'colinas', modo: c.modo === 'dos' ? 'dos' : 'cpu',
   nivel: Math.max(0, Math.min(2, Math.trunc(Number(c.nivel)) || 0)), tiempo: M.TIEMPOS.includes(c.tiempo) ? c.tiempo : 30, cajas: c.cajas !== false,
+  nombres: Array.isArray(c.nombres) ? [0, 1].map(i => String(c.nombres[i] || '').slice(0, 14)) : ['', ''],
 });
 function guardar() {
   if (!S) return; const d = { s: M.guardable(S) }, r = resumen(d); api.guardar(d, r.texto, r.fin);

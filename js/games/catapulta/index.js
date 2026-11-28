@@ -72,7 +72,12 @@ export async function mount(r, a) {
     salir: () => { pausar(); location.hash = '#/cat/arcade'; },
     pausar: () => { eraJugando = ['apuntar', 'vuelo', 'espera'].includes(fase); pausar(); },
     reanudar: o => { if (o === 'salir' && eraJugando) seguir(); },
-    config: { pantalla: () => menu() } });
+    config: { valores: () => { const max = nivelMax(); const k = Math.min(Math.max(cfg.nivel, 1), max); return { nivel: k, dif: Math.floor((k - 1) / 10) }; },
+      grupos: v => { const max = nivelMax(), top = Math.floor((max - 1) / 10), a = v.dif * 10 + 1;
+        return [{ seccion: 'Partida', icono: '🎮', clave: 'dif', titulo: 'Dificultad', opciones: DIFICULTADES.map((t, gi) => [gi, t]).filter(([gi]) => gi <= top) },
+          { seccion: 'Partida', clave: 'nivel', titulo: 'Nivel', opciones: NIVELES.map((n, i) => i + 1).filter(k => k >= a && k < a + 10 && k <= max).map(k => [k, String(k)]), nota: `Has desbloqueado hasta el nivel ${max}.` }]; },
+      alCambiar: (v, k) => { if (k === 'dif') v.nivel = Math.min(v.dif * 10 + 1, nivelMax()); },
+      aplicar: v => { cfg.nivel = v.nivel; api.setPref('cfg', cfg); jugar(cfg.nivel); } } });
   api.menu([{ texto: 'Nueva partida', accion: () => { pausar(); menu(); } }, { texto: '🏆 Podio (10 mejores)', accion: () => { pausar(); verPodio(); } }, { texto: '⏸️ Pausa', accion: pausar }, { texto: '🎨 Apariencia', accion: () => { pausar(); asp.abrir(); } }, { texto: '📖 Reglas', accion: () => { pausar(); reglas(); } }]);
   const g = api.cargar();
   if (g && g.nivel <= nivelMax()) jugar(g.nivel); else menu();
@@ -93,12 +98,6 @@ function menu() {
   const p = prog(), max = nivelMax(); if (cfg.nivel > max || cfg.nivel < 1) cfg.nivel = max;
   const tot = p.reduce((s, x) => s + x.pts, 0), est = p.reduce((s, x) => s + x.est, 0), s = avatar();
   root.innerHTML = `<p class="note">Aprieta ✨ y 🚀 del menú flotante: mueve el punto del cuarto de círculo para elegir la dirección y la fuerza, y lanza. Derriba las estructuras y vence a los enemigos con las estrellas que puedas.</p>
-    <div class="ctgrps"><span class="lbl">Empezar en</span>${DIFICULTADES.map((t, gi) => {
-      const a = gi * 10 + 1; if (a > max) return '';
-      const est = p.slice(a - 1, a + 9).reduce((q, x) => q + (x ? x.est : 0), 0), abre = abiertos.has(gi) || (!abiertos.size && cfg.nivel >= a && cfg.nivel < a + 10);
-      const celdas = NIVELES.map((n, i) => i + 1).filter(k => k >= a && k < a + 10 && k <= max).map(k => `<button class="btn ${cfg.nivel === k ? 'on' : ''}" data-cfg="nivel" data-v="${k}" title="${esc(NIVELES[k - 1].nombre)}">${k}</button>`).join('');
-      return `<details class="ctgrp" data-g="${gi}" ${abre ? 'open' : ''}><summary><b>${t}</b><small>Niveles ${a}–${a + 9} · ★ ${est}/30</small></summary><div class="seg ctniv">${celdas}</div></details>`;
-    }).join('')}</div>
     <div class="ctcaps">${CLASES.map(c => `<span><img src="${url(imgAve(s, c))}" alt=""><b>${esc(nombreAve(s, c))}</b> ${esc(C.AVES[c].hab)}</span>`).join('')}</div>
     ${est || tot ? `<div class="ldrecs"><b>🏆 Tus récords</b><span>Estrellas: <b>${est}/${NIVELES.length * 3}</b></span><span>Puntos: <b>${tot.toLocaleString('es-ES')}</b></span></div>` : ''}
     ${pieMenu({ ac: 'jugar', texto: est || tot ? '🪃 Jugar nivel ' + cfg.nivel : '', podio: true })}`;

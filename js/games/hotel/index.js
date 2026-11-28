@@ -53,7 +53,12 @@ export async function mount(r, a) {
     salir: () => { enPausa = false; ses++; bloqueado = false; api.borrar(); location.hash = '#/cat/tablero'; },
     pausar: () => { enPausa = true; },
     reanudar: () => { enPausa = false; },
-    config: { pantalla: () => nuevaSetup() } });
+    config: { valores: () => ({ jug: cfg.jug.map(j => [j[0], j[1]]), limite: cfg.limite, nivel: cfg.nivel, vel: cfg.vel }),
+      grupos: () => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: COLORES_JUGADOR.map(cj), minimo: 2, nota: `${eur(DINERO_INICIAL)} cada uno. Las personas se pasan el móvil por turnos.` },
+        { seccion: 'Partida', icono: '🎮', clave: 'limite', titulo: 'Duración', opciones: [[0, 'Hasta la quiebra'], [40, '40 rondas'], [80, '80 rondas']] },
+        { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Nivel de la CPU', opciones: [1, 2, 3].map(k => [k, NIVELES[k]]) },
+        { seccion: 'Dificultad', clave: 'vel', titulo: 'Velocidad', opciones: Object.entries(VELOCIDAD).map(([k, x]) => [k, x.nombre]) }],
+      aplicar: v => { cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.limite = v.limite; cfg.nivel = v.nivel; cfg.vel = v.vel; ses++; bloqueado = false; api.borrar(); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🏨 Hoteles', accion: () => hoteles() }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S && S.fase !== 'fin') { armar(); pintar(); ciclo(); } else setup();
 }

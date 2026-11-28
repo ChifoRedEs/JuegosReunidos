@@ -239,15 +239,27 @@ function crearApi(j, ent, mod, root) {
     const c = defBarra && defBarra.config; if (!c) return;
     if (c.pantalla) { c.pantalla(); return; }       // el juego usa su propia pantalla de configuración (la inicial)
     pausaTemp(volver => {
-      const vals = { ...c.valores() }, cont = el('div', { class: 'cfg-cont' });
+      const vals = JSON.parse(JSON.stringify(c.valores())), cont = el('div', { class: 'cfg-cont' });
       let aplicado = false, cerrar;
       const abiertas = new Map();
-      const grupoEl = g => el('div', { class: 'cfg-g' }, el('span', { class: 'lbl' }, g.titulo),
+      // Jugadores: una fila por jugador con color/ficha, nombre y Persona · CPU · Nadie (g.marca(i) pone la ficha; g.boton = botón extra, p. ej. «Fichas»)
+      const TIPOS_J = [['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']];
+      const activos = g => (vals[g.clave] || []).filter(j => j[1] !== 'n').length;
+      const jugadoresEl = g => el('div', { class: 'cfg-g cfg-jug' }, el('span', { class: 'lbl' }, g.titulo || 'Jugadores'),
+        ...(vals[g.clave] || []).map(([nom, t], i) => {
+          const marca = el('span', { class: 'cfg-dot', 'aria-hidden': 'true' }); const m = g.marca ? g.marca(i) : null; if (m instanceof Node) marca.append(m); else if (m) marca.innerHTML = m; if (g.pintar) queueMicrotask(() => g.pintar(marca));
+          return el('div', { class: 'cfg-jf', style: `--c:${g.colores ? g.colores[i] : 'var(--purple)'}` }, marca,
+            el('input', { class: 'nom', type: 'text', maxlength: g.nombreMax || 14, value: nom, placeholder: g.ph ? g.ph(i) : `Jugador ${i + 1}`, 'aria-label': `Nombre del jugador ${i + 1}`, 'data-jn': g.clave + ',' + i }),
+            g.boton ? el('button', { type: 'button', class: 'btn cfg-jb', 'data-jb': g.clave + ',' + i }, g.boton.texto) : null,
+            el('div', { class: 'seg', role: 'group', 'data-n': (typeof g.tipos === 'function' ? g.tipos(i) : g.tipos || TIPOS_J).length, 'aria-label': `Tipo del jugador ${i + 1}` }, ...(typeof g.tipos === 'function' ? g.tipos(i) : g.tipos || TIPOS_J).map(([k, l]) => el('button', { type: 'button', class: 'btn' + (t === k ? ' on' : ''), 'aria-pressed': String(t === k), 'data-jt': g.clave + ',' + i, 'data-v': k }, l))));
+        }),
+        g.minimo && activos(g) < g.minimo ? el('small', { class: 'note cfg-aviso' }, `Hacen falta al menos ${g.minimo} jugadores.`) : g.nota ? el('small', { class: 'note' }, g.nota) : null);
+      const grupoEl = g => g.jugadores ? jugadoresEl(g) : el('div', { class: 'cfg-g' }, el('span', { class: 'lbl' }, g.titulo),
         g.desplegable
           ? el('select', { class: 'desplegable', 'data-ks': g.clave, 'aria-label': g.titulo }, ...g.opciones.map(([v, l]) => el('option', { value: JSON.stringify(v), selected: String(vals[g.clave]) === String(v) }, l)))
           : el('div', { class: 'seg', role: 'group', 'aria-label': g.titulo }, ...g.opciones.map(([v, l, ic]) => el('button', { type: 'button', class: 'btn' + (String(vals[g.clave]) === String(v) ? ' on' : ''), 'data-k': g.clave, 'data-v': JSON.stringify(v), 'aria-pressed': String(vals[g.clave]) === String(v) }, ic ? el('span', { class: 'cfg-ico', 'aria-hidden': 'true' }, ic) : null, ic ? el('span', {}, l) : l))),
         g.nota ? el('small', { class: 'note' }, g.nota) : null);
-      const resumen = gs => gs.map(g => { const o = g.opciones.find(([v]) => String(vals[g.clave]) === String(v)); return o ? String(o[1]).split('\n')[0].trim() : ''; }).filter(Boolean).join(' · ');
+      const resumen = gs => gs.map(g => { if (g.jugadores) return (vals[g.clave] || []).map((j, i) => j[1] !== 'n' ? j[0] || (g.ph ? g.ph(i) : '—') : null).filter(Boolean).join(', '); const o = g.opciones.find(([v]) => String(vals[g.clave]) === String(v)); return o ? String(o[1]).split('\n')[0].trim() : ''; }).filter(Boolean).join(' · ');
       const pintar = () => {
         const vis = c.grupos(vals).filter(g => g.visible !== false), nodos = [], secs = [];
         const auto = vis.length >= 4 && !vis.some(g => g.seccion);          // con 4 o más ajustes se ordenan solos en secciones por tema
@@ -267,15 +279,24 @@ function crearApi(j, ent, mod, root) {
           d.addEventListener('toggle', () => abiertas.set(n.t, d.open));
           return d;
         }));
-        mejorarSelects(cont);
+        mejorarSelects(cont); actualizarEmp();
       };
-      cont.addEventListener('click', e => {
+      const jugadoresGrupo = clave => c.grupos(vals).find(g => g.jugadores && g.clave === clave);
+      const validoJ = () => c.grupos(vals).filter(g => g.jugadores && g.minimo).every(g => activos(g) >= g.minimo);
+      const actualizarEmp = () => { if (emp) emp.disabled = !validoJ(); };
+      cont.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.jn; if (!i) return; const [k, n] = i.split(','); vals[k][+n][0] = e.target.value.slice(0, 14); });
+      cont.addEventListener('click', async e => {
+        const jt = e.target.closest('button[data-jt]');
+        if (jt) { const [k, n] = jt.dataset.jt.split(','); vals[k][+n][1] = jt.dataset.v; if (c.alCambiar) c.alCambiar(vals, k); pintar(); actualizarEmp(); return; }
+        const jb = e.target.closest('button[data-jb]');
+        if (jb) { const [k, n] = jb.dataset.jb.split(','); const g = jugadoresGrupo(k); if (g && g.boton) { await g.boton.accion(+n, vals); pintar(); } return; }
         const b = e.target.closest('button[data-k]'); if (!b) return;
         vals[b.dataset.k] = JSON.parse(b.dataset.v); if (c.alCambiar) c.alCambiar(vals, b.dataset.k); pintar();
       });
       cont.addEventListener('change', e => { const sl = e.target.closest('select[data-ks]'); if (!sl) return; vals[sl.dataset.ks] = JSON.parse(sl.value); if (c.alCambiar) c.alCambiar(vals, sl.dataset.ks); pintar(); });
+      let emp = null;
       pintar();
-      const emp = el('button', { class: 'btn on', onclick: () => { aplicado = true; cerrar(); c.aplicar({ ...vals }); } }, modo === 'inicio' ? '▶️ Jugar' : '▶️ ' + etiquetaNueva());
+      emp = el('button', { class: 'btn on', onclick: () => { if (!validoJ()) return; aplicado = true; cerrar(); c.aplicar({ ...vals }); } }, modo === 'inicio' ? '▶️ Jugar' : '▶️ ' + etiquetaNueva()); actualizarEmp();
       cerrar = hoja([el('h2', {}, '⚙️ Configurar partida'), el('p', { class: 'note' }, c.nota || (modo === 'inicio' ? 'Elige cómo quieres jugar y empieza.' : 'Elige las opciones y empieza una partida nueva. La partida actual se abandona.')), cont,
         el('div', { class: 'bar cfg-pie' }, el('button', { class: 'btn', onclick: () => cerrar() }, modo === 'inicio' ? 'Ahora no' : 'Cancelar'), emp)], () => { if (!aplicado) volver(); if (alCerrar) alCerrar(aplicado); });
     });
@@ -304,12 +325,13 @@ function crearApi(j, ent, mod, root) {
     const nz = t => String(t).toLowerCase().replace(/[^a-záéíóúñ0-9 ]/g, '').trim();
     let tit = []; try { tit = defBarra.config.grupos(defBarra.config.valores()).map(g => nz(g.titulo)); } catch { /* sin títulos */ }
     root.querySelectorAll('label.chk').forEach(l => { const t = nz((l.querySelector('b') || l).textContent.split(':')[0]); if (t && !l.classList.contains('cfg-oculto') && tit.some(x => x === t || x.startsWith(t) || t.startsWith(x))) { l.classList.add('cfg-oculto'); ocultas++; } });
-    root.querySelectorAll('.jugfila > .seg').forEach(b => { if (!b.classList.contains('cfg-oculto')) { b.classList.add('cfg-oculto'); ocultas++; } });   // Persona/CPU/Nadie ya está en Configurar partida (los nombres se siguen escribiendo aquí)
+    let conJ = false; try { conJ = defBarra.config.grupos(defBarra.config.valores()).some(g => g.jugadores); } catch { /* sin jugadores */ }
+    root.querySelectorAll('.jugfila').forEach(b => { const x = conJ ? b : b.querySelector(':scope > .seg'); if (x && !x.classList.contains('cfg-oculto')) { x.classList.add('cfg-oculto'); ocultas++; } });   // jugadores y tipos ya están en Configurar partida   // Persona/CPU/Nadie ya está en Configurar partida (los nombres se siguen escribiendo aquí)
     const pie = root.querySelector('.bar.pie');
     if (ocultas || (root.querySelector('.cfg-oculto') && !root.querySelector('.cfg-resumen'))) {
       root.querySelector('.cfg-resumen') && root.querySelector('.cfg-resumen').remove();
       try {
-        const c = defBarra.config, v = c.valores(), txt = c.grupos(v).filter(g => g.visible !== false && !g.desplegable).map(g => { const o = g.opciones.find(([x]) => String(v[g.clave]) === String(x)); return o ? `<span><small>${esc(g.titulo)}</small> ${esc(String(o[1]).split('\n')[0])}</span>` : ''; }).filter(Boolean).join('');
+        const c = defBarra.config, v = c.valores(), txt = c.grupos(v).filter(g => g.visible !== false && !g.desplegable).map(g => { if (g.jugadores) return `<span><small>${esc(g.titulo || 'Jugadores')}</small> ${esc((v[g.clave] || []).map((j, i) => j[1] !== 'n' ? j[0] || (g.ph ? g.ph(i) : '—') : null).filter(Boolean).join(' · '))}</span>`; const o = g.opciones.find(([x]) => String(v[g.clave]) === String(x)); return o ? `<span><small>${esc(g.titulo)}</small> ${esc(String(o[1]).split('\n')[0])}</span>` : ''; }).filter(Boolean).join('');
         if (txt) { const d = el('div', { class: 'cfg-resumen' }); d.innerHTML = txt; pie.insertAdjacentElement('beforebegin', d); }
       } catch (e) { /* sin resumen */ }
     }
