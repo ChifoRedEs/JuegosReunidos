@@ -244,7 +244,7 @@ export class Partida {
   // ---------- movimiento ----------
   async tirar() {
     const a = d6(), b = d6(); await this.h.dados(a, b); this.log(`${this.n(this.p())} saca ${a} + ${b} = ${a + b}.`);
-    if (a === 1 && b === 1 && this.reglas.unosPremio) { this.log(`¡Dos unos! ${this.n(this.p())} gana ${PREMIO_UNOS} M.`, 'pos'); this.cobrar(this.p(), PREMIO_UNOS); }
+    if (a === 1 && b === 1 && this.reglas.unosPremio) { this.log(`¡Dos unos! ${this.n(this.p())} gana ${PREMIO_UNOS} M.`, 'pos'); this.cobrar(this.p(), PREMIO_UNOS); if (this.h.premio) await this.h.premio('unos', PREMIO_UNOS, this.p()); }
     return [a, b];
   }
   async avanzar(p, n) {
@@ -253,6 +253,7 @@ export class Partida {
       if (p.pos === EMBARQUE) {
         const justo = i === n - 1 && this.reglas.dobleEmbarque, m = SALARIO * (justo ? 2 : 1);
         this.log(justo ? `${this.n(p)} cae justo en Embarque: ¡cobra el doble, ${m} M!` : `${this.n(p)} cobra ${m} M al pasar por Embarque.`, 'pos'); this.cobrar(p, m);
+        if (justo && this.h.premio) { await this.h.paso(p); await this.h.premio('embarque', m, p); continue; }
       }
       await this.h.paso(p);
     }

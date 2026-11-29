@@ -268,6 +268,10 @@ function fichaCarta(mazo, c) {
   const t = TIPOS[mazo], bad = /^[−-]|pierd|retroced|Vuelve|Ve a la Prisión|No cobras/.test(c.e) && !c.libre;
   return `<div class="mtk">${cabecera(IMG(c.img), c.t, mazo === 'souvenirs' ? 'Carta Souvenir' : 'Carta Retrasos', t, '1/1')}<div class="bd"><p>${esc(c.x)}</p><div class="big ${bad || mazo === 'retrasos' && !c.libre ? 'neg' : 'pos'}">${esc(c.e)}</div></div></div>`;
 }
+function fichaPremio(tipo, importe, p) {
+  const u = tipo === 'unos', col = u ? '#c9a227' : '#1f7a5a';
+  return `<div class="mtk mtpr"><div class="mtprh" style="--c:${col}"><b>${u ? '¡Dos unos!' : '¡Embarque doble!'}</b><span>Premio de regla opcional</span></div><div class="bd"><p>${u ? `${esc(p.nombre)} ha sacado un 1 y otro 1 en los dados. Con la regla «Dos unos» activada, ese tiro vale un premio.` : `${esc(p.nombre)} ha caído exactamente en Embarque. Con la regla «Embarque doble» activada, cobra el doble de lo habitual (${SALARIO} M × 2).`}</p><div class="big pos">+${importe} M</div></div></div>`;
+}
 function filasMano(p) { return p.libres.length ? `<p class="mtnota">Tarjetas «sal de la Prisión»: ${p.libres.map(m => `<b>${MAZOS[m].find(c => c.libre).t}</b>`).join(', ')}.</p>` : ''; }
 
 /* ---------- ganchos que usa el motor ---------- */
@@ -294,6 +298,7 @@ return {
   },
   pregunta: async (t, x, b) => vigila(await dialogo(esc(t), `<p>${x}</p>`, b)),
   carta: async (mazo, c, auto) => { vigila(); api.sonido('ok'); return vigila(await dialogo('', fichaCarta(mazo, c), ['Aceptar'], { tarjeta: true, auto: auto ? autoMs() : 0 })); },
+  premio: async (tipo, importe, p) => { vigila(); api.sonido('ok'); return vigila(await dialogo('', fichaPremio(tipo, importe, p), ['Aceptar'], { tarjeta: true, auto: p.bot ? autoMs() : 0 })); },
   aterriza: async (s, p, auto, extra) => { vigila(); return vigila(await dialogo('', fichaCasilla(s, extra), ['Aceptar'], { tarjeta: true, auto: auto ? autoMs() : 0 })); },
   comprar: async (s, p) => {
     const op = [`Comprar · ${s.precio} M`, G.reglas.subasta ? 'Subastar' : 'No comprar'];
@@ -532,6 +537,7 @@ function reglas() {
     <li>Solo el <b>Control de Seguridad</b> te manda a la <b>Prisión Aduanera</b> (y las cartas «Cola interminable» o tres dobles seguidos). Si caes en la Prisión de paso, es una visita y no pasa nada. Para salir: paga ${FIANZA} M, usa una tarjeta o saca dobles (tres intentos).</li>
     <li>Hay dos tarjetas de <b>«sal de la Prisión»</b> (Acreditación VIP y Seguro de viaje): te las quedas hasta que las uses, y se pueden <b>vender o cambiar</b> en 🤝 Negociar. Al usarlas vuelven al final de su mazo.</li>
     <li>🧳 <b>Mis destinos</b> (en el tablero): toca un destino, prepara los cambios con ＋ y － y pulsa <b>Aceptar</b>; hasta entonces no se paga ni se cobra nada. La carta «Bufanda artesanal» te guarda una <b>mejora gratis</b> para la próxima vez que mejores.</li>
+    <li><b>Reglas opcionales</b> (al configurar la partida): <b>Embarque doble</b> (caer justo en Embarque paga ${2 * SALARIO} M), <b>Dos unos</b> (sacar 1 + 1 da ${PREMIO_UNOS} M) y <b>Mejoras de vuelo libres</b>. Cuando ganas uno de esos premios sale una ventana que te explica el motivo.</li>
     <li>Con dobles vuelves a tirar. Puedes <b>hipotecar</b> destinos (cobras la mitad; recuperarlos cuesta un 10 % más) y bajar de categoría (cobras la mitad de lo que costó).</li>
     <li>🤝 <b>Negociar</b>: en tu turno puedes proponer cambiar destinos, tarjetas y dinero con otro jugador. Las CPU también te harán ofertas cuando les falte un destino para completar una zona.</li>
     <li>Si no puedes pagar, quiebras y quedas fuera. Gana el último que siga en pie (o quien tenga más patrimonio si elegiste un límite de rondas).</li>

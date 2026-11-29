@@ -81,6 +81,9 @@
 .mtk .mtban::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:45%;background:linear-gradient(to top,var(--c) 8%,transparent);pointer-events:none}
 .mtk .mtban b{display:block;white-space:nowrap;font-size:8cqw;font-weight:900;letter-spacing:-.2px;line-height:1.05;position:relative}
 .mtk .mtban span{display:block;white-space:nowrap;font-weight:800;font-size:4.9cqw;letter-spacing:.4px;text-transform:uppercase;opacity:.9;margin-top:.8cqw;line-height:1.05;position:relative}
+.mtk .mtprh{background:var(--c);color:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:2px;text-align:center}
+.mtk .mtprh b{font-size:26px;font-weight:900}
+.mtk .mtprh span{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;opacity:.9}
 .mtk .bd{padding:10px 12px 12px;display:grid;gap:8px}
 .mtk .bd p{margin:0;font-weight:700;font-size:17px;line-height:1.3}
 .mtk .bd p.mtnota{font-size:12.5px;color:var(--mut)}
