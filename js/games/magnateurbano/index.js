@@ -269,8 +269,13 @@ function fichaCarta(mazo, c) {
   return `<div class="mtk">${cabecera(IMG(c.img), c.t, mazo === 'souvenirs' ? 'Carta Souvenir' : 'Carta Retrasos', t, '1/1')}<div class="bd"><p>${esc(c.x)}</p><div class="big ${bad || mazo === 'retrasos' && !c.libre ? 'neg' : 'pos'}">${esc(c.e)}</div></div></div>`;
 }
 function fichaPremio(tipo, importe, p) {
-  const u = tipo === 'unos', col = u ? '#c9a227' : '#1f7a5a';
-  return `<div class="mtk mtpr"><div class="mtprh" style="--c:${col}"><b>${u ? '¡Dos unos!' : '¡Embarque doble!'}</b><span>Premio de regla opcional</span></div><div class="bd"><p>${u ? `${esc(p.nombre)} ha sacado un 1 y otro 1 en los dados. Con la regla «Dos unos» activada, ese tiro vale un premio.` : `${esc(p.nombre)} ha caído exactamente en Embarque. Con la regla «Embarque doble» activada, cobra el doble de lo habitual (${SALARIO} M × 2).`}</p><div class="big pos">+${importe} M</div></div></div>`;
+  const T = {
+    unos: ['¡Dobles de unos!', '#c9a227', `¡Has sacado dobles de unos! Ganas ${importe} M y vuelves a tirar.`],
+    embarque: ['¡Embarque doble!', '#1f7a5a', `¡Al entrar en la casilla Embarque, ganas el doble! ${importe} M.`],
+    paso: ['Embarque', '#2f6bff', `Al pasar por el Embarque, ganas ${importe} M.`]
+  }[tipo];
+  const quien = p.nombre ? `<span>${esc(p.nombre)}</span>` : '';
+  return `<div class="mtk mtpr"><div class="mtprh" style="--c:${T[1]}"><b>${T[0]}</b>${quien}</div><div class="bd"><p>${esc(T[2])}</p><div class="big pos">+${importe} M</div></div></div>`;
 }
 function filasMano(p) { return p.libres.length ? `<p class="mtnota">Tarjetas «sal de la Prisión»: ${p.libres.map(m => `<b>${MAZOS[m].find(c => c.libre).t}</b>`).join(', ')}.</p>` : ''; }
 

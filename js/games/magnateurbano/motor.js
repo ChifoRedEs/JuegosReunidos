@@ -253,7 +253,7 @@ export class Partida {
       if (p.pos === EMBARQUE) {
         const justo = i === n - 1 && this.reglas.dobleEmbarque, m = SALARIO * (justo ? 2 : 1);
         this.log(justo ? `${this.n(p)} cae justo en Embarque: ¡cobra el doble, ${m} M!` : `${this.n(p)} cobra ${m} M al pasar por Embarque.`, 'pos'); this.cobrar(p, m);
-        if (justo && this.h.premio) { await this.h.paso(p); await this.h.premio('embarque', m, p); continue; }
+        if (this.h.premio) { await this.h.paso(p); await this.h.premio(justo ? 'embarque' : 'paso', m, p); continue; }
       }
       await this.h.paso(p);
     }
