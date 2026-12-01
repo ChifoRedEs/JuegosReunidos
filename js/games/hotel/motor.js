@@ -1,9 +1,9 @@
-// Hotel · motor de reglas (puro, sin DOM). Estado serializable en JSON.
-// Reglas propias de Hotel: compra de terrenos, licencias de obras, edificios por fases,
-// instalaciones de ocio, entradas (Ayuntamiento), estancias por noches, subastas por deudas y quiebra.
+// Cumbre Blanca (id «hotel») · motor de reglas (puro, sin DOM). Estado serializable en JSON.
+// Reglas propias: compra de parcelas, permisos de obras, edificios por fases,
+// instalaciones de ocio, accesos (Oficina de Montaña), estancias por noches, subastas por deudas y quiebra.
 import {
   HOTELES, IDS_HOTEL, nEdif, tarifa, DINERO_INICIAL, SALARIO, PRECIO_MIN_PUJA, MAX_ENTRADAS, DADO_PERMISO,
-  COLORES_JUGADOR, COCHES, N, TIPO, LINEA_BANCO, LINEA_AYTO, CASILLAS_DE, ADYACENTES,
+  COLORES_JUGADOR, FICHAS_DEF, N, TIPO, LINEA_BANCO, LINEA_AYTO, CASILLAS_DE, ADYACENTES,
 } from './datos.js';
 
 // ---------- utilidades ----------
@@ -35,11 +35,11 @@ export function crear(o = {}) {
   const n = Math.max(2, Math.min(4, o.n || 4));
   const jug = Array.from({ length: n }, (_, i) => ({
     nombre: o.nombres?.[i] || `Jugador ${i + 1}`, cpu: !!o.cpu?.[i], nivel: o.niveles?.[i] ?? o.nivel ?? 2,
-    color: COLORES_JUGADOR[i], coche: COCHES[i], pos: 0, dinero: DINERO_INICIAL, vivo: true, turnos: 0,
+    color: COLORES_JUGADOR[i], fig: FICHAS_DEF[i], k: o.asientos?.[i] ?? i, pos: 0, dinero: DINERO_INICIAL, vivo: true, turnos: 0,
   }));
   const hot = {}; for (const id of IDS_HOTEL) hot[id] = { dueno: -1, etapa: 0, inst: false, desde: 0, ents: [] };
   const S = {
-    v: 2, n, inicial: n, sem: (o.semilla ?? Date.now()) >>> 0, jug, hot, entDe: Array(N).fill(null),
+    v: 3, n, inicial: n, sem: (o.semilla ?? Date.now()) >>> 0, jug, hot, entDe: Array(N).fill(null),
     turno: 0, ronda: 1, limite: o.limite || 0, fase: 'tirar', dado: 0, seis: false, compro: false,
     pasos: [], ayto: {}, deuda: null, sub: null, ganador: -1, motivo: '', log: [],
   };
@@ -202,9 +202,9 @@ function mover(S, ev, j, d) {
   while (pos !== 0 && S.jug.some((q, i) => i !== j && q.vivo && q.pos === pos)) paso();
   p.pos = pos;
   ev.push({ t: 'mover', j, de, a: pos, camino: cam });
-  if (cobro) { p.dinero += cobro; ev.push({ t: 'cobra', j, cant: cobro }); lg(S, `${p.nombre} pasa por la Caja y cobra ${eur(cobro)}.`); }
+  if (cobro) { p.dinero += cobro; ev.push({ t: 'cobra', j, cant: cobro }); lg(S, `${p.nombre} cruza la Taquilla de forfaits y cobra ${eur(cobro)}.`); }
   S.pasos = [];
-  if (cruzoAyto) { S.pasos.push('ayto'); lg(S, `${p.nombre} pasa por el Ayuntamiento.`); }
+  if (cruzoAyto) { S.pasos.push('ayto'); lg(S, `${p.nombre} pasa por la Oficina de Montaña.`); }
   S.pasos.push('estancia', 'casilla');
 }
 
@@ -262,12 +262,12 @@ export function decidir(S, d) {
       lg(S, `${p.nombre} construye la instalación de ocio de ${HOTELES[d.h].nombre} (${eur(o.coste)}).`); break;
     }
     case 'entrada': {
-      if (f !== 'ayto' && f !== 'entLibre') return err('Ahora no puedes poner entradas.');
-      const o = L.entradas.find(x => x.h === d.h && x.sq === d.sq); if (!o) return err('Entrada no permitida ahí.');
+      if (f !== 'ayto' && f !== 'entLibre') return err('Ahora no puedes poner accesos.');
+      const o = L.entradas.find(x => x.h === d.h && x.sq === d.sq); if (!o) return err('Acceso no permitido ahí.');
       p.dinero -= o.precio; S.hot[d.h].ents.push(o.sq); S.entDe[o.sq] = d.h;
       if (f === 'ayto') S.ayto[d.h] = true;
       ev.push({ t: 'entrada', j, h: d.h, sq: o.sq, precio: o.precio });
-      lg(S, `${p.nombre} abre una entrada de ${HOTELES[d.h].nombre}${o.precio ? ' por ' + eur(o.precio) : ' gratis'}.`);
+      lg(S, `${p.nombre} abre un acceso de ${HOTELES[d.h].nombre}${o.precio ? ' por ' + eur(o.precio) : ' gratis'}.`);
       if (f === 'entLibre' || !opcionesEntrada(S, j, false).length) avanzar(S, ev);
       break;
     }
@@ -285,14 +285,14 @@ export function decidir(S, d) {
       avanzar(S, ev); break;
     }
     case 'obras': {
-      if (f !== 'obras') return err('Ahora no puedes pedir licencia de obras.');
+      if (f !== 'obras') return err('Ahora no puedes pedir permiso de obras.');
       const coste = costePlan(S, j, d.plan); if (coste < 0) return err('Plan de obras no válido.');
       if (coste > p.dinero) return err('No tienes dinero para ese plan.');
       const cara = DADO_PERMISO[Math.floor(rnd(S) * 6)]; ev.push({ t: 'permiso', j, cara });
-      if (cara === 'rojo') { lg(S, `Permiso DENEGADO a ${p.nombre}.`); avanzar(S, ev); break; }
+      if (cara === 'rojo') { lg(S, `¡Alud! Permiso DENEGADO a ${p.nombre}.`); avanzar(S, ev); break; }
       const pagoCoste = cara === 'H' ? 0 : cara === 'x2' ? coste * 2 : coste;
       for (const h of d.plan) { S.hot[h].etapa++; ev.push({ t: 'obra', j, h, etapa: S.hot[h].etapa }); }
-      lg(S, `Permiso ${cara === 'H' ? 'GRATIS (H)' : cara === 'x2' ? 'a DOBLE precio' : 'concedido'}: ${p.nombre} construye ${d.plan.map(h => HOTELES[h].nombre).join(', ')} (${eur(pagoCoste)}).`);
+      lg(S, `Permiso ${cara === 'H' ? 'GRATIS (cuadrilla)' : cara === 'x2' ? 'a DOBLE precio (temporal)' : 'concedido'}: ${p.nombre} construye ${d.plan.map(h => HOTELES[h].nombre).join(', ')} (${eur(pagoCoste)}).`);
       seguir(S, ev, pagar(S, ev, j, pagoCoste, -1, 'obras')); break;
     }
     case 'fase': {
@@ -322,7 +322,7 @@ export function decidir(S, d) {
 }
 
 // ---------- CPU ----------
-const RESERVA = [0, 450, 1500, 2400];
+const RESERVA = [0, 300, 1000, 1600];
 export function puntuaEntrada(S, j, sq) {
   let s = 0;
   for (let i = 0; i < S.n; i++) { if (i === j || !S.jug[i].vivo) continue; const dist = (sq - S.jug[i].pos + N) % N; if (dist >= 1 && dist <= 6) s += 1; else if (dist <= 12) s += 0.3; }
@@ -376,7 +376,7 @@ export function cpuDecide(S) {
   if (f === 'subasta') {
     const h = S.sub.h, f2 = [0, 0.7, 0.9, 1.05][niv];
     const valor = (invertido(S, h) || HOTELES[h].tierra) * f2 * (S.hot[h].etapa ? 0.75 : 0.9);
-    const paso = Math.max(100, Math.round((valor * 0.08) / 50) * 50);
+    const paso = Math.max(50, Math.round((valor * 0.08) / 50) * 50);
     const sig = Math.max(L.min, (S.sub.mejor ? S.sub.mejor.cant : 0) + paso);
     if (sig <= valor && sig <= p.dinero - res * 0.2) return { t: 'pujar', cant: sig };
     return { t: 'retirar' };
@@ -386,7 +386,7 @@ export function cpuDecide(S) {
 
 // ---------- persistencia ----------
 export function validar(S) {
-  return !!S && S.v === 2 && Array.isArray(S.jug) && S.jug.length >= 2 && S.hot && Array.isArray(S.entDe) && S.entDe.length === N
+  return !!S && S.v === 3 && Array.isArray(S.jug) && S.jug.length >= 2 && S.hot && Array.isArray(S.entDe) && S.entDe.length === N
     && IDS_HOTEL.every(h => S.hot[h] && Array.isArray(S.hot[h].ents));
 }
 export const migrarV1 = () => null;

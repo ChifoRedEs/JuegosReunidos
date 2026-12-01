@@ -1,35 +1,45 @@
-/* Hotel · tablero 3D (Three.js) o SVG + paneles con los colores de la app (variables --tb-* de base.css según 🎨 Apariencia) */
-.juego-hotel{--ht-hierba:#8CCB6A;--ht-marco:#8A5A3B}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .juego-hotel{--ht-hierba:#4C8B4A;--ht-marco:#5C3C27}}
-:root[data-theme="dark"] .juego-hotel{--ht-hierba:#4C8B4A;--ht-marco:#5C3C27}
-.juego-hotel .htfichab{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:3px solid var(--c);background:var(--card);font-size:24px;line-height:1;flex:none}
+/* Cumbre Blanca · tablero SVG 7×13 (casillas 5:4) con lago helado en el centro; todo cabe en pantalla: el tablero se ajusta a la altura disponible */
+.juego-hotel .htfichab{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:3px solid var(--c);background:var(--card);flex:none}
+.juego-hotel .htfg,.htmodal .htfg{display:inline-block;background:center/contain no-repeat;flex:none}
+.juego-hotel .htfichab .htfg{width:34px;height:34px}
+.juego-hotel .htfbtn{flex:none;min-height:36px;padding:2px 10px;font-size:12.5px}
 
-/* jugadores */
-.juego-hotel .htjug{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}
-.juego-hotel .htj{position:relative;display:grid;grid-template-columns:auto 1fr auto;column-gap:6px;align-items:center;background:var(--card);border:2px solid var(--line);border-left:6px solid var(--c);border-radius:var(--r-m);padding:6px 8px;font-size:12.5px}
-.juego-hotel .htji{grid-row:span 2;font-size:22px}
-.juego-hotel .htj b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.juego-hotel .htdin{font:800 14px var(--f-titulo);font-variant-numeric:tabular-nums}
-.juego-hotel .htj small{grid-column:2/4;color:var(--mut);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.juego-hotel .htchips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px;min-height:4px;margin-top:3px}
-.juego-hotel .htchips i{width:14px;height:8px;border-radius:2px}
-.juego-hotel .htj.turno{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+/* jugadores: una fila de 4 fichas pequeñas */
+.juego-hotel .htjug{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:5px;margin:4px 0}
+.juego-hotel .htj{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:4px;align-items:center;min-width:0;background:var(--card);border:2px solid var(--c);border-radius:11px;padding:2px 5px 3px;font-size:11.5px}
+.juego-hotel .htji{grid-row:1/3;display:grid;place-items:center;width:28px;height:28px}
+.juego-hotel .htji .htfg{width:28px;height:28px}
+.juego-hotel .htj b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.juego-hotel .htdin{font:800 11.5px var(--f-titulo);font-variant-numeric:tabular-nums;white-space:nowrap}
+.juego-hotel .htj small{display:none}
+.juego-hotel .htchips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px;min-height:5px;margin-top:2px}
+.juego-hotel .htchips i{width:11px;height:6px;border-radius:2px}
+.juego-hotel .htj.turno{background:color-mix(in srgb,var(--c) 22%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 38%,transparent)}
 .juego-hotel .htj.fuera{opacity:.45}
 .juego-hotel .htj.fuera b{text-decoration:line-through}
 .juego-hotel .htj.gana{border-color:var(--yel);box-shadow:0 0 0 3px color-mix(in srgb,var(--yel) 45%,transparent)}
-.juego-hotel .htflash{position:absolute;right:8px;top:-8px;font-weight:800;font-size:14px;animation:htflash 1.2s forwards;pointer-events:none}
+.juego-hotel .htflash{position:absolute;right:8px;top:-8px;font-weight:800;font-size:14px;animation:htflash 1.2s forwards;pointer-events:none;z-index:3}
 .juego-hotel .htflash.pos{color:var(--ok)}.juego-hotel .htflash.neg{color:var(--red)}
 @keyframes htflash{to{transform:translateY(-16px);opacity:0}}
 
-/* vista: el lienzo 3D es transparente, así se ve el «Fondo de Tablero» elegido detrás */
-.juego-hotel .e3d.htvista{aspect-ratio:16/12.4;width:min(calc(100vw - 28px),760px)}
-.juego-hotel .e3d.ht2{background:var(--ht-hierba)}
+/* tablero: ancho limitado por la altura libre de la pantalla (sin scroll en móviles normales) */
+.juego-hotel .htvista{position:relative;aspect-ratio:364/534;width:min(100%,440px);margin:4px auto;border-radius:16px;box-shadow:0 8px 22px rgba(20,25,70,.22)}
+.juego-hotel .htcarga{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-weight:800}
+.juego-hotel .htdado{position:absolute;display:flex;align-items:center;justify-content:center;z-index:2}
+.juego-hotel .htfase{position:absolute;z-index:3;text-align:center;font-weight:800;font-size:11.5px;line-height:1.2;color:var(--ink,#14283c);padding-top:3%;pointer-events:none}
+.juego-hotel .htfase .htfn{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.juego-hotel .htfase .htfg{width:1.5em;height:1.5em;vertical-align:middle}
+.juego-hotel .htfase small{display:block;font-weight:700;opacity:.75;font-size:10.5px}
+.juego-hotel .htdado .dado3d{width:100%;height:100%;margin:0}
+.juego-hotel .htdado .dado3d-aviso{display:none}
 .juego-hotel .ht2d .h2-pulso{animation:htpulso 1s ease-in-out infinite alternate}
 @keyframes htpulso{to{opacity:.35}}
 
 /* panel de turno y acciones */
-.juego-hotel .htpanel{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0;padding:10px;background:var(--card);border:2px solid var(--line);border-radius:var(--r-l);box-shadow:var(--sombra-s)}
-.juego-hotel .htturno{font-size:15px;line-height:1.3;text-align:center}
+.juego-hotel .htpanel{position:sticky;bottom:6px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0;padding:8px 10px;max-height:46dvh;overflow:auto;background:var(--card);border:2px solid var(--line);border-radius:var(--r-l);box-shadow:0 -4px 18px rgba(20,25,70,.25)}
+.juego-hotel .htpanel[hidden]{display:none}
+.juego-hotel .htturno{font-size:14px;line-height:1.25;text-align:center}
+.juego-hotel .htturno .htfg{width:1.5em;height:1.5em;vertical-align:middle}
 .juego-hotel .htturno small{color:var(--mut);font-size:12px}
 .juego-hotel .htacc{display:flex;flex-direction:column;gap:7px;width:100%;max-width:460px;align-items:stretch}
 .juego-hotel .htacc .btn{width:100%;justify-content:center}
@@ -41,10 +51,9 @@
 .juego-hotel .htplan small{color:var(--mut);margin-left:4px}
 .juego-hotel .htcont{display:flex;align-items:center;gap:8px;flex:none}
 .juego-hotel .htcont .btn{width:34px;min-height:34px;padding:0}
-.juego-hotel .htmsg{text-align:center;font-size:14.5px;min-height:24px}
-.juego-hotel .htlog{list-style:none;margin:6px 0;padding:8px 12px;max-height:200px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);font-size:13px}
-.juego-hotel .htlog li{padding:4px 0;border-bottom:1px solid var(--line)}
-.juego-hotel .htlog li:last-child{border-bottom:0}
+.juego-hotel .htmsg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translate(-50%,20px);max-width:min(92vw,420px);z-index:60;padding:8px 14px;border-radius:14px;background:rgba(20,30,50,.92);color:#fff;text-align:center;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.juego-hotel .htmsg.on{opacity:1;transform:translate(-50%,0)}
+.juego-hotel .htdp{width:34px;height:34px;vertical-align:middle;margin-right:4px}
 @media(prefers-reduced-motion:reduce){.juego-hotel *{animation:none!important}}
 
 /* diálogos (van en <body>, fuera de .juego-hotel) */
@@ -69,17 +78,29 @@
 .htmodal .htlsw b{font-size:24px;line-height:1.1}
 .htmodal .htlsw small{font:900 9.5px var(--f-texto);letter-spacing:.2px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .htmodal .htlh{font-size:15px;margin:12px 0 6px}
-.juego-hotel .bar.htdos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.juego-hotel .bar.htdos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .juego-hotel .bar.htdos .btn{width:100%;justify-content:center}
 
-.juego.juego-hotel[data-tablero="arena"]{--ht-hierba:#EBD6A0;--ht-marco:#A6783A}
-.juego.juego-hotel[data-tablero="nieve"]{--ht-hierba:#E3EEF8;--ht-marco:#6B7F99}
-.juego.juego-hotel[data-tablero="rosa"]{--ht-hierba:#F4C6DA;--ht-marco:#9A4F6D}
-.juego.juego-hotel[data-tablero="noche"]{--ht-hierba:#3A4A7A;--ht-marco:#232B50}
 
-/* imágenes IA (img/hotel) en lugar de emojis (sin prefijo: también se usan en los diálogos) */
+/* imágenes IA (img/cumbre) en lugar de emojis (sin prefijo: también se usan en los diálogos) */
 .hti{width:1.25em;height:1.25em;object-fit:contain;vertical-align:middle;pointer-events:none}
 .htji .hti,.htfichab .hti{width:1.6em;height:1.6em}
 .htlsw b .hti{width:34px;height:34px;display:block}
-.juego-hotel .htfichab .figp{width:30px;height:30px}
-.juego-hotel .htji .figp{width:1.5em;height:1.5em}
+
+/* historial (diálogo) */
+.htmodal .htlog{list-style:none;margin:0;padding:0;font-size:13px}
+.htmodal .htlog li{padding:4px 0;border-bottom:1px solid var(--line)}
+.htmodal .htcabimg{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.htmodal .htdp{width:34px}
+
+/* ventana «Fichas» */
+.htmodal .htfichab.grande{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 4px;border-radius:50%;border:4px solid var(--c);background:var(--card)}
+.htmodal .htfichab.grande .htfg{width:68px;height:68px}
+.htmodal .htsub{margin:8px 0 4px;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.htmodal .htfigs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.htmodal .htfb{aspect-ratio:1;display:grid;place-items:center;padding:2px;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:pointer}
+.htmodal .htfb .figp{width:100%;height:100%}
+.htmodal .htfb.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.htmodal .htcols{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.htmodal .htcb{aspect-ratio:1;border-radius:50%;border:3px solid var(--line);cursor:pointer;padding:0;color:#fff;font-size:14px;line-height:1}
+.htmodal .htcb.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue)}

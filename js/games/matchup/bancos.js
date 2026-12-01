@@ -586,7 +586,7 @@ export const BANCOS = {
    "fuente": "Fuente",
    "grandesalmacenes": "Grandes almacenes",
    "hospital": "Hospital",
-   "hotel": "Hotel",
+   "hotel": "Cumbre Blanca",
    "montanarusa": "Montaña rusa",
    "nocheestrellada": "Noche estrellada",
    "noria": "Noria",

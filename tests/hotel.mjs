@@ -6,47 +6,47 @@ import * as D from '../js/games/hotel/datos.js';
 let ok = 0; const t = async (n, f) => { try { await f(); ok++; console.log('✓', n); } catch (e) { console.error('✗', n, '\n', e); process.exitCode = 1; } };
 const nueva = (n = 3, o = {}) => M.crear({ n, semilla: 7, cpu: [1, 1, 1, 1], ...o });
 
-await t('datos: camino de 48 casillas cerrado, cada celda con 2 vecinos', () => {
-  assert.equal(D.N, 48); assert.equal(D.TIPO.length, 48);
+await t('datos: camino de 42 casillas cerrado, cada celda con 2 vecinos', () => {
+  assert.equal(D.N, 42); assert.equal(D.TIPO.length, 42);
   const set = new Set(D.CAMINO.map(c => c.join(',')));
   for (const [f, c] of D.CAMINO) assert.equal([[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => set.has((f + a) + ',' + (c + b))).length, 2);
   assert.equal(D.TIPO[0], 'P'); assert.ok(D.TIPO.filter(x => x === 'C').length >= 14); assert.ok(D.TIPO.filter(x => x === 'O').length >= 6);
 });
-await t('datos: 8 hoteles con tablas de la edición 1986 y todos con casillas de compra adyacentes', () => {
+await t('datos: 8 hoteles con tablas de precios y todos con casillas de compra adyacentes', () => {
   assert.equal(D.IDS_HOTEL.length, 8);
   assert.equal(D.HOTELES.pres.edif.length, 4); assert.equal(D.HOTELES.boom.edif.length, 1); assert.equal(D.HOTELES.waik.edif.length, 5);
   assert.equal(D.tarifa('etoile', 5, false), 450); assert.equal(D.tarifa('etoile', 5, true), 750); assert.equal(D.tarifa('fuji', 0, false), 0);
-  for (const h of D.IDS_HOTEL) { assert.ok(D.CASILLAS_DE[h].filter(i => D.TIPO[i] === 'C').length >= 1, 'compra junto a ' + h); assert.ok(D.CASILLAS_DE[h].length >= 4); }
+  for (const h of D.IDS_HOTEL) { assert.ok(D.CASILLAS_DE[h].filter(i => D.TIPO[i] === 'C').length >= 1, 'compra junto a ' + h); assert.ok(D.CASILLAS_DE[h].length >= 3); }
   for (let i = 0; i < D.N; i++) if (D.TIPO[i] === 'C') assert.ok(D.ADYACENTES[i].length > 0, 'C sin terreno ' + i);
 });
 await t('crear: dinero inicial y estado válido', () => {
-  const S = nueva(4); assert.equal(S.jug.length, 4); assert.ok(S.jug.every(p => p.dinero === 18000)); assert.ok(M.validar(S));
+  const S = nueva(4); assert.equal(S.jug.length, 4); assert.ok(S.jug.every(p => p.dinero === 12000)); assert.ok(M.validar(S));
   assert.ok(M.validar(JSON.parse(JSON.stringify(S))));
 });
-await t('tirar: el coche avanza, nunca comparte casilla y el 6 repite turno', () => {
+await t('tirar: la ficha avanza, nunca comparte casilla y el 6 repite turno', () => {
   const S = nueva(3); S.jug[1].pos = 3; S.sem = 123;
   let vistoSeis = false;
   for (let i = 0; i < 400 && S.fase !== 'fin'; i++) {
     const a = S.turno, antes = S.jug[a].pos;
     if (S.fase === 'tirar') {
       const r = M.decidir(S, { t: 'tirar' }); assert.ok(r.ok);
-      const pos = S.jug.filter(p => p.vivo && p.pos !== 0).map(p => p.pos); assert.equal(new Set(pos).size, pos.length, 'dos coches en la misma casilla');
+      const pos = S.jug.filter(p => p.vivo && p.pos !== 0).map(p => p.pos); assert.equal(new Set(pos).size, pos.length, 'dos fichas en la misma casilla');
       if (S.dado === 6) { vistoSeis = true; assert.ok(S.seis || S.fase !== 'tirar'); }
     } else { const r = M.decidir(S, M.cpuDecide(S)); assert.ok(r.ok, r.msg); }
   }
   assert.ok(vistoSeis);
 });
-await t('salario al cruzar el Banco y entradas en el Ayuntamiento', () => {
+await t('salario al cruzar la Taquilla de forfaits y accesos en la Oficina de Montaña', () => {
   const S = nueva(2); S.jug[0].pos = 40; S.sem = 5;
   // forzamos dado sacando una semilla que dé ≥2
   let r; do { S.sem++; const c = JSON.parse(JSON.stringify(S)); M.decidir(c, { t: 'tirar' }); if (c.dado >= 2) break; } while (true);
   const d0 = S.jug[0].dinero; r = M.decidir(S, { t: 'tirar' }); assert.ok(S.dado >= 2);
-  assert.ok(S.jug[0].dinero >= d0 + 3000 - 3000, 'cobro'); assert.ok(r.ev.some(e => e.t === 'cobra'));
+  assert.ok(r.ev.some(e => e.t === 'cobra' && e.cant === D.SALARIO), 'cobro de la Taquilla'); assert.ok(d0 >= 0);
 });
 await t('comprar terreno, no dos por turno, y compra obligatoria a mitad de precio', () => {
   const S = nueva(2); const sq = D.CASILLAS_DE.fuji.find(i => D.TIPO[i] === 'C'); S.jug[0].pos = sq; S.fase = 'compra';
-  const L = M.legales(S); assert.ok(L.lotes.some(x => x.h === 'fuji' && x.precio === 1500));
-  assert.ok(M.decidir(S, { t: 'comprar', h: 'fuji' }).ok); assert.equal(S.hot.fuji.dueno, 0); assert.equal(S.jug[0].dinero, 16500);
+  const L = M.legales(S); assert.ok(L.lotes.some(x => x.h === 'fuji' && x.precio === 1000));
+  assert.ok(M.decidir(S, { t: 'comprar', h: 'fuji' }).ok); assert.equal(S.hot.fuji.dueno, 0); assert.equal(S.jug[0].dinero, 11000);
   // ahora un rival cae junto a un terreno vacío ajeno
   S.fase = 'compra'; S.turno = 1; S.compro = false; S.jug[1].pos = sq;
   const L2 = M.legales(S); const o = L2.lotes.find(x => x.h === 'fuji'); assert.ok(o && o.forzosa && o.precio === 500);
@@ -92,10 +92,10 @@ await t('deuda: subasta, venta al mejor postor y demolición si nadie puja', () 
   M.decidir(S, { t: 'pujar', cant: 1500 }); while (S.fase === 'subasta') M.decidir(S, { t: 'retirar' });
   assert.notEqual(S.hot.pres.dueno, 0); assert.ok(S.jug[0].dinero >= 0);
   // demolición
-  const T = nueva(2); T.hot.safari = { dueno: 0, etapa: 1, inst: false, desde: 0, ents: [46] }; T.entDe[46] = 'safari'; T.jug[0].dinero = 0;
+  const T = nueva(2); T.hot.safari = { dueno: 0, etapa: 1, inst: false, desde: 0, ents: [30] }; T.entDe[30] = 'safari'; T.jug[0].dinero = 0;
   T.deuda = { j: 0, cant: 300, a: 1, motivo: '' }; T.fase = 'deuda';
   M.decidir(T, { t: 'vender', h: 'safari' }); while (T.fase === 'subasta') M.decidir(T, { t: 'retirar' });
-  assert.equal(T.hot.safari.dueno, -1); assert.equal(T.entDe[46], null);
+  assert.equal(T.hot.safari.dueno, -1); assert.equal(T.entDe[30], null);
 });
 await t('quiebra: sin hoteles ni dinero se queda eliminado y el otro gana', () => {
   const S = nueva(2); S.hot.fuji = { dueno: 1, etapa: 3, inst: true, desde: 0, ents: [8] }; S.entDe[8] = 'fuji'; S.jug[0].pos = 8; S.jug[0].dinero = 100; S.pasos = ['estancia']; S.fase = 'obras';

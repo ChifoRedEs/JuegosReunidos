@@ -62,7 +62,7 @@ export const JUEGOS = [
   { id: 'magnateurbano', nombre: 'Aeropuerto', icono: '✈️', color: '#2E9BF0', categoria: 'tablero', descripcion: 'Compra destinos de todo el mundo, mejora tus vuelos y arruina a tus rivales.', cargar: () => import('./games/magnateurbano/index.js') },
   { id: 'bingolive', nombre: 'Bingo Live', icono: '🎱', color: '#E8453C', categoria: 'arcade', descripcion: 'Bingo de 90 bolas para sala, con bombo en 3D y bolas cantadas con voz.', cargar: () => import('./games/bingolive/index.js') },
   { id: 'bingomobile', nombre: 'Bingo Mobile', icono: '📱', color: '#E8453C', categoria: 'arcade', descripcion: 'Bingo de 90 bolas en el móvil: tus cartones en 3D, CPU, fichas y apuestas.', cargar: () => import('./games/bingomobile/index.js') },
-  { id: 'hotel', nombre: 'Hotel', icono: '🏨', color: '#E0457B', categoria: 'tablero', descripcion: 'Compra terrenos, levanta hoteles por fases y cobra las noches. Tablero 3D.', cargar: () => import('./games/hotel/index.js') },
+  { id: 'hotel', nombre: 'Cumbre Blanca', icono: '🏔️', color: '#2A8FD1', categoria: 'tablero', descripcion: 'Compra parcelas en la montaña, levanta hoteles por fases y cobra las noches. 20 fichas de nieve.', cargar: () => import('./games/hotel/index.js') },
 ];
 
 // Juegos agrupados: en Inicio salen como UNA ficha y, al pulsarla, una ventana pregunta a cuál se quiere jugar.
