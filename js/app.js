@@ -321,11 +321,11 @@ function crearApi(j, ent, mod, root) {
       pintar();
       emp = el('button', { class: 'btn on', onclick: () => { if (!validoJ()) return; aplicado = true; cerrar(); c.aplicar({ ...vals }); } }, modo === 'inicio' ? '▶️ Jugar' : '▶️ ' + etiquetaNueva()); actualizarEmp();
       cerrar = hoja([el('h2', {}, '⚙️ Configurar partida'), el('p', { class: 'note' }, c.nota || (modo === 'inicio' ? 'Elige cómo quieres jugar y empieza.' : 'Elige las opciones y empieza una partida nueva. La partida actual se abandona.')), cont,
-        el('div', { class: 'bar cfg-pie' }, el('button', { class: 'btn', onclick: () => cerrar() }, modo === 'inicio' ? 'Ahora no' : 'Cancelar'), emp)], () => { if (!aplicado) volver(); if (alCerrar) alCerrar(aplicado); });
+        el('div', { class: 'bar cfg-pie' }, el('button', { class: 'btn', onclick: () => cerrar() }, modo === 'inicio' ? 'Ahora no' : 'Cancelar'), emp)], () => { if (!aplicado) volver(); else { const o = document.getElementById('iniJuego'); if (o) o.remove(); } if (alCerrar) alCerrar(aplicado); });
     });
   }
   // Al abrir el juego: con partida guardada sin terminar se ofrece «Continuar»; sin ella se abre Configurar partida (el mismo diseño que el del menú inferior).
-  function arranque() {
+  function arranque(A) {
     const sigue = () => setTimeout(ofrecerTutorial, 0);
     let hay = null; try { hay = ent && !ent.fin ? mod.validar(ent.datos) : null; } catch { hay = null; }
     if (hay) {
@@ -337,8 +337,26 @@ function crearApi(j, ent, mod, root) {
       });
       return;
     }
-    if (hayConfig()) { abrirConfig('inicio', sigue); return; }
+    if (hayConfig()) {
+      if (root.querySelector('[data-pie="nueva"]')) { sigue(); return; }      // el juego ya trae su pantalla de inicio con «Jugar»
+      pantallaInicio(A); sigue(); return;                                      // si no, se le pone una genérica (explicación + Jugar)
+    }
     sigue();
+  }
+  // Pantalla de inicio común: descripción del juego y «Jugar» (abre Configurar partida), «Apariencia» y «Reglas». Se quita al empezar una partida.
+  function pantallaInicio(A) {
+    const quitar = () => { const o = document.getElementById('iniJuego'); if (o) o.remove(); };
+    quitar();
+    const p = el('div', { id: 'iniJuego', class: 'ini-juego' });
+    p.innerHTML = `<div class="ini-juego-c"><p class="note ini-desc">${esc(j.descripcion || '')}</p>
+      <div class="bar pie"><button class="btn on pm" data-ij="jugar">${imgIc('jugar', 22)} Jugar</button>
+      <button class="btn" data-ij="aspecto">${imgIc('apariencia', 22)} Apariencia</button><button class="btn" data-ij="reglas">${imgIc('reglas', 22)} Reglas</button>${TUTORIALES[id] ? '<button class="btn" data-ij="tutorial">🎓 Tutorial</button>' : ''}</div></div>`;
+    p.addEventListener('click', e => {
+      const b = e.target.closest('[data-ij]'); if (!b) return; const a = b.dataset.ij;
+      if (a === 'jugar') abrirConfig('inicio', ap => { if (ap) quitar(); });
+      else if (a === 'aspecto') A.gen('aspecto'); else if (a === 'reglas') A.gen('reglas'); else if (a === 'tutorial') lanzarTutorial();
+    });
+    root.append(p);
   }
   // Pantallas de inicio antiguas: sus filas de ajustes (modo, nivel…) ya están en Configurar partida; se ocultan y se muestra un resumen.
   function unificarInicio() {
@@ -392,7 +410,7 @@ function crearApi(j, ent, mod, root) {
       }
       else if (ac === 'salir') preguntarSalir();
     },
-    id, root, tutorial: () => lanzarTutorial(), ofrecerTutorial, arranque, vigilarInicio,
+    id, root, tutorial: () => lanzarTutorial(), ofrecerTutorial, arranque() { return arranque(this); }, vigilarInicio,
     cargar() { if (!ent) return null; try { return mod.validar(ent.datos) || null; } catch { return null; } },
     guardar: (datos, resumen = null, fin = false) => store.setJuego(id, datos, resumen, fin),
     borrar: () => store.borrarJuego(id),

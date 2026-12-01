@@ -44,3 +44,10 @@
 .cfg-cont .cfg-jf .seg.seg[data-n="1"]:has(> .btn){grid-template-columns:1fr}
 .cfg-cont .cfg-jf .seg.seg[data-n="2"]:has(> .btn){grid-template-columns:repeat(2,1fr)}
 .cfg-jug>.lbl{display:none}
+
+/* pantalla de inicio común de los juegos sin pantalla propia: explicación + «Jugar» (abre Configurar partida) */
+.ini-juego{position:fixed;left:0;right:0;bottom:0;top:var(--htop,0px);z-index:40;overflow:auto;background:var(--bg,#fff);padding:14px max(16px,env(safe-area-inset-left,0px)) 24px}
+.ini-juego-c{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.ini-juego .ini-desc{font-size:1.05rem;line-height:1.45;margin:0}
+.ini-juego .bar.pie{flex-direction:column;align-items:stretch}
+.ini-juego .bar.pie .btn{justify-content:center;width:100%}
