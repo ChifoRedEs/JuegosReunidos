@@ -248,12 +248,13 @@ export class Partida {
     return [a, b];
   }
   async avanzar(p, n) {
+    this.premioEmb = false;           // true si el último paso cayó en Embarque y ya salió su ventana de premio
     for (let i = 0; i < n; i++) {
       p.pos = (p.pos + 1) % TOTAL;
       if (p.pos === EMBARQUE) {
         const justo = i === n - 1 && this.reglas.dobleEmbarque, m = SALARIO * (justo ? 2 : 1);
         this.log(justo ? `${this.n(p)} cae justo en Embarque: ¡cobra el doble, ${m} M!` : `${this.n(p)} cobra ${m} M al pasar por Embarque.`, 'pos'); this.cobrar(p, m);
-        if (this.h.premio) { await this.h.paso(p); await this.h.premio(justo ? 'embarque' : 'paso', m, p); continue; }
+        if (this.h.premio) { await this.h.paso(p); await this.h.premio(justo ? 'embarque' : 'paso', m, p); this.premioEmb = i === n - 1; continue; }
       }
       await this.h.paso(p);
     }
@@ -317,6 +318,7 @@ export class Partida {
         await this.h.aterriza(s, p, p.bot);
         if (this.reglas.bote && this.bote) { this.log(`${this.n(p)} se lleva el bote del Paraíso Fiscal: ${this.bote} M.`, 'pos'); const v = this.bote; this.bote = 0; this.cobrar(p, v); }
       } else if (s.clave === 'prision') { await this.h.aterriza(s, p, p.bot); this.log(`${this.n(p)} visita la Prisión Aduanera: sin consecuencias.`); }
+      else if (s.clave === 'embarque' && this.premioEmb) this.premioEmb = false;   // ya salió su ventana (premio): no se repite la de la casilla
       else await this.h.aterriza(s, p, p.bot);
     }
   }

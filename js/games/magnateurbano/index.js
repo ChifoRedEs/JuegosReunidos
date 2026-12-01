@@ -470,6 +470,15 @@ function ventanaMazo(m) {
   dialogo(`${m === 'souvenirs' ? '🎁' : '⏳'} ${m === 'souvenirs' ? 'Souvenirs' : 'Retrasos'}`, cont, ['Cerrar'], { cancelable: true }).catch(() => {});
 }
 
+// Mis destinos, Negociar y los dorsos de los mazos: el primer toque solo los resalta con neón (evita aperturas sin querer al tirar los dados); el segundo abre la ventana.
+let neonEl = null, neonT = 0;
+function confirmaToque(b) {
+  if (neonEl === b && b.classList.contains('neon')) { clearTimeout(neonT); b.classList.remove('neon'); neonEl = null; return true; }
+  if (neonEl) neonEl.classList.remove('neon');
+  clearTimeout(neonT); neonEl = b; b.classList.add('neon'); neonT = setTimeout(() => { b.classList.remove('neon'); if (neonEl === b) neonEl = null; }, 3000);
+  return false;
+}
+
 /* ---------- negociar (destinos, dinero y tarjetas «sal de la Prisión») ---------- */
 async function intercambioDesdeBoton() {
   if (!G || jugando || G.terminada || G.p().bot) return;
@@ -530,6 +539,7 @@ function clic(e) {
   if (d.j != null && G && b.classList.contains('mtj')) return verJugador(+d.j);
   if (d.c != null && G) { if (!jugando) dialogo('', fichaCasilla(G.c[+d.c]), ['Cerrar'], { tarjeta: true, cancelable: true }).catch(() => {}); return; }
   const a = d.ac;
+  if (['gestionar', 'trato', 'mazo'].includes(a) && !confirmaToque(b)) return;   // primer toque: se resalta; segundo: se abre
   if (a === 'start') empezar(); else if (a === 'tirar') jugar(); else if (a === 'gestionar') gestionarDesdeBoton(); else if (a === 'trato') intercambioDesdeBoton(); else if (a === 'mazo') ventanaMazo(d.mz);
   else if (a === 'aspecto') asp.abrir(); else if (a === 'reglas') reglas(); else if (a === 'nueva') nuevaSetup();
 }
