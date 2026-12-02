@@ -26,7 +26,7 @@
 .juego-hotel .htvista{position:relative;aspect-ratio:364/534;width:min(100%,440px);margin:4px auto;border-radius:16px;box-shadow:0 8px 22px rgba(20,25,70,.22)}
 .juego-hotel .htcarga{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-weight:800}
 .juego-hotel .htdado{position:absolute;display:flex;align-items:center;justify-content:center;z-index:2}
-.juego-hotel .htfase{position:absolute;z-index:3;text-align:center;font-weight:800;font-size:11.5px;line-height:1.2;color:var(--ink,#14283c);padding-top:3%;pointer-events:none}
+.juego-hotel .htfase{position:absolute;z-index:3;text-align:center;font-weight:800;font-size:11.5px;line-height:1.2;color:#14283c;padding-top:3%;pointer-events:none}
 .juego-hotel .htfase .htfn{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .juego-hotel .htfase .htfg{width:1.5em;height:1.5em;vertical-align:middle}
 .juego-hotel .htfase small{display:block;font-weight:700;opacity:.75;font-size:10.5px}
@@ -104,3 +104,23 @@
 .htmodal .htcols{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .htmodal .htcb{aspect-ratio:1;border-radius:50%;border:3px solid var(--line);cursor:pointer;padding:0;color:#fff;font-size:14px;line-height:1}
 .htmodal .htcb.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue)}
+
+/* ventanas Hoteles y Leyenda: cuadrículas como «Mis destinos» de Aeropuerto */
+.htmodal .htgrid{display:grid;gap:8px;margin-bottom:8px}
+.htmodal .htgrid.c4{grid-template-columns:repeat(4,1fr)}.htmodal .htgrid.c3{grid-template-columns:repeat(3,1fr)}
+.htmodal .htcel{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;cursor:pointer;color:inherit;font:inherit;min-width:0}
+.htmodal .htcel:active{transform:scale(.96)}
+.htmodal .htmin{position:relative;container-type:inline-size;display:block;width:100%;aspect-ratio:5/4;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);line-height:0}
+.htmodal .htmin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.htmodal .htpl{position:absolute;left:0;right:0;bottom:0;height:36%;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:900;font-size:11.5cqw;line-height:1.05;padding:0 2cqw;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.htmodal .htdue{position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.htmodal .htsub2{font-size:10.5px;line-height:1.2;color:var(--mut);text-align:center}
+.htmodal .htcel .htlsw{width:100%;height:auto;aspect-ratio:1;border-radius:14px;gap:2px}
+.htmodal .htcel .htlsw b .hti{width:clamp(44px,15vw,64px);height:clamp(44px,15vw,64px)}
+.htmodal .htcel .htlsw small{font-size:11px}
+.htmodal .htnom{font-weight:800;font-size:12.5px;line-height:1.15;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em}
+.htmodal .htcel.on .htlsw{box-shadow:0 0 0 4px var(--yel)}
+.htmodal .htley1{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.htmodal .htley1 .htlsw{width:110px;height:110px}.htmodal .htley1 .htlsw b .hti{width:70px;height:70px}
+.htmodal .htley1 p{margin:0;font-size:14.5px;line-height:1.45}
+.htmodal .htley1 em{font-style:normal;font-weight:800;color:var(--orange,#E8690F)}

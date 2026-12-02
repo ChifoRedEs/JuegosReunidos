@@ -8,6 +8,7 @@ import { HOTELES, IDS_HOTEL, nEdif, tarifa, COLORES_JUGADOR, FICHAS_DEF, IMG, DI
 import * as M from './motor.js';
 import { LAGO_FR } from './vista2d.js';
 import { crearDado3D, grupoDado } from '../../core/dado3d.js';
+import { grupoTableroDN, coloresTablero } from '../../core/aspectos.js';
 
 const VELOCIDAD = { normal: { nombre: 'Normal', paso: 170, bot: 750, dado: 900 }, rapida: { nombre: 'Rápida', paso: 60, bot: 280, dado: 450 }, sin: { nombre: 'Sin animaciones', paso: 0, bot: 0, dado: 0 } };
 const NIVELES = ['', 'Fácil', 'Normal', 'Difícil'];
@@ -87,7 +88,7 @@ export function resumen(d) {
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
   api = a; root = r; vivo = true; bloqueado = false; V = null; sel = null; plan = {}; ses++;
-  asp = api.aspecto([...grupoDado()], () => { if (D3) D3.estilo(asp.valores); });
+  asp = api.aspecto([{ ...grupoTableroDN('Tablero') }, ...grupoDado()], () => { if (D3) { D3.estilo(asp.valores); temaDado(); } });
   await api.css(new URL('./hotel.css', import.meta.url));
   const c0 = api.pref('cfg', null);
   if (c0 && Array.isArray(c0.jug) && c0.jug.length === 4) cfg = { ...cfg, ...c0, vel: VELOCIDAD[c0.vel] ? c0.vel : 'normal', nivel: [1, 2, 3].includes(c0.nivel) ? c0.nivel : 2, jug: c0.jug.map(([n, t]) => [String(n).slice(0, 14), ['h', 'c', 'n'].includes(t) ? t : 'c']), fich: Array.isArray(c0.fich) ? c0.fich : null };
@@ -147,19 +148,21 @@ function empezar() {
 function armar() {
   nLog = S ? S.log.length : 0; quitarDado(); cerrarVista();
   root.innerHTML = `<div class="htjug" id="htJug"></div>
-    <div class="htvista" id="htVista"><div class="htcarga" id="htCarga">Preparando el tablero…</div><div class="htfase" id="htTurno" style="left:${(LAGO_FR.x * 100).toFixed(2)}%;top:${(LAGO_FR.y * 100).toFixed(2)}%;width:${(LAGO_FR.w * 100).toFixed(2)}%"></div><div class="htdado" id="htDado" style="left:${(LAGO_FR.x * 100).toFixed(2)}%;top:${((LAGO_FR.y + LAGO_FR.h * .42) * 100).toFixed(2)}%;width:${(LAGO_FR.w * 100).toFixed(2)}%;height:${(LAGO_FR.h * .55 * 100).toFixed(2)}%"></div></div>
+    <div class="htvista" id="htVista"><div class="htcarga" id="htCarga">Preparando el tablero…</div><div class="htfase" id="htTurno" style="left:${(LAGO_FR.x * 100).toFixed(2)}%;top:${(LAGO_FR.y * 100).toFixed(2)}%;width:${(LAGO_FR.w * 100).toFixed(2)}%"></div><div class="htdado" id="htDado" style="left:${(LAGO_FR.x * 100).toFixed(2)}%;top:${((LAGO_FR.y + LAGO_FR.h * .40) * 100).toFixed(2)}%;width:${(LAGO_FR.w * 100).toFixed(2)}%;height:${(LAGO_FR.h * .62 * 100).toFixed(2)}%"></div></div>
     <div class="htpanel" id="htPanel" hidden><div class="htacc" id="htAcc"></div></div>
     <div class="msg htmsg" id="htMsg" role="status" aria-live="polite"></div>
     <div class="bar htdos"><button class="btn" data-ac="leyenda">📖 Leyenda</button><button class="btn" data-ac="hoteles">🏨 Hoteles</button><button class="btn" data-ac="historial">📜 Historial</button></div>${api.barraHtml()}`;
   iniciarVista(); iniciarDado();
 }
 let D3 = null, tokD = 0;
+const accTablero = () => coloresTablero((asp && asp.valores.tablero) || 'dia1').acc;     // el dado toma el color de la paleta de Apariencia (como en Aeropuerto)
+function temaDado() { if (D3) D3.color(accTablero()); }
 function quitarDado() { tokD++; if (D3) { D3.destruir(); D3 = null; } }
 async function iniciarDado() {
   const t = ++tokD, host = $('#htDado'); if (!host || !S) return;
-  const d = await crearDado3D(host, { n: 1, etiqueta: 'Dado: toca para tirar', alClic: () => { if (S && !bloqueado && S.fase === 'tirar' && !S.jug[S.turno].cpu) humano({ t: 'tirar' }); } });
+  const d = await crearDado3D(host, { n: 1, zoom: 1.7, etiqueta: 'Dado: toca para tirar', alClic: () => { if (S && !bloqueado && S.fase === 'tirar' && !S.jug[S.turno].cpu) humano({ t: 'tirar' }); } });
   if (t !== tokD || !d) { if (d) d.destruir(); return; }
-  D3 = d; D3.estilo(asp.valores); if (S) pintar();
+  D3 = d; D3.estilo(asp.valores); temaDado(); if (S) pintar();
 }
 function cerrarVista() { tok3++; if (V) { V.destruir(); V = null; } }
 async function iniciarVista() {
@@ -186,10 +189,10 @@ function pintar() {
     <span class="htchips">${M.titulos(S, i).map(h => `<i style="background:${HOTELES[h].color}" title="${HOTELES[h].nombre}"></i>`).join('')}</span></div>`).join('');
   const p = S.jug[tj];
   $('#htTurno').innerHTML = S.fase === 'fin' ? `🏆 <b>${esc(S.jug[S.ganador].nombre)}</b> gana<small>${esc(S.motivo)}</small>`
-    : `<span class="htfn" style="color:${colP(p)}">${pzP(p)} <b>${esc(p.nombre)}</b></span>${S.jug[j].cpu ? 'pensando…' : txtFase[S.fase]}${S.fase === 'subasta' ? ` · puja ${esc(S.jug[j].nombre)}` : ''}<small>Ronda ${S.ronda}${S.limite ? '/' + S.limite : ''}${dadoVis ? ` · 🎲 ${dadoVis}` : ''}</small>`;
+    : `<span class="htfn">${pzP(p)} <b>${esc(p.nombre)}</b></span>${S.jug[j].cpu ? 'pensando…' : txtFase[S.fase]}${S.fase === 'subasta' ? ` · puja ${esc(S.jug[j].nombre)}` : ''}<small>Ronda ${S.ronda}${S.limite ? '/' + S.limite : ''}${dadoVis ? ` · 🎲 ${dadoVis}` : ''}</small>`;
   const ah = accionesHTML(j); $('#htAcc').innerHTML = ah;
   $('#htPanel').hidden = S.jug[j].cpu || bloqueado || !ah || (S.fase === 'tirar' && !M.legales(S).inst.length);
-  if (D3) { D3.color(colP(p)); D3.activar(S.fase === 'tirar' && !S.jug[j].cpu && !bloqueado, `Toca el dado para tirar · ${p.nombre}`); }
+  if (D3) { temaDado(); D3.activar(S.fase === 'tirar' && !S.jug[j].cpu && !bloqueado, `Toca el dado para tirar · ${p.nombre}`); }
   if (S.log.length !== nLog) { nLog = S.log.length; if (S.log.length) aviso(S.log[S.log.length - 1]); }
   if (V) { pintarV(); V.resaltar(resaltados()); }
   repintarFig(root);
@@ -355,17 +358,21 @@ function fichaHotel(h) {
 }
 function leyenda(resalta, sq) {
   const aqui = S && S.fase !== 'fin' ? TIPO[S.jug[S.turno].pos] : null, tipo = resalta || aqui, cont = document.createElement('div');
-  const fila = (ico, corto, nombre, desc, color, marca) => `<div class="htley ${marca ? 'on' : ''}"><span class="htlsw" style="background:${color}"><b>${ico && /^[a-z0-9-]+$/.test(ico) && ico.length > 1 ? ic(ico) : ico}</b><small>${corto}</small></span><div><b>${nombre}</b>${marca ? `<em> ${marca}</em>` : ''}<p>${desc}</p></div></div>`;
+  const items = [...Object.entries(INFO_TIPO).map(([k, I]) => ({ k, ico: I.ico, corto: I.corto || 'PISTA', nombre: I.nombre, desc: I.desc, color: I.color })), ...EXTRA_LEYENDA.map(e => ({ k: '', ico: e.ico, corto: '', nombre: e.nombre, desc: e.desc, color: e.color }))];
   let extra = '';
   if (sq != null) { const h = S && S.entDe[sq]; extra = `<p class="note">Casilla tocada: <b>${esc(NOMBRE_CASILLA(sq))}</b>${h ? ` · Acceso de <b>${HOTELES[h].nombre}</b>${S.hot[h].dueno >= 0 ? ' (de ' + esc(S.jug[S.hot[h].dueno].nombre) + ')' : ''}` : ''}.</p>`; }
-  cont.innerHTML = extra + Object.entries(INFO_TIPO).map(([k, I]) => fila(I.ico || '·', I.corto || 'CAMINO', I.nombre, I.desc, I.color, k === tipo ? (resalta && sq != null ? '← la que has tocado' : '← estás aquí') : '')).join('')
-    + '<h3 class="htlh">Otras marcas del tablero</h3>' + EXTRA_LEYENDA.map(e => fila(e.ico, '', e.nombre, e.desc, e.color, '')).join('');
+  const sw = it => `<span class="htlsw" style="background:${it.color}"><b>${it.ico ? ic(it.ico) : ''}</b>${it.corto ? `<small>${it.corto}</small>` : ''}</span>`;
+  cont.innerHTML = extra + `<div class="htgrid c3">${items.map((it, i) => `<button type="button" class="htcel ${it.k && it.k === tipo ? 'on' : ''}" data-i="${i}">${sw(it)}<span class="htnom">${it.nombre}</span></button>`).join('')}</div><p class="note">Toca una casilla o marca para ver su explicación.</p>`;
+  cont.addEventListener('click', e => { const b = e.target.closest('.htcel'); if (!b) return; const it = items[+b.dataset.i];
+    modal(it.nombre, `<div class="htley1">${sw(it)}<p>${it.desc}</p>${it.k && it.k === aqui ? '<em>← estás aquí</em>' : ''}</div>`); });
   modal('📖 Leyenda de casillas', cont);
 }
 function hoteles() {
   if (!S) return;
   const cont = document.createElement('div');
-  cont.innerHTML = IDS_HOTEL.map(h => { const H = S.hot[h], d = H.dueno >= 0 ? S.jug[H.dueno] : null; return `<details class="htdet"><summary><i class="htpt" style="background:${HOTELES[h].color}"></i><b>${HOTELES[h].nombre}</b> <span>${d ? esc(d.nombre) : 'libre'} ${estrellas(h)} · ${eur(M.tarifaDe(S, h))}/noche</span></summary>${fichaHotel(h)}</details>`; }).join('');
+  cont.innerHTML = `<div class="htgrid c4">${IDS_HOTEL.map(h => { const H = S.hot[h], d = H.dueno >= 0 ? S.jug[H.dueno] : null;
+    return `<button type="button" class="htcel ht-h" data-h="${h}" aria-label="${HOTELES[h].nombre}"><span class="htmin"><img src="${IMG(HOTELES[h].img)}" alt="" draggable="false"><span class="htpl" style="background:${HOTELES[h].color}">${HOTELES[h].nombre}</span>${d ? `<i class="htdue" style="background:${colP(d)}"></i>` : ''}</span><small class="htsub2">${d ? esc(d.nombre) : 'libre'}${estrellas(h) ? ' ' + estrellas(h) : ''}<br>${eur(M.tarifaDe(S, h))}/noche</small></button>`; }).join('')}</div><p class="note">Toca un hotel para ver su ficha: precios, ampliaciones, accesos y tarifa.</p>`;
+  cont.addEventListener('click', e => { const b = e.target.closest('.htcel'); if (!b || !S) return; const h = b.dataset.h; modal(`<i class="htpt" style="background:${HOTELES[h].color}"></i>${HOTELES[h].nombre}`, fichaHotel(h)); });
   modal('🏨 Hoteles', cont);
 }
 function historial() {

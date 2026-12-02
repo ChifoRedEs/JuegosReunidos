@@ -3,6 +3,7 @@
 //
 //   const D = await crearDado3D(contenedor, { n: 1|2, alClic: () => …, etiqueta: 'Dado', color: '#FFFDF4' });
 //   D.tirar([v1, v2], ms) → Promise (se resuelve cuando los dados han caído)     D.poner([v1, v2]) muestra valores sin animar (null = «?»)
+//   (opción zoom: 1 por defecto; 2 = dado el doble de grande)
 //   D.activar(true|false, 'Toca el dado')  marca el dado como pulsable y muestra el aviso      D.color('#hex')  tinte del dado      D.destruir()
 // Si el dispositivo no tiene WebGL se usa un dado plano (HTML) con la misma interfaz.
 import { hayWebGL } from './escena3d.js';
@@ -95,7 +96,7 @@ export async function crearDado3D(cont, o = {}) {
   const pedir = () => { sucio = true; if (!raf) raf = requestAnimationFrame(bucle); };
   function ajustar() {
     const W = w.clientWidth || 200, H = w.clientHeight || 120; renderer.setSize(W, H, false); cam.aspect = W / H;
-    const ancho = n === 1 ? 2.6 : 4.8; cam.fov = Math.max(24, 2 * Math.atan(Math.tan(12 * Math.PI / 180) * Math.max(1, (ancho / (3.1 * cam.aspect)))) * 180 / Math.PI);
+    const ancho = n === 1 ? 2.6 : 4.8; cam.fov = Math.max(24, 2 * Math.atan(Math.tan(12 * Math.PI / 180) * Math.max(1, (ancho / (3.1 * cam.aspect)))) * 180 / Math.PI) / (o.zoom || 1);
     cam.position.set(0, 5.3, 5.4); cam.lookAt(0, .35, 0); cam.updateProjectionMatrix(); pedir();
   }
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(ajustar) : null; if (ro) ro.observe(w); ajustar();
