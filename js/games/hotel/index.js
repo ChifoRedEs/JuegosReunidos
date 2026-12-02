@@ -8,7 +8,7 @@ import { HOTELES, IDS_HOTEL, nEdif, tarifa, COLORES_JUGADOR, FICHAS_DEF, IMG, DI
 import * as M from './motor.js';
 import { LAGO_FR } from './vista2d.js';
 import { crearDado3D, grupoDado } from '../../core/dado3d.js';
-import { grupoTableroDN, coloresTablero } from '../../core/aspectos.js';
+import { grupoTableroDN } from '../../core/aspectos.js';
 
 const VELOCIDAD = { normal: { nombre: 'Normal', paso: 170, bot: 750, dado: 900 }, rapida: { nombre: 'Rápida', paso: 60, bot: 280, dado: 450 }, sin: { nombre: 'Sin animaciones', paso: 0, bot: 0, dado: 0 } };
 const NIVELES = ['', 'Fácil', 'Normal', 'Difícil'];
@@ -88,7 +88,7 @@ export function resumen(d) {
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
   api = a; root = r; vivo = true; bloqueado = false; V = null; sel = null; plan = {}; ses++;
-  asp = api.aspecto([{ ...grupoTableroDN('Tablero') }, ...grupoDado()], () => { if (D3) { D3.estilo(asp.valores); temaDado(); } });
+  asp = api.aspecto([{ ...grupoTableroDN('Tablero') }, ...grupoDado()], () => { if (D3) D3.estilo(asp.valores); });
   await api.css(new URL('./hotel.css', import.meta.url));
   const c0 = api.pref('cfg', null);
   if (c0 && Array.isArray(c0.jug) && c0.jug.length === 4) cfg = { ...cfg, ...c0, vel: VELOCIDAD[c0.vel] ? c0.vel : 'normal', nivel: [1, 2, 3].includes(c0.nivel) ? c0.nivel : 2, jug: c0.jug.map(([n, t]) => [String(n).slice(0, 14), ['h', 'c', 'n'].includes(t) ? t : 'c']), fich: Array.isArray(c0.fich) ? c0.fich : null };
@@ -156,8 +156,9 @@ function armar() {
   iniciarVista(); iniciarDado();
 }
 let D3 = null, tokD = 0;
-const accTablero = () => coloresTablero((asp && asp.valores.tablero) || 'dia1').acc;     // el dado toma el color de la paleta de Apariencia (como en Aeropuerto)
-function temaDado() { if (D3) D3.color(accTablero()); }
+// El dado es siempre del color de la ficha del jugador al que le toca; solo cambia al empezar su turno (o al tirar él), nunca por otros repintados
+function colorDado(j) { return colP(S.jug[j]); }
+function temaDado() { if (D3 && S && S.fase !== 'fin') D3.color(colorDado(S.turno)); }
 function quitarDado() { tokD++; if (D3) { D3.destruir(); D3 = null; } }
 async function iniciarDado() {
   const t = ++tokD, host = $('#htDado'); if (!host || !S) return;
@@ -193,7 +194,7 @@ function pintar() {
     : `<span class="htfn">${pzP(p)} <b>${esc(p.nombre)}</b></span>${S.jug[j].cpu ? 'pensando…' : txtFase[S.fase]}${S.fase === 'subasta' ? ` · puja ${esc(S.jug[j].nombre)}` : ''}<small>Ronda ${S.ronda}${S.limite ? '/' + S.limite : ''}${dadoVis ? ` · 🎲 ${dadoVis}` : ''}</small>`;
   const ah = accionesHTML(j); $('#htAcc').innerHTML = ah;
   $('#htPanel').hidden = S.jug[j].cpu || bloqueado || !ah || (S.fase === 'tirar' && !M.legales(S).inst.length);
-  if (D3) { temaDado(); D3.activar(S.fase === 'tirar' && !S.jug[j].cpu && !bloqueado, `Toca el dado para tirar · ${p.nombre}`); }
+  if (D3) { if (S.fase === 'tirar') temaDado(); D3.activar(S.fase === 'tirar' && !S.jug[j].cpu && !bloqueado, `Toca el dado para tirar · ${p.nombre}`); }
   if (S.log.length !== nLog) { nLog = S.log.length; if (S.log.length) aviso(S.log[S.log.length - 1]); }
   if (V) { pintarV(); V.resaltar(resaltados()); }
   repintarFig(root);
@@ -250,7 +251,7 @@ async function animar(evs) {
   for (const e of evs) {
     if (!vivo || s !== ses) return;
     switch (e.t) {
-      case 'dado': api.sonido('dado'); dadoVis = e.v; if (D3) { D3.color(colP(S.jug[M.actor(S)])); await D3.tirar([e.v], v.dado); await pausa(v.dado ? 350 : 0); } else await pausa(v.dado / 2); break;
+      case 'dado': api.sonido('dado'); dadoVis = e.v; if (D3) { D3.color(colP(S.jug[e.j])); await D3.tirar([e.v], v.dado); await pausa(v.dado ? 350 : 0); } else await pausa(v.dado / 2); break;
       case 'mover': api.sonido('mover'); if (V) await V.mover(e.j, e.camino, v.paso); break;
       case 'cobra': flash(e.j, '+' + eur(e.cant) + (e.doble ? ' ×2' : ''), 'pos'); api.sonido('ok'); await pausa(v.paso * 3); break;
       case 'paga': flash(e.j, '−' + eur(e.cant), 'neg'); if (e.a >= 0) flash(e.a, '+' + eur(e.cant), 'pos'); api.sonido('click'); await pausa(v.paso * 3); break;
