@@ -68,8 +68,12 @@ export async function mount(r, a) {
       aplicar: v => nueva(v.modo, v.n, v.dif, true, true) } });
   menu();
   crono = new Cronometro(() => { if (S) { S.t = crono.s; $('#csCrono').textContent = fmtTiempo(crono.s); if (crono.s % 15 === 0) guardar(); } });
-  if (!S) { const m = api.pref('modo', 'ecuaciones'); await nueva(Object.hasOwn(MODOS, m) ? m : 'ecuaciones', api.pref('n', 3), api.pref('dif', 'medio'), true); }
-  else { if (!TAMANOS[S.modo].includes(S.n)) S = null; else { construir(); arrancar(); pintar(); } }
+  if (!S) {
+    // Los ajustes guardados del CruciSumas antiguo (tamaños y niveles distintos) se ignoran si no valen para los modos nuevos
+    const m0 = api.pref('modo', 'ecuaciones'), m = Object.hasOwn(MODOS, m0) ? m0 : 'ecuaciones', n0 = Number(api.pref('n', 3)), d0 = api.pref('dif', 'medio');
+    await nueva(m, TAMANOS[m].includes(n0) ? n0 : (m === 'cuadro' ? 4 : 3), Object.hasOwn(DIFICULTADES, d0) ? d0 : 'medio', true);
+  }
+  else { construir(); arrancar(); pintar(); }
 }
 function menu() { api.menu([{ texto: 'Nuevo panel', accion: () => nueva(S.modo, S.n, S.dif, false, true) }, { texto: '📅 Reto del día', accion: () => { const R = retoHoy(); nueva(R.modo, R.n, R.dif, false, true, true); } }, { texto: 'Comprobar', accion: comprobar }, { texto: 'Marcar errores al instante', accion: () => { api.setPref('errores', !api.pref('errores', false)); pintar(); menu(); }, activo: api.pref('errores', false) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]); }
 export function unmount() {
