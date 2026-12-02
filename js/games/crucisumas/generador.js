@@ -1,178 +1,167 @@
-// CruciSumas: generador de paneles con solución única, resolvedor por combinaciones y utilidades.
-// Panel n×n (la fila 0 y la columna 0 son siempre negras). Casilla negra: { abajo, derecha } = sumas de las tiras
-// que empiezan debajo / a su derecha (0 si no hay). Casilla blanca: un número del 1 al 9; en cada tira no se repiten.
+// CruciSumas: dos modos de rejilla numérica con solución única.
+//  · «ecuaciones»: rejilla de (n+1)×(n+1) números. Los n×n de dentro son todos distintos (1…MAX) y cada fila y cada columna
+//    termina en su total: a + b + c = total. La última casilla es el total de los totales. Algunas casillas (de dentro o totales) vienen dadas.
+//  · «cuadro»: rejilla n×n con los números 1…n² colocados UNA sola vez; a la derecha, abajo y en la esquina (diagonal principal) se dan las sumas.
+// Una partida es { sol, fijas }: sol = valores de todas las casillas, fijas[i] = casilla dada desde el principio.
 import { conSemilla } from '../../core/semilla.js';
 
-export const TAMANOS = [6, 8, 10];
+export const MODOS = { ecuaciones: 'Ecuaciones', cuadro: 'Cuadro de sumas' };
+export const TAMANOS = { ecuaciones: [2, 3, 4], cuadro: [3, 4, 5] };
 export const DIFICULTADES = {
-  facil: { nombre: 'Fácil', ayuda: 'Se resuelve solo con las combinaciones de cada suma, sin probar números al azar.' },
-  medio: { nombre: 'Medio', ayuda: 'Hay que cruzar sumas horizontales y verticales con atención.' },
-  dificil: { nombre: 'Difícil', ayuda: 'En algún momento tendrás que razonar varias casillas a la vez.' },
+  facil: { nombre: 'Fácil', ayuda: 'Muchas casillas dadas: se resuelve despejando una a una.', frac: 0.4 },
+  medio: { nombre: 'Medio', ayuda: 'Hay que cruzar filas, columnas y la regla de no repetir.', frac: 0.55 },
+  dificil: { nombre: 'Difícil', ayuda: 'Pocas casillas dadas: exige razonar varias a la vez.', frac: 0.72 },
 };
+// Número máximo que puede aparecer dentro de la rejilla de ecuaciones
+export const MAXIMO = { 2: { facil: 12, medio: 16, dificil: 20 }, 3: { facil: 15, medio: 20, dificil: 30 }, 4: { facil: 25, medio: 35, dificil: 50 } };
 
-// ---------- combinaciones: para cada suma y longitud, los conjuntos de cifras distintas (máscara de bits 1..9) ----------
-const POP = new Uint8Array(1024), SUMA = new Uint8Array(1024);
-for (let m = 0; m < 1024; m++) for (let d = 1; d <= 9; d++) if (m & (1 << d)) { POP[m]++; SUMA[m] += d; }
-const COMB = new Map();
-for (let m = 2; m < 1024; m += 2) { const k = SUMA[m] * 16 + POP[m]; if (!COMB.has(k)) COMB.set(k, []); COMB.get(k).push(m); }
-export const combinaciones = (suma, largo) => COMB.get(suma * 16 + largo) || [];
-export const cifras = m => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => m & (1 << d));
+/** Lado de la rejilla jugable (casillas escribibles). */
+export const lado = (modo, n) => (modo === 'ecuaciones' ? n + 1 : n);
+export const maxCifra = (modo, n, dif) => (modo === 'ecuaciones' ? 999 : n * n);
 
-// ---------- tiras (runs) a partir del dibujo ----------
-// negra[i] true/false · devuelve [{ celdas: [...], dir: 'h'|'v', pista: índice de la casilla negra }]
-export function tiras(n, negra) {
-  const out = [];
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-    const i = r * n + c; if (!negra[i]) continue;
-    for (const [dir, dr, dc] of [['h', 0, 1], ['v', 1, 0]]) {
-      const cel = []; let y = r + dr, x = c + dc;
-      while (y < n && x < n && !negra[y * n + x]) { cel.push(y * n + x); y += dr; x += dc; }
-      if (cel.length) out.push({ celdas: cel, dir, pista: i });
-    }
-  }
-  return out;
+/* ---------- totales ---------- */
+// cuadro: { filas:[n], cols:[n], diag }
+export function totalesCuadro(n, v) {
+  const filas = [], cols = new Array(n).fill(0); let diag = 0;
+  for (let r = 0; r < n; r++) { let s = 0; for (let c = 0; c < n; c++) { s += v[r * n + c]; cols[c] += v[r * n + c]; } filas.push(s); diag += v[r * n + r]; }
+  return { filas, cols, diag };
+}
+// ecuaciones: completa la fila y columna de totales a partir de los n×n de dentro (índices de la rejilla (n+1)×(n+1))
+export function conTotales(n, dentro) {
+  const L = n + 1, v = new Array(L * L).fill(0);
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const x = dentro[r * n + c]; v[r * L + c] = x; v[r * L + n] += x; v[n * L + c] += x; v[n * L + n] += x; }
+  return v;
 }
 
-// ---------- resolvedor ----------
-// Devuelve { n: nº de soluciones (máx. limite), sol, adivina: si ha tenido que probar valores }
-export function resolver(n, negra, ts, sumas, limite = 2, maxNodos = 1e9) {
-  const N = n * n, dom = new Array(N).fill(0), runsDe = Array.from({ length: N }, () => []);
-  ts.forEach((t, k) => t.celdas.forEach(i => runsDe[i].push(k)));
-  for (let i = 0; i < N; i++) if (!negra[i]) dom[i] = 0x3FE;
-  let soluciones = 0, sol = null, otra = null, adivina = false, nodos = 0, cortado = false;
-  const propagar = D => {
-    let cambio = true;
-    while (cambio) {
-      cambio = false;
-      for (let k = 0; k < ts.length; k++) {
-        const cel = ts[k].celdas; let union = 0, hay = false;
-        for (const m of combinaciones(sumas[k], cel.length)) {
-          // la combinación vale si cada casilla puede tomar alguna cifra suya y las fijas están dentro
-          let ok = true, cubre = 0;
-          for (const i of cel) { const x = D[i] & m; if (!x) { ok = false; break; } cubre |= x; }
-          if (ok && cubre === m) { union |= m; hay = true; }
-        }
-        if (!hay) return false;
-        for (const i of cel) { const nd = D[i] & union; if (nd !== D[i]) { if (!nd) return false; D[i] = nd; cambio = true; } }
-        // tiras cortas o casi decididas: comprobación exacta (cada cifra que queda debe caber en alguna colocación válida)
-        const abiertas = cel.filter(i => POP[D[i]] > 1).length;
-        if (abiertas > 0 && abiertas <= 4) {
-          const pos = cel.map(() => 0), L = cel.length, objetivo = sumas[k], asig = new Array(L);
-          const dfs = (j, usado, suma) => {
-            if (j === L) { if (suma === objetivo) for (let x = 0; x < L; x++) pos[x] |= 1 << asig[x]; return; }
-            const quedan = L - j; if (suma + quedan > objetivo || suma + quedan * 9 < objetivo) return;    // poda por suma
-            for (let d = 1; d <= 9; d++) if ((D[cel[j]] & (1 << d)) && !(usado & (1 << d)) && suma + d <= objetivo) { asig[j] = d; dfs(j + 1, usado | (1 << d), suma + d); }
-          };
-          dfs(0, 0, 0);
-          for (let x = 0; x < L; x++) { const i = cel[x], nd = D[i] & pos[x]; if (nd !== D[i]) { if (!nd) return false; D[i] = nd; cambio = true; } }
-        }
-        // cifras ya decididas: fuera del resto de la tira
-        for (const i of cel) if (POP[D[i]] === 1) for (const j of cel) if (j !== i && (D[j] & D[i])) { D[j] &= ~D[i]; if (!D[j]) return false; cambio = true; }
-      }
+/** ¿Los valores (todos escritos) cumplen las reglas del modo? */
+export function cumple(modo, n, v) {
+  if (modo === 'cuadro') {
+    const N = n * n, vis = new Set(); if (v.length !== N) return false;
+    for (const x of v) { if (!Number.isInteger(x) || x < 1 || x > N || vis.has(x)) return false; vis.add(x); }
+    return true;                                  // las sumas dependen de la solución concreta: se comprueban con totalesCuadro
+  }
+  const L = n + 1; if (v.length !== L * L) return false;
+  const vis = new Set();
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const x = v[r * L + c]; if (!(x >= 1) || vis.has(x)) return false; vis.add(x); }
+  for (let r = 0; r < n; r++) { let s = 0; for (let c = 0; c < n; c++) s += v[r * L + c]; if (s !== v[r * L + n]) return false; }
+  for (let c = 0; c < n; c++) { let s = 0; for (let r = 0; r < n; r++) s += v[r * L + c]; if (s !== v[n * L + c]) return false; }
+  let g = 0; for (let r = 0; r < n; r++) g += v[r * L + n]; return g === v[n * L + n];
+}
+
+/* ---------- resolvedor (cuenta soluciones hasta `limite`) ---------- */
+// fijas[i] ? valor dado : desconocido. Devuelve { n: soluciones encontradas (≤ limite), sol, corto: true si se agotó el presupuesto }
+export function contar(modo, n, sol, fijas, limite = 2, maxNodos = 150000, maxVal = 20) {
+  return modo === 'cuadro' ? contarCuadro(n, sol, fijas, limite, maxNodos) : contarEcuaciones(n, sol, fijas, limite, maxNodos, maxVal);
+}
+
+// casillas aún por colocar (no dadas) en la fila r después de la columna c / en la columna c después de la fila r
+const librasFila = (fijas, L, n, r, c) => { let k = 0; for (let j = c + 1; j < n; j++) if (!fijas[r * L + j]) k++; return k; };
+const librasCol = (fijas, L, n, r, c) => { let k = 0; for (let j = r + 1; j < n; j++) if (!fijas[j * L + c]) k++; return k; };
+
+function contarCuadro(n, sol, fijas, limite, maxNodos) {
+  const N = n * n, T = totalesCuadro(n, sol), v = new Array(N).fill(0), usado = new Uint8Array(N + 1);
+  for (let i = 0; i < N; i++) if (fijas[i]) { if (usado[sol[i]]) return { n: 0, sol: null }; v[i] = sol[i]; usado[sol[i]] = 1; }
+  let nodos = 0, cuantas = 0, res = null, corto = false;
+  const rs = new Array(n).fill(0), cs = new Array(n).fill(0); let ds = 0;
+  for (let i = 0; i < N; i++) if (fijas[i]) { const r = i / n | 0, c = i % n; rs[r] += v[i]; cs[c] += v[i]; if (r === c) ds += v[i]; }
+  const colocar = i => {
+    if (cuantas >= limite || corto) return;
+    if (i === N) { cuantas++; if (!res) res = v.slice(); return; }
+    if (fijas[i]) {
+      const r = i / n | 0, c = i % n;
+      // las casillas dadas ya están sumadas: comprobar fila/columna/diagonal cuando se cierran
+      if (c === n - 1 && rs[r] !== T.filas[r]) return;
+      if (r === n - 1 && cs[c] !== T.cols[c]) return;
+      if (r === c && r === n - 1 && ds !== T.diag) return;
+      colocar(i + 1); return;
     }
+    if (++nodos > maxNodos) { corto = true; return; }
+    const r = i / n | 0, c = i % n;
+    let lo = 1, hi = N;
+    if (c === n - 1) { lo = hi = T.filas[r] - rs[r]; }                   // último de la fila: queda determinado
+    if (r === n - 1) { const w = T.cols[c] - cs[c]; if (lo === hi && lo !== w) return; lo = hi = w; }
+    for (let x = Math.max(1, lo); x <= Math.min(N, hi); x++) {
+      if (usado[x]) continue;
+      // poda: la fila y la columna no pueden pasarse de su total
+      if (rs[r] + x > T.filas[r] || cs[c] + x > T.cols[c]) continue;
+      if (rs[r] + x + librasFila(fijas, n, n, r, c) > T.filas[r]) continue;
+      if (cs[c] + x + librasCol(fijas, n, n, r, c) > T.cols[c]) continue;
+      v[i] = x; usado[x] = 1; rs[r] += x; cs[c] += x; if (r === c) ds += x;
+      let ok = true;
+      if (c === n - 1 && rs[r] !== T.filas[r]) ok = false;
+      if (ok && r === n - 1 && cs[c] !== T.cols[c]) ok = false;
+      if (ok && r === c && r === n - 1 && ds !== T.diag) ok = false;
+      if (ok && r === c && ds > T.diag) ok = false;
+      if (ok) colocar(i + 1);
+      v[i] = 0; usado[x] = 0; rs[r] -= x; cs[c] -= x; if (r === c) ds -= x;
+      if (cuantas >= limite || corto) return;
+    }
+  };
+  colocar(0);
+  return { n: corto ? limite : cuantas, sol: res, corto };
+}
+
+function contarEcuaciones(n, sol, fijas, limite, maxNodos, maxVal) {
+  const L = n + 1, N = n * n, v = new Array(N).fill(0), usado = new Uint8Array(maxVal + 2);
+  const tf = r => (fijas[r * L + n] ? sol[r * L + n] : -1), tc = c => (fijas[n * L + c] ? sol[n * L + c] : -1), tg = fijas[n * L + n] ? sol[n * L + n] : -1;
+  const RTOT = [], CTOT = []; for (let k = 0; k < n; k++) { RTOT.push(tf(k)); CTOT.push(tc(k)); }
+  const rs = new Array(n).fill(0), cs = new Array(n).fill(0); let gs = 0, nodos = 0, cuantas = 0, res = null, corto = false;
+  const MAXI = maxVal;
+  for (let i = 0; i < N; i++) { const r = i / n | 0, c = i % n; if (fijas[r * L + c]) { const x = sol[r * L + c]; if (x > maxVal || usado[x]) return { n: 0, sol: null }; v[i] = x; usado[x] = 1; rs[r] += x; cs[c] += x; gs += x; } }
+  const cierra = (i, r, c) => {
+    if (c === n - 1 && RTOT[r] >= 0 && rs[r] !== RTOT[r]) return false;
+    if (r === n - 1 && CTOT[c] >= 0 && cs[c] !== CTOT[c]) return false;
+    if (i === N - 1 && tg >= 0 && gs !== tg) return false;
     return true;
   };
-  const buscar = (D, prof) => {
-    if (soluciones >= limite || cortado) return;
-    if (++nodos > maxNodos) { cortado = true; return; }
-    if (!propagar(D)) return;
-    let mejor = -1, tam = 99;
-    for (let i = 0; i < N; i++) if (!negra[i] && POP[D[i]] > 1 && POP[D[i]] < tam) { tam = POP[D[i]]; mejor = i; }
-    if (mejor < 0) { soluciones++; const s = D.map((m, i) => (negra[i] ? 0 : Math.log2(m))); if (sol) otra = s; else sol = s; return; }
-    adivina = true;
-    for (const d of cifras(D[mejor])) { const E = D.slice(); E[mejor] = 1 << d; buscar(E, prof + 1); if (soluciones >= limite) return; }
-  };
-  buscar(dom, 0);
-  return { n: cortado && soluciones < limite ? -1 : soluciones, sol, otra, adivina, nodos };   // -1: demasiado costoso, se descarta
-}
-
-// ---------- generador ----------
-// tiras largas = demasiadas combinaciones (paneles ambiguos y lentos de generar)
-const maxTira = n => (n >= 10 ? 5 : 7);
-// Dibujo de casillas negras con simetría central. Se añaden negras de una en una (con su simétrica) y solo se aceptan
-// si no dejan tiras de una sola casilla ni separan el panel en trozos; se para al tener la densidad buscada y tiras ≤ 7.
-function dibujo(n, rnd) {
-  const negra = new Array(n * n).fill(false), sim = i => { const r = i / n | 0, c = i % n; return (n - r) % n * n + (n - c) % n; };
-  for (let i = 0; i < n; i++) { negra[i] = true; negra[i * n] = true; }
-  const interior = (n - 1) * (n - 1), objetivo = interior * (n <= 6 ? .2 : n <= 8 ? .28 : .3), MAX_TIRA = maxTira(n);
-  const valido = () => {
-    let blancas = 0, primera = -1;
-    for (let i = 0; i < n * n; i++) if (!negra[i]) { blancas++; if (primera < 0) primera = i; if (largo(n, negra, i, 0, 1) === 1 || largo(n, negra, i, 1, 0) === 1) return false; }
-    if (!blancas) return false;
-    const visto = new Set([primera]), cola = [primera];
-    while (cola.length) { const i = cola.pop(), r = i / n | 0, c = i % n; for (const [y, x] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) { const j = y * n + x; if (y >= 0 && x >= 0 && y < n && x < n && !negra[j] && !visto.has(j)) { visto.add(j); cola.push(j); } } }
-    return visto.size === blancas;
-  };
-  const largaMax = () => { let m = 0; for (let i = 0; i < n * n; i++) if (!negra[i]) m = Math.max(m, largo(n, negra, i, 0, 1), largo(n, negra, i, 1, 0)); return m; };
-  const cand = []; for (let r = 1; r < n; r++) for (let c = 1; c < n; c++) cand.push(r * n + c);
-  for (let k = cand.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [cand[k], cand[j]] = [cand[j], cand[k]]; }
-  let negras = 0;
-  for (const i of cand) {
-    if (negra[i]) continue;
-    if (negras >= objetivo && largaMax() <= MAX_TIRA) break;
-    const s = sim(i), ya = negra[s];
-    negra[i] = true; negra[s] = true;
-    if (valido()) negras += i === s || ya ? 1 : 2; else { negra[i] = false; negra[s] = ya; }
-  }
-  return largaMax() <= MAX_TIRA && valido() ? negra : null;
-}
-function largo(n, negra, i, dr, dc) {
-  let r = i / n | 0, c = i % n, L = 1;
-  for (let y = r - dr, x = c - dc; y >= 0 && x >= 0 && !negra[y * n + x]; y -= dr, x -= dc) L++;
-  for (let y = r + dr, x = c + dc; y < n && x < n && !negra[y * n + x]; y += dr, x += dc) L++;
-  return L;
-}
-// orden de prueba al rellenar: al azar pero favoreciendo 1, 2, 8 y 9, que dan sumas con menos combinaciones posibles
-const PESO = [0, 5, 3, 1.4, 1, 1, 1, 1.4, 3, 5];
-const ordenCifras = () => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => [d, Math.random() ** (1 / PESO[d])]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-function rellenar(n, negra, ts) {
-  const N = n * n, val = new Array(N).fill(0), runsDe = Array.from({ length: N }, () => []);
-  ts.forEach((t, k) => t.celdas.forEach(i => runsDe[i].push(k)));
-  const orden = negra.map((b, i) => (b ? -1 : i)).filter(i => i >= 0);
-  let pasos = 0;
-  const rec = k => {
-    if (k === orden.length) return true;
-    if (++pasos > 20000) return false;
-    const i = orden[k], usados = new Set(); for (const t of runsDe[i]) for (const j of ts[t].celdas) if (val[j]) usados.add(val[j]);
-    for (const d of ordenCifras()) { if (usados.has(d)) continue; val[i] = d; if (rec(k + 1)) return true; val[i] = 0; }
-    return false;
-  };
-  return rec(0) ? val : null;
-}
-// ms: tiempo máximo orientativo; pasado ese tiempo se da por bueno un panel único aunque no sea del nivel pedido.
-// (El reto del día pasa Infinity para que el resultado no dependa de la velocidad del dispositivo.)
-export function generar(n = 8, dif = 'medio', ms = 2500) {
-  const rnd = Math.random, t0 = Date.now();
-  let reserva = null;
-  for (let intento = 0; intento < 300; intento++) {
-    if (reserva && Date.now() - t0 > ms) return reserva;
-    const negra = dibujo(n, rnd); if (!negra) continue;
-    const ts = tiras(n, negra);
-    const runsDe = Array.from({ length: n * n }, () => []); ts.forEach((t, k) => t.celdas.forEach(i => runsDe[i].push(k)));
-    for (let k = 0; k < 4; k++) {
-      const val = rellenar(n, negra, ts); if (!val) break;
-      let sumas, r;
-      // si hay dos soluciones, se cambia una cifra donde se diferencian y se vuelve a probar (suele converger en pocas vueltas)
-      for (let arreglo = 0; arreglo < 30; arreglo++) {
-        sumas = ts.map(t => t.celdas.reduce((s, i) => s + val[i], 0));
-        r = resolver(n, negra, ts, sumas, 2, 400 + n * 60);
-        if (r.n !== 2) break;
-        const dif = r.sol.map((v, i) => (v !== r.otra[i] ? i : -1)).filter(i => i >= 0), i = dif[Math.floor(Math.random() * dif.length)];
-        const usados = new Set(); for (const t of runsDe[i]) for (const j of ts[t].celdas) if (j !== i) usados.add(val[j]);
-        const libres = ordenCifras().filter(d => !usados.has(d) && d !== val[i]); if (!libres.length) break;
-        val[i] = libres[0];
-      }
-      if (!r || r.n !== 1) continue;
-      const pista = negra.map(() => null);
-      ts.forEach((t, j) => { const p = pista[t.pista] || (pista[t.pista] = { abajo: 0, derecha: 0 }); p[t.dir === 'h' ? 'derecha' : 'abajo'] = sumas[j]; });
-      const panel = { n, negra, pista, sol: val };
-      const ok = dif === 'facil' ? !r.adivina : dif === 'dificil' ? r.adivina : true;
-      if (ok) return panel;
-      if (!reserva) reserva = panel;
+  const colocar = i => {
+    if (cuantas >= limite || corto) return;
+    if (i === N) { cuantas++; if (!res) res = v.slice(); return; }
+    const r = i / n | 0, c = i % n;
+    if (fijas[r * L + c]) { if (cierra(i, r, c)) colocar(i + 1); return; }
+    if (++nodos > maxNodos) { corto = true; return; }
+    let lo = 1, hi = MAXI;
+    if (c === n - 1 && RTOT[r] >= 0) lo = hi = RTOT[r] - rs[r];
+    if (r === n - 1 && CTOT[c] >= 0) { const w = CTOT[c] - cs[c]; if (lo === hi && lo !== w) return; lo = hi = w; }
+    if (RTOT[r] >= 0) hi = Math.min(hi, RTOT[r] - rs[r] - librasFila(fijas, L, n, r, c));
+    if (CTOT[c] >= 0) hi = Math.min(hi, CTOT[c] - cs[c] - librasCol(fijas, L, n, r, c));
+    for (let x = Math.max(1, lo); x <= hi; x++) {
+      if (usado[x]) continue;
+      v[i] = x; usado[x] = 1; rs[r] += x; cs[c] += x; gs += x;
+      if (cierra(i, r, c)) colocar(i + 1);
+      v[i] = 0; usado[x] = 0; rs[r] -= x; cs[c] -= x; gs -= x;
+      if (cuantas >= limite || corto) return;
     }
-  }
-  return reserva;
+  };
+  colocar(0);
+  return { n: corto ? limite : cuantas, sol: res ? conTotales(n, res) : null, corto };
 }
 
-// Para el Worker (core/ia/remoto.js): con semilla (reto del día) el panel es el mismo en cualquier dispositivo
-export const generarTrabajo = (n, dif, ms, semilla) => (semilla ? conSemilla(semilla, () => generar(n, dif, Infinity)) : generar(n, dif, ms));
+/* ---------- generador ---------- */
+const barajar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+export function generar(modo, n, dif = 'medio', ms = 2500) {
+  const t0 = Date.now(), D = DIFICULTADES[dif] || DIFICULTADES.medio;
+  let mejor = null; const mx = modo === 'ecuaciones' ? (MAXIMO[n][dif] || 20) : 0;
+  for (let intento = 0; intento < 30; intento++) {
+    let sol;
+    if (modo === 'cuadro') sol = barajar(Array.from({ length: n * n }, (_, i) => i + 1));
+    else { sol = conTotales(n, barajar(Array.from({ length: mx }, (_, i) => i + 1)).slice(0, n * n)); }
+    const total = sol.length, fijas = new Array(total).fill(true);
+    // En el cuadro solo se esconden las casillas del interior; en ecuaciones también los totales
+    const orden = barajar(Array.from({ length: total }, (_, i) => i));
+    const objetivo = Math.round(total * D.frac); let ocultas = 0;
+    for (const i of orden) {
+      if (ocultas >= objetivo) break;
+      fijas[i] = false;
+      if (Date.now() - t0 > ms) { fijas[i] = true; continue; }
+      const r = contar(modo, n, sol, fijas, 2, 20000, mx);
+      if (r.n === 1) ocultas++; else fijas[i] = true;
+    }
+    const cand = { modo, n, dif, max: mx, sol, fijas, ocultas };
+    if (!mejor || ocultas > mejor.ocultas) mejor = cand;
+    if (ocultas >= objetivo || Date.now() - t0 > ms) break;
+  }
+  return mejor;
+}
+export const generarTrabajo = (modo, n, dif, ms, semilla) => (semilla ? conSemilla(semilla, () => generar(modo, n, dif, Infinity)) : generar(modo, n, dif, ms));

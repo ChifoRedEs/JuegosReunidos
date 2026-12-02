@@ -1,243 +1,232 @@
-// CruciSumas: «crucigrama de sumas». Mismo formato que Calcudoku y Sudoku: tamaño y nivel, notas, deshacer guardado,
-// pista, comprobar, errores automáticos, reto del día y 🎨 Apariencia. Ayuda propia: las combinaciones de cada suma.
-import { $, fmtTiempo } from '../../core/dom.js';
+// CruciSumas · dos modos: «Ecuaciones» (a + b + c = total, en filas y columnas) y «Cuadro de sumas» (los números 1…n² una sola vez, con totales).
+// Mismo estilo, Apariencia y Configuración de partida que Sudoku y Calcudoku. Reglas y generación en generador.js.
+import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoTableroDN, grupoColoresNumeros } from '../../core/aspectos.js';
-import { enSegundoPlano } from '../../core/ia/remoto.js';
-import { TAMANOS, DIFICULTADES, tiras, combinaciones, cifras, generarTrabajo } from './generador.js';
+import { MODOS, TAMANOS, DIFICULTADES, MAXIMO, lado, generar, cumple, conTotales, totalesCuadro } from './generador.js';
 
-const GEN = new URL('./generador.js', import.meta.url).href, RETO = { n: 8, dif: 'medio' };
-let S = null, api = null, asp = null, root = null, crono = null, hist = null, cel = [], ocupado = false, notasOn = false, onKey = null, ts = [], runsDe = [], malas = new Set(), serie = 0, altoComb = 0;
+let S = null, api = null, asp = null, root = null, crono = null, hist = null, cel = [], tots = [], ocupado = false, onKey = null, malas = new Set(), fresco = true;
+const RETO_DE = dia => (dia % 2 ? { modo: 'cuadro', n: 4, dif: 'medio' } : { modo: 'ecuaciones', n: 3, dif: 'medio' });
+const retoHoy = () => { const [a, m, d] = api.reto.fecha().split('-').map(Number); return RETO_DE(Math.floor(Date.UTC(a, m - 1, d) / 864e5)); };
+const ent = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+const nCel = (modo, n) => lado(modo, n) ** 2;
+const esFija = i => S.fijas[i];
 
 /* ---------- validación / resumen ---------- */
-const ent = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 export function validar(d) {
-  if (!d || typeof d !== 'object' || !TAMANOS.includes(d.n) || !Object.hasOwn(DIFICULTADES, d.dif)) return null;
-  const n = d.n, N = n * n;
-  if (!Array.isArray(d.negra) || d.negra.length !== N || !Array.isArray(d.sol) || d.sol.length !== N || !Array.isArray(d.pista) || d.pista.length !== N) return null;
-  const negra = d.negra.map(Boolean);
-  for (let i = 0; i < n; i++) if (!negra[i] || !negra[i * n]) return null;
-  if (!d.sol.every((v, i) => (negra[i] ? v === 0 : ent(v, 1, 9)))) return null;
-  const t = tiras(n, negra);
-  for (const r of t) {                                         // cada tira: sin repetidos y la suma de la pista
-    const vs = r.celdas.map(i => d.sol[i]), p = d.pista[r.pista];
-    if (r.celdas.length < 2 || new Set(vs).size !== vs.length || !p || p[r.dir === 'h' ? 'derecha' : 'abajo'] !== vs.reduce((a, b) => a + b, 0)) return null;
+  if (!d || typeof d !== 'object' || !Object.hasOwn(MODOS, d.modo) || !TAMANOS[d.modo].includes(d.n) || !Object.hasOwn(DIFICULTADES, d.dif)) return null;
+  const { modo, n } = d, N = nCel(modo, n);
+  if (!Array.isArray(d.sol) || d.sol.length !== N || !d.sol.every(v => ent(v, 1, 5000))) return null;
+  let max = 0;
+  if (modo === 'cuadro') { if (!cumple('cuadro', n, d.sol)) return null; }
+  else {
+    max = d.max; if (!ent(max, n * n, 60) || !cumple('ecuaciones', n, d.sol)) return null;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (d.sol[r * (n + 1) + c] > max) return null;
   }
-  const lim = (1 << 10) - 1;
-  if (!Array.isArray(d.cur) || d.cur.length !== N || !d.cur.every((v, i) => (negra[i] ? v === 0 : ent(v, 0, 9)))) return null;
-  const notas = Array.isArray(d.notas) && d.notas.length === N && d.notas.every(v => ent(v, 0, lim)) ? d.notas.slice() : new Array(N).fill(0);
-  const hist = Array.isArray(d.hist) ? d.hist.filter(h => h && Array.isArray(h.cur) && h.cur.length === N && h.cur.every((v, i) => (negra[i] ? v === 0 : ent(v, 0, 9))) && Array.isArray(h.notas) && h.notas.length === N && h.notas.every(v => ent(v, 0, lim))).slice(-60) : [];
-  const pista = d.pista.map((p, i) => (negra[i] && p ? { abajo: ent(p.abajo, 0, 45) ? p.abajo : 0, derecha: ent(p.derecha, 0, 45) ? p.derecha : 0 } : null));
-  return { done: d.sol.every((v, i) => negra[i] || d.cur[i] === v), n, dif: d.dif, negra, pista, sol: d.sol.slice(), cur: d.cur.slice(), notas, hist, t: ent(d.t, 0, 1e7) ? d.t : 0, pistas: ent(d.pistas, 0, 1e5) ? d.pistas : 0,
+  if (!Array.isArray(d.fijas) || d.fijas.length !== N || !d.fijas.every(b => typeof b === 'boolean')) return null;
+  if (!Array.isArray(d.cur) || d.cur.length !== N || !d.cur.every(v => ent(v, 0, 999))) return null;
+  for (let i = 0; i < N; i++) if (d.fijas[i] && d.cur[i] !== d.sol[i]) return null;
+  const hist = Array.isArray(d.hist) ? d.hist.filter(h => Array.isArray(h) && h.length === N && h.every(v => ent(v, 0, 999))).slice(-60) : [];
+  return { modo, n, dif: d.dif, max, sol: d.sol.slice(), fijas: d.fijas.slice(), cur: d.cur.slice(), t: ent(d.t, 0, 1e7) ? d.t : 0, pistas: ent(d.pistas, 0, 1e5) ? d.pistas : 0, hist,
     reto: typeof d.reto === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.reto) ? d.reto : null };
 }
-export const migrarV1 = d => d;
-const blancas = d => d.negra.reduce((a, b) => a + (b ? 0 : 1), 0);
-const completo = d => d.sol.every((v, i) => d.negra[i] || d.cur[i] === v);
+export const migrarV1 = () => null;
+function resuelto(d) {
+  if (!d.cur.every(Boolean)) return false;
+  if (d.modo === 'cuadro') { if (!cumple('cuadro', d.n, d.cur)) return false; const a = totalesCuadro(d.n, d.cur), b = totalesCuadro(d.n, d.sol); return a.diag === b.diag && a.filas.every((x, i) => x === b.filas[i]) && a.cols.every((x, i) => x === b.cols[i]); }
+  return cumple('ecuaciones', d.n, d.cur) && d.cur.every((v, i) => !d.fijas[i] || v === d.sol[i]);
+}
 export function resumen(d) {
-  const ok = completo(d), lle = d.cur.filter(Boolean).length, pre = d.reto ? '📅 Reto · ' : '';
-  return { texto: pre + `${d.n}×${d.n} · ${DIFICULTADES[d.dif].nombre} · ${ok ? 'resuelto' : `${lle}/${blancas(d)}`}`, fin: ok };
+  const ok = resuelto(d), L = lado(d.modo, d.n), libres = d.fijas.filter(b => !b).length, lle = d.cur.filter((v, i) => !d.fijas[i] && v).length;
+  const pre = d.reto ? '📅 Reto · ' : '', etq = `${MODOS[d.modo]} ${d.n}×${d.n} · ${DIFICULTADES[d.dif].nombre}`;
+  void L; return { texto: pre + (ok ? `${etq} · resuelto` : `${etq} · ${lle}/${libres}`), fin: ok };
 }
 
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
-  api = a; root = r; notasOn = false; ocupado = false; malas = new Set();
-  asp = api.aspecto([grupoTableroDN(), { clave: 'negras', titulo: 'Casillas de las sumas', def: 'oscuras', opciones: [{ id: 'oscuras', nombre: 'Oscuras', sw: ['#1B2340'] }, { id: 'tablero', nombre: 'Color del tablero', sw: ['#6A3DF0'] }, { id: 'claras', nombre: 'Claras', sw: ['#D7DCEB'] }] },
-    grupoColoresNumeros()]);
+  api = a; root = r; ocupado = false; malas = new Set(); fresco = true;
+  asp = api.aspecto([grupoTableroDN(), grupoColoresNumeros()]);
   await api.css(new URL('./crucisumas.css', import.meta.url));
   const g = api.cargar();
-  S = g ? { ...g, sel: primeraBlanca(g) } : null;
+  S = g ? { ...g, sel: -1, done: resuelto(g) } : null;
   hist = new Pila(60, g ? g.hist : []);
-  root.innerHTML = `<div id="kaReto"></div>
-    <div class="info"><span class="mut" id="kaInfo"></span><span id="kaCrono" aria-label="Tiempo">0:00</span></div>
-    <div class="ka" id="kaTab" role="group" aria-label="Tablero de CruciSumas"></div>
-    <div class="msg" id="kaMsg" role="status" aria-live="polite"></div>
-    <div class="kpad" id="kaPad" style="--n2:5"></div>
-    <div class="kpad" id="kaAcc" style="--n2:4"><button class="acc" data-ac="notas" aria-pressed="false">✏️ Notas</button><button class="acc" data-ac="undo">↶ Deshacer</button><button class="acc" data-ac="pista">💡 Pista</button><button class="acc" data-ac="comprobar">✔ Comprobar</button></div>
-    <div class="kacomb" id="kaComb" aria-live="polite"></div>${api.barraHtml()}`;
+  root.innerHTML = `<div id="csReto"></div>
+    <div class="info"><span class="mut" id="csInfo"></span><span id="csCrono" aria-label="Tiempo">0:00</span></div>
+    <div class="cs" id="csTab" role="group" aria-label="Tablero de CruciSumas"></div>
+    <div class="msg" id="csMsg" role="status" aria-live="polite"></div>
+    <div class="cspad" id="csPad"></div>
+    <div class="kpad" id="csAcc" style="--n2:3"><button class="acc" data-ac="undo">↶ Deshacer</button><button class="acc" data-ac="pista">💡 Pista</button><button class="acc" data-ac="comprobar">✔ Comprobar</button></div>${api.barraHtml()}`;
   root.addEventListener('click', clic);
   onKey = teclado; document.addEventListener('keydown', onKey);
-  api.barra({ nueva: () => nueva(S.n, S.dif, false, true),
+  api.barra({ nueva: () => nueva(S.modo, S.n, S.dif, false, true),
     salir: () => { location.hash = '#/cat/logica'; },
     crono: () => crono,
-    config: { valores: () => ({ n: S.n, dif: S.dif }), grupos: v => [{ clave: 'n', titulo: 'Tamaño', opciones: TAMANOS.map(t => [t, `${t}×${t}`]) }, { clave: 'dif', titulo: 'Nivel', nota: (DIFICULTADES[v.dif] || {}).ayuda, opciones: Object.entries(DIFICULTADES).map(([k, x]) => [k, x.nombre]) }], aplicar: v => nueva(v.n, v.dif, true, true) } });
+    config: { valores: () => ({ modo: S.modo, n: S.n, dif: S.dif }),
+      grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(MODOS) }, { clave: 'n', titulo: 'Tamaño', opciones: TAMANOS[v.modo].map(t => [t, `${t}×${t}`]) }, { clave: 'dif', titulo: 'Nivel', nota: (DIFICULTADES[v.dif] || {}).ayuda, opciones: Object.entries(DIFICULTADES).map(([k, x]) => [k, x.nombre]) }],
+      alCambiar: (v, c) => { if (c === 'modo' && !TAMANOS[v.modo].includes(v.n)) v.n = v.modo === 'cuadro' ? 4 : 3; },
+      aplicar: v => nueva(v.modo, v.n, v.dif, true, true) } });
   menu();
-  crono = new Cronometro(() => { if (S) { S.t = crono.s; $('#kaCrono').textContent = fmtTiempo(crono.s); if (crono.s % 15 === 0) guardar(); } });
-  if (!S) { await nueva(api.pref('n', 8), api.pref('dif', 'medio'), true); }
-  else { preparar(); construir(); arrancar(); pintar(); }
+  crono = new Cronometro(() => { if (S) { S.t = crono.s; $('#csCrono').textContent = fmtTiempo(crono.s); if (crono.s % 15 === 0) guardar(); } });
+  if (!S) { const m = api.pref('modo', 'ecuaciones'); await nueva(Object.hasOwn(MODOS, m) ? m : 'ecuaciones', api.pref('n', 3), api.pref('dif', 'medio'), true); }
+  else { if (!TAMANOS[S.modo].includes(S.n)) S = null; else { construir(); arrancar(); pintar(); } }
 }
-function menu() {
-  api.menu([{ texto: 'Nuevo panel', accion: () => nueva(S ? S.n : 8, S ? S.dif : 'medio', false, true) }, { texto: '📅 Reto del día', accion: () => nueva(RETO.n, RETO.dif, false, true, true) },
-    { texto: 'Comprobar', accion: comprobar }, { texto: 'Marcar errores automáticamente', accion: () => { api.setPref('errores', !api.pref('errores', false)); pintar(); menu(); }, activo: api.pref('errores', false) },
-    { texto: 'Mostrar combinaciones', accion: () => { api.setPref('combos', !api.pref('combos', true)); pintar(); menu(); }, activo: api.pref('combos', true) },
-    { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
-}
+function menu() { api.menu([{ texto: 'Nuevo panel', accion: () => nueva(S.modo, S.n, S.dif, false, true) }, { texto: '📅 Reto del día', accion: () => { const R = retoHoy(); nueva(R.modo, R.n, R.dif, false, true, true); } }, { texto: 'Comprobar', accion: comprobar }, { texto: 'Marcar errores al instante', accion: () => { api.setPref('errores', !api.pref('errores', false)); pintar(); menu(); }, activo: api.pref('errores', false) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]); }
 export function unmount() {
-  serie++;
   if (S && crono) { S.t = crono.s; guardar(); }
   if (crono) crono.detener();
   document.removeEventListener('keydown', onKey);
   if (root) root.removeEventListener('click', clic);
-  S = null; crono = null; cel = []; asp = null;
+  S = null; crono = null; cel = []; tots = []; asp = null;
 }
-function arrancar() { crono.s = S.t; if (!completo(S)) crono.iniciar(); else crono.detener(); $('#kaCrono').textContent = fmtTiempo(S.t); }
-const primeraBlanca = d => d.negra.findIndex(b => !b);
+function arrancar() { crono.s = S.t; if (!S.done) crono.iniciar(); else crono.detener(); $('#csCrono').textContent = fmtTiempo(S.t); }
 
 /* ---------- partida ---------- */
-const hayProgreso = () => S && !completo(S) && S.cur.some(Boolean);
-async function nueva(n, dif, forzar = false, cerrar = false, reto = false) {
+const hayProgreso = () => S && !S.done && S.cur.some((v, i) => v && !S.fijas[i]);
+async function nueva(modo, n, dif, forzar = false, cerrar = false, reto = false) {
   if (ocupado) return;
-  if (reto && S && S.reto === api.reto.fecha()) { api.aviso(completo(S) ? 'Ya has completado el reto de hoy' : 'Ya estás jugando el reto de hoy'); return; }
+  if (reto && S && S.reto === api.reto.fecha()) { api.aviso(S.done ? 'Ya has completado el reto de hoy' : 'Ya estás jugando el reto de hoy'); return; }
   if (!forzar && hayProgreso() && !await api.confirmar('¿Empezar un panel nuevo? Perderás el actual.')) return;
-  ocupado = true; const tok = ++serie; if (crono) crono.detener();
-  $('#kaMsg').className = 'msg'; $('#kaMsg').textContent = '🧮 Generando un panel con solución única…';
-  const semilla = reto ? `${api.reto.fecha()}:kakuro` : null;
-  const p = await enSegundoPlano(GEN, 'generarTrabajo', [n, dif, 2500, semilla], generarTrabajo);       // en un Worker
-  if (tok !== serie || !root) return;
-  ocupado = false;
-  if (!p) { api.aviso('No se pudo generar el panel: prueba otra vez'); return; }
-  S = { n, dif, negra: p.negra, pista: p.pista, sol: p.sol, cur: p.sol.map(() => 0), notas: p.sol.map(() => 0), t: 0, pistas: 0, sel: p.negra.findIndex(b => !b), reto: reto ? api.reto.fecha() : null };
-  if (!reto) { api.setPref('n', n); api.setPref('dif', dif); }
-  hist.vaciar(); malas = new Set(); notasOn = false;
+  ocupado = true; if (crono) crono.detener();
+  $('#csMsg').textContent = 'Generando panel…'; await esperar(30);
+  const p = reto ? api.reto.generar(() => generar(modo, n, dif, Infinity)) : generar(modo, n, dif);
+  S = { modo, n, dif, max: p.max, sol: p.sol, fijas: p.fijas, cur: p.sol.map((v, i) => (p.fijas[i] ? v : 0)), t: 0, pistas: 0, sel: -1, done: false, reto: reto ? api.reto.fecha() : null };
+  if (!reto) { api.setPref('modo', modo); api.setPref('n', n); api.setPref('dif', dif); }
+  hist.vaciar(); malas = new Set(); ocupado = false; fresco = true;
   crono = new Cronometro(crono.alTick, 0);
-  preparar(); construir(); arrancar(); pintar(); guardar();
-  }
-function guardar() { if (!S) return; const d = { n: S.n, dif: S.dif, negra: S.negra, pista: S.pista, sol: S.sol, cur: S.cur, notas: S.notas, t: S.t, pistas: S.pistas, reto: S.reto || null, hist: hist ? hist.toJSON().slice(-60) : [] }; const r = resumen(d); api.guardar(d, r.texto, r.fin); }
-function preparar() {
-  altoComb = 0;
-  ts = tiras(S.n, S.negra).map(t => ({ ...t, suma: S.pista[t.pista][t.dir === 'h' ? 'derecha' : 'abajo'] }));
-  runsDe = Array.from({ length: S.n * S.n }, () => []); ts.forEach((t, k) => t.celdas.forEach(i => runsDe[i].push(k)));
+  construir(); arrancar(); pintar(); guardar();
 }
-const push = () => hist.push({ cur: S.cur.slice(), notas: S.notas.slice() });
+function guardar() { if (!S) return; const d = { modo: S.modo, n: S.n, dif: S.dif, max: S.max, sol: S.sol, fijas: S.fijas, cur: S.cur, t: S.t, pistas: S.pistas, reto: S.reto || null, hist: hist ? hist.toJSON().slice(-60) : [] }; const r = resumen(d); api.guardar(d, r.texto, r.fin); }
 function pintarReto() {
-  const r = $('#kaReto'); if (!r || !S) return;
+  const r = $('#csReto'); if (!r || !S) return;
   const hoy = api.reto.fecha(), hecho = api.reto.hecho(), jugando = S.reto === hoy, k = `${hoy}|${hecho}|${jugando}`;
   if (r.dataset.k === k) return; r.dataset.k = k;
-  r.innerHTML = `<div class="reto ${hecho ? 'hecho' : ''}"><span>${hecho ? '✅' : '📅'}</span><div><b>Reto del día · ${api.reto.texto(hoy)}</b>${hecho ? 'Completado. Vuelve mañana para otro.' : jugando ? 'Estás jugando el reto: el mismo panel para todo el mundo.' : `Un ${RETO.n}×${RETO.n} de nivel ${DIFICULTADES[RETO.dif].nombre.toLowerCase()}, el mismo para todos hoy.`}</div>${hecho || jugando ? '' : '<button class="btn on" data-ac="reto">Jugar</button>'}</div>`;
+  const R = retoHoy();
+  r.innerHTML = `<div class="reto ${hecho ? 'hecho' : ''}"><span>${hecho ? '✅' : '📅'}</span><div><b>Reto del día · ${api.reto.texto(hoy)}</b>${hecho ? 'Completado. Vuelve mañana para otro.' : jugando ? 'Estás jugando el reto: el mismo panel para todo el mundo.' : `${MODOS[R.modo]} ${R.n}×${R.n} de nivel ${DIFICULTADES[R.dif].nombre.toLowerCase()}, el mismo para todos hoy.`}</div>${hecho || jugando ? '' : '<button class="btn on" data-ac="reto">Jugar</button>'}</div>`;
 }
+const push = () => hist.push(S.cur.slice());
 
 /* ---------- pintado ---------- */
+const lenCls = v => (String(v).length >= 3 ? ' l3' : String(v).length === 2 ? ' l2' : '');
 function construir() {
-  const n = S.n, g = $('#kaTab'); g.style.setProperty('--n', n);
-  g.innerHTML = Array.from({ length: n * n }, (_, i) => {
-    if (S.negra[i]) {
-      const p = S.pista[i];
-      return `<div class="kn0${p && (p.abajo || p.derecha) ? ' clave' : ''}" aria-hidden="true">${p && p.derecha ? `<span class="pd">${p.derecha}</span>` : ''}${p && p.abajo ? `<span class="pa">${p.abajo}</span>` : ''}</div>`;
+  const { modo, n } = S, g = $('#csTab'); cel = []; tots = [];
+  if (modo === 'cuadro') {
+    g.style.setProperty('--cols', `repeat(${n},1fr) .9fr`); g.style.setProperty('--n', n + 1); g.dataset.modo = 'cuadro'; g.style.setProperty('--fs', (50 / (n + .9)).toFixed(2));
+    let h = '';
+    for (let r = 0; r <= n; r++) for (let c = 0; c <= n; c++) {
+      if (r < n && c < n) h += `<button type="button" class="cc" data-i="${r * n + c}"><span class="cv"></span></button>`;
+      else h += `<div class="ct${r === n && c === n ? ' dg' : ''}" data-t="${r === n ? (c === n ? 'd' : 'c' + c) : 'f' + r}"></div>`;
     }
-    return `<button type="button" class="kb" data-i="${i}"><span class="kv"></span><span class="knt"></span></button>`;
-  }).join('');
-  cel = [...g.children];
-  $('#kaPad').innerHTML = Array.from({ length: 9 }, (_, v) => `<button data-v="${v + 1}" aria-label="Poner ${v + 1}">${v + 1}</button>`).join('') + '<button data-v="0" aria-label="Borrar">⌫</button>';
+    g.innerHTML = h; cel = [...g.querySelectorAll('.cc')]; tots = [...g.querySelectorAll('.ct')];
+    $('#csPad').innerHTML = Array.from({ length: n * n }, (_, v) => `<button data-v="${v + 1}" aria-label="Poner ${v + 1}">${v + 1}</button>`).join('') + '<button data-v="0" class="bor" aria-label="Borrar">⌫</button>';
+    $('#csPad').className = 'cspad chips'; $('#csPad').style.setProperty('--cc', n === 3 ? 5 : n === 4 ? 6 : 7);
+  } else {
+    const L = n + 1, K = 2 * L - 1, cols = Array.from({ length: K }, (_, i) => (i % 2 ? '.36fr' : '1fr')).join(' ');
+    g.style.setProperty('--cols', cols); g.style.setProperty('--n', K); g.dataset.modo = 'ecuaciones'; g.style.setProperty('--fs', (50 / (L + n * .36)).toFixed(2));
+    let h = '';
+    for (let y = 0; y < K; y++) for (let x = 0; x < K; x++) {
+      const r = y / 2, c = x / 2;
+      if (y % 2 === 0 && x % 2 === 0) h += `<button type="button" class="cc${r === n || c === n ? ' tot' : ''}" data-i="${r * L + c}"><span class="cv"></span></button>`;
+      else if (y % 2 === 0) h += `<div class="co">${(x + 1) / 2 === n ? '=' : '+'}</div>`;
+      else if (x % 2 === 0) h += `<div class="co">${(y + 1) / 2 === n ? '=' : '+'}</div>`;
+      else h += '<div class="cn"></div>';
+    }
+    g.innerHTML = h; cel = [...g.querySelectorAll('.cc')];
+    $('#csPad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(v => `<button data-k="${v}" aria-label="${v}">${v}</button>`).join('') + '<button data-k="x" class="bor" aria-label="Borrar">⌫</button>';
+    $('#csPad').className = 'cspad digs'; $('#csPad').style.setProperty('--cc', 6);
+  }
+}
+function filasCols() {               // de cada fila y columna: ¿completa y mal sumada? (para marcar sus totales)
+  const { modo, n } = S, mf = new Set(), mc = new Set(); let md = false;
+  if (modo === 'cuadro') {
+    const T = totalesCuadro(n, S.sol);
+    for (let r = 0; r < n; r++) { const v = Array.from({ length: n }, (_, c) => S.cur[r * n + c]); if (v.every(Boolean) && v.reduce((a, b) => a + b, 0) !== T.filas[r]) mf.add(r); }
+    for (let c = 0; c < n; c++) { const v = Array.from({ length: n }, (_, r) => S.cur[r * n + c]); if (v.every(Boolean) && v.reduce((a, b) => a + b, 0) !== T.cols[c]) mc.add(c); }
+    const d = Array.from({ length: n }, (_, k) => S.cur[k * n + k]); if (d.every(Boolean) && d.reduce((a, b) => a + b, 0) !== T.diag) md = true;
+  } else {
+    const L = n + 1;
+    for (let r = 0; r < n; r++) { const v = Array.from({ length: n + 1 }, (_, c) => S.cur[r * L + c]); if (v.every(Boolean) && v.slice(0, n).reduce((a, b) => a + b, 0) !== v[n]) mf.add(r); }
+    for (let c = 0; c < n; c++) { const v = Array.from({ length: n + 1 }, (_, r) => S.cur[r * L + c]); if (v.every(Boolean) && v.slice(0, n).reduce((a, b) => a + b, 0) !== v[n]) mc.add(c); }
+    const v = Array.from({ length: n }, (_, r) => S.cur[r * L + n]); if (v.every(Boolean) && S.cur[n * L + n] && v.reduce((a, b) => a + b, 0) !== S.cur[n * L + n]) md = true;
+  }
+  return { mf, mc, md };
 }
 function pintar() {
   if (!S) return;
   pintarReto();
-  const n = S.n, N = n * n, auto = api.pref('errores', false), hecho = completo(S);
-  if (hecho && !S.done) {
-    S.done = true; crono.detener(); S.t = crono.s;
-    api.registrar({ res: 'victoria', tiempo: S.t, variante: S.reto ? 'Reto del día' : `${n}×${n} ${DIFICULTADES[S.dif].nombre}`, limpio: S.pistas === 0 });
-    if (S.reto && api.reto.completar(S.reto)) setTimeout(() => api.aviso('📅 ¡Reto del día completado!'), 300);
-    api.sonido('ganar'); api.vibrar([60, 40, 60]); guardar();
-  }
-  // repetidos en una tira y tiras completas que no suman lo que piden
-  const dup = new Set(), tmal = new Set(), selRuns = new Set(runsDe[S.sel] || []);
-  ts.forEach((t, k) => {
-    const vs = t.celdas.map(i => S.cur[i]);
-    t.celdas.forEach((i, a) => { if (vs[a] && vs.indexOf(vs[a]) !== a) { dup.add(i); dup.add(t.celdas[vs.indexOf(vs[a])]); } });
-    if (vs.every(Boolean) && vs.reduce((x, y) => x + y, 0) !== t.suma) tmal.add(k);
-  });
+  const { modo, n } = S, L = lado(modo, n), N = L * L, auto = api.pref('errores', false), esCuad = modo === 'cuadro';
+  if (!S.done && resuelto(S)) { S.done = true; crono.detener(); S.t = crono.s; api.registrar({ res: 'victoria', tiempo: S.t, variante: S.reto ? 'Reto del día' : `${MODOS[modo]} ${n}×${n} ${DIFICULTADES[S.dif].nombre}`, limpio: S.pistas === 0 }); if (S.reto && api.reto.completar(S.reto)) setTimeout(() => api.aviso('📅 ¡Reto del día completado!'), 300); api.sonido('ganar'); api.vibrar([60, 40, 60]); guardar(); }
+  // repetidos: dentro de la rejilla de valores, ningún número puede aparecer dos veces
+  const dup = new Set(), vistos = new Map();
+  for (let i = 0; i < N; i++) { if (!esCuad && ((i / L | 0) === n || i % L === n)) continue; const v = S.cur[i]; if (!v) continue; if (vistos.has(v)) { dup.add(i); dup.add(vistos.get(v)); } else vistos.set(v, i); }
+  const { mf, mc, md } = filasCols();
+  const T = esCuad ? totalesCuadro(n, S.sol) : null;
   for (let i = 0; i < N; i++) {
-    if (S.negra[i]) continue;
-    const b = cel[i], v = S.cur[i], x = dup.has(i) || (v && (malas.has(i) || (auto && v !== S.sol[i]))), enSel = runsDe[i].some(k => selRuns.has(k));
-    if (b.dataset.d !== String(v || '')) b.dataset.d = v || '';
-    b.className = 'kb' + (i === S.sel ? ' s' : enSel ? ' p' : '') + (x ? ' x' : '') + (runsDe[i].some(k => tmal.has(k)) ? ' jx' : '') + (hecho ? ' ok' : '');
-    const kv = b.querySelector('.kv'); if (kv.textContent !== (v ? String(v) : '')) kv.textContent = v || '';
-    const kn = b.querySelector('.knt'), notas = !v && S.notas[i] ? cifras(S.notas[i]).join(' ') : '';
-    if (kn.dataset.k !== notas) { kn.dataset.k = notas; kn.innerHTML = notas ? [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<i>${S.notas[i] & (1 << d) ? d : ''}</i>`).join('') : ''; }
-    const [h, vv] = ['h', 'v'].map(dir => ts[runsDe[i].find(k => ts[k].dir === dir)]);
-    b.setAttribute('aria-label', `Fila ${(i / n | 0)}, columna ${i % n}${h ? `, suma horizontal ${h.suma} en ${h.celdas.length}` : ''}${vv ? `, suma vertical ${vv.suma} en ${vv.celdas.length}` : ''}, ${v ? 'valor ' + v : 'vacía'}`);
+    const b = cel[i], v = S.cur[i], r = i / L | 0, c = i % L;
+    const x = dup.has(i) || (v && !S.fijas[i] && (malas.has(i) || (auto && v !== S.sol[i])));
+    const jx = !esCuad && ((c === n && r < n && mf.has(r)) || (r === n && c < n && mc.has(c)) || (r === n && c === n && md));
+    b.className = 'cc' + (!esCuad && (r === n || c === n) ? ' tot' : '') + (i === S.sel ? ' s' : '') + (x ? ' x' : '') + (jx ? ' jx' : '') + (S.done ? ' ok' : '') + (S.fijas[i] ? ' fijo' : '') + lenCls(v || '');
+    b.dataset.d = v ? ((v - 1) % 9) + 1 : '';
+    const cv = b.firstChild; if (cv.textContent !== (v ? String(v) : '')) cv.textContent = v || '';
+    b.setAttribute('aria-label', `${esCuad ? '' : (r === n || c === n ? 'Total, ' : '')}Fila ${r + 1}, columna ${c + 1}, ${v ? 'valor ' + v + (S.fijas[i] ? ' (dado)' : '') : 'vacía'}`);
   }
-  // marca las sumas de las tiras de la casilla elegida
-  cel.forEach((c, i) => { if (S.negra[i]) c.classList.toggle('activa', ts.some((t, k) => selRuns.has(k) && t.pista === i)); });
-  pintarCombinaciones();
-  const lle = S.cur.filter(Boolean).length;
-  $('#kaInfo').textContent = `${lle}/${blancas(S)} casillas${S.pistas ? ` · ${S.pistas} pista${S.pistas > 1 ? 's' : ''}` : ''}`;
-  $('#kaCrono').textContent = fmtTiempo(S.t);
-  document.querySelectorAll('#kaPad [data-v]').forEach(b => { b.disabled = hecho; });
-  const bn = root.querySelector('[data-ac="notas"]'); bn.classList.toggle('on', notasOn); bn.setAttribute('aria-pressed', String(notasOn));
-  const m = $('#kaMsg'); m.className = 'msg' + (hecho ? ' win' : '');
-  m.textContent = hecho ? `¡Panel resuelto en ${fmtTiempo(S.t)}!` : notasOn ? 'Modo notas: los números se anotan a lápiz.' : 'Cada tira suma el número de su pista, con cifras del 1 al 9 sin repetir.';
-}
-// Ayuda propia del CruciSumas: las combinaciones posibles de las dos sumas de la casilla elegida (tachadas las que ya no encajan)
-function combHtml(i, marcar) {
-  return runsDe[i].map(k => {
-    const t = ts[k], puestos = marcar ? t.celdas.map(j => S.cur[j]).filter(Boolean) : [], lista = combinaciones(t.suma, t.celdas.length);
-    return `<div><b>${t.dir === 'h' ? '→' : '↓'} ${t.suma} en ${t.celdas.length}</b>${lista.map(m => { const ds = cifras(m), vale = puestos.every(v => ds.includes(v)); return `<span class="${vale ? '' : 'no'}">${ds.join('')}</span>`; }).join('')}</div>`;
-  }).join('');
-}
-// Altura de la caja = la que necesita la casilla con más combinaciones de este panel: así caben todas sin scroll y nada se mueve
-function medirCombinaciones(c) {
-  const m = document.createElement('div'); m.className = 'kacomb'; m.style.cssText = `position:absolute;visibility:hidden;height:auto;overflow:visible;left:0;top:0;width:${c.clientWidth}px`;
-  const hs = []; S.negra.forEach((neg, i) => { if (!neg) { const w = document.createElement('div'); w.style.cssText = 'display:flex;flex-direction:column;gap:4px'; w.innerHTML = combHtml(i, false); m.append(w); hs.push(w); } });
-  c.parentNode.append(m); const alto = Math.max(...hs.map(w => w.offsetHeight), 0); m.remove(); return alto + 2;
-}
-function pintarCombinaciones() {
-  const c = $('#kaComb'); if (!c) return;
-  if (!api.pref('combos', true)) { c.innerHTML = ''; c.style.height = '0px'; c.style.margin = '0'; return; }
-  c.style.margin = '';
-  if (!S || completo(S) || S.negra[S.sel]) { c.innerHTML = ''; return; }
-  if (!altoComb || altoComb.w !== c.clientWidth) altoComb = { w: c.clientWidth, h: medirCombinaciones(c) };
-  c.style.height = altoComb.h + 'px';
-  c.innerHTML = combHtml(S.sel, true);
+  if (esCuad) tots.forEach(t => { const k = t.dataset.t; let val, mal = false; if (k === 'd') { val = T.diag; mal = md; } else if (k[0] === 'f') { val = T.filas[+k.slice(1)]; mal = mf.has(+k.slice(1)); } else { val = T.cols[+k.slice(1)]; mal = mc.has(+k.slice(1)); } t.textContent = k === 'd' ? `↘ ${val}` : val; t.className = 'ct' + (k === 'd' ? ' dg' : '') + (mal ? ' mal' : '') + (S.done ? ' ok' : '') + lenCls(val); });
+  const libres = S.fijas.filter(b => !b).length, lle = S.cur.filter((v, i) => v && !S.fijas[i]).length;
+  $('#csInfo').textContent = `${lle}/${libres} casillas${S.pistas ? ` · ${S.pistas} pista${S.pistas > 1 ? 's' : ''}` : ''}`;
+  $('#csCrono').textContent = fmtTiempo(S.t);
+  const usados = new Set(S.cur.filter(Boolean));
+  document.querySelectorAll('#csPad button').forEach(b => { b.disabled = S.done || S.sel < 0 || S.fijas[S.sel]; if (b.dataset.v) b.classList.toggle('u', usados.has(+b.dataset.v)); });
+  const m = $('#csMsg'); m.className = 'msg' + (S.done ? ' win' : '');
+  m.textContent = S.done ? `¡Panel resuelto en ${fmtTiempo(S.t)}!` : esCuad ? `Coloca del 1 al ${n * n} sin repetir: cada fila, columna y la diagonal ↘ deben dar su total.` : `Cada fila y columna: los ${n} números suman su total. Los ${n * n} de dentro son distintos (1 a ${S.max}).`;
 }
 
 /* ---------- entrada ---------- */
-function poner(v) {
-  if (!S || completo(S) || S.negra[S.sel]) return; const i = S.sel;
-  if (notasOn && v) { if (S.cur[i]) return; push(); S.notas[i] ^= 1 << v; }
-  else { if (S.cur[i] === v) return; push(); S.cur[i] = v; S.notas[i] = 0; malas.delete(i); api.sonido(v ? 'click' : 'mover'); }
-  pintar(); guardar();
+function poner(v, lim = 999) {
+  if (!S || S.done || S.sel < 0 || S.fijas[S.sel]) return;
+  const i = S.sel; if (v > lim || S.cur[i] === v) return;
+  push(); S.cur[i] = v; malas.delete(i); api.sonido(v ? 'click' : 'mover'); pintar(); guardar();
 }
-function deshacer() { if (!S || completo(S)) return; const h = hist.pop(); if (!h) { api.aviso('Nada que deshacer'); return; } S.cur = h.cur; S.notas = h.notas; malas = new Set(); pintar(); guardar(); }
+function digito(d, lim = 999) {
+  if (!S || S.done || S.sel < 0 || S.fijas[S.sel]) return;
+  if (d === 'x') { fresco = true; return poner(0); }
+  const act = S.cur[S.sel], nv = fresco || !act || act * 10 + d > lim ? d : act * 10 + d;
+  fresco = false; if (nv === 0) return; poner(nv, lim);
+}
+function deshacer() { if (!S || S.done) return; const h = hist.pop(); if (!h) { api.aviso('Nada que deshacer'); return; } S.cur = h; malas = new Set(); pintar(); guardar(); }
 function comprobar() {
-  if (!S || completo(S)) return; malas = new Set(S.cur.map((v, i) => (v && v !== S.sol[i] ? i : -1)).filter(i => i >= 0));
+  if (!S || S.done) return; malas = new Set(S.cur.map((v, i) => (v && !S.fijas[i] && v !== S.sol[i] ? i : -1)).filter(i => i >= 0));
   api.aviso(malas.size ? `${malas.size} casilla${malas.size > 1 ? 's' : ''} incorrecta${malas.size > 1 ? 's' : ''}` : '¡Todo lo escrito es correcto!'); api.sonido(malas.size ? 'error' : 'ok'); pintar();
 }
 function pista() {
-  if (!S || completo(S)) return;
-  let i = S.sel; if (S.negra[i] || S.cur[i] === S.sol[i]) { const c = S.cur.map((v, k) => (!S.negra[k] && v !== S.sol[k] ? k : -1)).filter(k => k >= 0); if (!c.length) return; i = c[Math.random() * c.length | 0]; S.sel = i; }
-  push(); S.cur[i] = S.sol[i]; S.notas[i] = 0; malas.delete(i); S.pistas++; api.sonido('ok'); pintar(); guardar();
+  if (!S || S.done) return;
+  const malo = i => !S.fijas[i] && S.cur[i] !== S.sol[i];
+  let i = S.sel; if (i < 0 || !malo(i)) { const c = S.cur.map((_, k) => (malo(k) ? k : -1)).filter(k => k >= 0); if (!c.length) return; i = c[Math.random() * c.length | 0]; S.sel = i; }
+  push(); S.cur[i] = S.sol[i]; malas.delete(i); S.pistas++; fresco = true; api.sonido('ok'); pintar(); guardar();
 }
 function mover(dr, dc) {
-  const n = S.n; let r = S.sel / n | 0, c = S.sel % n;
-  for (let k = 0; k < n; k++) { r = Math.min(n - 1, Math.max(0, r + dr)); c = Math.min(n - 1, Math.max(0, c + dc)); if (!S.negra[r * n + c]) { S.sel = r * n + c; break; } }
-  pintar();
+  const L = lado(S.modo, S.n); let r = S.sel < 0 ? 0 : S.sel / L | 0, c = S.sel < 0 ? 0 : S.sel % L;
+  for (let k = 0; k < L; k++) { r = Math.min(L - 1, Math.max(0, r + dr)); c = Math.min(L - 1, Math.max(0, c + dc)); if (S.sel < 0) break; if (!S.fijas[r * L + c]) break; }
+  S.sel = r * L + c; fresco = true; pintar();
 }
 function teclado(e) {
   if (!S || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.modal') || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  if (/^[1-9]$/.test(e.key)) poner(+e.key);
-  else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') poner(0);
-  else if (e.key === 'n' || e.key === 'N') { notasOn = !notasOn; pintar(); }
+  if (/^[0-9]$/.test(e.key)) { digito(+e.key, S.modo === 'cuadro' ? S.n * S.n : 999); }
+  else if (e.key === 'Backspace' || e.key === 'Delete') { fresco = true; poner(0); }
   else if (e.key === 'z' || e.key === 'Z') deshacer();
   else if (e.key.startsWith('Arrow')) { e.preventDefault(); mover({ ArrowUp: -1, ArrowDown: 1 }[e.key] || 0, { ArrowLeft: -1, ArrowRight: 1 }[e.key] || 0); }
 }
 function clic(e) {
-  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.ac === 'reto') return nueva(RETO.n, RETO.dif, false, true, true);
-  if (d.ac === 'aspecto') return asp.abrir();
-  if (!S) return;
-  if (b.classList.contains('kb')) { S.sel = +d.i; return pintar(); }
-  if (d.v != null) return poner(+d.v);
-  if (d.n) return nueva(+d.n, S.dif); if (d.dif) return nueva(S.n, d.dif);
+  const b = e.target.closest('button'); if (!b || !S) return; const d = b.dataset;
+  if (b.classList.contains('cc')) { S.sel = +d.i; fresco = true; return pintar(); }
+  if (d.v != null) { if (S.modo === 'cuadro') return poner(+d.v, S.n * S.n); }
+  if (d.k != null) return digito(d.k === 'x' ? 'x' : +d.k);
   const ac = d.ac;
-  if (ac === 'notas') { notasOn = !notasOn; pintar(); } else if (ac === 'undo') deshacer(); else if (ac === 'pista') pista(); else if (ac === 'comprobar') comprobar(); else if (ac === 'nuevo') nueva(S.n, S.dif, false, true);
+  if (ac === 'undo') deshacer(); else if (ac === 'pista') pista(); else if (ac === 'comprobar') comprobar(); else if (ac === 'reto') { const R = retoHoy(); nueva(R.modo, R.n, R.dif, false, true, true); } else if (ac === 'aspecto') asp.abrir();
 }
 function reglas() {
-  api.modal('CruciSumas', `<ul><li>Es un <b>crucigrama de sumas</b>: rellena las casillas blancas con cifras del <b>1 al 9</b>.</li>
-    <li>Cada casilla oscura con números da la suma de una <b>tira</b>: el número de arriba a la derecha es la suma de las casillas que tiene a su derecha, y el de abajo a la izquierda, la de las que tiene debajo.</li>
-    <li>En una misma tira <b>no se repite ninguna cifra</b>. Por ejemplo, 4 en dos casillas solo puede ser 1 + 3.</li>
-    <li>🧮 Debajo del tablero ves las <b>combinaciones posibles</b> de las dos sumas de la casilla elegida; las tachadas ya no encajan con lo que has puesto (se puede ocultar en el menú ⋯).</li>
-    <li>✏️ <b>Notas</b> para anotar candidatos, ↶ <b>Deshacer</b> (se guarda con la partida), ✔ <b>Comprobar</b> marca los errores y 💡 <b>Pista</b> rellena una casilla (con pistas no cuenta el récord).</li>
-    <li>Todos los paneles tienen <b>una única solución</b>. En Fácil basta con razonar las combinaciones; en Difícil hay que cruzar varias tiras a la vez.</li></ul>`);
+  api.modal('CruciSumas', `<ul><li>Dos modos, que eliges en la Configuración de partida: <b>Ecuaciones</b> y <b>Cuadro de sumas</b>.</li>
+    <li><b>Ecuaciones</b>: cada fila y cada columna es una suma, <i>a + b + c = total</i>. Rellena las casillas vacías (también los totales) para que todas las sumas cuadren. Los números de dentro del cuadro son <b>todos distintos</b> y van del 1 hasta el máximo que indica el panel. El último total es la suma de todos.</li>
+    <li><b>Cuadro de sumas</b>: coloca los números del <b>1 al ${S && S.modo === 'cuadro' ? S.n * S.n : 'n²'}</b> sin repetir ninguno. Los números de la derecha son el total de cada fila, los de abajo el de cada columna y el de la esquina (↘) el de la diagonal principal.</li>
+    <li>Escribe con el teclado de números (en Ecuaciones, los números de varias cifras se escriben cifra a cifra). ✔ <b>Comprobar</b> marca los errores, 💡 <b>Pista</b> rellena una casilla (con pistas no cuenta el récord) y ↶ <b>Deshacer</b> no tiene límite.</li>
+    <li>Todos los paneles tienen una única solución. En 🎨 Apariencia eliges paleta y color de los números.</li></ul>`);
 }

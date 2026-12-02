@@ -599,19 +599,22 @@ for (const nv of Object.keys(NAh)) assert.ok(candAh(nv, 'mezcla').length > 100);
   for (const t of ['pequeno', 'mediano']) { const g = SK.generar(t, 'prueba-' + t); const G = SK.leer(g.texto); assert.equal(G.cajas.length, SK.TAMANOS[t].cajas); assert.ok(SK.resolver(G, G.cajas, G.jugador, 200000)); assert.ok(G.cajas.every(c => !G.meta[c])); }
   ok(`Encajados: los ${SKN.length} niveles de la campaña tienen solución, reglas de empuje y niveles generados (y repetibles con semilla) resolubles`); }
 
-// ---- CruciSumas ----
-{ assert.deepEqual(KA.combinaciones(4, 2).map(KA.cifras), [[1, 3]]); assert.deepEqual(KA.combinaciones(45, 9).map(KA.cifras), [[1, 2, 3, 4, 5, 6, 7, 8, 9]]);
-  for (const [n, d] of [[6, 'facil'], [8, 'medio'], [8, 'dificil'], [10, 'medio']]) {
-    const p = KA.generar(n, d), ts = KA.tiras(n, p.negra), sumas = ts.map(t => t.celdas.reduce((a, i) => a + p.sol[i], 0));
-    assert.ok(ts.every(t => t.celdas.length >= 2 && t.celdas.length <= 9 && new Set(t.celdas.map(i => p.sol[i])).size === t.celdas.length), 'tiras válidas');
-    const r = KA.resolver(n, p.negra, ts, sumas, 2); assert.equal(r.n, 1, `solución única ${n} ${d}`); assert.deepEqual(r.sol, p.sol);
-    const guardado = { n, dif: d, negra: p.negra, pista: p.pista, sol: p.sol, cur: p.sol.map(() => 0), notas: p.sol.map(() => 0), t: 0, pistas: 0 };
-    assert.ok(validarKA(JSON.parse(JSON.stringify(guardado))));
-    const malo = JSON.parse(JSON.stringify(guardado)); const k = p.negra.findIndex(b => !b); malo.sol[k] = malo.sol[k] % 9 + 1; assert.equal(validarKA(malo), null, 'una solución que no suma lo que dicen las pistas');
+// ---- CruciSumas (Ecuaciones y Cuadro de sumas) ----
+{ for (const modo of Object.keys(KA.MODOS)) for (const n of KA.TAMANOS[modo]) for (const d of Object.keys(KA.DIFICULTADES)) {
+    const p = KA.generar(modo, n, d, 2000), N = p.sol.length;
+    assert.equal(p.fijas.length, N); assert.ok(p.ocultas >= 1, `hay casillas por rellenar ${modo} ${n} ${d}`);
+    assert.ok(KA.cumple(modo, n, p.sol), 'la solución cumple las reglas');
+    const r = KA.contar(modo, n, p.sol, p.fijas, 2, 1e7, p.max); assert.equal(r.n, 1, `solución única ${modo} ${n} ${d}`);
+    if (modo === 'ecuaciones') assert.deepEqual(r.sol, p.sol); else assert.deepEqual(r.sol, p.sol);
+    const guardado = { modo, n, dif: d, max: p.max, sol: p.sol, fijas: p.fijas, cur: p.sol.map((v, i) => (p.fijas[i] ? v : 0)), t: 0, pistas: 0 };
+    assert.ok(validarKA(JSON.parse(JSON.stringify(guardado))), 'guardado válido');
+    const malo = JSON.parse(JSON.stringify(guardado)); malo.sol[0] = malo.sol[1]; assert.equal(validarKA(malo), null, 'solución que repite números');
   }
-  const a = KA.generarTrabajo(6, 'medio', 0, '2026-10-19:kakuro'), b = KA.generarTrabajo(6, 'medio', 0, '2026-10-19:kakuro');
-  assert.deepEqual(a.sol, b.sol, 'reto del día: misma semilla, mismo panel');
-  ok('CruciSumas: combinaciones, paneles de 6, 8 y 10 con solución única, guardado validado y reto del día repetible'); }
+  const a = KA.generarTrabajo('cuadro', 4, 'medio', 0, '2026-12-02:crucisumas'), b = KA.generarTrabajo('cuadro', 4, 'medio', 0, '2026-12-02:crucisumas');
+  assert.deepEqual(a.sol, b.sol, 'reto del día: misma semilla, mismo panel'); assert.deepEqual(a.fijas, b.fijas);
+  const e = KA.conTotales(2, [3, 4, 1, 2]); assert.deepEqual(e, [3, 4, 7, 1, 2, 3, 4, 6, 10]); assert.ok(KA.cumple('ecuaciones', 2, e));
+  e[0] = 9; assert.ok(!KA.cumple('ecuaciones', 2, e), 'una suma que no cuadra');
+  ok('CruciSumas: Ecuaciones y Cuadro de sumas (3 tamaños × 3 niveles) con solución única, guardado validado y reto del día repetible'); }
 
 // ---- Corazones ----
 { let lunas = 0;

@@ -1,35 +1,41 @@
 import { ciclo } from '../core/tutorial.js';
-// Tutorial de CruciSumas
-const neg = (d = '', b = '') => `<div class="tt-k neg">${d !== '' ? `<i class="d">${d}</i>` : ''}${b !== '' ? `<i class="b">${b}</i>` : ''}</div>`;
+// Tutorial de CruciSumas (modos Ecuaciones y Cuadro de sumas)
+const op = t => `<span style="display:flex;align-items:center;justify-content:center;font-weight:900">${t}</span>`;
+const neg = () => '<div class="tt-k neg"></div>';
+const dado = v => `<div class="tt-k fijo">${v}</div>`;
+const hueco = () => '<button class="tt-k" type="button"></button>';
 export const TUTORIAL = {
   titulo: 'CruciSumas',
   pasos: [
-    { t: '¿De qué va?', h: `<p>Es un <b>crucigrama de sumas</b>: en las casillas blancas se escriben <b>cifras del 1 al 9</b>.</p>
-      <p>Las casillas oscuras traen números que son <b>sumas</b>:</p>
-      <div class="tt-g" style="grid-template-columns:repeat(3,44px)">${neg()}${neg('', 4)}${neg()}${neg(3, '')}<div class="tt-k fijo">?</div><div class="tt-k fijo">?</div>${neg()}<div class="tt-k fijo">?</div>${neg()}</div>
-      <ul><li>El número de <b>arriba a la derecha</b> es la suma de las casillas que tiene <b>a su derecha</b> (aquí 3 = ? + ?).</li><li>El de <b>abajo a la izquierda</b> es la suma de las que tiene <b>debajo</b> (aquí 4 = ? + ?).</li></ul>` },
-    { t: 'Primer ejercicio: sin repetir', h: `<p>En una misma suma <b>no se repite ninguna cifra</b>. Completa las dos casillas para que sumen <b>4</b>. ¡Ojo: 2 + 2 no vale!</p>`, req: true,
+    { t: 'Dos juegos en uno', h: `<p>CruciSumas tiene <b>dos modos</b> que eliges al pulsar <b>Jugar</b> (o en ⚙️ Configurar partida):</p>
+      <ul><li><b>Ecuaciones</b>: cada fila y cada columna es una suma, <i>a + b = total</i>. Hay que completar las casillas vacías, también los totales.</li>
+      <li><b>Cuadro de sumas</b>: se colocan los números <b>1, 2, 3…</b> una sola vez en un cuadrado y las filas, columnas y la diagonal deben dar los totales que ves en los bordes.</li></ul>
+      <p>En los dos modos hay <b>una única solución</b> y siempre se puede deducir con lógica.</p>` },
+    { t: 'Ecuaciones: complétalas', h: `<p>Las casillas de dentro son <b>todas distintas</b>. Los totales ya están sumados: la última fila y columna son las sumas, y la esquina es el total de los totales. Pulsa las casillas vacías para cambiar su número (1 al 12) y cuadra las cuatro ecuaciones.</p>`, req: true,
       demo(z, ctx) {
-        z.innerHTML = `<div class="tt-g" style="grid-template-columns:repeat(3,44px)">${neg(4, '')}<button class="tt-k" type="button"></button><button class="tt-k" type="button"></button></div>`;
-        const b = [...z.querySelectorAll('button')], c = b.map(x => ciclo(x, 9, ver));
-        function ver() { const [x, y] = c.map(k => k.get()); if (!x || !y) { ctx.info(''); return; } if (x === y) ctx.mal('❌ No se puede repetir cifra en la misma suma.'); else if (x + y === 4) ctx.ok('✅ 1 + 3 = 4. ¡Esa es la única forma con dos cifras distintas!'); else ctx.mal(`❌ ${x} + ${y} = ${x + y}. Tiene que dar 4.`); }
-        return { ver: () => { c[0].set(1); c[1].set(3); } };
-      } },
-    { t: 'Combinaciones que conviene conocer', h: `<p>Algunas sumas solo se pueden hacer de <b>una manera</b>. Aprenderlas es el truco del juego:</p>
-      <div class="tt-box"><b>Con 2 casillas:</b> 3 = 1+2 · 4 = 1+3 · 16 = 7+9 · 17 = 8+9<br><b>Con 3 casillas:</b> 6 = 1+2+3 · 7 = 1+2+4 · 23 = 6+8+9 · 24 = 7+8+9</div>
-      <p>Y no hace falta que las memorices: la app te muestra debajo del tablero las <b>combinaciones posibles</b> 🧮 de la casilla que eliges.</p>` },
-    { t: 'Segundo ejercicio: cruzar sumas', h: `<p>Ahora cada casilla pertenece a <b>dos</b> sumas (una en horizontal y otra en vertical). Rellena las cuatro casillas para que se cumplan <b>las cuatro sumas</b>:</p><p class="tt-nota">Filas: 3 y 7 · Columnas: 4 y 6. Sin repetir cifras dentro de una suma.</p>`, req: true,
-      demo(z, ctx) {
-        z.innerHTML = `<div class="tt-g" style="grid-template-columns:repeat(3,44px)">${neg()}${neg('', 4)}${neg('', 6)}${neg(3, '')}<button class="tt-k" type="button"></button><button class="tt-k" type="button"></button>${neg(7, '')}<button class="tt-k" type="button"></button><button class="tt-k" type="button"></button></div>`;
-        const c = [...z.querySelectorAll('button')].map(x => ciclo(x, 9, ver));
+        z.innerHTML = `<div class="tt-g" style="grid-template-columns:repeat(5,44px)">${dado(3)}${op('+')}${hueco()}${op('=')}${dado(7)}${op('+')}${neg()}${op('+')}${neg()}${op('+')}${hueco()}${op('+')}${dado(2)}${op('=')}${hueco()}${op('=')}${neg()}${op('=')}${neg()}${op('=')}${dado(4)}${op('+')}${hueco()}${op('=')}${hueco()}</div>`;
+        const c = [...z.querySelectorAll('button')].map(b => ciclo(b, 12, ver));   // b, c, total fila 2, total col 2, total final
         function ver() {
-          const [a, b, cc, d] = c.map(k => k.get()); if (!a || !b || !cc || !d) { ctx.info(''); return; }
-          if (a === b || cc === d || a === cc || b === d) { ctx.mal('❌ Hay una cifra repetida dentro de una suma.'); return; }
-          const fallos = []; if (a + b !== 3) fallos.push('la fila de 3'); if (cc + d !== 7) fallos.push('la fila de 7'); if (a + cc !== 4) fallos.push('la columna de 4'); if (b + d !== 6) fallos.push('la columna de 6');
-          if (!fallos.length) ctx.ok('✅ ¡Resuelto! En un panel de verdad solo hay una solución; aquí valen las que cumplen todo.'); else ctx.mal('❌ No cuadra ' + fallos.join(' ni ') + '.');
+          const [b, cc, r2, c2, tt] = c.map(k => k.get()); if (!b || !cc || !r2 || !c2 || !tt) { ctx.info(''); return; }
+          const bien = b === 4 && cc === 1 && r2 === 3 && c2 === 6 && tt === 10;
+          if (bien) ctx.ok('✅ 3 + 4 = 7, 1 + 2 = 3, 3 + 1 = 4, 4 + 2 = 6 y 7 + 3 = 4 + 6 = 10. ¡Todo cuadra!'); else ctx.mal('❌ Alguna suma no cuadra. Empieza por la fila de 7: 3 + ? = 7.');
         }
-        return { ver: () => { [1, 2, 3, 4].forEach((v, k) => c[k].set(v)); } };
+        return { ver: () => { [4, 1, 3, 6, 10].forEach((v, k) => c[k].set(v)); } };
       } },
-    { t: 'Ayudas de la app', h: `<ul><li>🧮 <b>Combinaciones</b>: se tachan las que ya no encajan con lo que has puesto.</li><li>✏️ <b>Notas</b>: apunta candidatos a lápiz.</li><li>✔ <b>Comprobar</b> marca los errores y 💡 <b>Pista</b> rellena una casilla (con pistas no cuenta el récord).</li><li>↶ <b>Deshacer</b> no tiene límite.</li></ul><p>Empieza por las sumas de <b>2 casillas con valores extremos</b> (3, 4, 16, 17) y por las que se cruzan: ¡te dan las primeras cifras!</p>` },
+    { t: 'Cuadro de sumas: colócalos', h: `<p>Aquí se usan los números del <b>1 al 4</b>, cada uno <b>una sola vez</b>. Los números de fuera son los totales: la fila de arriba suma <b>3</b>, la de abajo <b>7</b>, las columnas <b>4</b> y <b>6</b>, y la diagonal ↘ suma <b>5</b>.</p><p>Ya están el 1 y el 4. Pon el 2 y el 3 donde corresponda.</p>`, req: true,
+      demo(z, ctx) {
+        z.innerHTML = `<div class="tt-g" style="grid-template-columns:repeat(3,52px)">${dado(1)}${hueco()}<div class="tt-k neg">3</div>${hueco()}${dado(4)}<div class="tt-k neg">7</div><div class="tt-k neg">4</div><div class="tt-k neg">6</div><div class="tt-k neg">↘ 5</div></div>`;
+        const c = [...z.querySelectorAll('button')].map(b => ciclo(b, 4, ver));
+        function ver() {
+          const [a, b] = c.map(k => k.get()); if (!a || !b) { ctx.info(''); return; }
+          if (a === b || [a, b].some(x => x === 1 || x === 4)) { ctx.mal('❌ El 1 y el 4 ya están puestos y no se repiten.'); return; }
+          if (a === 2 && b === 3) ctx.ok('✅ 1 + 2 = 3 y 3 + 4 = 7. ¡Y las columnas suman 4 y 6!'); else ctx.mal('❌ La fila de arriba tiene que sumar 3.');
+        }
+        return { ver: () => { c[0].set(2); c[1].set(3); } };
+      } },
+    { t: 'Ayudas de la app', h: `<ul><li>🔢 Toca una casilla y escribe con el teclado de números. En <b>Ecuaciones</b> los números de varias cifras se escriben cifra a cifra; en el <b>Cuadro</b> los números ya usados salen tachados.</li>
+      <li>🔴 Si un número se repite, o una fila o columna completa no suma lo que debe, se marca en rojo.</li>
+      <li>✔ <b>Comprobar</b> marca los errores y 💡 <b>Pista</b> rellena una casilla (con pistas no cuenta el récord).</li><li>↶ <b>Deshacer</b> no tiene límite.</li></ul>
+      <p>Empieza siempre por la fila o columna con <b>menos casillas vacías</b>.</p>` },
   ],
 };
