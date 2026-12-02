@@ -105,7 +105,7 @@ export const NOMBRE_CASILLA = i => (INFO_TIPO[TIPO[i]].nombre + (ADYACENTES[i].l
 // Si el último rectángulo coincide con el de otro edificio, la instalación se dibuja como una insignia en su esquina.
 export const ANCLAS = {
   pres: [[0, 0, 1, 1], [2, 0, 2, 0], [3, 0, 3, 0], [4, 0, 4, 0], [2, 1, 2, 1]],
-  etoile: [[0, 5, 0, 6], [1, 5, 1, 5], [1, 6, 1, 6], [2, 5, 2, 5], [2, 6, 2, 6], [3, 6, 3, 6]],
+  etoile: [[0, 5, 1, 6], [2, 5, 2, 5], [2, 6, 2, 6], [3, 6, 3, 6], [3, 6, 3, 6], [3, 6, 3, 6]],   // el edificio principal ocupa 2×2 como los demás; las ampliaciones 4 y 5 comparten la última casilla (como Royal)
   waik: [[4, 3, 4, 3], [3, 3, 3, 3], [2, 3, 2, 3], [1, 3, 1, 3], [4, 2, 4, 2], [4, 4, 4, 4]],
   royal: [[8, 1, 9, 2], [7, 1, 7, 1], [6, 1, 6, 1], [10, 2, 10, 2], [10, 2, 10, 2]],
   fuji: [[9, 5, 9, 5], [9, 4, 9, 4], [9, 6, 9, 6], [9, 6, 9, 6]],
