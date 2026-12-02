@@ -56,13 +56,12 @@ export const INFO_TIPO = {
   O: { nombre: 'Permiso de obras', corto: 'OBRAS', ico: 'mazo', color: '#2F7DE1', desc: 'Si tienes algún terreno, declaras qué construyes (edificio principal, luego ampliaciones) y tiras el dado de permiso: concedido (pagas), Alud (denegado), cuadrilla gratis o temporal (doble precio).' },
   E: { nombre: 'Pase libre', corto: 'PASE', ico: 'pase', color: '#1E9E63', desc: 'Pones gratis un acceso en un hotel tuyo que ya tenga edificio principal, en una casilla del camino junto a su terreno.' },
   F: { nombre: 'Cuadrilla de invierno', corto: 'CUADRILLA', ico: 'cuadrilla', color: '#E8690F', desc: 'Construyes gratis una fase: el edificio principal de un terreno vacío tuyo, o la siguiente ampliación de un hotel en obras.' },
-  N: { nombre: 'Pista', corto: '', ico: '', color: '#C3C9D6', desc: 'Casilla de paso. Si tiene un acceso de un hotel rival, pagas las noches (dado × tarifa por noche del hotel).' },
+  N: { nombre: 'Pista', corto: '', ico: 'pista', color: '#6E88AE', desc: 'Casilla de paso. Si tiene un acceso de un hotel rival, pagas las noches (dado × tarifa por noche del hotel).' },
 };
 export const EXTRA_LEYENDA = [
   { ico: 'taquilla', nombre: 'Taquilla de forfaits', color: '#F2B600', desc: 'Cada vez que cruzas la línea dorada, junto al Valle, cobras 2.000 € (con 3-4 jugadores, deja de pagar cuando quedan dos).' },
   { ico: 'oficina', nombre: 'Oficina de Montaña', color: '#2F9BFF', desc: 'Al cruzar la línea azul, arriba del todo, puedes comprar un acceso por cada hotel tuyo con edificio principal (máximo 8 por hotel, uno por casilla).' },
   { ico: 'verja', nombre: 'Acceso de un hotel', color: '#888', desc: 'Pórtico del color del hotel en el borde del camino. Si un rival cae en esa casilla, tira el dado y te paga noches × tarifa del hotel.' },
-  { ico: 'llave', nombre: 'Bandera del dueño', color: '#E0243A', desc: 'Marca de qué jugador es el propietario del hotel.' },
 ];
 // Líneas que se cruzan entre dos casillas consecutivas: la Taquilla (cobras) y la Oficina de Montaña (compras accesos)
 export const LINEA_BANCO = 41;          // entre la última casilla y el Valle

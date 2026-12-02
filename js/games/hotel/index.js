@@ -357,12 +357,13 @@ function fichaHotel(h) {
     </tbody></table></div>
     <p class="note">Acceso: ${eur(D.entrada)} (máximo ${MAX_ENTRADAS}). Accesos abiertos: <b>${H.ents.length}</b>. Si un rival cae en uno, paga noches × tarifa actual: <b>${eur(M.tarifaDe(S, h))}</b>/noche.${H.dueno >= 0 && H.etapa === 0 ? ' El terreno vacío puede comprarse a mitad de precio por otro jugador que caiga en una casilla de compra junto a él.' : ''}</p>`;
 }
+const SVG_PISTA = `<svg class="hti htpista" viewBox="0 0 64 64" aria-hidden="true"><path d="M-2 52 C14 40 18 30 30 28 S50 22 66 8 V66 H-2Z" fill="#F4F8FF" stroke="#2C3E5C" stroke-width="3" stroke-linejoin="round"/><path d="M6 60 C20 46 26 38 36 34 S54 28 62 20" fill="none" stroke="#6E88AE" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9"/><path d="M-2 40 C10 30 20 20 30 18 S48 12 66 -2" fill="none" stroke="#2C3E5C" stroke-width="3" stroke-linecap="round"/><path d="M42 44 l5 -12 5 12z M49 46 l4 -9 4 9z" fill="#2E7D5B" stroke="#1B4D38" stroke-width="2" stroke-linejoin="round"/></svg>`;
 function leyenda(resalta, sq) {
   const aqui = S && S.fase !== 'fin' ? TIPO[S.jug[S.turno].pos] : null, tipo = resalta || aqui, cont = document.createElement('div');
   const items = [...Object.entries(INFO_TIPO).map(([k, I]) => ({ k, ico: I.ico, corto: I.corto || 'PISTA', nombre: I.nombre, desc: I.desc, color: I.color })), ...EXTRA_LEYENDA.map(e => ({ k: '', ico: e.ico, corto: '', nombre: e.nombre, desc: e.desc, color: e.color }))];
   let extra = '';
   if (sq != null) { const h = S && S.entDe[sq]; extra = `<p class="note">Casilla tocada: <b>${esc(NOMBRE_CASILLA(sq))}</b>${h ? ` · Acceso de <b>${HOTELES[h].nombre}</b>${S.hot[h].dueno >= 0 ? ' (de ' + esc(S.jug[S.hot[h].dueno].nombre) + ')' : ''}` : ''}.</p>`; }
-  const sw = it => `<span class="htlsw" style="background:${it.color}"><b>${it.ico ? ic(it.ico) : ''}</b>${it.corto ? `<small>${it.corto}</small>` : ''}</span>`;
+  const sw = it => `<span class="htlsw" style="background:${it.color}"><b>${it.ico === 'pista' ? SVG_PISTA : it.ico ? ic(it.ico) : ''}</b>${it.corto ? `<small>${it.corto}</small>` : ''}</span>`;
   cont.innerHTML = extra + `<div class="htgrid c3">${items.map((it, i) => `<button type="button" class="htcel ${it.k && it.k === tipo ? 'on' : ''}" data-i="${i}">${sw(it)}<span class="htnom">${it.nombre}</span></button>`).join('')}</div><p class="note">Toca una casilla o marca para ver su explicación.</p>`;
   cont.addEventListener('click', e => { const b = e.target.closest('.htcel'); if (!b) return; const it = items[+b.dataset.i];
     modal(it.nombre, `<div class="htley1">${sw(it)}<p>${it.desc}</p>${it.k && it.k === aqui ? '<em>← estás aquí</em>' : ''}</div>`); });
