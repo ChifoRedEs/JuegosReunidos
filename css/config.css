@@ -48,6 +48,15 @@
 /* pantalla de inicio común de los juegos sin pantalla propia: explicación + «Jugar» (abre Configurar partida) */
 .ini-juego{position:fixed;left:0;right:0;bottom:0;top:var(--htop,0px);z-index:40;overflow:auto;background:var(--bg,#fff);padding:14px max(16px,env(safe-area-inset-left,0px)) 24px}
 .ini-juego-c{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-.ini-juego .ini-desc{font-size:1.05rem;line-height:1.45;margin:0}
-.ini-juego .bar.pie{flex-direction:column;align-items:stretch}
-.ini-juego .bar.pie .btn{justify-content:center;width:100%}
+.ini-juego .bar.pie{flex-direction:row;flex-wrap:wrap;gap:8px}
+.ini-juego .bar.pie .btn{justify-content:center;flex:1 1 120px}
+.ij-cab{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:linear-gradient(135deg,var(--ij),color-mix(in srgb,var(--ij) 45%,#000));color:#fff}
+.ij-cab h2{margin:0;font-size:1.5rem;line-height:1.1;color:#fff}.ij-cab small{opacity:.85;letter-spacing:.06em;text-transform:uppercase;font-size:.7rem}
+.ij-sello{width:64px;height:64px;border-radius:14px;object-fit:cover;background:#fff3;flex:none}
+.ij-card{background:var(--card,#fff);border:1px solid var(--bd,#0002);border-left:5px solid var(--ij);border-radius:12px;padding:14px 16px}
+.ij-card p{margin:0;font-size:1.02rem;line-height:1.5}
+.ij-card h3{margin:14px 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.ij-pasos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ij-pasos li{display:flex;gap:10px;align-items:flex-start;line-height:1.35}
+.ij-pasos b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ij);color:#fff;display:grid;place-items:center;font-size:.8rem}
+.ij-jugar{width:100%;justify-content:center;font-size:1.3rem;padding:14px;background:var(--ij)!important;border-color:var(--ij)!important;color:#fff!important;box-shadow:0 0 14px color-mix(in srgb,var(--ij) 60%,transparent)}

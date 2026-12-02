@@ -14,6 +14,7 @@ import { VERSION } from './version.js';
 import { usuarioActual, esPremium, ponerPremiumPrueba } from './core/usuario.js';
 import { mejorarSelects } from './core/desplegable.js';
 import { TUTORIALES } from './tutoriales/indice.js';
+import { INICIOS } from './inicios.js';
 
 // «Palabras Cruzadas» (el nombre más largo) ocupa justo la zona clara del banner (50 % de su ancho); los demás, más cortos, caben siempre
 function ajustarCabecera() {
@@ -337,10 +338,7 @@ function crearApi(j, ent, mod, root) {
       });
       return;
     }
-    if (hayConfig()) {
-      if (root.querySelector('[data-pie="nueva"]')) { sigue(); return; }      // el juego ya trae su pantalla de inicio con «Jugar»
-      pantallaInicio(A); sigue(); return;                                      // si no, se le pone una genérica (explicación + Jugar)
-    }
+    if (INICIOS[id]) { pantallaInicio(A); sigue(); return; }                  // todos los juegos salvo Aeropuerto y Cumbre Blanca (pantalla propia más elaborada)
     sigue();
   }
   // Pantalla de inicio común: descripción del juego y «Jugar» (abre Configurar partida), «Apariencia» y «Reglas». Se quita al empezar una partida.
@@ -348,12 +346,16 @@ function crearApi(j, ent, mod, root) {
     const quitar = () => { const o = document.getElementById('iniJuego'); if (o) o.remove(); };
     quitar();
     const p = el('div', { id: 'iniJuego', class: 'ini-juego' });
-    p.innerHTML = `<div class="ini-juego-c"><p class="note ini-desc">${esc(j.descripcion || '')}</p>
-      <div class="bar pie"><button class="btn on pm" data-ij="jugar">${imgIc('jugar', 22)} Jugar</button>
-      <button class="btn" data-ij="aspecto">${imgIc('apariencia', 22)} Apariencia</button><button class="btn" data-ij="reglas">${imgIc('reglas', 22)} Reglas</button>${TUTORIALES[id] ? '<button class="btn" data-ij="tutorial">🎓 Tutorial</button>' : ''}</div></div>`;
+    const T = INICIOS[id] || {}, pasos = (T.p || []).map((x, i) => `<li><b>${i + 1}</b><span>${esc(x)}</span></li>`).join('');
+    p.style.setProperty('--ij', j.color || '#2A8FD1');
+    p.innerHTML = `<div class="ini-juego-c">
+      <div class="ij-cab"><img class="ij-sello" src="img/sellos/${esc(id)}.webp" alt="" onerror="this.style.display='none'"><div><h2>${esc(j.nombre)}</h2><small>${esc(CATEGORIAS[j.categoria] || '')}</small></div></div>
+      <div class="ij-card"><p>${esc(T.t || j.descripcion || '')}</p>${pasos ? `<h3>Cómo se juega</h3><ol class="ij-pasos">${pasos}</ol>` : ''}</div>
+      <button class="btn on pm ij-jugar" data-ij="jugar">${imgIc('jugar', 26)} Jugar</button>
+      <div class="bar pie"><button class="btn" data-ij="aspecto">${imgIc('apariencia', 22)} Apariencia</button><button class="btn" data-ij="reglas">${imgIc('reglas', 22)} Reglas</button>${TUTORIALES[id] ? '<button class="btn" data-ij="tutorial">🎓 Tutorial</button>' : ''}</div></div>`;
     p.addEventListener('click', e => {
       const b = e.target.closest('[data-ij]'); if (!b) return; const a = b.dataset.ij;
-      if (a === 'jugar') abrirConfig('inicio', ap => { if (ap) quitar(); });
+      if (a === 'jugar') { if (hayConfig()) abrirConfig('inicio', ap => { if (ap) quitar(); }); else quitar(); }
       else if (a === 'aspecto') A.gen('aspecto'); else if (a === 'reglas') A.gen('reglas'); else if (a === 'tutorial') lanzarTutorial();
     });
     root.append(p);
