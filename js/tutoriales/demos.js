@@ -114,11 +114,11 @@ DEMOS.magnateurbano = { h: '<p>Un turno típico:</p>', marcos: [
   [R('Embarque', '<span class="grande">💰 +200 M</span>'), 'Cada vez que pasas por Embarque cobras 200 M. Si te quedas sin dinero, hipoteca o negocia 🤝; si no, <b>quiebras</b>.'],
 ] };
 DEMOS.hotel = { h: '<p>Un turno típico:</p>', marcos: [
-  [R('Tiras', '<span class="grande">🎲 → avanzas</span>'), 'Empiezas con 12.000 € en el Valle. Tiras el dado en el lago helado y avanzas.'],
+  [R('Tiras', '<span class="grande">🎲 → avanzas</span>'), 'Empiezas con 12.000 € en la Taquilla de forfaits (la salida). Tiras el dado en el lago helado y avanzas.'],
   [R('Parcela en venta', '<span class="grande">🏷️ Compras el terreno</span>'), 'Si caes en una <b>parcela en venta</b>, puedes comprar el terreno de un hotel pegado a ella.'],
   [R('Permiso', '<span class="grande">📋 Permiso de obras 🎲</span>'), 'Para construir necesitas un <b>permiso de obras</b>: se tira el dado de permiso (concedido, Alud, cuadrilla gratis o temporal ×2).'],
   [R('Hotel', '<span class="grande">🏔️ + ⛸️ instalaciones</span>'), 'Construyes tu hotel por fases y, completo, le añades una instalación de ocio que sube la tarifa.'],
-  [R('Estancia', '<span class="grande">💸 Pagas al dueño</span>'), 'Si caes en un acceso de un hotel ajeno, pagas la <b>estancia</b>. Al cruzar la Taquilla de forfaits cobras 2.000 €.'],
+  [R('Estancia', '<span class="grande">💸 Pagas al dueño</span>'), 'Si caes en un acceso de un hotel ajeno, pagas la <b>estancia</b>. Al pasar por la Taquilla de forfaits cobras 2.000 €, y si caes encima, 4.000 €.'],
 ] };
 DEMOS.bingolive = { h: '<p>Cómo se usa en una sala:</p>', marcos: [
   [R('Configurar partida', '<span class="grande">⚙️ apodos · voz · premios</span>'), 'Antes de empezar, en ⚙️ pones los apodos, la voz y los premios.'],

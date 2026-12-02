@@ -3,7 +3,7 @@
 // instalaciones de ocio, accesos (Oficina de Montaña), estancias por noches, subastas por deudas y quiebra.
 import {
   HOTELES, IDS_HOTEL, nEdif, tarifa, DINERO_INICIAL, SALARIO, PRECIO_MIN_PUJA, MAX_ENTRADAS, DADO_PERMISO,
-  COLORES_JUGADOR, FICHAS_DEF, N, TIPO, LINEA_BANCO, LINEA_AYTO, CASILLAS_DE, ADYACENTES,
+  COLORES_JUGADOR, FICHAS_DEF, N, TIPO, LINEA_AYTO, CASILLAS_DE, ADYACENTES,
 } from './datos.js';
 
 // ---------- utilidades ----------
@@ -193,16 +193,22 @@ function avanzar(S, ev) {
 function mover(S, ev, j, d) {
   const p = S.jug[j], de = p.pos, cam = [de]; let pos = de, cruzoAyto = false, cobro = 0;
   const salario = !(S.inicial >= 3 && vivos(S) <= 2);
+  let visitas = 0;                                  // veces que la ficha llega a la Taquilla (casilla 0) en este movimiento
   const paso = () => {
-    if (pos === LINEA_BANCO && salario) cobro += SALARIO;
     if (pos === LINEA_AYTO) cruzoAyto = true;
-    pos = (pos + 1) % N; cam.push(pos);
+    pos = (pos + 1) % N; cam.push(pos); if (pos === 0) visitas++;
   };
   for (let k = 0; k < d; k++) paso();
   while (pos !== 0 && S.jug.some((q, i) => i !== j && q.vivo && q.pos === pos)) paso();
   p.pos = pos;
   ev.push({ t: 'mover', j, de, a: pos, camino: cam });
-  if (cobro) { p.dinero += cobro; ev.push({ t: 'cobra', j, cant: cobro }); lg(S, `${p.nombre} cruza la Taquilla de forfaits y cobra ${eur(cobro)}.`); }
+  // Taquilla de forfaits (como Embarque de Aeropuerto): al pasar de largo cobras el salario; al caer encima, el doble
+  const cae = pos === 0 && visitas > 0, pasadas = visitas - (cae ? 1 : 0);
+  if (salario) cobro = pasadas * SALARIO + (cae ? 2 * SALARIO : 0);
+  if (cobro) {
+    p.dinero += cobro; ev.push({ t: 'cobra', j, cant: cobro, doble: cae });
+    lg(S, cae ? `${p.nombre} cae en la Taquilla de forfaits y cobra el doble: ${eur(cobro)}.` : `${p.nombre} pasa por la Taquilla de forfaits y cobra ${eur(cobro)}.`);
+  }
   S.pasos = [];
   if (cruzoAyto) { S.pasos.push('ayto'); lg(S, `${p.nombre} pasa por la Oficina de Montaña.`); }
   S.pasos.push('estancia', 'casilla');

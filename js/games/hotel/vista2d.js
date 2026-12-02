@@ -1,6 +1,6 @@
 // Vista 2D (SVG) de Cumbre Blanca: tablero 7×13 con casillas 5:4, lago helado en el centro (zona de los dados),
 // hoteles con sus fases como imágenes y fichas teñidas. API: mover, pintar(S), resaltar({casillas,lotes}), fichas, recolor, destruir, alTocar.
-import { INFO_TIPO, CAJA, MAPA, CAMINO, N, TIPO, HOTELES, IDS_HOTEL, TERRENOS, ANCLAS, LADOS, LAGO, LINEA_BANCO, LINEA_AYTO, nEdif, IMG } from './datos.js';
+import { INFO_TIPO, CAJA, MAPA, CAMINO, N, TIPO, HOTELES, IDS_HOTEL, TERRENOS, ANCLAS, LADOS, LAGO, LINEA_AYTO, nEdif, IMG } from './datos.js';
 
 export const U = 50, V = 40, M = 7;                       // ancho y alto de casilla; margen del marco
 export const GEOM = { w: MAPA.W * U + 2 * M, h: MAPA.H * V + 2 * M };
@@ -48,13 +48,13 @@ export function crearHotel2D(cont) {
     } else g.append(el('path', { d: `M${x + 14} ${y + 24} q5.5 -6 11 0 t11 0`, fill: 'none', stroke: '#b6c9db', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'pointer-events': 'none' }));
     capaCam.append(g);
   });
-  // Taquilla de forfaits y Oficina de Montaña: línea que se cruza entre dos casillas
+  // Oficina de Montaña: línea que se cruza entre dos casillas
   const linea = (i, color, ico) => {
     const [r1, c1] = CAMINO[i], [r2, c2] = CAMINO[(i + 1) % N], mx = (c1 + c2 + 1) * U / 2, my = (r1 + r2 + 1) * V / 2, h = c2 !== c1;
     capaCam.append(el('rect', { x: h ? mx - 3 : mx - U / 2, y: h ? my - V / 2 : my - 3, width: h ? 6 : U, height: h ? V : 6, fill: color, 'pointer-events': 'none' }));
     capaTxt.append(el('circle', { cx: mx, cy: my, r: 11, fill: '#fff', stroke: color, 'stroke-width': 2.4, 'pointer-events': 'none' }), im(ico, mx - 9, my - 9, 18));
   };
-  linea(LINEA_BANCO, '#F2B600', 'taquilla'); linea(LINEA_AYTO, '#2F9BFF', 'oficina');
+  linea(LINEA_AYTO, '#2F9BFF', 'oficina');
   // rótulos de hotel
   const rotulos = {}, barras = {};
   for (const id of IDS_HOTEL) {

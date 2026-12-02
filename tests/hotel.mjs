@@ -36,12 +36,14 @@ await t('tirar: la ficha avanza, nunca comparte casilla y el 6 repite turno', ()
   }
   assert.ok(vistoSeis);
 });
-await t('salario al cruzar la Taquilla de forfaits y accesos en la Oficina de Montaña', () => {
-  const S = nueva(2); S.jug[0].pos = 40; S.sem = 5;
-  // forzamos dado sacando una semilla que dé ≥2
-  let r; do { S.sem++; const c = JSON.parse(JSON.stringify(S)); M.decidir(c, { t: 'tirar' }); if (c.dado >= 2) break; } while (true);
-  const d0 = S.jug[0].dinero; r = M.decidir(S, { t: 'tirar' }); assert.ok(S.dado >= 2);
-  assert.ok(r.ev.some(e => e.t === 'cobra' && e.cant === D.SALARIO), 'cobro de la Taquilla'); assert.ok(d0 >= 0);
+await t('Taquilla de forfaits: salario al pasar y el doble al caer encima', () => {
+  const corre = (pos, destino) => { const S = nueva(2); S.jug[0].pos = pos; let r;
+    for (let k = 0; k < 400; k++) { const c = JSON.parse(JSON.stringify(S)); c.sem = 5 + k; M.decidir(c, { t: 'tirar' }); if (c.jug[0].pos === destino) { S.sem = 5 + k; r = M.decidir(S, { t: 'tirar' }); break; } }
+    assert.ok(r, 'no se encontró una tirada que lleve a ' + destino); return { S, r }; };
+  const pasa = corre(40, 2), cae = corre(40, 0);
+  assert.equal(pasa.S.jug[0].pos, 2); assert.ok(pasa.r.ev.some(e => e.t === 'cobra' && e.cant === D.SALARIO && !e.doble), 'pasar paga normal');
+  assert.equal(cae.S.jug[0].pos, 0); assert.ok(cae.r.ev.some(e => e.t === 'cobra' && e.cant === 2 * D.SALARIO && e.doble), 'caer paga el doble');
+  const sale = corre(0, 3); assert.ok(!sale.r.ev.some(e => e.t === 'cobra'), 'salir de la Taquilla no cobra');
 });
 await t('comprar terreno, no dos por turno, y compra obligatoria a mitad de precio', () => {
   const S = nueva(2); const sq = D.CASILLAS_DE.fuji.find(i => D.TIPO[i] === 'C'); S.jug[0].pos = sq; S.fase = 'compra';
