@@ -252,7 +252,7 @@ async function animar(evs) {
     switch (e.t) {
       case 'dado': api.sonido('dado'); dadoVis = e.v; if (D3) { D3.color(colP(S.jug[M.actor(S)])); await D3.tirar([e.v], v.dado); await pausa(v.dado ? 350 : 0); } else await pausa(v.dado / 2); break;
       case 'mover': api.sonido('mover'); if (V) await V.mover(e.j, e.camino, v.paso); break;
-      case 'cobra': flash(e.j, '+' + eur(e.cant), 'pos'); api.sonido('ok'); await pausa(v.paso * 3); break;
+      case 'cobra': flash(e.j, '+' + eur(e.cant) + (e.doble ? ' ×2' : ''), 'pos'); api.sonido('ok'); await pausa(v.paso * 3); break;
       case 'paga': flash(e.j, '−' + eur(e.cant), 'neg'); if (e.a >= 0) flash(e.a, '+' + eur(e.cant), 'pos'); api.sonido('click'); await pausa(v.paso * 3); break;
       case 'permiso': api.sonido(e.cara === 'rojo' ? 'error' : 'ok'); aviso(`<img class="htdp" src="${IMG({ verde: 'dado-concedido', rojo: 'dado-alud', H: 'dado-cuadrilla', x2: 'dado-temporal' }[e.cara])}" alt=""> ${{ verde: 'Concedido', rojo: '¡Alud! Permiso DENEGADO', H: 'Cuadrilla de invierno: GRATIS', x2: 'Temporal: a DOBLE precio' }[e.cara]}`, true); await pausa(v.paso * 6); break;
       case 'estancia': aviso(`${S.jug[e.j].nombre} se aloja ${e.noches} noche${e.noches > 1 ? 's' : ''} en ${HOTELES[e.h].nombre}: ${eur(e.coste)}`); await pausa(v.paso * 4); break;
@@ -391,9 +391,9 @@ function modal(titulo, cuerpo) {
 }
 function reglas() {
   api.modal('Cumbre Blanca', `<ul>
-    <li><b>Objetivo</b>: ser el último jugador en pie. Cada uno empieza con ${eur(DINERO_INICIAL)} y su ficha en el Valle.</li>
+    <li><b>Objetivo</b>: ser el último jugador en pie. Cada uno empieza con ${eur(DINERO_INICIAL)} y su ficha en la Taquilla de forfaits (la salida).</li>
     <li>Tira el dado en el lago helado y avanza por la pista. Las fichas no comparten casilla (si está ocupada, avanzas a la siguiente libre). Con un <b>6</b> vuelves a tirar al terminar.</li>
-    <li>Al cruzar la <b>Taquilla de forfaits</b> ${ic('taquilla')} cobras ${eur(SALARIO)} (con 3-4 jugadores, deja de pagar cuando quedan dos).</li>
+    <li>${ic('taquilla')} <b>Taquilla de forfaits</b> (la salida): al pasar de largo cobras ${eur(SALARIO)}, y si caes justo encima, el doble: ${eur(SALARIO * 2)} (con 3-4 jugadores, deja de pagar cuando quedan dos).</li>
     <li>${ic('cartel')} <b>Parcela en venta</b>: compras el terreno de un hotel pegado a esa casilla (uno por turno). No puedes construir en él hasta tu siguiente turno. Si el terreno de un rival sigue <b>vacío</b>, puedes quedártelo por la mitad del precio (compra obligatoria).</li>
     <li>${ic('mazo')} <b>Permiso de obras</b>: necesitas algún terreno. Declaras lo que construyes (edificio principal, luego ampliaciones, en orden) y tiras el dado de permiso: <b>concedido</b> (pagas), <b>Alud</b> denegado, <b>H</b> cuadrilla gratis, <b>×2</b> temporal a doble precio. Si te lo conceden, tienes que construir y pagar (si no llegas, subastas hoteles).</li>
     <li><b>Instalaciones de ocio</b>: con el hotel completo, antes de tirar puedes comprar su instalación (sin permiso). Sube mucho la tarifa.</li>

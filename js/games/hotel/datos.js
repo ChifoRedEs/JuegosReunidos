@@ -1,6 +1,6 @@
 // Cumbre Blanca (juego «hotel» en el código) · datos del tablero y de los 8 hoteles (sin DOM).
 // Juego propio de compra y construcción de hoteles de montaña: nombres, precios y tarifas propios.
-// El tablero (7 × 13 casillas de 5:4, como Aeropuerto) tiene el lago helado de 3 × 3 en el centro y el Valle (salida) abajo.
+// El tablero (7 × 13 casillas de 5:4, como Aeropuerto) tiene el lago helado de 3 × 3 en el centro y la Taquilla de forfaits (salida) abajo.
 
 export const COLORES_JUGADOR = ['#E0243A', '#2F6BFF', '#12A05C', '#F2B600'];
 export const NOMBRES_COLOR = ['Rojo', 'Azul', 'Verde', 'Amarillo'];
@@ -9,7 +9,7 @@ export const IMG = n => `img/cumbre/${n}.webp`;
 
 // ---------- reglas generales ----------
 export const DINERO_INICIAL = 12000;
-export const SALARIO = 2000;           // al cruzar la Taquilla de forfaits
+export const SALARIO = 2000;           // al pasar por la Taquilla (el doble si caes encima)
 export const PRECIO_MIN_PUJA = 100;
 export const MAX_ENTRADAS = 8;         // tope de accesos por hotel
 // Dado de permiso de obras (6 caras): 3 verdes (concedido), 1 rojo (alud, denegado), 1 «H» (cuadrilla gratis), 1 «×2» (temporal, doble coste)
@@ -37,7 +37,7 @@ export const costeTotal = id => { const h = HOTELES[id]; return h.tierra + h.edi
 
 // ---------- tablero ----------
 export const MAPA = { W: 7, H: 13 };
-// Camino de 42 casillas. [fila, columna]. La 0 es el Valle (salida, abajo a la derecha) y se sube serpenteando hasta la Cumbre.
+// Camino de 42 casillas. [fila, columna]. La 0 es la Taquilla de forfaits (salida, abajo a la derecha) y se sube serpenteando hasta la Cumbre.
 export const CAMINO = [
   [12, 6], [11, 6], [10, 6], [10, 5], [10, 4], [10, 3], [9, 3],
   [8, 3], [8, 4], [8, 5], [8, 6], [7, 6], [6, 6], [5, 6],
@@ -47,11 +47,11 @@ export const CAMINO = [
   [10, 1], [11, 1], [11, 2], [12, 2], [12, 3], [12, 4], [12, 5],
 ];
 export const N = CAMINO.length;
-// Tipos de casilla: P Valle (salida) · C parcela en venta · O permiso de obras · E pase libre · F cuadrilla de invierno · N pista
+// Tipos de casilla: P Taquilla de forfaits (salida) · C parcela en venta · O permiso de obras · E pase libre · F cuadrilla de invierno · N pista
 const TIPOS = 'POCCECCOFCNCOCCNCOCCNEOCCFCCOECCOCCOCCEFOC';
 export const TIPO = TIPOS.slice(0, N).split('');
 export const INFO_TIPO = {
-  P: { nombre: 'Valle', corto: 'VALLE', ico: 'valle', color: '#3B6FD8', desc: 'Casilla de salida, abajo del todo: aquí empiezan las fichas y de aquí se sube hacia la Cumbre. No pasa nada al caer.' },
+  P: { nombre: 'Taquilla de forfaits', corto: 'TAQUILLA', ico: 'taquilla', color: '#D99A00', desc: 'Casilla de salida: aquí empiezan las fichas. Cada vez que pasas de largo por la Taquilla cobras 2.000 €, y si caes justo encima cobras el doble, 4.000 € (con 3-4 jugadores, deja de pagar cuando quedan dos).' },
   C: { nombre: 'Parcela en venta', corto: 'PARCELA', ico: 'cartel', color: '#E5A100', desc: 'Puedes comprar el terreno de un hotel pegado a esta casilla (solo uno por turno). Si el terreno de un rival sigue vacío, puedes quedártelo por la mitad del precio. No puedes construir en él hasta tu siguiente turno.' },
   O: { nombre: 'Permiso de obras', corto: 'OBRAS', ico: 'mazo', color: '#2F7DE1', desc: 'Si tienes algún terreno, declaras qué construyes (edificio principal, luego ampliaciones) y tiras el dado de permiso: concedido (pagas), Alud (denegado), cuadrilla gratis o temporal (doble precio).' },
   E: { nombre: 'Pase libre', corto: 'PASE', ico: 'pase', color: '#1E9E63', desc: 'Pones gratis un acceso en un hotel tuyo que ya tenga edificio principal, en una casilla del camino junto a su terreno.' },
@@ -59,12 +59,10 @@ export const INFO_TIPO = {
   N: { nombre: 'Pista', corto: '', ico: 'pista', color: '#6E88AE', desc: 'Casilla de paso. Si tiene un acceso de un hotel rival, pagas las noches (dado × tarifa por noche del hotel).' },
 };
 export const EXTRA_LEYENDA = [
-  { ico: 'taquilla', nombre: 'Taquilla de forfaits', color: '#F2B600', desc: 'Cada vez que cruzas la línea dorada, junto al Valle, cobras 2.000 € (con 3-4 jugadores, deja de pagar cuando quedan dos).' },
   { ico: 'oficina', nombre: 'Oficina de Montaña', color: '#2F9BFF', desc: 'Al cruzar la línea azul, arriba del todo, puedes comprar un acceso por cada hotel tuyo con edificio principal (máximo 8 por hotel, uno por casilla).' },
   { ico: 'verja', nombre: 'Acceso de un hotel', color: '#888', desc: 'Pórtico del color del hotel en el borde del camino. Si un rival cae en esa casilla, tira el dado y te paga noches × tarifa del hotel.' },
 ];
-// Líneas que se cruzan entre dos casillas consecutivas: la Taquilla (cobras) y la Oficina de Montaña (compras accesos)
-export const LINEA_BANCO = 41;          // entre la última casilla y el Valle
+// Línea que se cruza entre dos casillas consecutivas: la Oficina de Montaña (compras accesos). La Taquilla es la casilla 0.
 export const LINEA_AYTO = 20;           // entre la 20 y la 21 (arriba, en el centro del camino)
 // Terrenos: celdas [fila, columna] de cada hotel
 export const TERRENOS = {
