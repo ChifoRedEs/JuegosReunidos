@@ -4,7 +4,7 @@ import { pieMenu } from '../../core/pie.js';
 import { $, esc, esperar } from '../../core/dom.js';
 import { COLORES, IDS_POCOS } from '../../core/fichas.js';
 import { FIGURAS_CUMBRE, fondoFigura, figuraTintada, urlFigura } from '../../core/figuras.js';
-import { HOTELES, IDS_HOTEL, nEdif, tarifa, COLORES_JUGADOR, FICHAS_DEF, IMG, DINERO_INICIAL, SALARIO, MAX_ENTRADAS, CASILLAS_DE, NOMBRE_CASILLA, INFO_TIPO, EXTRA_LEYENDA, TIPO, LADOS } from './datos.js';
+import { DADO_PERMISO, HOTELES, IDS_HOTEL, nEdif, tarifa, COLORES_JUGADOR, FICHAS_DEF, IMG, DINERO_INICIAL, SALARIO, MAX_ENTRADAS, CASILLAS_DE, NOMBRE_CASILLA, INFO_TIPO, EXTRA_LEYENDA, TIPO, LADOS } from './datos.js';
 import * as M from './motor.js';
 import { LAGO_FR } from './vista2d.js';
 import { crearDado3D, grupoDado } from '../../core/dado3d.js';
@@ -255,7 +255,7 @@ async function animar(evs) {
       case 'mover': api.sonido('mover'); if (V) await V.mover(e.j, e.camino, v.paso); break;
       case 'cobra': flash(e.j, '+' + eur(e.cant) + (e.doble ? ' ×2' : ''), 'pos'); api.sonido('ok'); await pausa(v.paso * 3); break;
       case 'paga': flash(e.j, '−' + eur(e.cant), 'neg'); if (e.a >= 0) flash(e.a, '+' + eur(e.cant), 'pos'); api.sonido('click'); await pausa(v.paso * 3); break;
-      case 'permiso': api.sonido(e.cara === 'rojo' ? 'error' : 'ok'); aviso(`<img class="htdp" src="${IMG({ verde: 'dado-concedido', rojo: 'dado-alud', H: 'dado-cuadrilla', x2: 'dado-temporal' }[e.cara])}" alt=""> ${{ verde: 'Concedido', rojo: '¡Alud! Permiso DENEGADO', H: 'Cuadrilla de invierno: GRATIS', x2: 'Temporal: a DOBLE precio' }[e.cara]}`, true); await pausa(v.paso * 6); break;
+      case 'permiso': await dadoObras(e.cara); api.sonido(e.cara === 'rojo' ? 'error' : 'ok'); aviso(`<img class="htdp" src="${IMG({ verde: 'dado-concedido', rojo: 'dado-alud', H: 'dado-cuadrilla', x2: 'dado-temporal' }[e.cara])}" alt=""> ${{ verde: 'Concedido', rojo: '¡Alud! Permiso DENEGADO', H: 'Cuadrilla de invierno: GRATIS', x2: 'Temporal: a DOBLE precio' }[e.cara]}`, true); await pausa(v.paso * 6); break;
       case 'estancia': aviso(`${S.jug[e.j].nombre} se aloja ${e.noches} noche${e.noches > 1 ? 's' : ''} en ${HOTELES[e.h].nombre}: ${eur(e.coste)}`); await pausa(v.paso * 4); break;
       case 'compra': case 'obra': case 'inst': case 'entrada': case 'vendido': api.sonido('ok'); if (V) pintarV(); await pausa(v.paso * 3); break;
       case 'demolido': case 'quiebra': api.sonido('perder'); await pausa(v.paso * 4); break;
@@ -265,6 +265,23 @@ async function animar(evs) {
   }
 }
 let nLog = 0, tAviso = 0;
+// Dado de permiso de obras: cubo en el lago con sus 6 caras (3 concedido, alud, cuadrilla, temporal), que rueda y se para en el resultado
+const IMG_PERMISO = { verde: 'dado-concedido', rojo: 'dado-alud', H: 'dado-cuadrilla', x2: 'dado-temporal' };
+const POS_CARA = ['', 'rotateY(180deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'];
+async function dadoObras(cara) {
+  const host = $('#htDado'); if (!host) return;
+  const idx = DADO_PERMISO.map((c, i) => c === cara ? i : -1).filter(i => i >= 0), f = idx[Math.floor(Math.random() * idx.length)];
+  const d3 = host.querySelector('.dado3d'); if (d3) d3.style.visibility = 'hidden';
+  const esc3 = document.createElement('div'); esc3.className = 'htcubo-esc';
+  esc3.innerHTML = `<div class="htcubo">${DADO_PERMISO.map((c, i) => `<img style="transform:${POS_CARA[i]} translateZ(var(--hc))" src="${IMG(IMG_PERMISO[c])}" alt="" draggable="false">`).join('')}</div>`;
+  host.append(esc3); const cubo = esc3.firstChild;
+  cubo.style.transform = 'rotateX(-25deg) rotateY(-30deg)'; void cubo.offsetWidth;
+  const g = [0, 180, -90, 90, -90, 90][f], fin = f < 4 ? `rotateX(720deg) rotateY(${1080 + g}deg)` : `rotateX(${720 + g}deg) rotateY(1080deg)`;
+  cubo.style.transition = 'transform 1.5s cubic-bezier(.2,.7,.25,1)'; cubo.style.transform = fin;
+  api.sonido('dado'); await pausa(2500);
+  esc3.remove(); if (d3) d3.style.visibility = '';
+}
+if (typeof window !== 'undefined') window.__htDadoObras = cara => dadoObras(cara);   // gancho de pruebas
 function aviso(t, html) { const m = $('#htMsg'); if (!m) return; if (html) m.innerHTML = t; else m.textContent = t; m.classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => m.classList.remove('on'), 2600); }
 
 /* ---------- control del turno ---------- */

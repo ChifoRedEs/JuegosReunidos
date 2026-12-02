@@ -124,3 +124,8 @@
 .htmodal .htley1 .htlsw{width:110px;height:110px}.htmodal .htley1 .htlsw b .hti{width:70px;height:70px}
 .htmodal .htley1 p{margin:0;font-size:14.5px;line-height:1.45}
 .htmodal .htley1 em{font-style:normal;font-weight:800;color:var(--orange,#E8690F)}
+
+/* dado de permiso de obras (cubo 3D en el lago) */
+.juego-hotel .htcubo-esc{position:absolute;inset:0;display:grid;place-items:center;perspective:420px;z-index:3;pointer-events:none;--hc:34px}
+.juego-hotel .htcubo{position:relative;width:68px;height:68px;transform-style:preserve-3d}
+.juego-hotel .htcubo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px;backface-visibility:hidden;background:#fff;box-shadow:inset 0 0 0 2px #2C3E5C55}
