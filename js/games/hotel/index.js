@@ -148,7 +148,8 @@ function empezar() {
 function armar() {
   nLog = S ? S.log.length : 0; quitarDado(); cerrarVista();
   root.innerHTML = `<div class="htjug" id="htJug"></div>
-    <div class="htvista" id="htVista"><div class="htcarga" id="htCarga">Preparando el tablero…</div><div class="htfase" id="htTurno" style="left:${(LAGO_FR.x * 100).toFixed(2)}%;top:${(LAGO_FR.y * 100).toFixed(2)}%;width:${(LAGO_FR.w * 100).toFixed(2)}%"></div><div class="htdado" id="htDado" style="left:${(LAGO_FR.x * 100).toFixed(2)}%;top:${((LAGO_FR.y + LAGO_FR.h * .40) * 100).toFixed(2)}%;width:${(LAGO_FR.w * 100).toFixed(2)}%;height:${(LAGO_FR.h * .62 * 100).toFixed(2)}%"></div></div>
+    <div class="htfase" id="htTurno"></div>
+    <div class="htvista" id="htVista"><div class="htcarga" id="htCarga">Preparando el tablero…</div><div class="htdado" id="htDado" style="left:${(LAGO_FR.x * 100).toFixed(2)}%;top:${(LAGO_FR.y * 100).toFixed(2)}%;width:${(LAGO_FR.w * 100).toFixed(2)}%;height:${(LAGO_FR.h * 100).toFixed(2)}%"></div></div>
     <div class="htpanel" id="htPanel" hidden><div class="htacc" id="htAcc"></div></div>
     <div class="msg htmsg" id="htMsg" role="status" aria-live="polite"></div>
     <div class="bar htdos"><button class="btn" data-ac="leyenda">📖 Leyenda</button><button class="btn" data-ac="hoteles">🏨 Hoteles</button><button class="btn" data-ac="historial">📜 Historial</button></div>${api.barraHtml()}`;
@@ -160,7 +161,7 @@ function temaDado() { if (D3) D3.color(accTablero()); }
 function quitarDado() { tokD++; if (D3) { D3.destruir(); D3 = null; } }
 async function iniciarDado() {
   const t = ++tokD, host = $('#htDado'); if (!host || !S) return;
-  const d = await crearDado3D(host, { n: 1, zoom: 1.7, etiqueta: 'Dado: toca para tirar', alClic: () => { if (S && !bloqueado && S.fase === 'tirar' && !S.jug[S.turno].cpu) humano({ t: 'tirar' }); } });
+  const d = await crearDado3D(host, { n: 1, zoom: 1.0, etiqueta: 'Dado: toca para tirar', alClic: () => { if (S && !bloqueado && S.fase === 'tirar' && !S.jug[S.turno].cpu) humano({ t: 'tirar' }); } });
   if (t !== tokD || !d) { if (d) d.destruir(); return; }
   D3 = d; D3.estilo(asp.valores); temaDado(); if (S) pintar();
 }
