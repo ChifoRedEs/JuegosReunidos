@@ -61,8 +61,8 @@ function montar(c, ctx) {
     <div class="axrel" id="axRelB" hidden></div>
     <div class="axest" id="axEst" aria-live="polite"></div>
     <div class="axrev" id="axRev" hidden><button type="button" class="btn" data-rv="ini" aria-label="Al principio">⏮</button><button type="button" class="btn" data-rv="ant" aria-label="Jugada anterior">◀</button><span id="axRevN"></span><button type="button" class="btn" data-rv="sig" aria-label="Jugada siguiente">▶</button><button type="button" class="btn" data-rv="fin" aria-label="Posición actual">⏭</button><button type="button" class="btn on" data-rv="salir">Volver</button></div>
-    <details class="axjug"><summary>📜 Jugadas</summary><ol class="axlista" id="axLista"></ol>
-      <div class="bar"><button type="button" class="btn" data-ax="revisar">🔍 Revisar</button><button type="button" class="btn" data-ax="pgn">📤 PGN</button><button type="button" class="btn" data-ax="importar">📥 Importar</button></div></details></div>`;
+    <details class="axjug"><summary>📜 Jugadas</summary><div class="axpop"><ol class="axlista" id="axLista"></ol>
+      <div class="bar"><button type="button" class="btn" data-ax="revisar">🔍 Revisar</button><button type="button" class="btn" data-ax="pgn">📤 PGN</button><button type="button" class="btn" data-ax="importar">📥 Importar</button></div></div></details></div>`;
   celdas = [...c.querySelectorAll('.sq')];
   const tab = c.querySelector('#axTab');
   tab.addEventListener('pointerdown', pDown); tab.addEventListener('pointermove', pMove);
