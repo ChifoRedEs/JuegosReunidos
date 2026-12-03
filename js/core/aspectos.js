@@ -10,16 +10,16 @@ export const PALETAS = [
   { id: 'atardecer', nombre: 'Atardecer', sw: ['#F0572D', '#FFE3D6'] },
   { id: 'noche', nombre: 'Noche', sw: ['#5CE1FF', '#1A2350'] },
 ];
-// «Colores de Tablero» nuevos (Sudoku, Nonogram, Bombardeo): 4 pares claros para el día y 4 pares neón oscuros para la noche. Los colores están en css/base.css (data-tablero="dia1…neon4").
+// «Colores de Tablero» nuevos (Sudoku, Nonogram, Bombardeo): 4 pares claros para el día y 4 pares pastel oscuros para la noche (los ids neon1…4 se conservan por compatibilidad con lo guardado). Los colores están en css/base.css (data-tablero="dia1…neon4").
 export const PALETAS_DN = [
-  { id: 'dia1', nombre: 'Cielo', sw: ['#2F6BFF', '#E4EDFF'], sec: 'Día', modo: 'claro' },
-  { id: 'dia2', nombre: 'Menta', sw: ['#0FA971', '#D9F7EA'], sec: 'Día', modo: 'claro' },
+  { id: 'dia1', nombre: 'Azul eléctrico', sw: ['#0057FF', '#DCE8FF'], sec: 'Día', modo: 'claro' },
+  { id: 'dia2', nombre: 'Lila', sw: ['#7A4DFF', '#EFE8FF'], sec: 'Día', modo: 'claro' },
   { id: 'dia3', nombre: 'Coral', sw: ['#F0572D', '#FFE3D6'], sec: 'Día', modo: 'claro' },
-  { id: 'dia4', nombre: 'Lila', sw: ['#7A4DFF', '#EFE8FF'], sec: 'Día', modo: 'claro' },
-  { id: 'neon1', nombre: 'Cian', sw: ['#00E5FF', '#0B1426'], sec: 'Noche', modo: 'oscuro' },
-  { id: 'neon2', nombre: 'Magenta', sw: ['#FF2EC4', '#150A1F'], sec: 'Noche', modo: 'oscuro' },
-  { id: 'neon3', nombre: 'Lima', sw: ['#39FF14', '#0A1A10'], sec: 'Noche', modo: 'oscuro' },
-  { id: 'neon4', nombre: 'Naranja', sw: ['#FF9100', '#1A0F08'], sec: 'Noche', modo: 'oscuro' },
+  { id: 'dia4', nombre: 'Turquesa', sw: ['#00A8C6', '#D2F4FA'], sec: 'Día', modo: 'claro' },
+  { id: 'neon1', nombre: 'Aguamarina', sw: ['#8FCFCB', '#142322'], sec: 'Noche', modo: 'oscuro' },
+  { id: 'neon2', nombre: 'Azul polvo', sw: ['#8FB1E8', '#171E2C'], sec: 'Noche', modo: 'oscuro' },
+  { id: 'neon3', nombre: 'Lavanda', sw: ['#B5A5E8', '#1D1A2B'], sec: 'Noche', modo: 'oscuro' },
+  { id: 'neon4', nombre: 'Coral suave', sw: ['#EF7B5B', '#241512'], sec: 'Noche', modo: 'oscuro' },
 ];
 // Los colores de día solo se pueden usar con la app en modo Claro y los de noche solo en modo Nocturno (def = el de cada modo al cambiar)
 export const grupoTableroDN = (titulo = 'Tablero') => ({ clave: 'tablero', titulo, def: 'dia1', defModo: { claro: 'dia1', oscuro: 'neon1' }, opciones: PALETAS_DN });
