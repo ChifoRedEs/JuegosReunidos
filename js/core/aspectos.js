@@ -28,7 +28,17 @@ const mezcla = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice
 // Damas y Ajedrez: colores de las casillas claras (l) y oscuras (d) y del marco (bd) a partir de la paleta estándar de Tablero (día / noche)
 export function coloresCasillas(id) {
   const p = PALETAS_DN.find(x => x.id === id) || PALETAS_DN[0], [acc, bg] = p.sw;
-  return p.modo === 'oscuro' ? { l: mezcla(bg, acc, .34), d: mezcla(bg, acc, .06), bd: mezcla(bg, acc, .5) } : { l: mezcla(bg, '#ffffff', .6), d: mezcla(bg, acc, .55), bd: mezcla(acc, '#000000', .35) };
+  // w / b = colores tenues «automáticos» de los dos bandos de fichas: el pastel claro del color del Tablero y el pastel de su color complementario;
+  // son claros y distintos entre sí, así que destacan tanto sobre las casillas claras como sobre las oscuras (las fichas llevan contorno oscuro).
+  const oscuro = p.modo === 'oscuro', w = mezcla(acc, '#ffffff', oscuro ? .5 : .72), b = pastelComplementario(acc, oscuro ? .7 : .66);
+  return oscuro ? { l: mezcla(bg, acc, .34), d: mezcla(bg, acc, .06), bd: mezcla(bg, acc, .5), w, b }
+    : { l: mezcla(bg, '#ffffff', .6), d: mezcla(bg, acc, .55), bd: mezcla(acc, '#000000', .35), w, b };
+}
+function pastelComplementario(hex, luz) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m;
+  let h = d === 0 ? 0 : M === r ? ((g - b) / d + (g < b ? 6 : 0)) : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 180) % 360;
+  const S = .62, L = luz, A = S * Math.min(L, 1 - L), f = n => { const k = (n + h / 30) % 12; return L - A * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
 }
 export function coloresTablero(id) {
   const p = PALETAS_DN.find(x => x.id === id) || PALETAS_DN[0], [acc, bg] = p.sw;

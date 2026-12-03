@@ -10,10 +10,40 @@ export const PALETA = [
   { id: 'turquesa',  nombre: 'Turquesa',        hex: '#3FA9A2' }, { id: 'negro',     nombre: 'Negro suave',    hex: '#33363F' },
 ];
 export const hexDe = id => (PALETA.find(c => c.id === id) || PALETA[0]).hex;
-// 🎨 «Fichas · bando» de Damas y Ajedrez: los 12 colores de la paleta en un desplegable en cuadrícula de 4 columnas × 3 filas
-export function gruposColorEstandar({ clave = 'f', lados = ['Color'], defs = ['marfil'], titulo = 'Fichas', icono = '🎨' } = {}) {
-  return lados.map((lado, i) => ({ clave: clave + 'color' + (i ? i + 1 : ''), titulo: lados.length > 1 ? `${titulo} · ${lado}` : titulo, icono, def: defs[i] || defs[0], soloColor: true, desplegable: true, cuadricula: 4,
-    opciones: PALETA.map(c => ({ id: c.id, nombre: c.nombre, sw: [c.hex] })) }));
+// 🎨 «Fichas · bando» de Damas y Ajedrez: «Según el tablero» (por defecto: colores tenues que siguen al Tablero) + los 12 colores de la paleta en un desplegable en cuadrícula de 4 columnas
+export function gruposColorEstandar({ clave = 'f', lados = ['Color'], defs = ['auto'], titulo = 'Fichas', icono = '🎨' } = {}) {
+  return lados.map((lado, i) => ({ clave: clave + 'color' + (i ? i + 1 : ''), titulo: lados.length > 1 ? `${titulo} · ${lado}` : titulo, icono, def: defs[i] || 'auto', soloColor: true, desplegable: true, cuadricula: 4,
+    opciones: [{ id: 'auto', nombre: 'Según el tablero', sw: ['linear-gradient(135deg,#8FB1E8 50%,#EF7B5B 50%)'] }, ...PALETA.map(c => ({ id: c.id, nombre: c.nombre, sw: [c.hex] }))] }));
+}
+// Color de un bando: «auto» = el tenue que sigue al Tablero (c = coloresCasillas(...), k = 'w' | 'b'); si no, el de la paleta
+export const hexFicha = (id, c, k) => (!id || id === 'auto' ? c[k] : hexDe(id));
+// Texturas de casillas (img/casillas): se recolorean con el color de casilla del Tablero conservando el relieve (luminosidad relativa de cada píxel)
+const cacheTx = new Map();
+export function tintarTextura(url, hex) {
+  const k = url + '|' + hex; if (cacheTx.has(k)) return cacheTx.get(k);
+  const p = (async () => {
+    const im = await cargar(url), w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0);
+    const d = cx.getImageData(0, 0, w, h), a = d.data, T = rgb(hex); let suma = 0, n = 0;
+    for (let i = 0; i < a.length; i += 4) { if (a[i + 3] === 0) continue; suma += (a[i] + a[i + 1] + a[i + 2]) / 3; n++; }
+    const media = Math.max(1, suma / Math.max(1, n));
+    for (let i = 0; i < a.length; i += 4) {
+      if (a[i + 3] === 0) continue;
+      let f = (a[i] + a[i + 1] + a[i + 2]) / 3 / media; f = 1 + (f - 1) * .85;
+      for (let c = 0; c < 3; c++) a[i + c] = Math.round(f <= 1 ? T[c] * f : T[c] + (255 - T[c]) * Math.min(1, (f - 1) * 1.1));
+    }
+    cx.putImageData(d, 0, 0);
+    return URL.createObjectURL(await new Promise(ok => cv.toBlob(ok, 'image/png')));
+  })();
+  cacheTx.set(k, p); return p;
+}
+export async function variablesTexturas(raiz, lista, sig) {
+  if (!raiz || raiz.dataset.csig === sig) return; raiz.dataset.csig = sig;
+  try {
+    const urls = await Promise.all(lista.map(([, src, hex]) => tintarTextura(src, hex)));
+    if (raiz.dataset.csig !== sig) return;
+    lista.forEach(([v], i) => raiz.style.setProperty(v, `url("${urls[i]}")`));
+  } catch { delete raiz.dataset.csig; }
 }
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const cache = new Map(), imgs = new Map();
