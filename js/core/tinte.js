@@ -9,7 +9,14 @@ export const PALETA = [
   { id: 'coral',     nombre: 'Coral',           hex: '#EC8A72' }, { id: 'aguamarina', nombre: 'Aguamarina',    hex: '#8FD8C6' },
   { id: 'turquesa',  nombre: 'Turquesa',        hex: '#3FA9A2' },
 ];
-export const hexDe = id => (PALETA.find(c => c.id === id) || PALETA[0]).hex;
+import { COLORES } from './fichas.js';
+// hexDe acepta los colores estándar (COLORES, los RGB de todas las «Fichas») y, por compatibilidad con lo guardado, los de la paleta corta antigua
+export const hexDe = id => (COLORES.find(c => c.id === id) || PALETA.find(c => c.id === id) || PALETA[0]).hex;
+// 🎨 «Fichas · bando»: un grupo por bando con TODOS los colores estándar (los mismos que el resto de juegos)
+export function gruposColorEstandar({ clave = 'f', lados = ['Color'], defs = ['marfil'], titulo = 'Fichas', icono = '🎨' } = {}) {
+  return lados.map((lado, i) => ({ clave: clave + 'color' + (i ? i + 1 : ''), titulo: lados.length > 1 ? `${titulo} · ${lado}` : titulo, icono, def: defs[i] || defs[0],
+    opciones: COLORES.map(c => ({ id: c.id, nombre: c.nombre, sw: [c.hex] })) }));
+}
 // Grupos de 🎨 Apariencia: un grupo de color por bando. def: ids por defecto de cada bando.
 export function gruposColor({ clave = 'f', lados = ['Color'], defs = ['marfil'], titulo = 'Color de las fichas', icono = '🎨' } = {}) {
   return lados.map((lado, i) => ({ clave: clave + 'color' + (i ? i + 1 : ''), titulo: lados.length > 1 ? `${titulo} · ${lado}` : titulo, icono, def: defs[i] || defs[0], soloColor: true,

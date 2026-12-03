@@ -25,6 +25,11 @@ export const PALETAS_DN = [
 export const grupoTableroDN = (titulo = 'Tablero') => ({ clave: 'tablero', titulo, def: 'dia1', defModo: { claro: 'dia1', oscuro: 'neon1' }, opciones: PALETAS_DN });
 // Colores derivados de la paleta de Tablero para teñir las casillas de imagen (Akari, Futoshiki): cel, luz, dado, muro, acc
 const mezcla = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+// Damas y Ajedrez: colores de las casillas claras (l) y oscuras (d) y del marco (bd) a partir de la paleta estándar de Tablero (día / noche)
+export function coloresCasillas(id) {
+  const p = PALETAS_DN.find(x => x.id === id) || PALETAS_DN[0], [acc, bg] = p.sw;
+  return p.modo === 'oscuro' ? { l: mezcla(bg, acc, .34), d: mezcla(bg, acc, .06), bd: mezcla(bg, acc, .5) } : { l: mezcla(bg, '#ffffff', .6), d: mezcla(bg, acc, .55), bd: mezcla(acc, '#000000', .35) };
+}
 export function coloresTablero(id) {
   const p = PALETAS_DN.find(x => x.id === id) || PALETAS_DN[0], [acc, bg] = p.sw;
   return p.modo === 'oscuro'

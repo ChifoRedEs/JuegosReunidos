@@ -2,8 +2,8 @@ import { crearDuelo } from '../../core/duelo.js';
 import { esc } from '../../core/dom.js';
 import { gruposFichas, estilo, claro, oscuro, luz } from '../../core/fichas.js';
 import { VARIANTES, estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, rendirse, jaque, de, a, coronacion, NOMBRE_PIEZA, aPGN, dePGN } from './reglas.js';
-import { grupoFondo } from '../../core/aspectos.js';
-import { gruposColor, tintarTodas, hexDe } from '../../core/tinte.js';
+import { grupoTableroDN, coloresCasillas } from '../../core/aspectos.js';
+import { gruposColorEstandar, tintarTodas, hexDe } from '../../core/tinte.js';
 
 const GLIFO = ['', '♟', '♞', '♝', '♜', '♛', '♚'].map(g => g && g + '\uFE0E');   // \uFE0E: forzar el dibujo de texto (no emoji)
 const INICIALES = [0, 8, 2, 2, 2, 1, 0], VALOR = [0, 1, 3, 3, 5, 9, 0];
@@ -12,9 +12,7 @@ let cont = null, celdas = [], ctxR = null, eAct = null, sel = null, legal = [], 
 const RELOJES = { no: { nombre: 'Sin reloj' }, '3+2': { base: 3, inc: 2 }, '5+3': { base: 5, inc: 3 }, '10+5': { base: 10, inc: 5 }, '15+10': { base: 15, inc: 10 } };
 // Vista 3D (Three.js, opcional en 🎨 Apariencia): solo dibuja; los toques vuelven a `tocar`
 let m3 = null, tok3 = 0;
-const TABLEROS = { madera: ['#F0D9B5', '#B58863'], torneo: ['#EEEED2', '#769656'], oceano: ['#E4EDFF', '#5B7FD6'], uva: ['#F3E8FF', '#8B5CF6'], noche: ['#4A5486', '#232A55'] };
 const PIEZAS = { clasicas: ['#FFFFFF', '#1E1E24'], marfil: ['#FFF4DC', '#4A2E17'], colores: ['#FFD43B', '#5B2DD4'] };
-const MARCOS = { madera: '#5A3A22', torneo: '#3D5230', oceano: '#2F4A94', uva: '#4B2A9A', noche: '#12163A' };
 function cerrar3D() { tok3++; if (m3) { m3.destruir(); m3 = null; } }
 async function activar3D() {
   const t = ++tok3; if (!cont || !ctxR || (ctxR.valores().vista || '2d') !== '3d') return;
@@ -227,7 +225,7 @@ function pintar(eReal, ctx) {
   flip = ctx.modo() === 'cpu' && ctx.yo() === 2; estiloPz = 'img';
   { const v = ctx.valores(), set = v.pzset === 'mo' ? 'mo' : 'cl', mat = ['madera', 'piedra'].includes(v.pzmat) ? v.pzmat : 'liso', sig = [set, mat, v.pzcolor || 'marfil', v.pzcolor2 || 'grafito'].join('|');
     if (sig !== pzSig) { pzSig = sig; prepararPiezas(set, mat, v.pzcolor || 'marfil', v.pzcolor2 || 'grafito', sig); } }
-  const jq = e.fin && e.fin.motivo !== 'Jaque mate' ? -1 : jaque(e), marcas = (ctx.valores().marcas || 'si') === 'si';
+  const jq = e.fin && e.fin.motivo !== 'Jaque mate' ? -1 : jaque(e), marcas = true;   // las casillas posibles siempre se marcan
   const destinos = new Map(); if (sel != null) legal.filter(m => de(m) === sel).forEach(m => destinos.set(a(m), true));
   const pd = ctx.pista != null ? de(ctx.pista) : -1, pa = ctx.pista != null ? a(ctx.pista) : -1, ult = e.ult || [];
   const puede = ctx.puedeJugar() && !revisando;
@@ -245,11 +243,12 @@ function pintar(eReal, ctx) {
   cont.querySelector('#axTab').classList.toggle('on', puede);
   { // color de cada bando (fichas de jugador, marcador y 3D)
     const v = ctx.valores(), r = cont.closest('.juego-ajedrez') || cont, hW = hexDe(v.pzcolor || 'marfil'), hB = hexDe(v.pzcolor2 || 'grafito');
+    { const c = coloresCasillas(v.tablero); r.style.setProperty('--ax-l', c.l); r.style.setProperty('--ax-d', c.d); r.style.setProperty('--ax-bd', c.bd); }
     r.style.setProperty('--pzb', hW); r.style.setProperty('--pzb-l', oscuro(hW, .6)); r.style.setProperty('--pzn', hB); r.style.setProperty('--pzn-l', claro(hB, .8));
   }
   if (m3) {
-    const xy = q => [q >> 3, q & 7], tp = ctx.valores().tablero || 'madera', pz = PIEZAS[ctx.valores().piezas] || PIEZAS.clasicas, tb = TABLEROS[tp] || TABLEROS.madera;
-    const ef = estilo(ctx.valores()); m3.fichas(ef); m3.colores({ claro: tb[0], oscuro: tb[1], marco: MARCOS[tp] || '#5A3A22', p0: hexDe(ctx.valores().pzcolor || 'marfil'), p1: hexDe(ctx.valores().pzcolor2 || 'grafito') });
+    const xy = q => [q >> 3, q & 7], tp = ctx.valores().tablero || 'madera', pz = PIEZAS[ctx.valores().piezas] || PIEZAS.clasicas, tb = coloresCasillas(tp);
+    const ef = estilo(ctx.valores()); m3.fichas(ef); m3.colores({ claro: tb.l, oscuro: tb.d, marco: tb.bd, p0: hexDe(ctx.valores().pzcolor || 'marfil'), p1: hexDe(ctx.valores().pzcolor2 || 'grafito') });
     m3.pintar({ piezas: e.b.map((p, q) => (p ? { r: q >> 3, c: q & 7, t: 'PNBRQK'[(p & 7) - 1], col: p >> 3 } : null)).filter(Boolean),
       ult: ult.map(xy), sel: sel != null ? [xy(sel)] : [], dest: [...destinos.keys()].map(q => [...xy(q), !!e.b[q] || (e.ep === q && (e.b[sel] & 7) === 1)]),
       jaque: jq >= 0 ? xy(jq) : null, pista: pd >= 0 ? [xy(pd), xy(pa)] : [], marcas, flip });
@@ -287,13 +286,12 @@ function pintar(eReal, ctx) {
 const duelo = crearDuelo({
   id: 'ajedrez', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./ajedrez.css', import.meta.url)], iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['Blancas', 'Negras'],
   chip: n => `<i class="ch axch${n}">${GLIFO[6]}</i>`,
-  aspecto: [{ clave: 'vista', titulo: 'Vista del tablero', icono: '🧊', def: '2d', opciones: [{ id: '3d', nombre: '🧊 3D' }, { id: '2d', nombre: '🔲 2D clásica' }] }, { ...grupoFondo('#duTab'), tt: true }, 
-    { clave: 'casilla', tt: true, titulo: 'Textura de las casillas', icono: '🪵', ventana: true, forma: 'tapete', def: 'color', opciones: [{ id: 'color', nombre: 'Solo color', icono: '🎨' }, ...[['cuero', 'Cuero'], ['madera', 'Madera'], ['marmol', 'Mármol'], ['piedra', 'Piedra'], ['terrazo', 'Terrazo'], ['veta', 'Veta']].map(([id, nombre]) => ({ id, nombre, img: `img/casillas/${id}-c.webp` }))] },
-    { clave: 'tablero', tt: true, titulo: 'Colores del tablero', def: 'madera', opciones: [{ id: 'madera', nombre: 'Madera', sw: ['#F0D9B5', '#B58863'] }, { id: 'torneo', nombre: 'Torneo', sw: ['#EEEED2', '#769656'] }, { id: 'oceano', nombre: 'Océano', sw: ['#E4EDFF', '#5B7FD6'] }, { id: 'uva', nombre: 'Uva', sw: ['#F3E8FF', '#8B5CF6'] }, { id: 'noche', nombre: 'Noche', sw: ['#4A5486', '#232A55'] }] },
-    ...gruposColor({ clave: 'pz', lados: ['Blancas', 'Negras'], defs: ['marfil', 'grafito'], titulo: 'Color de las piezas' }),
+  aspecto: [{ clave: 'vista', titulo: 'Vista del tablero', icono: '🧊', def: '2d', opciones: [{ id: '3d', nombre: '🧊 3D' }, { id: '2d', nombre: '🔲 2D clásica' }] },
+    grupoTableroDN('Tablero'),
+    { clave: 'casilla', titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'color', opciones: [{ id: 'color', nombre: 'Solo color', icono: '🎨' }, ...[['cuero', 'Cuero'], ['madera', 'Madera'], ['marmol', 'Mármol'], ['piedra', 'Piedra'], ['terrazo', 'Terrazo'], ['veta', 'Veta']].map(([id, nombre]) => ({ id, nombre, img: `img/casillas/${id}-c.webp` }))] },
+    ...gruposColorEstandar({ clave: 'pz', lados: ['Blancas', 'Negras'], defs: ['marfil', 'grafito'], titulo: 'Fichas' }),
     { clave: 'pzset', titulo: 'Estilo de las piezas', def: 'cl', opciones: [{ id: 'cl', nombre: 'Clásicas' }, { id: 'mo', nombre: 'Modernas' }] },
     { clave: 'pzmat', titulo: 'Material de las piezas', def: 'liso', opciones: [{ id: 'liso', nombre: 'Lisas' }, { id: 'madera', nombre: 'Madera' }, { id: 'piedra', nombre: 'Piedra' }] },
-    { clave: 'marcas', titulo: 'Marcar las casillas posibles', def: 'si', opciones: [{ id: 'si', nombre: 'Sí' }, { id: 'no', nombre: 'No' }] },
   ],
   cfgExtra: {
     valores: () => ({ reloj: relojCfg }),
