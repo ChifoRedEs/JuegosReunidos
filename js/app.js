@@ -574,7 +574,8 @@ function crearApi(j, ent, mod, root) {
             const mini = o => (o.sw || []).map(c => el('i', { class: 'sw', style: `background:${c}` }));
             const actual = () => g.opciones.find(o => o.id === elec[g.clave]) || g.opciones[0];
             const btn = el('button', { type: 'button', class: 'ap-dd-btn', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-label': g.titulo });
-            const lista = el('div', { class: 'ap-dd-lista', role: 'listbox', 'aria-label': g.titulo }, ...g.opciones.map(o => el('button', { type: 'button', class: 'ap-dd-o', role: 'option', 'data-id': o.id }, ...mini(o), el('span', { class: 'ap-dd-n' }, o.nombre), el('em', { class: 'ap-dd-ok', 'aria-hidden': 'true' }, '✓'))));
+            // `cuadricula: N` = las opciones se ofrecen en una cuadrícula de N columnas (solo el color, con el nombre como ayuda): diseño compacto para listas de colores
+            const lista = el('div', { class: 'ap-dd-lista' + (g.cuadricula ? ' ap-dd-grid' : ''), role: 'listbox', 'aria-label': g.titulo, ...(g.cuadricula ? { style: `grid-template-columns:repeat(${g.cuadricula},minmax(0,1fr))` } : {}) }, ...g.opciones.map(o => el('button', { type: 'button', class: 'ap-dd-o', role: 'option', 'data-id': o.id, ...(g.cuadricula ? { title: o.nombre, 'aria-label': o.nombre } : {}) }, ...mini(o), ...(g.cuadricula ? [] : [el('span', { class: 'ap-dd-n' }, o.nombre)]), el('em', { class: 'ap-dd-ok', 'aria-hidden': 'true' }, '✓'))));
             lista.hidden = true;
             const pinta = () => {
               const o = actual(); btn.replaceChildren(...mini(o), el('span', { class: 'ap-dd-n' }, o.nombre), el('em', { class: 'ap-dd-fl', 'aria-hidden': 'true' }, '▾'));

@@ -623,6 +623,10 @@ body.fijo .cat-seccion .ficha{aspect-ratio:auto;height:137px;min-height:0;paddin
 .ap-dd-o{min-height:44px;border-width:1.5px;border-color:transparent;background:var(--card)}
 .ap-dd-o.on{border-color:var(--purple);background:color-mix(in srgb,var(--purple) 10%,var(--card))}
 .ap-dd-ok{font-style:normal;font-weight:900;color:var(--purple);visibility:hidden}.ap-dd-o.on .ap-dd-ok{visibility:visible}
+.ap-dd-lista.ap-dd-grid{display:grid;gap:6px;max-height:none;overflow:visible}
+.ap-dd-grid .ap-dd-o{position:relative;justify-content:center;padding:6px;min-height:54px}
+.ap-dd-grid .ap-dd-o .sw{width:34px;height:34px;border-radius:50%}
+.ap-dd-grid .ap-dd-ok{position:absolute;top:2px;right:5px;font-size:13px;text-shadow:0 0 3px var(--card)}
 .ap-dd-btn:focus-visible,.ap-dd-o:focus-visible{outline:3px solid var(--purple);outline-offset:1px}
 .bar>.ap-dd{flex:1 1 100%}
 /* Sin selección de texto (ni menú «Copiar / Buscar») en botones, fichas, menús y rótulos de control; los textos de lectura (reglas, notas…) siguen seleccionables */

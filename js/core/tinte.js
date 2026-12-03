@@ -7,19 +7,12 @@ export const PALETA = [
   { id: 'rosa',      nombre: 'Rosa empolvado',  hex: '#E8B9C5' }, { id: 'lavanda',   nombre: 'Lavanda',        hex: '#B9A8D8' },
   { id: 'salvia',    nombre: 'Verde salvia',    hex: '#A6C8A0' }, { id: 'mostaza',   nombre: 'Mostaza suave',  hex: '#E3BC62' },
   { id: 'coral',     nombre: 'Coral',           hex: '#EC8A72' }, { id: 'aguamarina', nombre: 'Aguamarina',    hex: '#8FD8C6' },
-  { id: 'turquesa',  nombre: 'Turquesa',        hex: '#3FA9A2' },
+  { id: 'turquesa',  nombre: 'Turquesa',        hex: '#3FA9A2' }, { id: 'negro',     nombre: 'Negro suave',    hex: '#33363F' },
 ];
-import { COLORES } from './fichas.js';
-// hexDe acepta los colores estándar (COLORES, los RGB de todas las «Fichas») y, por compatibilidad con lo guardado, los de la paleta corta antigua
-export const hexDe = id => (COLORES.find(c => c.id === id) || PALETA.find(c => c.id === id) || PALETA[0]).hex;
-// 🎨 «Fichas · bando»: un grupo por bando con TODOS los colores estándar (los mismos que el resto de juegos)
+export const hexDe = id => (PALETA.find(c => c.id === id) || PALETA[0]).hex;
+// 🎨 «Fichas · bando» de Damas y Ajedrez: los 12 colores de la paleta en un desplegable en cuadrícula de 4 columnas × 3 filas
 export function gruposColorEstandar({ clave = 'f', lados = ['Color'], defs = ['marfil'], titulo = 'Fichas', icono = '🎨' } = {}) {
-  return lados.map((lado, i) => ({ clave: clave + 'color' + (i ? i + 1 : ''), titulo: lados.length > 1 ? `${titulo} · ${lado}` : titulo, icono, def: defs[i] || defs[0],
-    opciones: COLORES.map(c => ({ id: c.id, nombre: c.nombre, sw: [c.hex] })) }));
-}
-// Grupos de 🎨 Apariencia: un grupo de color por bando. def: ids por defecto de cada bando.
-export function gruposColor({ clave = 'f', lados = ['Color'], defs = ['marfil'], titulo = 'Color de las fichas', icono = '🎨' } = {}) {
-  return lados.map((lado, i) => ({ clave: clave + 'color' + (i ? i + 1 : ''), titulo: lados.length > 1 ? `${titulo} · ${lado}` : titulo, icono, def: defs[i] || defs[0], soloColor: true,
+  return lados.map((lado, i) => ({ clave: clave + 'color' + (i ? i + 1 : ''), titulo: lados.length > 1 ? `${titulo} · ${lado}` : titulo, icono, def: defs[i] || defs[0], soloColor: true, desplegable: true, cuadricula: 4,
     opciones: PALETA.map(c => ({ id: c.id, nombre: c.nombre, sw: [c.hex] })) }));
 }
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
