@@ -1,7 +1,7 @@
 /* Ajedrez · colores por 🎨 Apariencia: data-tablero y data-piezas en .juego-ajedrez */
 .juego-ajedrez{--ax-l:#F0D9B5;--ax-d:#B58863;--ax-bd:#6B4426;--ax-ult:rgba(255,213,0,.42);--ax-sel:rgba(255,194,26,.7);
   --pzb:#FFFFFF;--pzb-l:#26262E;--pzn:#1E1E24;--pzn-l:#F2F2F2;
-  --ax-tam:min(calc(100vw - 40px),440px)}
+  --ax-tam:min(100vw,440px)}   /* el tablero ocupa todo el ancho de la pantalla */
 .juego-ajedrez[data-tablero="torneo"]{--ax-l:#EEEED2;--ax-d:#769656;--ax-bd:#3F5A2A}
 .juego-ajedrez[data-tablero="oceano"]{--ax-l:#E4EDFF;--ax-d:#5B7FD6;--ax-bd:#2648A6}
 .juego-ajedrez[data-tablero="uva"]{--ax-l:#F3E8FF;--ax-d:#8B5CF6;--ax-bd:#5B2DD4}
@@ -104,35 +104,31 @@
 .axcap .pzi{--pz-h:22px;display:inline-block;margin-right:-4px;filter:none}
 .axtab .sq.mia:active .pzi{transform:scale(1.08)}
 
-/* 3.125: zona de juego compacta, todo a la vista sin scroll.
-   Fila superior = marcadores pequeños + desplegable «Jugadas»; después el mensaje, el tablero y, pegados debajo, Deshacer y Pista. */
+/* Zona de juego compacta, todo a la vista sin scroll: marcadores como en Damas, tablero a todo el ancho y, pegados debajo, Deshacer, Pista y «Jugadas». */
 .axrel[hidden]{display:none}
-.juego-ajedrez{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px 8px;width:var(--ax-tam);margin-inline:auto}
+.juego-ajedrez{--ax-px:16px;display:flex;flex-wrap:wrap;align-items:stretch;gap:6px 8px;width:var(--ax-tam);margin-inline:calc((100% - var(--ax-tam)) / 2)}
 .juego-ajedrez #duTab,.juego-ajedrez .axw{display:contents}
-.juego-ajedrez>*,.juego-ajedrez .axw>*{order:30;flex:0 0 100%;min-width:0;margin-block:0}
-.juego-ajedrez #duMarc{order:1;flex:1 1 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
-.juego-ajedrez #duMarc>div{min-width:0;padding:4px 6px;gap:2px;border-radius:12px}
-.juego-ajedrez #duMarc b{font-size:22px}
-.juego-ajedrez #duMarc small{font-size:10px;gap:3px;white-space:nowrap}
-.juego-ajedrez #duSerie{order:3}
-.juego-ajedrez #duMsg{order:3;padding:6px 10px;min-height:0}
+.juego-ajedrez>*,.juego-ajedrez .axw>*{order:30;flex:0 0 calc(100% - 2 * var(--ax-px));min-width:0;margin:0 var(--ax-px)}
+.juego-ajedrez .axw>.axtw{flex-basis:100%;margin:0}
+.juego-ajedrez #duMarc{order:1}
+.juego-ajedrez #duSerie,.juego-ajedrez #duMsg{order:3}
+.juego-ajedrez #duMsg{padding:6px 10px;min-height:0}
 .juego-ajedrez .axw>.axrel:first-child{order:4}
-.juego-ajedrez .axw>#axCapA{order:8}
 .juego-ajedrez .axtw{order:6}
-.juego-ajedrez>.bar{order:7;margin:0;flex-wrap:nowrap}
+.juego-ajedrez>.bar{order:7;flex:1 1 0;margin:0 0 0 var(--ax-px);flex-wrap:nowrap}
 .juego-ajedrez>.bar .btn{flex:1 1 0;min-width:0;min-height:42px;padding:6px 8px}
-.juego-ajedrez .axw>#axCapB{order:9}
-.juego-ajedrez .axw>#axRelB{order:10}
-.juego-ajedrez .axw>.axest{order:11}
-.juego-ajedrez .axw>.axrev{order:12}
-.juego-ajedrez .axcap{min-height:22px;margin:0 2px}
+.juego-ajedrez .axw>.axjug{order:8;flex:0 0 auto;margin:0 var(--ax-px) 0 0;position:relative;padding:0;border:0;background:none;border-radius:0}
+.juego-ajedrez .axw>#axCapA{order:9}
+.juego-ajedrez .axw>#axCapB{order:10}
+.juego-ajedrez .axw>#axRelB{order:11}
+.juego-ajedrez .axw>.axest{order:12}
+.juego-ajedrez .axw>.axrev{order:13}
+.juego-ajedrez .axcap{min-height:22px}
 .juego-ajedrez .axcap:empty{display:none}   /* las piezas comidas aparecen DEBAJO del tablero: el tablero nunca se desplaza */
-.juego-ajedrez .axest{min-height:20px;margin:0}
-.juego-ajedrez .axrel{margin:0}
-/* «Jugadas»: botón compacto a la derecha de los marcadores; la lista se abre como ventana flotante */
-.juego-ajedrez .axw>.axjug{order:2;flex:0 0 auto;position:relative;padding:0;margin:0;border:0;background:none;border-radius:0}
-.axjug summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;height:100%;box-sizing:border-box;padding:4px 10px;background:var(--card);border:2px solid var(--line);border-radius:12px;font-weight:800;font-size:13px;white-space:nowrap}
+.juego-ajedrez .axest{min-height:20px}
+/* «Jugadas»: botón a la derecha de Pista; la lista se abre como ventana flotante hacia arriba */
+.axjug summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;height:100%;box-sizing:border-box;padding:4px 12px;background:var(--card);border:2px solid var(--line);border-radius:12px;font-weight:800;font-size:15px;white-space:nowrap}
 .axjug summary::-webkit-details-marker{display:none}
 .axjug[open] summary{border-color:var(--purple)}
-.axjug .axpop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(calc(100vw - 32px),340px);max-height:60vh;overflow:auto;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.axjug .axpop{position:absolute;right:0;bottom:calc(100% + 6px);top:auto;z-index:30;width:min(calc(100vw - 32px),340px);max-height:55vh;overflow:auto;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:0 12px 28px rgba(0,0,0,.28)}
 .axjug .axpop .bar{margin:6px 0 0}

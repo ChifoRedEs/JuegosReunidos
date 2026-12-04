@@ -92,6 +92,7 @@ details li{margin:3px 0}
 .ap-g{margin:12px 0}
 .ap-g h3{font-size:16px;margin-bottom:6px;color:var(--mut)}
 .ap-o{display:inline-flex;align-items:center;gap:5px}
+.ap-o:has(>.sw){justify-content:flex-start;text-align:left}   /* opciones con puntos de color: texto a la izquierda para que los puntos queden alineados en vertical */
 .chk{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.35}
 .chk input{width:24px;height:24px;margin-top:1px;accent-color:var(--purple);flex:none}
 .ap-links{display:flex;flex-direction:column;gap:8px;margin:12px 0}
