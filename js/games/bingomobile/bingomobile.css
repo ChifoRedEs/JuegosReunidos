@@ -66,3 +66,5 @@
 .juego-bingomobile .bmAcc .btn{min-width:0;min-height:0!important;height:100%;margin:0;padding:2px 4px;font-size:13px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:clip;display:flex;align-items:center;justify-content:center}
 .juego-bingomobile .bmAcc #bmSacar{grid-column:1/-1;font-size:15px}
 .juego-bingomobile .bmAcc .bmL[hidden]~.bmB{grid-column:1/-1}
+
+.juego-bingomobile .e3d-cv{touch-action:pan-y !important}

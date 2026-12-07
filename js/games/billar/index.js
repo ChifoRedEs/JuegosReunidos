@@ -123,7 +123,7 @@ function ajustar(forzar = false) {
   if (!forzar && vw === anchoPrev) return false;
   anchoPrev = vw;
   const W = B.ANCHO + 2 * M, H = B.ALTO + 2 * M, cab = ($('.top') || { offsetHeight: 0 }).offsetHeight;
-  const altoDisp = Math.max(260, altoPantalla() - cab - 12 - 260);
+  const altoDisp = Math.max(320, altoPantalla() - cab - 12);
   const ancho = Math.floor(Math.max(200, Math.min(altoDisp * W / H, vw - 56, 640))), alto = Math.round(ancho * H / W);   // vw - 56: 28 px libres a cada lado
   const zona = $('#biZona'); zona.style.width = ancho + 'px'; zona.style.marginLeft = 'auto';
   cv.width = ancho * dpr; cv.height = alto * dpr; cv.style.height = alto + 'px'; k = ancho / W; const h3 = $('#bi3d'); if (h3) h3.style.height = alto + 'px';

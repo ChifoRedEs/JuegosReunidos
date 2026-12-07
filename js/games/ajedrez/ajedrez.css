@@ -11,7 +11,7 @@
 
 .axw{width:var(--ax-tam);margin:6px auto}
 .axtw{position:relative}
-.axtab{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;aspect-ratio:1;border:6px solid var(--ax-bd);border-radius:14px;overflow:hidden;box-shadow:0 10px 24px rgba(40,20,80,.32);user-select:none;-webkit-user-select:none;touch-action:none}
+.axtab{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;aspect-ratio:1;border:6px solid var(--ax-bd);border-radius:14px;overflow:hidden;box-shadow:0 10px 24px rgba(40,20,80,.32);user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .axtab .sq{position:relative;padding:0;border:0;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;cursor:default;touch-action:pan-y}
 .axtab .sq.cla{background:var(--cas-c,none) center/cover,var(--ax-l)}
 .axtab .sq.osc{background:var(--cas-o,none) center/cover,var(--ax-d)}   /* textura recoloreada con el Tablero (variables --cas-c / --cas-o) */

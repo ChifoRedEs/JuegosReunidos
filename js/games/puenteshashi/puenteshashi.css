@@ -3,7 +3,7 @@
 .hs-wrap{width:min(100%,460px);margin:10px auto;box-sizing:border-box;border:var(--hs-mw) solid transparent;border-image:url(img/marco.webp) 11% / var(--hs-mw) stretch;filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}
 .hs-mar{position:relative;overflow:hidden;margin:calc(var(--hs-mw) * -.35);background:#7fd3d8 url(img/mar.webp) 0 0/230px 230px;border-radius:6px;padding:calc(var(--hs-mw) * .35);animation:hs-oleaje 40s linear infinite}
 @keyframes hs-oleaje{to{background-position:230px 115px}}
-#hsSvg{display:block;width:100%;height:auto;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#hsSvg{display:block;width:100%;height:auto;position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .hs-p{filter:drop-shadow(0 4px 3px rgba(20,60,70,.45))}
 .hs-p.pop{animation:hs-pop .28s ease-out}
 .hs-p.mal{filter:drop-shadow(0 0 5px #ff3b30) saturate(1.6) hue-rotate(-18deg)}
