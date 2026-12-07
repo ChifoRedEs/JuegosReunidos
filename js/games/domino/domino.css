@@ -55,11 +55,6 @@
 .juego-domino [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.dmx,.dmx.pista,.dmt.obj,.dmt.nuevo{animation:none;transition:none}}
 
-.juego-domino[data-tablero="azul"]{--dm-mesa:#1F4F9E}
-.juego-domino[data-tablero="burdeos"]{--dm-mesa:#7A1F36}
-.juego-domino[data-tablero="violeta"]{--dm-mesa:#4B3592}
-.juego-domino[data-tablero="madera"]{--dm-mesa:#8A5A34}
-.juego-domino[data-tablero="noche"]{--dm-mesa:#1A2150}
 
 /* Mesa cuadrada 1:1: la cadena ocupa el hueco libre y la mano queda abajo */
 .dmmesa{aspect-ratio:1/1;width:100%;max-width:440px;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}

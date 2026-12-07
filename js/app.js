@@ -532,7 +532,7 @@ function crearApi(j, ent, mod, root) {
           if (g.sub) { r.replaceChildren(el('span', { class: 'ap-li' }, g.icono || '🎨'), el('b', {}, g.titulo), el('small', {}, g.sub.map(sg => { const x = actual(sg); return (x.emoji ? x.nombre.replace(x.emoji, '').trim() : x.nombre) || x.nombre; }).join(' · '))); return; }
           if (g.multi) { r.replaceChildren(el('span', { class: 'ap-li' }, g.icono || '🎨'), el('b', {}, g.titulo), el('small', { class: 'ap-mres' }, ...g.multi.map(sg => { const x = sg.opciones.find(q => q.id === elec[sg.clave]); return x && x.sw ? el('i', { class: 'sw', style: `background:${x.sw[0]}` }) : el('i', { class: 'sw orig' }, '↩'); }))); return; }
           const ico = g.icono ? el('span', { class: 'ap-li' }, g.icono) : o.emoji ? el('span', { class: 'ap-li' }, o.emoji) : o.sw ? el('span', { class: 'ap-lsw' }, ...o.sw.map(c => el('i', { class: 'sw', style: `background:${c}` }))) : el('span', { class: 'ap-li' }, '🎨');
-          r.replaceChildren(ico, el('b', {}, g.titulo), el('small', {}, g.soloColor && o.sw ? '' : o.emoji ? o.nombre.replace(o.emoji, '').trim() || o.nombre : o.nombre));
+          r.replaceChildren(ico, el('b', {}, g.rotulo ? g.rotulo(o) : g.titulo), el('small', {}, g.soloColor && o.sw ? '' : o.emoji ? o.nombre.replace(o.emoji, '').trim() || o.nombre : o.nombre));
         };
         const elegir = (g, idO) => { elec[g.clave] = idO; if (g.defModo) elec[g.clave + '@' + modo()] = idO; delete vals[g.clave]; resolver(false); poner(); guardar(); pintarResumen(g); Promise.resolve(alCambiar && alCambiar({ ...vals })).then(r => { if (r && r.volver) { Object.assign(elec, r.volver); defs.forEach(x => { if (x.clave in r.volver) delete vals[x.clave]; }); resolver(false); poner(); guardar(); pintarResumen(g); } }); };
         // Sección única de color para varios bandos: leyenda (quién es cada color) + una sola paleta; un color elegido por un bando no puede repetirse en otro.
@@ -581,7 +581,9 @@ function crearApi(j, ent, mod, root) {
               const o = actual(); btn.replaceChildren(...mini(o), el('span', { class: 'ap-dd-n' }, o.nombre), el('em', { class: 'ap-dd-fl', 'aria-hidden': 'true' }, '▾'));
               [...lista.children].forEach(x => { const on = x.dataset.id === o.id; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
             };
-            const abre = v => { lista.hidden = !v; btn.setAttribute('aria-expanded', String(v)); btn.classList.toggle('open', v); if (v) { const on = lista.querySelector('.on'); if (on) lista.scrollTop = Math.max(0, on.offsetTop - 60); } };
+            // `excluye: [claves]` = un color ya elegido en otro bando de este mismo juego no se puede repetir aquí
+            const marcaUsados = () => { const otros = new Set((g.excluye || []).map(k => elec[k]).filter(v => v && v !== 'auto')); [...lista.children].forEach(x => { const o = g.opciones.find(q => q.id === x.dataset.id), uso = !!o && otros.has(o.id) && o.id !== elec[g.clave]; x.disabled = uso; x.classList.toggle('dis', uso); if (o) x.title = o.nombre + (uso ? ' (ya en uso)' : ''); }); };
+            const abre = v => { if (v) marcaUsados(); lista.hidden = !v; btn.setAttribute('aria-expanded', String(v)); btn.classList.toggle('open', v); if (v) { const on = lista.querySelector('.on'); if (on) lista.scrollTop = Math.max(0, on.offsetTop - 60); } };
             btn.addEventListener('click', () => abre(lista.hidden));
             lista.addEventListener('click', e => { const x = e.target.closest('.ap-dd-o'); if (!x) return; elegir(g, x.dataset.id); pinta(); abre(false); btn.focus(); });
             const caja = el('div', { class: 'ap-dd' }, btn, lista);

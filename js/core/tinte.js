@@ -12,8 +12,10 @@ export const PALETA = [
 export const hexDe = id => (PALETA.find(c => c.id === id) || PALETA[0]).hex;
 // 🎨 «Fichas · bando» de Damas y Ajedrez: «Según el tablero» (por defecto: colores tenues que siguen al Tablero) + los 12 colores de la paleta en un desplegable en cuadrícula de 4 columnas
 export function gruposColorEstandar({ clave = 'f', lados = ['Color'], defs = ['auto'], titulo = 'Fichas', icono = '🎨' } = {}) {
-  return lados.map((lado, i) => ({ clave: clave + 'color' + (i ? i + 1 : ''), titulo: lados.length > 1 ? `${titulo} · ${lado}` : titulo, icono, def: defs[i] || 'auto', soloColor: true, desplegable: true, cuadricula: 4,
-    opciones: [{ id: 'auto', nombre: 'Según el tablero', sw: ['linear-gradient(135deg,#8FB1E8 50%,#EF7B5B 50%)'] }, ...PALETA.map(c => ({ id: c.id, nombre: c.nombre, sw: [c.hex] }))] }));
+  // 12 opciones en 4×3: «Según el tablero» + 11 colores (sin el negro). El título de cada bando muestra el color elegido y un color no puede repetirse entre bandos.
+  const claves = lados.map((_, i) => clave + 'color' + (i ? i + 1 : ''));
+  return lados.map((lado, i) => ({ clave: claves[i], titulo: lados.length > 1 ? `${titulo} · ${lado}` : titulo, rotulo: o => `${titulo} · ${o.nombre}`, excluye: claves.filter((_, j) => j !== i), icono, def: defs[i] || 'auto', soloColor: true, desplegable: true, cuadricula: 4,
+    opciones: [{ id: 'auto', nombre: 'Según el tablero', sw: ['linear-gradient(135deg,#8FB1E8 50%,#EF7B5B 50%)'] }, ...PALETA.filter(c => c.id !== 'negro').map(c => ({ id: c.id, nombre: c.nombre, sw: [c.hex] }))] }));
 }
 // Grupos de 🎨 Apariencia (paleta corta): un grupo de color por bando. def: ids por defecto de cada bando.
 export function gruposColor({ clave = 'f', lados = ['Color'], defs = ['marfil'], titulo = 'Color de las fichas', icono = '🎨' } = {}) {

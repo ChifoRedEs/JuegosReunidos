@@ -680,3 +680,4 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .estadoflot.win{background:#2a7a45;color:#fff}.estadoflot.err{background:#a83232;color:#fff}
 @keyframes estIn{from{opacity:0;transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.estadoflot{animation:none}}
+.ap-dd-o.dis{opacity:.28;pointer-events:none}

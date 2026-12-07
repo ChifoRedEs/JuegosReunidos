@@ -4,16 +4,17 @@ import { pieMenu } from '../../core/pie.js';
 import { estadoDe } from '../../core/estado.js';
 import { mkRender } from '../../core/marcador.js';
 import { $, esc } from '../../core/dom.js';
-import { grupoFondo } from '../../core/aspectos.js';
-import { tintar } from '../../core/tinte.js';
+import { grupoTableroDN, coloresCasillas } from '../../core/aspectos.js';
+import { tintar, gruposColorEstandar, hexFicha } from '../../core/tinte.js';
 import * as M from './motor.js';
 
 /* ---------- apariencia de las fichas ---------- */
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const luz = h => { const [r, g, b] = hexRgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+// Luminancia relativa (WCAG) y color de los puntos: el que más contrasta con la ficha (casi negro o blanco; siempre al menos 4,5:1)
+const lum = h => { const [r, g, b] = hexRgb(h).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const contraste = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const colorPuntos = hex => (contraste(hex, '#14161C') >= contraste(hex, '#FFFFFF') ? '#14161C' : '#FFFFFF');
 const MATS = { liso: 'Lisas', madera: 'Madera', piedra: 'Piedra' };
-// Colores de las fichas: los básicos del resto de juegos + marfil, blanco y negro
-const COLORES = [['marfil', 'Marfil', '#F4EEDC'], ['blanco', 'Blanco', '#FFFFFF'], ['negro', 'Negro', '#17181C'], ['azul', 'Azul', '#2F6BFF'], ['rojo', 'Rojo', '#E5383B'], ['naranja', 'Naranja', '#FF7A1A'], ['amarillo', 'Amarillo', '#F2B600'], ['verde', 'Verde', '#0FB56A'], ['turquesa', 'Turquesa', '#0FA3B1'], ['violeta', 'Violeta', '#7A4DFF'], ['rosa', 'Rosa', '#FF3FA4'], ['marron', 'Marrón', '#8B5A2B'], ['grafito', 'Grafito', '#4A5568']];
 
 let S = null, api = null, asp = null, root = null, tim = 0, pausado = false, sel = null, pista = null, anim = false, registrada = false, onResize = null, cap = 6;
 let cfg = { modo: 'robar', n: 2, doble: 6, objetivo: 0, nivel: 'medio' };
@@ -35,10 +36,9 @@ export function resumen(d) {
 export async function mount(r, a) {
   api = a; root = r; pausado = false; sel = null; pista = null; clearTimeout(tim); tim = 0;
   asp = api.aspecto([
-    { ...{ ...grupoFondo('#dmMesa'), def: 't-n-mesa-juegos-1' }, tt: true },
-    { clave: 'tablero', tt: true, titulo: 'Tablero', def: 'verde', opciones: [{ id: 'verde', nombre: 'Verde', sw: ['#1F6B46'] }, { id: 'azul', nombre: 'Azul', sw: ['#1F4F9E'] }, { id: 'burdeos', nombre: 'Burdeos', sw: ['#7A1F36'] }, { id: 'violeta', nombre: 'Violeta', sw: ['#4B3592'] }, { id: 'madera', nombre: 'Madera', sw: ['#8A5A34'] }, { id: 'noche', nombre: 'Noche', sw: ['#1A2150'] }] },
-    { clave: 'textura', titulo: 'Fichas', def: 'liso', opciones: Object.entries(MATS).map(([id, nombre]) => ({ id, nombre })) },
-    { clave: 'fichas', titulo: 'Color', desplegable: true, def: 'marfil', opciones: COLORES.map(([id, nombre, hex]) => ({ id, nombre, sw: [hex] })) },
+    grupoTableroDN('Tablero'),
+    { clave: 'textura', titulo: 'Textura', icono: '🪵', def: 'liso', opciones: Object.entries(MATS).map(([id, nombre]) => ({ id, nombre })) },
+    ...gruposColorEstandar({ clave: 'dm', lados: ['Color'], defs: ['auto'], titulo: 'Color' }),
   ], () => { aplicarAspecto(); if (S && $('#dmCad')) { medir(); pintar(); } });
   await api.css(new URL('./domino.css', import.meta.url));
   const c0 = api.pref('cfg', null); if (c0 && M.cfgOk(c0)) cfg = M.normalizar(c0);
@@ -76,9 +76,9 @@ function guardar() { if (!S) return; const r = resumen(S); api.guardar(S, r.text
 /* ---------- apariencia ---------- */
 function aplicarAspecto() {
   if (!asp || !root) return;
-  const v = asp.valores, c = COLORES.find(x => x[0] === v.fichas) || COLORES[0], hex = c[2], claro = luz(hex) >= .45;
-  root.style.setProperty('--dm-c', hex);
-  imagenesFicha(MATS[v.textura] ? v.textura : 'liso', hex, claro ? '#17181C' : '#F4F4F6');
+  const v = asp.valores, cc = coloresCasillas(v.tablero), hex = hexFicha(v.dmcolor, cc, 'w');
+  root.style.setProperty('--dm-c', hex); root.style.setProperty('--dm-mesa', cc.d);
+  imagenesFicha(MATS[v.textura] ? v.textura : 'liso', hex, colorPuntos(hex));
 }
 function medir() {
   const mesa = $('#dmMesa'); if (!mesa) return;
