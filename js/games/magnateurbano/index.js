@@ -143,6 +143,7 @@ const alq = (s, i) => (i ? Math.max(5, Math.round(s.alquiler * MULT[i] / 5) * 5)
 function armar() {
   quitarDado();
   root.innerHTML = `<div class="mtjug" id="mtJug"></div>
+    <div class="mtfase" id="mtTurno"></div>
     <div class="mttab" id="mtTab">
       ${G.c.map((s, i) => { const [f, c] = celda(i), t = tiraDe(s), dos = s.corto.includes('|'); return `<button type="button" class="mtc ${s.tipo}" data-c="${i}" style="grid-row:${f};grid-column:${c}" aria-label="${esc(s.nombre)}">
         <img class="f" src="${IMG(s.img)}" alt="" draggable="false"><i class="ow"></i><span class="ins up" hidden><img alt="" draggable="false"></span><span class="tk"></span>
@@ -151,8 +152,7 @@ function armar() {
         <button type="button" class="dorso r" data-ac="mazo" data-mz="retrasos" aria-label="Retrasos: historial de cartas"><img src="${IMG('dorso-retrasos')}" alt="" draggable="false"></button><button type="button" class="dorso s" data-ac="mazo" data-mz="souvenirs" aria-label="Souvenirs: historial de cartas"><img src="${IMG('dorso-souvenirs')}" alt="" draggable="false"></button>
         <button type="button" class="mtlnk dest" id="mtGes" data-ac="gestionar" aria-label="Mis destinos"><img src="${IMG('enlace-destinos')}" alt="" draggable="false"></button>
         <button type="button" class="mtlnk trat" id="mtTrato" data-ac="trato" aria-label="Negociar"><img src="${IMG('enlace-negociar')}" alt="" draggable="false"></button>
-        <div class="mtmid"><div class="dadozona" id="mtDado"></div><div class="mtst"><div class="mtturno" id="mtTurno"></div><small class="mtbote" id="mtBote"></small></div>
-          <small class="mtgo" id="mtGo"></small></div>
+        <div class="mtmid"><div class="dadozona" id="mtDado"></div><small class="mtgo" id="mtGo"></small></div>
       </div>
     </div>
     <div class="msg mtmsg" id="mtMsg" role="status" aria-live="polite"></div>
@@ -194,8 +194,8 @@ function pintar() {
   }).join('');
   repintarFig(root);
   const p = G.p(), humano = !p.bot && !p.fuera && !G.terminada, libre = humano && !jugando;
-  $('#mtTurno').innerHTML = G.terminada ? `🏆 Gana <b>${esc(G.jug[G.ganador].nombre)}</b>` : `Turno de <b style="color:${col(p)}">${esc(p.nombre)}</b>${p.espera ? '<small>retenido en la Prisión</small>' : p.pierde ? '<small>pierde este turno</small>' : ''}`;
-  $('#mtBote').textContent = `${G.reglas.bote ? `Bote: ${G.bote} M · ` : ''}Ronda ${G.ronda}${G.reglas.rondas ? ` de ${G.reglas.rondas}` : ''}`;
+  const bote = `${G.reglas.bote ? `Bote: ${G.bote} M · ` : ''}Ronda ${G.ronda}${G.reglas.rondas ? ` de ${G.reglas.rondas}` : ''}`;
+  $('#mtTurno').innerHTML = G.terminada ? `🏆 Gana <b>${esc(G.jug[G.ganador].nombre)}</b><small>${bote}</small>` : `<span>Turno de <b style="color:${col(p)}">${esc(p.nombre)}</b></span>${p.espera ? '<small>retenido en la Prisión</small>' : p.pierde ? '<small>pierde este turno</small>' : ''}<small>${bote}</small>`;
   if (D3) D3.activar(libre && !G.terminada, '');
   $('#mtGo').textContent = G.terminada ? 'Fin de la partida' : p.bot ? 'Juega ' + p.nombre : libre ? (p.espera ? 'Toca el tablero para intentar salir' : 'Toca el tablero para tirar') : '';
   $('#mtGes').disabled = !libre; $('#mtTrato').disabled = !libre || G.jug.filter(q => !q.fuera).length < 2;
