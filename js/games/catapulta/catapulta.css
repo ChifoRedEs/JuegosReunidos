@@ -7,7 +7,7 @@
 .cthud small{font-size:9.5px!important}
 .cthud b{font:800 16px 'Baloo 2',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .ctcola{display:flex;gap:4px;align-items:center;justify-content:center;min-height:27px}
-.ctzona{position:relative;left:50%;transform:translateX(-50%);width:min(calc(100vw - 8px),1000px);margin:0;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(10,15,50,.4)}
+.ctzona{position:relative;left:50%;transform:translateX(-50%);width:min(calc(100vw - 8px),1000px);margin:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(10,15,50,.4)}
 .ctzona canvas{display:block;width:100%}
 .ctover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,8,30,.5)}
 .ctover[hidden]{display:none}

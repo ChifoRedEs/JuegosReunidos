@@ -159,9 +159,9 @@ function armar() {
           <div class="flcentro"><div class="ctpad wmq" id="wmQ" tabindex="0" role="application" aria-label="Ángulo de puntería: arriba y abajo cambian el ángulo"><canvas></canvas></div></div>
         </div></div>
       </div>
-      ${api.barraHtml()}
-      <p class="note wmayuda">Teclado: ← → andar · ↑ ↓ apuntar · Intro salto · Retroceso salto alto (con ← → sale inclinado) · Espacio (mantén) fuego · Tab armas · +/− zoom · 1–9 armas</p>
-    </div></div>`;
+    </div></div>
+    ${api.barraHtml()}
+    <p class="note wmayuda">Teclado: ← → andar · ↑ ↓ apuntar · Intro salto · Retroceso salto alto (con ← → sale inclinado) · Espacio (mantén) fuego · Tab armas · +/− zoom · 1–9 armas</p>`;   // el Menú inferior va FUERA del tablero, en el pie de página como en el resto de juegos
   cv = $('#wmCv'); ctx = cv.getContext('2d'); zona = $('#wmZona'); ajustar();
   zona.addEventListener('pointerdown', ptrAbajo); zona.addEventListener('pointermove', ptrMueve); zona.addEventListener('pointerup', ptrArriba); zona.addEventListener('pointercancel', ptrArriba);
   zona.addEventListener('wheel', e => { e.preventDefault(); zoomPor(e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });

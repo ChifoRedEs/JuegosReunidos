@@ -15,6 +15,7 @@ import { usuarioActual, esPremium, ponerPremiumPrueba } from './core/usuario.js'
 import { mejorarSelects } from './core/desplegable.js';
 import { TUTORIALES } from './tutoriales/indice.js';
 import { INICIOS } from './inicios.js';
+import { ajustarZona } from './core/ajuste.js';
 
 // «Palabras Cruzadas» (el nombre más largo) ocupa justo la zona clara del banner (50 % de su ancho); los demás, más cortos, caben siempre
 function ajustarCabecera() {
@@ -660,6 +661,7 @@ async function cerrarJuego() {
   try { await a.mod.unmount?.(); } catch (e) { console.error(e); }
   menuItems = [];
 }
+let quitarAjuste = () => {};
 async function render() {
   const t = ++token;
   await cerrarJuego();
@@ -697,6 +699,7 @@ async function abrirJuego(id, t) {
   window.scrollTo(0, 0);                                    // arriba al entrar (antes de montar: un montaje lento no debe devolver al jugador arriba cuando ya ha bajado)
   try { await mod.mount(root, api); } catch (e) { console.error(e); root.innerHTML = '<p class="msg err">Error al abrir el juego.</p>'; return; }
   api.vigilarInicio(); api.arranque();
+  try { quitarAjuste(); quitarAjuste = ajustarZona(root, id); } catch (e) { console.error(e); }
 }
 window.addEventListener('hashchange', render);
 /* Deslizar a izquierda/derecha cambia de pantalla en el orden del menú superior (Lógica → … → Ajustes).

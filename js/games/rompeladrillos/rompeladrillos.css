@@ -13,7 +13,7 @@
 .ldhud b.vid{font-size:14px;letter-spacing:1px;line-height:1.7}
 .ldhud .ef{flex-direction:row;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center}
 .ldhud .ef i small{margin-left:3px;font-size:10px;opacity:.9;color:#fff;text-transform:none;letter-spacing:0}
-.ldzona{position:relative;width:min(100%,460px);margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(10,15,50,.4)}
+.ldzona{position:relative;width:min(100%,460px);margin:0 auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(10,15,50,.4)}
 .ldzona canvas{display:block;width:100%}
 .ldover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,8,30,.55);cursor:pointer}
 .ldover.suave{background:transparent;align-items:flex-end;padding-bottom:30%}
