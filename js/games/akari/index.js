@@ -1,6 +1,7 @@
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { grupoTableroDN, grupoColoresNumeros, coloresTablero } from '../../core/aspectos.js';
 import { variablesTintadas } from '../../core/tinte.js';
 import { TAMANOS, DIFICULTADES, generar, evaluar, vecinos } from './motor.js';
@@ -40,7 +41,7 @@ export async function mount(r, a) {
   S = g ? { ...g, sel: 0 } : null;
   hist = new Pila(80, g ? g.hist : []);
   root.innerHTML = `<div id="akReto"></div>
-    <div class="info"><span class="mut" id="akInfo"></span><span id="akCrono" aria-label="Tiempo">0:00</span></div>
+    ${mk([{ id: 'akCrono', l: 'Tiempo', v: '0:00' }, { id: 'akBom', l: 'Bombillas' }, { id: 'akOsc', l: 'A oscuras' }, { id: 'akPis', l: 'Pistas', v: '0' }])}
     <div class="ak" id="akTab" role="group" aria-label="Tablero de Akari"></div>
     <div class="msg" id="akMsg" role="status" aria-live="polite"></div>
     <div class="kpad" id="akAcc" style="--n2:3"><button class="acc" data-ac="undo">↶ Deshacer</button><button class="acc" data-ac="pista">💡 Pista</button><button class="acc" data-ac="comprobar">✔ Comprobar</button></div>${api.barraHtml()}`;
@@ -118,7 +119,7 @@ function pintar() {
     b.setAttribute('aria-label', `Fila ${(i / n | 0) + 1}, columna ${i % n + 1}, ${v === 1 ? 'bombilla' : v === 2 ? 'marcada sin bombilla' : lit ? 'iluminada' : 'oscura'}`);
   }
   const nb = S.cur.filter(v => v === 1).length;
-  $('#akInfo').textContent = `${nb} bombilla${nb === 1 ? '' : 's'}${sinLuz ? ` · ${sinLuz} casilla${sinLuz === 1 ? '' : 's'} a oscuras` : ''}${S.pistas ? ` · ${S.pistas} pista${S.pistas > 1 ? 's' : ''}` : ''}`;
+  mkPon('akBom', nb); mkPon('akOsc', sinLuz || 0); mkPon('akPis', S.pistas || 0);
   $('#akCrono').textContent = fmtTiempo(S.t);
   const m = $('#akMsg'); m.className = 'msg' + (S.done ? ' win' : ''); m.textContent = S.done ? `¡Panel resuelto en ${fmtTiempo(S.t)}!` : 'Ilumina todas las casillas. Dos bombillas no pueden verse y los números cuentan las vecinas.';
 }

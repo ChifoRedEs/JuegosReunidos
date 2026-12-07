@@ -3,6 +3,7 @@
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { grupoTableroDN, grupoColoresNumeros } from '../../core/aspectos.js';
 import { MODOS, TAMANOS, DIFICULTADES, MAXIMO, lado, generar, cumple, conTotales, totalesCuadro } from './generador.js';
 
@@ -52,7 +53,7 @@ export async function mount(r, a) {
   S = g ? { ...g, sel: -1, done: resuelto(g) } : null;
   hist = new Pila(60, g ? g.hist : []);
   root.innerHTML = `<div id="csReto"></div>
-    <div class="info"><span class="mut" id="csInfo"></span><span id="csCrono" aria-label="Tiempo">0:00</span></div>
+    ${mk([{ id: 'csCrono', l: 'Tiempo', v: '0:00' }, { id: 'csCas', l: 'Casillas' }, { id: 'csPis', l: 'Pistas', v: '0' }])}
     <div class="cs" id="csTab" role="group" aria-label="Tablero de CruciSumas"></div>
     <div class="msg" id="csMsg" role="status" aria-live="polite"></div>
     <div class="cspad" id="csPad"></div>
@@ -176,7 +177,7 @@ function pintar() {
   }
   if (esCuad) tots.forEach(t => { const k = t.dataset.t; let val, mal = false; if (k === 'd') { val = T.diag; mal = md; } else if (k[0] === 'f') { val = T.filas[+k.slice(1)]; mal = mf.has(+k.slice(1)); } else { val = T.cols[+k.slice(1)]; mal = mc.has(+k.slice(1)); } t.textContent = k === 'd' ? `↘ ${val}` : val; t.className = 'ct' + (k === 'd' ? ' dg' : '') + (mal ? ' mal' : '') + (S.done ? ' ok' : '') + lenCls(val); });
   const libres = S.fijas.filter(b => !b).length, lle = S.cur.filter((v, i) => v && !S.fijas[i]).length;
-  $('#csInfo').textContent = `${lle}/${libres} casillas${S.pistas ? ` · ${S.pistas} pista${S.pistas > 1 ? 's' : ''}` : ''}`;
+  mkPon('csCas', `${lle}/${libres}`); mkPon('csPis', S.pistas || 0);
   $('#csCrono').textContent = fmtTiempo(S.t);
   const usados = new Set(S.cur.filter(Boolean));
   document.querySelectorAll('#csPad button').forEach(b => { b.disabled = S.done || S.sel < 0 || S.fijas[S.sel]; if (b.dataset.v) b.classList.toggle('u', usados.has(+b.dataset.v)); });

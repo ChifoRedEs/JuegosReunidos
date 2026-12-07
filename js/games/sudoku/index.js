@@ -1,6 +1,7 @@
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { grupoTableroDN, grupoColoresNumeros } from '../../core/aspectos.js';
 import { PARES, candidatos, generar } from './generador.js';
 
@@ -46,7 +47,7 @@ export async function mount(root, a) {
   hist = new Pila(MAX_DESHACER, guardado ? guardado.hist : []);
   root.innerHTML = `
     <div id="sdReto"></div>
-    <div class="info"><span class="mut" id="sdInfo"></span><span id="sdCrono" aria-label="Tiempo">0:00</span></div>
+    ${mk([{ id: 'sdCrono', l: 'Tiempo', v: '0:00' }, { id: 'sdNiv', l: 'Nivel' }, { id: 'sdCas', l: 'Casillas', v: '0/81' }, { id: 'sdPis', l: 'Pistas', v: '0' }])}
     <div class="sd" id="sdTab" role="group" aria-label="Tablero de Sudoku">${Array.from({ length: 81 }, (_, i) => `<button type="button" data-i="${i}"></button>`).join('')}</div>
     <div class="msg" id="sdMsg" role="status" aria-live="polite"></div>
     <div class="pad" id="sdPad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-n="${n}" aria-label="Poner ${n}">${n}<small></small></button>`).join('')}<button type="button" data-n="0" aria-label="Borrar">⌫</button></div>
@@ -172,7 +173,7 @@ function pintar() {
   document.querySelectorAll('#sdPad [data-n]').forEach(b => { const n = +b.dataset.n; if (!n) return; const rest = Math.max(0, 9 - cuenta[n]); b.querySelector('small').textContent = rest; b.disabled = rest === 0 || S.done; });
   const bn = document.querySelector('[data-ac="notas"]'); bn.classList.toggle('on', notasOn); bn.setAttribute('aria-pressed', String(notasOn));
   pintarReto();
-  $('#sdInfo').textContent = `${S.reto ? '📅 ' : ''}${LVL[S.level]} · ${rellenas(S)}/81${S.pistas ? ` · ${S.pistas} pista${S.pistas > 1 ? 's' : ''}` : ''}`;
+  mkPon('sdNiv', `${S.reto ? '📅 ' : ''}${LVL[S.level]}`); mkPon('sdCas', `${rellenas(S)}/81`); mkPon('sdPis', S.pistas || 0);
   $('#sdCrono').textContent = fmtTiempo(S.t);
   const m = $('#sdMsg');
   m.className = 'msg' + (S.done ? ' win' : ''); m.textContent = S.done ? `¡Sudoku completado en ${fmtTiempo(S.t)}!` : notasOn ? 'Modo notas: los números se anotan como candidatos.' : 'Toca una casilla y elige un número.';

@@ -2,6 +2,7 @@
 // Vista 2D (HTML) o 3D (Three.js). Reglas y generación en motor.js.
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { enSegundoPlano } from '../../core/ia/remoto.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoTableroDN } from '../../core/aspectos.js';
@@ -89,7 +90,7 @@ async function jugar() {
 function armar() {
   cerrar3D(); modo3d = quiere3D(); sel = -1; pistaMov = null; parar();
   const T = K.dims(S.modo, S.tam);
-  root.innerHTML = `<div class="klcab"><b id="klTit">${esc(K.MODOS[S.modo])} · ${esc(T.nombre)}</b><span id="klInfo"></span></div>
+  root.innerHTML = `${mk([{ id: 'klTab2', l: 'Tablero', v: T.nombre }, { id: 'klMov', l: 'Movimientos', v: String(S.movs) }, { id: 'klT', l: 'Tiempo', v: fmt(S.t) }])}
     <div id="klTab" ${modo3d ? 'class="e3d kl3"' : 'class="kltab"'} style="--w:${S.w};--h:${S.h}" role="application" aria-label="Tablero de Deslizadas: toca o arrastra las fichas"></div>
     <p class="klmsg" id="klMsg" role="status" aria-live="polite"></p>
     <div class="bar klbar"><button class="btn" data-ac="deshacer">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button><button class="btn" data-ac="reiniciar">↺ Reiniciar</button></div>${api.barraHtml()}`;
@@ -106,7 +107,7 @@ function aplicarFichas() {
   else N.forEach(n => tab.style.removeProperty(n));
   return e;
 }
-function info() { const e = $('#klInfo'); if (e) e.textContent = `${S.movs} mov. · ${fmt(S.t)}`; }
+function info() { mkPon('klMov', S.movs); mkPon('klT', fmt(S.t)); }
 const colorDe = i => (S.modo === 'colores' ? (i === 0 ? 'var(--kg)' : `var(--k${(i - 1) % 6})`) : `var(--k${i % S.w % 6})`);
 
 /* ----- vista 2D ----- */

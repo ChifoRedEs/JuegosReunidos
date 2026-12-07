@@ -2,6 +2,7 @@
 // Vista 2D (HTML) o 3D (Three.js). Reglas y lógica en motor.js.
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoTableroDN } from '../../core/aspectos.js';
 import * as M from './motor.js';
@@ -104,7 +105,7 @@ async function jugar() {
 /* ---------- tablero ---------- */
 function armar() {
   cerrar3D(); modo3d = quiere3D(); parar();
-  root.innerHTML = `<div class="mmcab"><b id="mmTit">${S.rival === 'dos' ? (S.modo === 'adivinar' ? 'Duelo por turnos' : 'Dos rondas') : 'Un jugador'}</b><span id="mmInfo"></span></div>
+  root.innerHTML = `${mk([{ id: 'mmModo', l: 'Partida', v: S.rival === 'dos' ? (S.modo === 'adivinar' ? 'Duelo' : '2 rondas') : 'Solo' }, ...(M.rondas(S) > 1 ? [{ id: 'mmRon', l: 'Ronda' }] : []), { id: 'mmInt', l: 'Intento' }, { id: 'mmT', l: 'Tiempo', v: '–' }])}
     <div id="mmTab" ${modo3d ? 'class="e3d mm3"' : 'class="mmtab"'} style="--p:${S.pos}" role="application" aria-label="Tablero de Código Cifrado"></div>
     <p class="mmmsg" id="mmMsg" role="status" aria-live="polite"></p>
 ${api.barraHtml()}<div id="mmEsp" aria-hidden="true"></div>`;   // #mmEsp: hueco al final de la página del alto del panel flotante, para que al hacer scroll no tape el menú
@@ -114,8 +115,10 @@ ${api.barraHtml()}<div id="mmEsp" aria-hidden="true"></div>`;   // #mmEsp: hueco
   pintar();
 }
 function info() {
-  const e = $('#mmInfo'); if (!e || !S) return; const ro = M.rondas(S) > 1 ? `Ronda ${S.ronda}/2 · ` : '', duelo = R().adiv === 'duelo';
-  e.textContent = S.sec === null ? ro + 'Elige el código' : S.done ? `${ro}${S.jug.length} ${S.jug.length === 1 ? 'intento' : 'intentos'}` : duelo ? `Fila ${S.jug.length + 1}/${M.filas(S)}` : `${ro}Intento ${S.jug.length + 1}/${S.max}${S.modo === 'adivinar' && S.rival === 'uno' ? ' · ' + fmt(S.t) : ''}`;
+  if (!S) return; const duelo = R().adiv === 'duelo';
+  mkPon('mmRon', `${S.ronda}/2`);
+  mkPon('mmInt', S.sec === null ? 'Elige' : S.done ? S.jug.length : duelo ? `${S.jug.length + 1}/${M.filas(S)}` : `${S.jug.length + 1}/${S.max}`);
+  mkPon('mmT', !S.done && S.sec !== null && S.modo === 'adivinar' && S.rival === 'uno' ? fmt(S.t) : '–');
 }
 const bolaHtml = (c, extra = '', tag = 'span') => `<${tag} class="mmb ${c < 0 ? 'vacio' : ''} ${extra}" ${c >= 0 ? `data-c="${c}" data-s="${SIMB[c]}"` : ''}></${tag}>`;
 

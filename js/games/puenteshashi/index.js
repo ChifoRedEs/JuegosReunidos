@@ -1,6 +1,7 @@
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { NIVELES, construir, generar, resuelto, deducibles, grados, bloqueada, componentes, pista as buscarPista } from './motor.js';
 
 const U = 100, PH = 99, RETO = { dif: 'normal' };
@@ -76,7 +77,7 @@ export async function mount(r, a) {
   S = g ? { ...g, done: resuelto(construir(g.isl), g.cur) } : null;
   hist = new Pila(80, g ? g.hist : []);
   root.innerHTML = `<div id="hsReto"></div>
-    <div class="info"><span class="mut" id="hsInfo"></span><span id="hsCrono" aria-label="Tiempo">0:00</span></div>
+    ${mk([{ id: 'hsCrono', l: 'Tiempo', v: '0:00' }, { id: 'hsIsl', l: 'Islas' }, { id: 'hsPue', l: 'Puentes', v: '0' }, { id: 'hsPis', l: 'Pistas', v: '0' }])}
     <div class="hs-wrap" id="hsWrap"><div class="hs-mar"><div class="hs-ad" id="hsAd" aria-hidden="true"></div>
       <svg id="hsSvg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Tablero de Puentes Hashi" preserveAspectRatio="xMidYMid meet"></svg></div></div>
     <div class="msg" id="hsMsg" role="status" aria-live="polite"></div>
@@ -176,7 +177,7 @@ function pintar() {
   svg.innerHTML = sv + `<g>${capaP}</g><g>${capaB}</g><g>${capaH}</g><g>${capaI}</g>`;
   ultimo = -1;
   const hechas = S.isl.filter((x, i) => g[i] === x[2]).length, puentes = S.cur.reduce((a, b) => a + b, 0);
-  $('#hsInfo').textContent = `${hechas}/${N} islas completas · ${puentes} puente${puentes === 1 ? '' : 's'}${S.pistas ? ` · ${S.pistas} pista${S.pistas > 1 ? 's' : ''}` : ''}`;
+  mkPon('hsIsl', `${hechas}/${N}`); mkPon('hsPue', puentes); mkPon('hsPis', S.pistas || 0);
   $('#hsCrono').textContent = fmtTiempo(S.t);
   const bb = root.querySelector('[data-ac="boya"]'); bb.classList.toggle('on', boyas); bb.setAttribute('aria-pressed', String(boyas));
   root.querySelector('[data-ac="undo"]').disabled = !hist.length || S.done; root.querySelector('[data-ac="redo"]').disabled = !rehacer.length || S.done;

@@ -1,0 +1,6 @@
+// Marcador común de todos los juegos: una sola fila de tarjetas del mismo alto que se reparten el ancho de la pantalla.
+// Uso: mk([{ id: 'sdCrono', l: 'Tiempo', v: '0:00' }, …]) para pintarlo y mkPon('sdCas', '12/81') para actualizar un valor.
+import { esc } from './dom.js';
+export const mk = (tarjetas, extra = '') => `<div class="mk ${extra}" role="group" aria-label="Marcador">${tarjetas.map(t =>
+  `<div class="mk-c${t.on ? ' on' : ''}"><b${String(t.v ?? '').length > 9 ? ' class="l"' : ''} id="${esc(t.id || '')}">${esc(t.v ?? '')}</b><small>${esc(t.l)}</small></div>`).join('')}</div>`;
+export const mkPon = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== String(v)) { e.textContent = v; e.classList.toggle('l', String(v).length > 9); } };

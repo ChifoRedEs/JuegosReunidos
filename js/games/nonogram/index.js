@@ -1,6 +1,7 @@
 import { $, esperar, fmtTiempo, rnd } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { grupoTableroDN } from '../../core/aspectos.js';
 import { variablesTintadas } from '../../core/tinte.js';
 import { SIZES, panelDe, pistasMax, runs, colsOf, generarAleatorio } from './solver.js';
@@ -46,7 +47,8 @@ export async function mount(root, a) {
   N = g ? { ...g, rc: g.sol.map(runs), cc: colsOf(g.sol, g.n).map(runs), done: completo(g) } : null;
   hist = new Pila(MAX_DESHACER, g ? g.hist : []);
   root.innerHTML = `<div id="ngReto"></div>
-    <div class="info"><span class="mut">Toca: rellenar → ✕ → limpiar · arrastra para pintar una línea</span><span id="ngCrono">0:00</span></div>
+    ${mk([{ id: 'ngCrono', l: 'Tiempo', v: '0:00' }, { id: 'ngTam', l: 'Tamaño' }, { id: 'ngPin', l: 'Pintadas' }, { id: 'ngPis', l: 'Pistas', v: '0' }])}
+    <p class="note">Toca: rellenar → ✕ → limpiar · arrastra para pintar una línea</p>
     <div class="ngwrap"><div class="ng" id="ngTab"></div></div>
     <div class="msg" id="ngMsg" role="status" aria-live="polite"></div>
     <div class="pad pad4" id="ngAcc"><button type="button" class="acc" data-ac="m" aria-pressed="false">⬛ Rellenar</button><button type="button" class="acc" data-ac="undo">↶ Deshacer</button><button type="button" class="acc" data-ac="pista">💡 Pista</button><button type="button" class="acc" data-ac="comprobar">✔ Comprobar</button></div>${api.barraHtml()}`;
@@ -191,6 +193,7 @@ function pintar() {
   const m = $('#ngMsg'); m.className = 'msg' + (N.done ? ' win' : '');
   m.textContent = N.done ? `¡Completado en ${fmtTiempo(N.t)}!${N.nombre ? ` Era: ${N.nombre}.` : ''}` : '';
   $('#ngCrono').textContent = fmtTiempo(N.t);
+  { let pin = 0, tot = 0; for (let i = 0; i < N.n; i++) for (let j = 0; j < N.n; j++) { if (N.sol[i][j]) tot++; if (N.cur[i][j] === 1) pin++; } mkPon('ngTam', `${N.n}×${N.n}`); mkPon('ngPin', `${pin}/${tot}`); mkPon('ngPis', N.pistas || 0); }
 }
 
 function pintarReto() {

@@ -2,6 +2,7 @@
 // Reglas y lógica en motor.js; los bancos de imágenes (img/matchup/<tema>) se listan en bancos.js (tools/generar_matchup.py).
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { mejorarSelects } from '../../core/desplegable.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoTableroDN } from '../../core/aspectos.js';
@@ -105,7 +106,7 @@ function jugar() {
 /* ---------- tablero ---------- */
 function armar() {
   parar(); const mem = S.modo !== 'solo';
-  root.innerHTML = `<div class="mrcab"><b id="mrTit">${esc(M.MODOS[S.modo])}</b><span id="mrInfo"></span></div>
+  root.innerHTML = `${mk([{ id: 'mrModo', l: 'Modo', v: M.MODOS[S.modo] }, { id: 'mrMov', l: 'Movimientos', v: String(S.movs) }, { id: 'mrT', l: 'Tiempo', v: fmt(S.t) }])}
     ${mem ? '<div class="mrmarc" id="mrMarc"></div>' : ''}
     <p class="mrmsg" id="mrMsg" role="status" aria-live="polite"></p>
     <div id="mrTab" class="mrtab" data-tema="${S.tema}" style="--c:${S.cols}" role="group" aria-label="Tablero del memorama">${S.deck.map((id, i) => {
@@ -125,7 +126,7 @@ function aplicarAspecto() {
   tab.classList.toggle('con-dorso', !!d);
 }
 const quienJuega = () => (S.modo === 'cpu' ? (S.turno === 0 ? 'Tu turno' : 'Turno de la máquina') : `Turno del jugador ${S.turno + 1}`);
-function info() { const e = $('#mrInfo'); if (!e || !S) return; e.textContent = `${S.movs} ${S.movs === 1 ? 'movimiento' : 'movimientos'} · ${fmt(S.t)}`; }
+function info() { if (!S) return; mkPon('mrMov', S.movs); mkPon('mrT', fmt(S.t)); }
 function pintar() {
   if (!S) return; info();
   const cartas = root.querySelectorAll('.mrc');

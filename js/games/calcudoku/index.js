@@ -1,6 +1,7 @@
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { grupoTableroDN, grupoColoresNumeros } from '../../core/aspectos.js';
 import { TAMANOS, DIFICULTADES, generar, cumple, simbolo } from './generador.js';
 
@@ -46,7 +47,7 @@ export async function mount(r, a) {
   S = g ? { ...g, sel: 0 } : null;
   hist = new Pila(60, g ? g.hist : []);
   root.innerHTML = `<div id="kkReto"></div>
-    <div class="info"><span class="mut" id="kkInfo"></span><span id="kkCrono" aria-label="Tiempo">0:00</span></div>
+    ${mk([{ id: 'kkCrono', l: 'Tiempo', v: '0:00' }, { id: 'kkCas', l: 'Casillas' }, { id: 'kkPis', l: 'Pistas', v: '0' }])}
     <div class="kk" id="kkTab" role="group" aria-label="Tablero de Calcudoku"></div>
     <div class="msg" id="kkMsg" role="status" aria-live="polite"></div>
     <div class="kpad" id="kkPad"></div>
@@ -133,7 +134,7 @@ function pintar() {
     b.setAttribute('aria-label', `Fila ${(i / n | 0) + 1}, columna ${i % n + 1}, jaula ${S.cages[info.jaulaDe[i]].t}${simbolo(S.cages[info.jaulaDe[i]].op)}, ${v ? 'valor ' + v : 'vacía'}`);
   }
   const lle = S.cur.filter(Boolean).length;
-  $('#kkInfo').textContent = `${lle}/${N} casillas${S.pistas ? ` · ${S.pistas} pista${S.pistas > 1 ? 's' : ''}` : ''}`;
+  mkPon('kkCas', `${lle}/${N}`); mkPon('kkPis', S.pistas || 0);
   $('#kkCrono').textContent = fmtTiempo(S.t);
   document.querySelectorAll('#kkPad [data-v]').forEach(b => { b.disabled = S.done; });
   const bn = root.querySelector('[data-ac="notas"]'); bn.classList.toggle('on', notasOn); bn.setAttribute('aria-pressed', String(notasOn));

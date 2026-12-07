@@ -1,6 +1,7 @@
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { grupoTableroDN, grupoColoresNumeros, coloresTablero } from '../../core/aspectos.js';
 import { variablesTintadas } from '../../core/tinte.js';
 import { TAMANOS, DIFICULTADES, generar, evaluar } from './motor.js';
@@ -38,7 +39,7 @@ export async function mount(r, a) {
   S = g ? { ...g, sel: 0 } : null;
   hist = new Pila(60, g ? g.hist : []);
   root.innerHTML = `<div id="fuReto"></div>
-    <div class="info"><span class="mut" id="fuInfo"></span><span id="fuCrono" aria-label="Tiempo">0:00</span></div>
+    ${mk([{ id: 'fuCrono', l: 'Tiempo', v: '0:00' }, { id: 'fuCas', l: 'Casillas' }, { id: 'fuPis', l: 'Pistas', v: '0' }])}
     <div class="fu" id="fuTab" role="group" aria-label="Tablero de Futoshiki"></div>
     <div class="msg" id="fuMsg" role="status" aria-live="polite"></div>
     <div class="kpad" id="fuPad"></div>
@@ -130,7 +131,7 @@ function pintar() {
   }
   for (const [k, e] of Object.entries(fl)) e.classList.toggle('x', ev.mala.has(k));
   const lle = S.cur.filter(Boolean).length;
-  $('#fuInfo').textContent = `${lle}/${N} casillas${S.pistas ? ` · ${S.pistas} pista${S.pistas > 1 ? 's' : ''}` : ''}`;
+  mkPon('fuCas', `${lle}/${N}`); mkPon('fuPis', S.pistas || 0);
   $('#fuCrono').textContent = fmtTiempo(S.t);
   document.querySelectorAll('#fuPad [data-v]').forEach(b => { b.disabled = S.done; });
   const bn = root.querySelector('[data-ac="notas"]'); bn.classList.toggle('on', notasOn); bn.setAttribute('aria-pressed', String(notasOn));
