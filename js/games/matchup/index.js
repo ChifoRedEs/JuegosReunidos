@@ -106,8 +106,7 @@ function jugar() {
 /* ---------- tablero ---------- */
 function armar() {
   parar(); const mem = S.modo !== 'solo';
-  root.innerHTML = `${mk([{ id: 'mrModo', l: 'Modo', v: M.MODOS[S.modo] }, { id: 'mrMov', l: 'Movimientos', v: String(S.movs) }, { id: 'mrT', l: 'Tiempo', v: fmt(S.t) }])}
-    ${mem ? '<div class="mrmarc" id="mrMarc"></div>' : ''}
+  root.innerHTML = `${mk([...(mem ? [0, 1].map(j => ({ id: 'mrP' + j, l: S.modo === 'cpu' ? (j === 0 ? 'Tú' : 'Máquina') : `Jugador ${j + 1}`, v: '0' })) : []), { id: 'mrMov', l: 'Movimientos', v: String(S.movs) }, { id: 'mrT', l: 'Tiempo', v: fmt(S.t) }])}
     <p class="mrmsg" id="mrMsg" role="status" aria-live="polite"></p>
     <div id="mrTab" class="mrtab" data-tema="${S.tema}" style="--c:${S.cols}" role="group" aria-label="Tablero del memorama">${S.deck.map((id, i) => {
       const tm = id.split('/')[0];
@@ -136,11 +135,7 @@ function pintar() {
     b.disabled = !!S.ok[i];
     b.setAttribute('aria-label', arriba ? `Carta ${i + 1}: ${M.nombreDe(S.deck[i])}${S.ok[i] ? ', pareja encontrada' : ''}` : `Carta ${i + 1}, boca abajo`);
   });
-  const mar = $('#mrMarc');
-  if (mar) {
-    const n = j => (S.modo === 'cpu' ? (j === 0 ? 'Tú' : 'Máquina') : `Jugador ${j + 1}`);
-    mar.innerHTML = [0, 1].map(j => `<div class="${!S.done && S.turno === j ? 'turno' : ''}"><small>${n(j)}</small><b>${S.pts[j]}</b></div>`).join('');
-  }
+  if (S.modo !== 'solo') [0, 1].forEach(j => { mkPon('mrP' + j, S.pts[j]); const c = document.getElementById('mrP' + j); if (c) c.parentElement.classList.toggle('on', !S.done && S.turno === j); });
   const vz = $('#mrVz'); if (vz) { vz.hidden = S.modo !== 'solo' || S.done; vz.disabled = S.vz >= M.MAX_VISTAZOS || bloqueo || vista; vz.textContent = `👁️ Vistazo (${M.MAX_VISTAZOS - S.vz})`; }
   const m = $('#mrMsg'); if (!m || vista) return;
   if (S.done) {

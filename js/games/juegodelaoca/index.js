@@ -1,5 +1,6 @@
 import { pieMenu } from '../../core/pie.js';
 import { $, esc, esperar } from '../../core/dom.js';
+import { mkRender } from '../../core/marcador.js';
 import * as O from './motor.js';
 import { gruposFichas, estilo } from '../../core/fichas.js';
 import { grupoFigura, figuraTintada, fondoFigura } from '../../core/figuras.js';
@@ -132,7 +133,7 @@ function colocarFichas() {
 function pintar() {
   if (!S || !$('#ocTab')) return;
   const tj = anim ? animJ : S.turno;
-  $('#ocJug').innerHTML = S.jug.map((J, j) => `<div class="ocj ${j === tj && (S.fase === 'tirar' || anim) ? 'turno' : ''} ${S.fase === 'fin' && j === S.ganador ? 'gana' : ''}" style="--c:${colF(J.color)}"><i></i><b>${esc(J.nombre)}${J.cpu ? ' 🤖' : ''}</b><span>${posDe(j) === 0 ? 'Salida' : `Casilla ${posDe(j)}`}</span>${J.pozo ? '<small>🕳️ en el pozo</small>' : J.pierde ? `<small>${J.pierde} turno${J.pierde > 1 ? 's' : ''} sin tirar</small>` : ''}</div>`).join('');
+  mkRender($('#ocJug'), S.jug.map((J, j) => ({ lh: `<span style="color:${colF(J.color)}">●</span> ${esc(J.nombre)}${J.cpu ? ' 🤖' : ''}`, v: J.pozo ? '🕳️' : J.pierde ? `⏸ ${J.pierde}` : (posDe(j) === 0 ? 'Salida' : posDe(j)), on: j === tj && (S.fase === 'tirar' || anim) })));
   colocarFichas();
   const J = S.jug[anim ? animJ : S.turno], humano = !J.cpu;
   if (D3) { D3.color(colF(J.color)); if (!anim) D3.poner(S.ultima ? S.ultima.dados : null); D3.activar(!anim && S.fase === 'tirar' && humano, `Toca el dado para tirar · ${J.nombre}`); }

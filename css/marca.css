@@ -65,9 +65,9 @@
 .bar:has(> .btn[data-ac="aspecto"]) > .btn.on:first-child{flex:1 1 100%;min-height:var(--alto-btn-grande);font-size:17px;font-family:var(--f-titulo);border-radius:var(--r-l)}
 
 /* ---------- tarjetas y marcadores ---------- */
-.panel,.ops,.chk,.reto,.duM>div,.bihud>span,.bicesto{border-radius:var(--r-l)}
+.panel,.ops,.chk,.reto,.duM>div,.mk-c,.bihud>span,.bicesto{border-radius:var(--r-l)}
 .panel{box-shadow:var(--sombra-m)}
-.duM>div,.bihud>span{box-shadow:var(--sombra-s)}
+.duM>div,.mk-c,.bihud>span{box-shadow:var(--sombra-s)}
 .msg{font-family:var(--f-texto)}
 
 /* ---------- ventanas emergentes ---------- */

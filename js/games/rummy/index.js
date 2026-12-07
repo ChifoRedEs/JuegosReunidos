@@ -1,5 +1,6 @@
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
+import { mkRender } from '../../core/marcador.js';
 import { hacerOrdenable, ordenarMano } from '../../core/arrastrar.js';
 import * as R from './motor.js';
 import { gruposFichas, estilo, oscuro, claro, luz } from '../../core/fichas.js';
@@ -122,7 +123,7 @@ function pintar() {
   if (!S || !$('#rmMesa')) return;
   const miTurno = S.fase === 'jugar' && S.turno === 0 && W, mesa = W ? W.mesa : S.mesa, mano = W ? W.mano : S.jug[0].fichas, yo = S.jug[0];
   const sel = W ? W.sel : new Set();
-  $('#rmRiv').innerHTML = S.jug.map((j, k) => k === 0 ? '' : `<div class="rmriv ${S.turno === k && S.fase === 'jugar' ? 'turno' : ''}"><b>${esc(j.nombre)}</b><span>${j.fichas.length} 🀫</span><small>${j.bajado ? '✓ bajado' : 'sin bajar'}</small></div>`).join('') + `<div class="rmriv bolsa"><b>Bolsa</b><span>${S.bolsa.length}</span><small>fichas</small></div>`;
+  mkRender($('#rmRiv'), [...S.jug.map((j, k) => k === 0 ? null : { l: `${j.nombre}${j.bajado ? ' ✓' : ''}`, v: j.fichas.length, on: S.turno === k && S.fase === 'jugar' }).filter(Boolean), { l: 'Bolsa', v: S.bolsa.length }]);
   // mesa
   const editable = id => miTurno && (yo.bajado || W.inicio.has(id));
   aplicarFichas(); if (modo3d && V3) V3.fichas(estilo(asp.valores));
