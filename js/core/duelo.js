@@ -16,6 +16,7 @@
 // }
 // Además ofrece series «al mejor de 3 / 5» con su propio marcador.
 import { $ } from './dom.js';
+import { estadoDe } from './estado.js';
 import { enSegundoPlano } from './ia/remoto.js';
 
 const NIVEL = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
@@ -130,6 +131,7 @@ export function crearDuelo(def) {
       <div id="duTab"></div>
       <div class="bar"><button class="btn" data-ac="undo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button></div>
       <p class="note" id="duReg"></p>${api.barraHtml()}`;
+    estadoDe($('#duMsg'));
     root.addEventListener('click', clic);
     api.menu([
       { texto: 'Nueva partida', accion: () => nuevaPartida() },

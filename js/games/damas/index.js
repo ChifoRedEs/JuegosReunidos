@@ -1,5 +1,6 @@
 import { $ } from '../../core/dom.js';
 import { REGLAS, tableroInicial, jugadas, aplicar, contar, clavePos, esRey, dueno, fichasIniciales } from './reglas.js';
+import { estadoDe } from '../../core/estado.js';
 import { elegirPorRegla } from './ia.js';
 import { enSegundoPlano } from '../../core/ia/remoto.js';
 import { grupoTableroDN, coloresCasillas, grupoPersonaje, imgPersonaje } from '../../core/aspectos.js';
@@ -83,6 +84,7 @@ export async function mount(root, a) {
     <div class="cnt" id="dmCnt"></div>
     <div class="bar"><button class="btn" data-ac="undo">↶ Deshacer</button></div>
     <p class="note" id="dmReg"></p>${api.barraHtml()}`;
+  estadoDe($('#dmMsg'));
   const tab = $('#dmTab'); nTab = 0;
   root.addEventListener('click', clic); tab.addEventListener('keydown', tecla);
   api.menu([

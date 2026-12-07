@@ -1,7 +1,7 @@
 /* Ajedrez · colores por 🎨 Apariencia: data-tablero y data-piezas en .juego-ajedrez */
 .juego-ajedrez{--ax-l:#F0D9B5;--ax-d:#B58863;--ax-bd:#6B4426;--ax-ult:rgba(255,213,0,.42);--ax-sel:rgba(255,194,26,.7);
   --pzb:#FFFFFF;--pzb-l:#26262E;--pzn:#1E1E24;--pzn-l:#F2F2F2;
-  --ax-tam:min(100vw,440px)}   /* el tablero ocupa todo el ancho de la pantalla */
+  --ax-tam:min(calc(100vw - 28px),440px)}   /* mismo tamaño y laterales que el tablero de Damas */
 .juego-ajedrez[data-tablero="torneo"]{--ax-l:#EEEED2;--ax-d:#769656;--ax-bd:#3F5A2A}
 .juego-ajedrez[data-tablero="oceano"]{--ax-l:#E4EDFF;--ax-d:#5B7FD6;--ax-bd:#2648A6}
 .juego-ajedrez[data-tablero="uva"]{--ax-l:#F3E8FF;--ax-d:#8B5CF6;--ax-bd:#5B2DD4}
@@ -110,7 +110,7 @@
 .juego-ajedrez #duTab,.juego-ajedrez .axw{display:contents}
 .juego-ajedrez>*,.juego-ajedrez .axw>*{order:30;flex:0 0 calc(100% - 2 * var(--ax-px));min-width:0;margin:0 var(--ax-px)}
 .juego-ajedrez .axw>.axtw{flex-basis:100%;margin:0}
-.juego-ajedrez #duMarc{order:1}
+.juego-ajedrez #duMarc{order:1;flex-basis:100%;margin:0}
 .juego-ajedrez #duSerie,.juego-ajedrez #duMsg{order:3}
 .juego-ajedrez #duMsg{padding:6px 10px;min-height:0}
 .juego-ajedrez .axw>.axrel:first-child{order:4}

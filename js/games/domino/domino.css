@@ -60,3 +60,8 @@
 .juego-domino[data-tablero="violeta"]{--dm-mesa:#4B3592}
 .juego-domino[data-tablero="madera"]{--dm-mesa:#8A5A34}
 .juego-domino[data-tablero="noche"]{--dm-mesa:#1A2150}
+
+/* Mesa cuadrada 1:1: la cadena ocupa el hueco libre y la mano queda abajo */
+.dmmesa{aspect-ratio:1/1;width:100%;max-width:440px;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+.dmmesa .dmcad{flex:1 1 auto;min-height:0;overflow:hidden}
+.dmmesa .dmmano{margin-top:auto;flex:none}

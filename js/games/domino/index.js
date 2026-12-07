@@ -1,6 +1,7 @@
 // Dominó: clásico con pozo, bloqueo, «de a cinco» y por parejas, de 2 a 4 jugadores (tú contra la máquina), con fichas doble 6 o doble 9.
 // Reglas y lógica en motor.js. Apariencia: Tapete, Fichas (lisas, madera, piedra) y Color.
 import { pieMenu } from '../../core/pie.js';
+import { estadoDe } from '../../core/estado.js';
 import { mkRender } from '../../core/marcador.js';
 import { $, esc } from '../../core/dom.js';
 import { grupoFondo } from '../../core/aspectos.js';
@@ -114,11 +115,12 @@ const dorso = () => '<i class="dmb"></i>';
 
 function armar() {
   parar(); registrada = S.ganador !== null;
-  root.innerHTML = `<div id="dmPts"></div><div class="dmjug" id="dmJug"></div>
+  root.innerHTML = `<div id="dmPts"></div>
     <p class="dmmsg" id="dmMsg" role="status" aria-live="polite"></p>
     <div id="dmMesa" class="dmmesa"><div class="dmcad" id="dmCad"></div><div class="dmlados" id="dmLados" hidden></div><div class="dmmano" id="dmMano"></div></div>
     <div class="bar dmbar"><button class="btn" data-ac="robar" id="dmRobar">🂠 Robar</button><button class="btn" data-ac="pista">💡 Pista</button></div>
     <div id="dmFin"></div>${api.barraHtml()}`;
+  estadoDe($('#dmMsg'));
   aplicarAspecto(); medir(); pintar();
   if (S.fin) finDeMano(true); else siguiente();
 }
@@ -131,9 +133,11 @@ function describe(u) {
 function pintar() {
   if (!S || !$('#dmCad')) return;
   const eq = M.equipos(S), e = M.extremos(S), mia = turnoHumano(), mv = mia ? M.jugables(S, 0) : [], ok = new Set(mv.map(m => m.i));
-  mkRender($('#dmPts'), [...Array.from({ length: eq }, (_, t) => ({ l: nombreEq(t), v: S.pts[t], on: !S.fin && M.equipo(S, S.turno) === t })), { l: 'Mano', v: S.mano }, ...(M.conPozo(S.modo) ? [{ l: 'Pozo', v: S.pozo.length }] : []), ...(S.objetivo ? [{ l: 'Objetivo', v: S.objetivo }] : [])]);
-  $('#dmJug').innerHTML = Array.from({ length: S.n - 1 }, (_, k) => k + 1).map(p => { const m = S.manos[p].length;
-    return `<div class="dmj${!S.fin && S.turno === p ? ' turno' : ''}"><small>${esc(nombre(p))}</small><span>${dorso().repeat(Math.min(m, 14))}${m > 14 ? `<u>+${m - 14}</u>` : ''}</span><b>${m}</b></div>`; }).join('');
+  { const nf = p => S.manos[p].length, jugs = Array.from({ length: S.n }, (_, p) => p);
+    const tarj = S.modo === 'parejas'
+      ? Array.from({ length: eq }, (_, q) => ({ l: `${nombreEq(q)} · ${jugs.filter(p => M.equipo(S, p) === q).map(nf).join('+')}`, v: S.pts[q], on: !S.fin && M.equipo(S, S.turno) === q }))
+      : jugs.map(p => ({ l: `${nombre(p)} · ${nf(p)}`, v: S.pts[M.equipo(S, p)], on: !S.fin && S.turno === p }));
+    mkRender($('#dmPts'), [...tarj, ...(M.conPozo(S.modo) ? [{ l: 'Pozo', v: S.pozo.length }] : []), ...(S.objetivo && tarj.length < 4 ? [{ l: 'Objetivo', v: S.objetivo }] : [])]); }
   // cadena en serpiente (las filas impares van de derecha a izquierda)
   const c = S.cadena;
   if (!c.length) $('#dmCad').innerHTML = `<p class="dmvac">${mia ? '¡Sales tú! Elige cualquier ficha.' : 'Sale ' + esc(nombre(S.turno)) + '…'}</p>`;
