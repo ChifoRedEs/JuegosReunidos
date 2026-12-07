@@ -29,7 +29,7 @@
 @keyframes rmnueva{0%{box-shadow:0 0 0 4px #fff,0 0 14px #fff}100%{box-shadow:0 2px 0 var(--fb),0 3px 5px rgba(0,0,0,.25)}}
 .rmf.mia:not(.sel){box-shadow:0 2px 0 var(--fb),0 0 0 2px rgba(255,226,122,.9)}
 .rmf.fija{cursor:default}
-.rmmsg{text-align:center;font-size:14px;margin:8px 2px;min-height:20px}
+.rmmsg{text-align:center;font-size:14px;font-weight:800;margin:6px 4px;min-height:22px}
 .rmmsg small{color:var(--red);font-weight:700}
 .rmdest{justify-content:center}
 .rmdest[hidden],.rmacc[hidden]{display:none}

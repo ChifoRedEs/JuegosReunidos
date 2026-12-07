@@ -1,3 +1,4 @@
+import { mk, mkPon, espejo } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { cartaHTML } from '../../core/cartas.js';
@@ -84,10 +85,11 @@ function setup() {
 function armar() {
   const nb = S.jug.length - 1;
   cerrar3D(); modo3d = quiere3D();
-  root.innerHTML = `${modo3d ? '<div class="e3d pk3" id="hVista"></div><div class="hcentro hc3"><div class="hbote" id="hBote"></div><div class="hmsg" id="hMsg" role="status" aria-live="polite"></div></div>' : `<div class="mesa hm"><div class="hbots" id="hBots" style="--nb:${Math.min(nb, 3)}"></div>
-    <div class="hcentro"><div class="hbote" id="hBote"></div><div class="hboard" id="hBoard"></div><div class="hmsg" id="hMsg" role="status" aria-live="polite"></div></div>
+  root.innerHTML = `${mk([{ id: 'hMa', l: 'Mano', v: '1' }, { id: 'hFi', l: 'Fichas', v: '0' }, { id: 'hBo', l: 'Bote', v: '0' }, { id: 'hBl', l: 'Ciegas', v: '–' }, ...(S.modo === 'libre' ? [{ id: 'hBal', l: 'Balance', v: '0' }] : [])])}<div class="mk-txt" id="hTxt"></div>${modo3d ? '<div class="e3d pk3" id="hVista"></div><div class="hcentro hc3"><div class="hbote" id="hBote" hidden></div><div class="hmsg" id="hMsg" role="status" aria-live="polite"></div></div>' : `<div class="mesa hm"><div class="hbots" id="hBots" style="--nb:${Math.min(nb, 3)}"></div>
+    <div class="hcentro"><div class="hbote" id="hBote" hidden></div><div class="hboard" id="hBoard"></div><div class="hmsg" id="hMsg" role="status" aria-live="polite"></div></div>
     <div class="yo" id="hYo"></div></div>`}<div class="hpanel" id="hPanel"></div><ul class="hlog" id="hLog"></ul>
     <div class="bar">${S.modo === 'libre' ? '<button class="btn" data-ac="levantarse">🚪 Levantarse de la mesa</button>' : ''}<button class="btn" data-ac="estad">📊</button><button class="btn" data-ac="rank">Ranking</button></div>${api.barraHtml()}`;
+  espejo('#hMsg', '#hTxt');
   if (modo3d) iniciar3D();
 }
 async function nuevaSetup() { if (S && S.modo === 'libre' && S.fase !== 'terminado') return levantarse(); if (S && S.fase !== 'terminado' && !await api.confirmar('¿Abandonar el torneo actual?')) return; api.borrar(); setup(); }
@@ -114,7 +116,7 @@ function pintar() {
   const bots = S.jug.map((p, i) => i).slice(1), ocupados = S.fase === 'fin' || S.fase === 'terminado';
   if (!modo3d) pintar2D(bots);
   else if (V3) pintar3D(bots);
-  $('#hBote').textContent = `Bote 🪙 ${H.bote(S)}${S.modo === 'libre' ? ` · ciegas ${S.sb}/${S.bb} · balance ${H.neto(S) >= 0 ? '+' : ''}${H.neto(S)}` : ''}`;
+  mkPon('hMa', S.mano); mkPon('hFi', S.jug[0].stack); mkPon('hBo', H.bote(S)); mkPon('hBl', `${S.sb}/${S.bb}`); if (S.modo === 'libre') mkPon('hBal', `${H.neto(S) >= 0 ? '+' : ''}${H.neto(S)}`);
   pie();
 }
 function pintar2D(bots) {

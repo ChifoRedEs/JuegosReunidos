@@ -1,3 +1,4 @@
+import { mk, mkPon, espejo } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { anotarPartida, htmlPartidas, historialVacio, validarHistorial, seguir, htmlTabla } from '../../core/historial.js';
@@ -61,7 +62,7 @@ function setup() {
 }
 const chkComodines = () => `<label class="chk"><input type="checkbox" data-chk="comodines" ${cfg.comodines ? 'checked' : ''}><span><b>Jugar con comodines</b>: ${K.numComodines(cfg.rivales + 1, true)} con ${cfg.rivales + 1} jugadores (3 con 2 o 3 jugadores, 4 con 4).</span></label>`;
 function armar() {
-  root.innerHTML = `<div class="cntop" id="cnTop"></div>
+  root.innerHTML = `${mk([{ id: 'cnRo', l: 'Ronda', v: '1/7' }, { id: 'cnCo', l: 'Contrato', v: '–' }, { id: 'cnPt', l: 'Llevas', v: '0' }])}<div class="mk-txt" id="cnTxt"></div>
     <div class="mesa cnm">
       <div class="cnops" id="cnOps"></div>
       <div class="cnjugadas" id="cnMesa"></div>
@@ -106,7 +107,7 @@ function pintar() {
   if (!S || !$('#cnMesa')) return;
   const yo = S.jug[0], miTurno = S.turno === 0 && (S.fase === 'robar' || S.fase === 'descartar'), Kc = K.contrato(S);
   if (sel != null && !yo.cartas.includes(sel)) sel = null;
-  $('#cnTop').innerHTML = `<span class="ron">Ronda ${S.ronda + 1}/7</span><span class="con">📜 ${Kc.nombre}</span><span class="pts">Llevas ${yo.total} pts</span>`;
+  mkPon('cnRo', `${S.ronda + 1}/7`); mkPon('cnCo', Kc.nombre); mkPon('cnPt', yo.total);
   $('#cnOps').style.setProperty('--no', S.jug.length - 1);
   $('#cnOps').innerHTML = S.jug.map((J, k) => k === 0 ? '' : `<div class="cnseat ${S.turno === k && S.fase !== 'finRonda' && S.fase !== 'fin' ? 'turno' : ''}"><div class="nom">${esc(J.nombre)}</div><div class="cs">${J.cartas.slice(0, 9).map(() => cartaHTML(0, { oculta: true })).join('')}</div><div class="pt">${pl(J.cartas.length, 'carta')} · ${J.total} pts${J.bajado ? ' · ✓ bajado' : ''}</div></div>`).join('');
   // jugadas bajadas, agrupadas por jugador

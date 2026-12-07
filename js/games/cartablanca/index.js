@@ -1,5 +1,6 @@
 // Carta Blanca (FreeCell) · 8 columnas, 4 casillas libres y 4 bases. Reglas en motor.js; solver.js da pistas y repartos con solución.
 import { $, fmtTiempo } from '../../core/dom.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { de, claveValida, asegurar as asegurarBaraja, familiaDe } from '../../core/barajasol.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoMesa, grupoDorso, grupoBarajaSolitarios } from '../../core/aspectos.js';
@@ -29,7 +30,7 @@ export async function mount(r, a) {
   if (g) { S = g.s; hist = g.hist; reg = g.reg; } else { S = K.nuevo(familiaDe(asp)); hist = []; reg = false; }
   alinearBaraja(); barSel = asp.elegida('barajasol');
   root.innerHTML = `
-    <div class="info"><span class="mut" id="fcInfo"></span><span id="fcCrono" aria-label="Tiempo">0:00</span></div>
+    ${mk([{ id: 'fcCrono', l: 'Tiempo', v: '0:00' }, { id: 'fcMov', l: 'Movimientos' }, { id: 'fcBas', l: 'En bases' }])}
     <div class="mesa fc" id="fcBoard"></div>
     <div class="msg" id="fcMsg" role="status" aria-live="polite"></div>
     <div class="bar"><button class="btn" data-ac="undo" id="fcUndo">↶ Deshacer</button><button class="btn" data-ac="pista" id="fcPista">💡 Pista</button></div>${api.barraHtml()}`;
@@ -157,7 +158,7 @@ function pintar() {
   }
   $('#fcBoard').innerHTML = h + '</div>' + (win ? '<div class="fcwin">🎉 ¡Solitario completado!</div>' : '');
   const f = S.fund.reduce((n, x) => n + x.length, 0);
-  $('#fcInfo').textContent = `${S.mov} movimientos · ${f}/${de(S).total} en las bases`;
+  mkPon('fcMov', S.mov); mkPon('fcBas', `${f}/${de(S).total}`);
   $('#fcCrono').textContent = fmtTiempo(crono.s);
   $('#fcUndo').disabled = !hist.length || win; $('#fcPista').disabled = win;
   if (!repartiendo) { $('#fcMsg').className = 'msg' + (win ? ' win' : ''); $('#fcMsg').textContent = win ? `¡Ganada en ${fmtTiempo(crono.s)} y ${S.mov} movimientos!` : ''; }

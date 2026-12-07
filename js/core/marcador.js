@@ -7,3 +7,14 @@ export const mkPon = (id, v) => { const e = document.getElementById(id); if (e &
 // Pinta tarjetas en un contenedor que ya existe (jugadores que cambian de número según la partida). 'lh' permite HTML propio y de confianza en la etiqueta.
 export const mkRender = (cont, tarjetas) => { if (!cont) return; cont.className = 'mk'; cont.setAttribute('role', 'group'); cont.setAttribute('aria-label', 'Marcador');
   cont.innerHTML = tarjetas.map(t => `<div class="mk-c${t.on ? ' on' : ''}"${t.st ? ` style="${esc(t.st)}"` : ''}><b${String(t.v ?? '').length > 9 ? ' class="l"' : ''}>${esc(t.v ?? '')}</b><small>${t.lh || esc(t.l)}</small></div>`).join(''); };
+
+/* Refleja un elemento de mensaje (que el juego sigue escribiendo) en una línea de texto
+   simple bajo las tarjetas. El original se oculta; la copia hereda win/err. */
+export function espejo(origen, destino){
+  const o = document.querySelector(origen), d = document.querySelector(destino);
+  if (!o || !d) return;
+  o.style.display = 'none';
+  const c = () => { d.innerHTML = o.innerHTML; d.className = 'mk-txt ' + ((o.className.match(/\b(win|err)\b/) || [''])[0]); };
+  new MutationObserver(c).observe(o, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  c();
+}

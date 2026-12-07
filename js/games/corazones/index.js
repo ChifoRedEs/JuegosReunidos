@@ -1,6 +1,7 @@
 // Corazones: 4 jugadores (tú y tres CPU), evita llevarte corazones y la dama de picas… o llévatelos todos.
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
+import { mk, mkPon, espejo } from '../../core/marcador.js';
 import { cartaHTML } from '../../core/cartas.js';
 import { grupoMesa, grupoDorso, grupoBarajaFr } from '../../core/aspectos.js';
 import { anotarPartida, htmlPartidas, htmlTabla } from '../../core/historial.js';
@@ -56,7 +57,8 @@ function empezar() {
   armar(); pintar(); guardar(); bucle();
 }
 function armar() {
-  root.innerHTML = `<div class="mesa com">
+  root.innerHTML = `${mk([{ id: 'coT0', l: 'Tú', v: '0' }, ...[1, 2, 3].map(j => ({ id: 'coT' + j, l: C.NOMBRES[j], v: '0' })), { id: 'coMt', l: 'Meta', v: String(cfg.meta) }])}<div class="mk-txt" id="coTxt"></div>
+    <div class="mesa com">
       <div class="coseat n" id="coS2"></div>
       <div class="cofila"><div class="coseat o" id="coS1"></div><div class="cobaza" id="coBaza" aria-live="polite"></div><div class="coseat e" id="coS3"></div></div>
       <div class="comsg" id="coMsg" role="status" aria-live="polite"></div>
@@ -66,12 +68,14 @@ function armar() {
     <div id="coPanel"></div>
     <div class="cotabla" id="coTabla"></div>
     <div class="bar"><button class="btn" data-ac="ultima">👀 Última baza</button><button class="btn" data-ac="historial">📜 Historial</button></div>${api.barraHtml()}`;
+  espejo('#coMsg', '#coTxt');
 }
 
 /* ---------- pintado ---------- */
 function pintar() {
   if (!S || !$('#coMano')) return;
   const pm = C.puntosMano(S);
+  for (let j = 0; j < 4; j++) mkPon('coT' + j, S.total[j]); mkPon('coMt', S.meta);
   for (const j of [1, 2, 3]) {
     const n = S.manos[j].length;
     $(`#coS${j}`).className = `coseat ${['', 'o', 'n', 'e'][j]}${S.turno === j ? ' turno' : ''}`;

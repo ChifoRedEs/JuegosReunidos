@@ -1,3 +1,4 @@
+import { mk, mkPon, espejo } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { anotarPartida, htmlPartidas, historialVacio, validarHistorial, seguir, htmlTabla } from '../../core/historial.js';
@@ -62,7 +63,7 @@ function setup() {
     ${pieMenu({})}`;
 }
 function armar() {
-  root.innerHTML = `<div class="chtop"><span id="chInfo"></span><span id="chMarc"></span></div>
+  root.innerHTML = `${mk([{ id: 'chMa', l: 'Mano', v: '1' }, { id: 'chLi', l: 'Límite', v: '0' }, { id: 'chG', l: 'Ganadas', v: '0' }, { id: 'chP', l: 'Perdidas', v: '0' }])}<div class="mk-txt" id="chTxt"></div>
     <div class="mesa chm">
       <div class="chopps" id="chOpps"></div>
       <div class="chcentro">
@@ -78,6 +79,7 @@ function armar() {
     <div id="chRec"></div>
     <ul class="chlog" id="chLog"></ul>
     <div class="bar"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+  espejo('#chMsg', '#chTxt');
   montarArrastre();
 }
 function montarArrastre() {
@@ -113,8 +115,7 @@ function pintar() {
   seguirHistorial();
   if (!S || !$('#chOpps')) return;
   const yo = S.manos[0], miTurno = S.turno === 0 && (S.fase === 'robar' || S.fase === 'descartar');
-  $('#chInfo').textContent = `Mano ${S.mano} · límite ${S.limite} puntos`;
-  $('#chMarc').textContent = `✔ ${marcador.g} · ✘ ${marcador.p}`;
+  mkPon('chMa', S.mano); mkPon('chLi', S.limite); mkPon('chG', marcador.g); mkPon('chP', marcador.p);
   // rivales
   const opps = S.jug.map((j, k) => k).slice(1);
   $('#chOpps').style.setProperty('--no', opps.length);

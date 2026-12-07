@@ -1,6 +1,5 @@
 import { $ } from '../../core/dom.js';
 import { REGLAS, tableroInicial, jugadas, aplicar, contar, clavePos, esRey, dueno, fichasIniciales } from './reglas.js';
-import { estadoDe } from '../../core/estado.js';
 import { elegirPorRegla } from './ia.js';
 import { enSegundoPlano } from '../../core/ia/remoto.js';
 import { grupoTableroDN, coloresCasillas, grupoPersonaje, imgPersonaje } from '../../core/aspectos.js';
@@ -78,13 +77,12 @@ export async function mount(root, a) {
   marc = api.pref('marc', null); if (!marc || ![marc.w, marc.b, marc.t].every(Number.isInteger)) marc = { w: 0, b: 0, t: 0 };
   root.innerHTML = `
     <div class="duM" id="dmMarc"></div>
-    <div class="msg" id="dmMsg" role="status" aria-live="polite"></div>
+    <div class="mk-txt" id="dmMsg" role="status" aria-live="polite"></div>
     <div class="e3d" id="dm3d" hidden></div>
     <div class="ck" id="dmTab" role="group" aria-label="Tablero de damas"></div>
     <div class="cnt" id="dmCnt"></div>
     <div class="bar"><button class="btn" data-ac="undo">↶ Deshacer</button></div>
     <p class="note" id="dmReg"></p>${api.barraHtml()}`;
-  estadoDe($('#dmMsg'));
   const tab = $('#dmTab'); nTab = 0;
   root.addEventListener('click', clic); tab.addEventListener('keydown', tecla);
   api.menu([
@@ -215,7 +213,7 @@ function mensaje() {
   if (C.ruta && C.ruta.length > 1) return 'Sigue el recorrido: toca la siguiente casilla.';
   return cap ? `Tu turno: captura obligatoria${R().mayoria && cap > 1 ? ` (debes comer ${cap})` : ''}.` : 'Tu turno.';
 }
-function pintarMsg() { const m = $('#dmMsg'); if (m) { m.textContent = mensaje(); m.className = 'msg' + (C.over && C.res === 'w' ? ' win' : C.over && C.res === 'b' ? ' err' : ''); } }
+function pintarMsg() { const m = $('#dmMsg'); if (m) { m.textContent = mensaje(); m.className = 'mk-txt' + (C.over && C.res === 'w' ? ' win' : C.over && C.res === 'b' ? ' err' : ''); } }
 // 🎨 Fichas: color de cada bando (variables --pw1/--pw2/--pwi y --pb1/--pb2/--pbi), tamaño y textura (css/fichas.css)
 function aplicarFichas() {
   const e = estilo(asp.valores), r = rootEl; if (!r) return;

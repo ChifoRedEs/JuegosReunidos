@@ -1,7 +1,6 @@
 // Dominó: clásico con pozo, bloqueo, «de a cinco» y por parejas, de 2 a 4 jugadores (tú contra la máquina), con fichas doble 6 o doble 9.
 // Reglas y lógica en motor.js. Apariencia: Tapete, Fichas (lisas, madera, piedra) y Color.
 import { pieMenu } from '../../core/pie.js';
-import { estadoDe } from '../../core/estado.js';
 import { mkRender } from '../../core/marcador.js';
 import { $, esc } from '../../core/dom.js';
 import { grupoTableroDN, coloresCasillas } from '../../core/aspectos.js';
@@ -120,7 +119,6 @@ function armar() {
     <div id="dmMesa" class="dmmesa"><div class="dmcad" id="dmCad"></div><div class="dmlados" id="dmLados" hidden></div><div class="dmmano" id="dmMano"></div></div>
     <div class="bar dmbar"><button class="btn" data-ac="robar" id="dmRobar">🂠 Robar</button><button class="btn" data-ac="pista">💡 Pista</button></div>
     <div id="dmFin"></div>${api.barraHtml()}`;
-  estadoDe($('#dmMsg'));
   aplicarAspecto(); medir(); pintar();
   if (S.fin) finDeMano(true); else siguiente();
 }

@@ -67,10 +67,10 @@ function setup() {
 function armar() {
   quitarDado(); cerrar3D(); modo3d = quiere3D();
   root.innerHTML = `<div class="ocjug" id="ocJug"></div>
+    <div class="ocmsg" id="ocMsg" role="status" aria-live="polite"></div>
     ${modo3d ? '<div class="e3d" id="ocTab"></div>' : `<div class="octab" id="ocTab">${O.ESPIRAL.map(([f, c], n) => {
       const k = O.CASILLAS[n]; return `<div class="occ ${n === 0 ? 'salida' : k ? k.tipo : ''} ${n % 2 ? 'imp' : ''}" style="grid-row:${f + 1};grid-column:${c + 1}" title="${n === 0 ? 'Salida' : k ? `${n} · ${k.nombre}` : n}"><span class="num">${n === 0 ? '' : n}</span>${n === 0 ? `<span class="ico">${imgOca('salida')}</span>` : k ? `<span class="ico">${imgOca(k.tipo)}</span>` : ''}</div>`;
     }).join('')}<div class="ocfichas" id="ocFichas"></div></div>`}
-    <div class="ocmsg" id="ocMsg" role="status" aria-live="polite"></div>
     <div class="dadozona" id="ocDado"></div>
     <div id="ocFin"></div>
     <ul class="oclog" id="ocLog"></ul>

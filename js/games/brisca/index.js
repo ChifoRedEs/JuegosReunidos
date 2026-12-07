@@ -3,6 +3,7 @@ import { $, esc } from '../../core/dom.js';
 import { anotarPartida, htmlPartidas } from '../../core/historial.js';
 import { cartaEsHTML, asegurarSprites, PALOS_ES } from '../../core/cartas.js';
 import { grupoMesa, grupoDorso, grupoBarajaEs } from '../../core/aspectos.js';
+import { mk, mkPon, espejo } from '../../core/marcador.js';
 import * as B from './motor.js';
 import { elegir } from './ia.js';
 
@@ -54,11 +55,12 @@ function setup() {
   root.querySelector('#brCambio').addEventListener('change', e => { cfg.cambio = e.target.checked; });
 }
 function armar() {
-  root.innerHTML = `<div class="brtop"><span id="brInfo"></span><button type="button" class="btn brult" data-ac="ultima">👀 Última baza</button><span class="brtri" id="brTri"></span></div>
+  root.innerHTML = `${mk([{ id: 'brP', l: S.n === 4 ? 'Tu pareja' : 'Tus puntos', v: '0' }, ...(S.n === 4 ? [{ id: 'brR', l: 'Rivales', v: '0' }] : []), { id: 'brMz', l: 'Mazo', v: '0' }, { id: 'brT', l: 'Triunfo', v: '–' }])}<div class="mk-txt" id="brTxt"></div>
     <div class="mesa brm"><div class="bropps" id="brOpps"></div>
       <div class="brcentro"><div id="brMazo"></div><div class="brbaza" id="brBaza"></div></div>
       <div class="brmsg" id="brMsg" role="status" aria-live="polite"></div><div class="brmano" id="brMano"></div></div>
-    <div class="bar" id="brAcc"></div><div id="brFin"></div>${api.barraHtml()}`;
+    <div class="bar" id="brAcc"></div><div class="bar"><button type="button" class="btn brult" data-ac="ultima">👀 Última baza</button></div><div id="brFin"></div>${api.barraHtml()}`;
+  espejo('#brMsg', '#brTxt');
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la mano actual?')) return; clearTimeout(timer); api.borrar(); setup(); }
 function empezar(lider = null) {
@@ -74,7 +76,7 @@ function pintar() {
   $('#brOpps').style.setProperty('--no', opp.length);
   $('#brOpps').innerHTML = opp.map(j => `<div class="brseat ${S.turno === j ? 'turno' : ''}"><div class="nom">${nom[j]}</div>${S.n === 4 ? `<div class="eq">${B.equipoDe(S, j) === yoE ? 'tu pareja' : 'rivales'}</div>` : ''}<div class="cs">${S.manos[j].map(() => cartaEsHTML(0, { oculta: true })).join('')}</div><div class="pts">${S.ganadas[j].length} cartas</div></div>`).join('');
   const triSvg = `<svg viewBox="0 0 24 24"><use href="#es-${S.triunfo}"/></svg>`;
-  $('#brTri').innerHTML = `${triSvg} Triunfo: ${PALOS_ES[S.triunfo]}`;
+  mkPon('brT', PALOS_ES[S.triunfo].replace(/^./, c => c.toUpperCase())); mkPon('brMz', S.mazo.length);
   $('#brMazo').innerHTML = S.mazo.length ? `<div class="brmazos"><div class="mz">${cartaEsHTML(0, { oculta: true })}<small>${S.mazo.length} en el mazo</small></div><div class="mz">${cartaEsHTML(S.triunfoCarta, {})}<small>Triunfo</small></div></div>` : '<div class="mz"><small>Mazo vacío<br>Triunfo: ' + PALOS_ES[S.triunfo] + '</small></div>';
   const mesa = S.mesa.length ? S.mesa : S.fase === 'jugando' ? [] : [];
   const ub = S.fase === 'baza' ? { mesa: S.mesa, ganador: B.ganadorMesa(S) } : null;
@@ -83,7 +85,7 @@ function pintar() {
   const turnoMio = S.fase === 'jugando' && S.turno === 0;
   $('#brMano').className = 'brmano' + (turnoMio ? ' turno' : '');
   $('#brMano').innerHTML = S.manos[0].map(c => `<div data-c="${c}" role="button" tabindex="0" aria-label="${(c / 10 | 0) === S.triunfo ? 'Triunfo, ' : ''}jugar carta">${cartaEsHTML(c, { clase: (c / 10 | 0) === S.triunfo ? 't' : '' })}</div>`).join('');
-  $('#brInfo').textContent = S.n === 4 ? `Tu pareja: ${pts[yoE]} · rivales: ${pts[1 - yoE]}` : `Tus puntos: ${pts[0]}`;
+  mkPon('brP', S.n === 4 ? pts[yoE] : pts[0]); if (S.n === 4) mkPon('brR', pts[1 - yoE]);
   const m = $('#brMsg');
   if (S.fase === 'fin') m.textContent = S.resultado.humano === 'gana' ? '🏆 ¡Has ganado la mano!' : S.resultado.humano === 'empate' ? 'Empate' : 'Has perdido la mano';
   else if (S.fase === 'baza') m.textContent = `Gana la baza ${nom[B.ganadorMesa(S)]}`;

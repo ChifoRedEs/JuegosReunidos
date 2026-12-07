@@ -1,3 +1,4 @@
+import { mk, mkPon, espejo } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { anotarPartida, htmlPartidas, historialVacio, validarHistorial, seguir, htmlTabla } from '../../core/historial.js';
@@ -58,7 +59,7 @@ function setup() {
     ${pieMenu({})}`;
 }
 function armar() {
-  root.innerHTML = `<div class="cqtop"><span id="cqInfo"></span><span>✔ ${marcador.g} · ✘ ${marcador.p}</span></div>
+  root.innerHTML = `${mk([{ id: 'cqMa', l: 'Mano', v: '1' }, { id: 'cqG', l: 'Ganadas', v: '0' }, { id: 'cqP', l: 'Perdidas', v: '0' }])}<div class="mk-txt" id="cqTxt"></div>
     <div class="mesa cqm">
       <div class="cqops" id="cqOps"></div>
       <div class="cqmesa" id="cqMesa"></div>
@@ -98,7 +99,7 @@ function pintar() {
   seguirHistorial();
   if (!S || !$('#cqMesa')) return;
   const miTurno = S.fase === 'jugar' && S.turno === 0, ops = miTurno ? new Set(C.jugables(S, 0)) : new Set();
-  $('#cqInfo').textContent = `Mano ${S.ronda} de ${S.rondas}`;
+  mkPon('cqMa', `${S.ronda}/${S.rondas}`); mkPon('cqG', marcador.g); mkPon('cqP', marcador.p);
   // rivales
   $('#cqOps').style.setProperty('--no', S.jug.length - 1);
   $('#cqOps').innerHTML = S.jug.map((J, k) => k === 0 ? '' : `<div class="cqseat ${S.turno === k && S.fase === 'jugar' ? 'turno' : ''}"><div class="nom">${esc(J.nombre)}</div><div class="cs">${J.mano.map(() => cartaEsHTML(0, { oculta: true })).join('')}</div><div class="pts">${pl(J.mano.length, 'carta')} · ${J.puntos} pts</div>${S.ult && S.ult.j === k ? `<div class="bocadillo">${S.ult.c < 0 ? 'Paso' : '¡Juega!'}</div>` : ''}</div>`).join('');

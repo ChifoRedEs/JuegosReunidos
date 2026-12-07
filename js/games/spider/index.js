@@ -1,5 +1,6 @@
 // Solitario Spider · 104 cartas, 10 columnas, 1, 2 o 4 palos. Reglas en motor.js. Apariencia como el resto de juegos de Cartas.
 import { $, fmtTiempo } from '../../core/dom.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { de, claveValida, asegurar as asegurarBaraja, familiaDe } from '../../core/barajasol.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoMesa, grupoDorso, grupoBarajaSolitarios } from '../../core/aspectos.js';
@@ -44,7 +45,7 @@ export async function mount(r, a) {
   if (g) { S = g.s; hist = g.hist; reg = g.reg; } else { S = K.nuevo(api.pref('palos', 1), familiaDe(asp)); hist = []; reg = false; }
   alinearBaraja(); barSel = asp.elegida('barajasol');
   root.innerHTML = `
-    <div class="info"><span class="mut" id="spInfo"></span><span id="spCrono" aria-label="Tiempo">0:00</span></div>
+    ${mk([{ id: 'spCrono', l: 'Tiempo', v: '0:00' }, { id: 'spPal', l: 'Palos' }, { id: 'spSer', l: 'Series' }, { id: 'spPts', l: 'Puntos' }])}
     <div class="mesa sp" id="spBoard"></div>
     <div class="msg" id="spMsg" role="status" aria-live="polite"></div>
     <div class="bar"><button class="btn" data-ac="undo" id="spUndo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button><button class="btn" data-ac="repartir" id="spRep">🃏 Repartir</button></div>${api.barraHtml()}`;
@@ -122,7 +123,7 @@ function pintar() {
     h += `<div class="spcol ${pm && pm.dest === col ? 'pst' : ''}" data-drop="${col}" style="height:calc(var(--kw) * ${alto.toFixed(2)})"><div class="vacia"></div>${cards}</div>`;
   }
   $('#spBoard').innerHTML = h + '</div>' + (win ? '<div class="spwin">🎉 ¡Solitario completado!</div>' : '');
-  $('#spInfo').textContent = `${txtPalos(S.palos)} · ${S.base.length}/8 series · ${K.puntos(S)} pts`;
+  mkPon('spPal', txtPalos(S.palos)); mkPon('spSer', `${S.base.length}/8`); mkPon('spPts', K.puntos(S));
   $('#spCrono').textContent = fmtTiempo(crono.s);
   $('#spUndo').disabled = !hist.length || win; $('#spRep').disabled = win || !S.stock.length;
   $('#spMsg').className = 'msg' + (win ? ' win' : ''); $('#spMsg').textContent = win ? `¡Ganada en ${fmtTiempo(crono.s)} y ${S.mov} movimientos!` : '';

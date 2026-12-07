@@ -675,9 +675,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .aj-t{font-weight:800;font-size:15.5px;flex:1;min-width:0}
 .aj-v{color:var(--mut);font-size:12.5px;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48%}
 .aj-fl{color:var(--mut);font-size:22px;flex:none}
-
-.estadoflot{position:fixed;z-index:70;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;max-width:min(62vw,260px);padding:8px 12px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;line-height:1.25;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:estIn .18s ease-out;cursor:pointer}
-.estadoflot.win{background:#2a7a45;color:#fff}.estadoflot.err{background:#a83232;color:#fff}
-@keyframes estIn{from{opacity:0;transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){.estadoflot{animation:none}}
+.mk-txt{display:flex;justify-content:center;align-items:center;gap:6px;text-align:center;font-weight:800;font-size:14px;line-height:1.25;min-height:22px;margin:6px 4px;color:var(--ink)}
+.mk-txt.win{color:#2a7a45}.mk-txt.err{color:#a83232}
+.mk-txt.win b,.mk-txt.err b{color:inherit}
 .ap-dd-o.dis{opacity:.28;pointer-events:none}

@@ -1,5 +1,6 @@
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
+import { mk, mkRender, espejo } from '../../core/marcador.js';
 import { anotarPartida, htmlPartidas, historialVacio, validarHistorial, seguir, htmlTabla } from '../../core/historial.js';
 import { cartaEsHTML, asegurarSprites, nombreEs } from '../../core/cartas.js';
 import { grupoMesa, grupoDorso, grupoBarajaEs } from '../../core/aspectos.js';
@@ -62,7 +63,7 @@ function setup() {
     ${pieMenu({})}`;
 }
 function armar() {
-  root.innerHTML = `<div class="mstop" id="msTop"></div>
+  root.innerHTML = `<div class="mk" id="msTop"></div><div class="mk-txt" id="msTxt"></div>
     <div class="mesa msm">
       <div class="msseat arriba" id="msS2"></div>
       <div class="msmid"><div class="msseat lado" id="msS3"></div><div class="mslances" id="msLances"></div><div class="msseat lado" id="msS1"></div></div>
@@ -78,6 +79,7 @@ function armar() {
     <div id="msRec"></div>
     <ul class="mslog" id="msLog"></ul>
     <div class="bar"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+  espejo('#msMsg', '#msTxt');
   if (arr) arr.destruir();
   arr = hacerOrdenable($('#msMano'), { sel: '.msc', alSoltar: ids => { ord = { modo: 'libre', ids }; api.sonido('click'); pintar(); guardar(); } });
 }
@@ -106,8 +108,8 @@ function pintar() {
   if (manoVista !== S.nMano) { manoVista = S.nMano; dichos = {}; selDesc = new Set(); }
   if (S.fase === 'lance' && lanceVisto !== S.lance) { lanceVisto = S.lance; dichos = {}; }
   const r = S.reyes, habla = M.quienHabla(S), ver = S.fase === 'recuento' || S.fase === 'fin';
-  const vaca = eq => (S.juegos[eq] > 0 ? `<img class="vaca" src="${IMG_MUS('piedra' + Math.min(3, S.juegos[eq]))}" alt="${S.juegos[eq]} ${S.juegos[eq] === 1 ? 'vaca' : 'vacas'}" title="${S.juegos[eq]} ${S.juegos[eq] === 1 ? 'vaca' : 'vacas'}">` : '');
-  $('#msTop').innerHTML = `<span class="eq e0">Vosotros <b>${S.pts[0]}</b>${vaca(0)}</span><span class="meta">a ${S.meta}${S.juegosMeta > 1 ? ` · vacas ${S.juegos[0]}–${S.juegos[1]}` : ''}</span><span class="eq e1">Ellos <b>${S.pts[1]}</b>${vaca(1)}</span>`;
+  const vc = eq => `${S.juegos[eq]}`;
+  mkRender($('#msTop'), [{ l: 'Vosotros', v: S.pts[0], on: habla >= 0 && habla % 2 === 0 }, { l: 'Ellos', v: S.pts[1], on: habla >= 0 && habla % 2 === 1 }, { l: 'Meta', v: S.meta }, ...(S.juegosMeta > 1 ? [{ l: 'Vacas', v: `${vc(0)}–${vc(1)}` }] : [])]);
   for (const s of [1, 2, 3]) {
     const decl = S.fase === 'lance' || ver ? [S.lance >= 2 || ver ? (S.decl.pares[s] ? 'Pares' : '') : '', S.lance >= 3 || ver ? (S.decl.juego[s] ? 'Juego' : '') : ''].filter(Boolean) : [];
     $('#msS' + s).className = `msseat ${s === 2 ? 'arriba' : 'lado'} p${s % 2} ${habla === s ? 'turno' : ''} ${s === S.mano ? 'esmano' : ''}`;

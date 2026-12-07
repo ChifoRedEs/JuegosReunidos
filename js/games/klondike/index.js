@@ -1,5 +1,6 @@
 import { $, fmtTiempo } from '../../core/dom.js';
 import { de, claveValida, asegurar as asegurarBaraja, familiaDe } from '../../core/barajasol.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoMesa, grupoDorso, grupoBarajaSolitarios } from '../../core/aspectos.js';
 import * as K from './motor.js';
@@ -66,7 +67,7 @@ export async function mount(r, a) {
   if (g) { S = g.s; hist = g.hist; reg = g.reg; ac = g.ac; } else { S = K.nuevo(api.pref('robar', 1), api.pref('extra', true), api.pref('vegas', false), familiaDe(asp)); hist = []; reg = false; ac = { b: 0, m: 0 }; }
   alinearBaraja(); barSel = asp.elegida('barajasol');
   root.innerHTML = `
-    <div class="info"><span class="mut" id="klInfo"></span><span id="klCrono" aria-label="Tiempo">0:00</span></div>
+    ${mk([{ id: 'klCrono', l: 'Tiempo', v: '0:00' }, ...(S && S.vegas ? [{ id: 'klDol', l: 'Dólares' }, { id: 'klBan', l: 'Banca' }, { id: 'klPas', l: 'Pasada' }] : [{ id: 'klMov', l: 'Movimientos' }, { id: 'klBas', l: 'En bases' }])])}
     <button type="button" class="klburb calc" id="klBurb" data-ac="analizador" aria-label="Abrir el analizador de la partida"></button>
     <div class="mesa kl" id="klBoard"></div>
     <div class="msg" id="klMsg" role="status" aria-live="polite"></div>
@@ -238,7 +239,7 @@ function pintar() {
   $('#klBoard').innerHTML = h + '</div>' + (win ? '<div class="kwin">🎉 ¡Solitario completado!</div>' : '');
   const f = S.fund.reduce((n, x) => n + x.length, 0);
   const banca = (api.pref('banca', 0) | 0) + (S.vegas && !S.cobrado && (S.mov || K.gana(S)) ? K.puntosVegas(S) : 0);
-  $('#klInfo').textContent = S.vegas ? `💰 ${dolares(K.puntosVegas(S))} · banca ${dolares(banca)} · pasada ${S.pasada || 1}/${K.PASADAS_VEGAS[S.robar]}` : `${S.mov} movimientos · ${f}/${de(S).total} en las bases`;
+  if (S.vegas) { mkPon('klDol', dolares(K.puntosVegas(S))); mkPon('klBan', dolares(banca)); mkPon('klPas', `${S.pasada || 1}/${K.PASADAS_VEGAS[S.robar]}`); } else { mkPon('klMov', S.mov); mkPon('klBas', `${f}/${de(S).total}`); }
   $('#klCrono').textContent = fmtTiempo(crono.s);
   $('#klUndo').disabled = !hist.length || win; $('#klAuto').hidden = win || !!auto || !K.autoResoluble(S);
   $('#klMsg').className = 'msg' + (win ? ' win' : ''); $('#klMsg').textContent = win ? `¡Ganada en ${fmtTiempo(crono.s)} y ${S.mov} movimientos!` : '';

@@ -16,7 +16,6 @@
 // }
 // Además ofrece series «al mejor de 3 / 5» con su propio marcador.
 import { $ } from './dom.js';
-import { estadoDe } from './estado.js';
 import { enSegundoPlano } from './ia/remoto.js';
 
 const NIVEL = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
@@ -127,11 +126,10 @@ export function crearDuelo(def) {
     root.innerHTML = `
       <div class="duM" id="duMarc"></div>
       <div class="duSerie" id="duSerie" hidden></div>
-      <div class="msg duMsg" id="duMsg" role="status" aria-live="polite"></div>
+      <div class="mk-txt duMsg" id="duMsg" role="status" aria-live="polite"></div>
       <div id="duTab"></div>
       <div class="bar"><button class="btn" data-ac="undo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button></div>
       <p class="note" id="duReg"></p>${api.barraHtml()}`;
-    estadoDe($('#duMsg'));
     root.addEventListener('click', clic);
     api.menu([
       { texto: 'Nueva partida', accion: () => nuevaPartida() },
@@ -254,7 +252,7 @@ export function crearDuelo(def) {
     if (cpu && e.turn !== S.yo) return [`${chip(e.turn)} Piensa la CPU…`, ''];
     return [`${chip(e.turn)} ${cpu ? 'Tu turno' : `Turno de ${def.nombres[e.turn - 1]}`}`, ''];
   }
-  function pintarMsg() { const [t, c] = mensaje(), m = $('#duMsg'); if (m) { m.innerHTML = t; m.className = 'msg duMsg ' + c; } }
+  function pintarMsg() { const [t, c] = mensaje(), m = $('#duMsg'); if (m) { m.innerHTML = t; m.className = 'mk-txt duMsg ' + c; } }
   function pintar() {
     if (!S) return;
     const e = S.e, cpu = S.modo === 'cpu', s1 = S.yo, s2 = 3 - S.yo;

@@ -2,6 +2,7 @@
 // rey = repites turno, y con una sola carta hay que gritar «¡Hijoputa!» o te caen 5 cartas. Contra 1–3 CPU.
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
+import { mk, mkPon, espejo } from '../../core/marcador.js';
 import { cartaEsHTML, asegurarSprites, nombreEs } from '../../core/cartas.js';
 import { grupoMesa, grupoDorso, grupoBarajaEs } from '../../core/aspectos.js';
 import * as H from './motor.js';
@@ -45,7 +46,7 @@ function setup() {
     ${pieMenu({})}`;
 }
 function armar() {
-  root.innerHTML = `<div class="hptop"><span id="hpInfo"></span><span id="hpSt"></span></div>
+  root.innerHTML = `${mk([{ id: 'hpN', l: 'Tus cartas', v: '0' }, { id: 'hpMz', l: 'Mazo', v: '0' }, { id: 'hpDs', l: 'Descarte', v: '0' }])}<div class="mk-txt" id="hpTxt"></div>
     <div class="mesa hpm">
       <div class="hpops" id="hpOps"></div>
       <div class="hpcentro"><button type="button" class="hpmazo" id="hpMazo" data-ac="robar" aria-label="Robar carta del mazo"></button><div class="hpdesc" id="hpDesc"></div><div class="hppalo" id="hpPalo"></div></div>
@@ -56,6 +57,7 @@ function armar() {
     <ul class="hplog" id="hpLog"></ul>
     <div id="hpRes"></div>
     <div class="bar"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+  espejo('#hpMsg', '#hpTxt');
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); api.borrar(); setup(); }
 function empezar() {
@@ -69,8 +71,7 @@ const mias = () => (S.fase === 'jugar' || S.fase === 'robo') && S.turno === 0 &&
 function pintar() {
   if (!S || !$('#hpMano')) return;
   const mi = mias(), op = mi ? new Set(H.jugables(S, 0)) : new Set(), yo = S.jug[0];
-  $('#hpInfo').textContent = S.fase === 'fin' ? 'Fin de la partida' : S.turno === 0 ? 'Tu turno' : `Turno de ${S.jug[S.turno].nombre}`;
-  $('#hpSt').textContent = `Mazo ${S.mazo.length} · Descarte ${S.desc.length}`;
+  mkPon('hpN', yo.mano.length); mkPon('hpMz', S.mazo.length); mkPon('hpDs', S.desc.length);
   $('#hpOps').style.setProperty('--no', S.jug.length - 1);
   $('#hpOps').innerHTML = S.jug.map((J, k) => k === 0 ? '' : `<button type="button" class="hpseat ${S.turno === k && S.fase !== 'fin' ? 'turno' : ''} ${S.acusable === k ? 'pilla' : ''}" data-acusar="${k}" aria-label="${esc(J.nombre)}, ${J.mano.length} cartas${S.acusable === k ? ', no ha gritado: toca para acusarle' : ''}"><span class="nom">${esc(J.nombre)}</span><span class="cs">${J.mano.slice(0, 9).map(() => cartaEsHTML(0, { oculta: true })).join('')}</span><span class="n">${J.mano.length} carta${J.mano.length === 1 ? '' : 's'}</span>${bocadillos[k] ? `<span class="bocadillo">${esc(bocadillos[k])}</span>` : ''}${S.acusable === k ? '<span class="acusa">🎯 ¡Acúsale!</span>' : ''}</button>`).join('');
   const puedeRobar = mi && S.fase === 'jugar' && (S.castigo > 0 || !op.size);

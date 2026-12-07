@@ -1,4 +1,5 @@
 // Póker cubierto (de descarte, 5 cartas) contra bots: torneo o partida libre, apertura libre o con jotas o mejor.
+import { mk, mkPon, espejo } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { cartaHTML } from '../../core/cartas.js';
@@ -87,10 +88,11 @@ function setup() {
 }
 function armar() {
   cerrar3D(); modo3d = quiere3D();
-  root.innerHTML = `${modo3d ? '<div class="e3d pk3" id="pcVista"></div><div class="pccentro hc3"><div class="pcbote" id="pcBote"></div><div class="pcmsg" id="pcMsg" role="status" aria-live="polite"></div></div>' : `<div class="mesa pcm"><div class="pcbots" id="pcBots"></div>
-    <div class="pccentro"><div class="pcbote" id="pcBote"></div><div class="pcmsg" id="pcMsg" role="status" aria-live="polite"></div></div>
+  root.innerHTML = `${mk([{ id: 'pcMa', l: 'Mano', v: '1' }, { id: 'pcFi', l: 'Fichas', v: '0' }, { id: 'pcBo', l: 'Bote', v: '0' }, { id: 'pcAn', l: 'Entrada', v: '–' }, ...(S.modo === 'libre' ? [{ id: 'pcBal', l: 'Balance', v: '0' }] : [])])}<div class="mk-txt" id="pcTxt"></div>${modo3d ? '<div class="e3d pk3" id="pcVista"></div><div class="pccentro hc3"><div class="pcbote" id="pcBote" hidden></div><div class="pcmsg" id="pcMsg" role="status" aria-live="polite"></div></div>' : `<div class="mesa pcm"><div class="pcbots" id="pcBots"></div>
+    <div class="pccentro"><div class="pcbote" id="pcBote" hidden></div><div class="pcmsg" id="pcMsg" role="status" aria-live="polite"></div></div>
     <div class="pcyo" id="pcYo"></div></div>`}<div class="pcpanel" id="pcPanel"></div><ul class="pclog" id="pcLog"></ul>
     <div class="bar">${S.modo === 'libre' ? '<button class="btn" data-ac="levantarse">🚪 Levantarse de la mesa</button>' : ''}<button class="btn" data-ac="estad">📊</button><button class="btn" data-ac="rank">Ranking</button></div>${api.barraHtml()}`;
+  espejo('#pcMsg', '#pcTxt');
   if (modo3d) iniciar3D();
 }
 async function nuevaSetup() { if (S && S.modo === 'libre' && S.fase !== 'terminado') return levantarse(); if (S && S.fase !== 'terminado' && !await api.confirmar('¿Abandonar el torneo actual?')) return; api.borrar(); setup(); }
@@ -141,7 +143,7 @@ function pintar2D(bots, gan, descartando) {
     <div class="txt">${yo.cartas.length && !yo.fold ? `<b>${esc(P.nombreMano(P.valorMano(yo.cartas)))}</b>` : ''}${yo.txt ? ` · ${esc(yo.txt)}` : ''}</div>`;
 }
 function pie(yo, descartando) {
-  $('#pcBote').textContent = `Bote 🪙 ${P.bote(S)} · entrada ${S.ante}${S.modo === 'libre' ? ` · balance ${P.neto(S) >= 0 ? '+' : ''}${P.neto(S)}` : ''}`;
+  mkPon('pcMa', S.mano); mkPon('pcFi', S.jug[0].stack); mkPon('pcBo', P.bote(S)); mkPon('pcAn', S.ante); if (S.modo === 'libre') mkPon('pcBal', `${P.neto(S) >= 0 ? '+' : ''}${P.neto(S)}`);
   const m = $('#pcMsg');
   if (S.fase === 'terminado' || (S.fase === 'fin' && P.evaluarFin(S))) m.textContent = S.modo === 'libre' ? 'Te has levantado de la mesa' : yo.stack > 0 ? '🏆 ¡Has ganado el torneo!' : 'Has sido eliminado';
   else if (S.fase === 'fin') m.textContent = S.resultado ? S.resultado.texto : '';

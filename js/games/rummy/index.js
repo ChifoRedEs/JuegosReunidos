@@ -70,8 +70,8 @@ function setup() {
 function armar() {
   cerrar3D(); modo3d = quiere3D();
   root.innerHTML = `<div class="rmrivales" id="rmRiv"></div>
-    ${modo3d ? '<div class="e3d rm3" id="rmMesa"></div>' : '<div class="rmmesa" id="rmMesa"></div>'}
     <div class="rmmsg" id="rmMsg" role="status" aria-live="polite"></div>
+    ${modo3d ? '<div class="e3d rm3" id="rmMesa"></div>' : '<div class="rmmesa" id="rmMesa"></div>'}
     <div class="bar rmdest" id="rmDest"></div>
     <div class="rmatril">
       <div class="rmatcab"><b>Tu atril</b><span id="rmCuenta"></span><span class="ordbar rmord" id="rmOrd"><button type="button" data-ord="color">Color</button><button type="button" data-ord="numero">Número</button></span></div>

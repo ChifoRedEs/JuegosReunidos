@@ -1,5 +1,6 @@
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
+import { mk, mkPon } from '../../core/marcador.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoFondo } from '../../core/aspectos.js';
 import { DISTRIBUCIONES, posiciones, generar, mezclar, jugadas, libres, libre, casan, valida, emparejable } from './motor.js';
@@ -39,7 +40,7 @@ export async function mount(r, a) {
   S = g ? { ...g, sel: -1 } : null;
   hist = new Pila(200, []);
   root.innerHTML = `<div id="mjReto"></div>
-    <div class="info"><span class="mut" id="mjInfo"></span><span id="mjCrono" aria-label="Tiempo">0:00</span></div>
+    ${mk([{ id: 'mjCrono', l: 'Tiempo', v: '0:00' }, { id: 'mjFic', l: 'Fichas' }, { id: 'mjJug', l: 'Jugadas' }, { id: 'mjPis', l: 'Pistas', v: '0' }])}
     <div class="mj" id="mjTab" role="group" aria-label="Tablero de Mahjong"><div class="mjb" id="mjB"></div></div>
     <div class="msg" id="mjMsg" role="status" aria-live="polite"></div>
     <div class="kpad" id="mjAcc" style="--n2:3"><button class="acc" data-ac="undo">↶ Deshacer</button><button class="acc" data-ac="pista">💡 Pista</button><button class="acc" data-ac="mezclar">🔀 Mezclar</button></div>${api.barraHtml()}`;
@@ -129,7 +130,7 @@ function pintar() {
     const k = 'mt' + (L.has(i) ? ' lb' : atenuar ? ' ob' : '') + (i === S.sel ? ' s' : '') + (pistaPar && pistaPar.includes(i) ? ' pi' : '');
     if (b.className !== k) b.className = k;
   }
-  $('#mjInfo').textContent = `${q} ficha${q === 1 ? '' : 's'} · ${J.length} jugada${J.length === 1 ? '' : 's'}${S.pistas ? ` · ${S.pistas} pista${S.pistas > 1 ? 's' : ''}` : ''}`;
+  mkPon('mjFic', q); mkPon('mjJug', J.length); mkPon('mjPis', S.pistas || 0);
   $('#mjCrono').textContent = fmtTiempo(S.t);
   const m = $('#mjMsg'); m.className = 'msg' + (S.done ? ' win' : '');
   m.textContent = S.done ? `¡Tablero despejado en ${fmtTiempo(S.t)}!` : !J.length ? 'No quedan jugadas. Prueba 🔀 Mezclar o ↶ Deshacer.' : 'Quita parejas de fichas iguales que estén libres.';

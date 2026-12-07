@@ -26,7 +26,7 @@
 .ocf.turno{z-index:3;animation:ocbota 1s ease-in-out infinite}
 .ocf.mueve{animation:none;transform:translate(-50%,-62%) scale(1.15);z-index:4}
 @keyframes ocbota{50%{transform:translate(-50%,-62%)}}
-.ocmsg{text-align:center;font-size:14.5px;min-height:42px;margin:6px 2px}
+.ocmsg{text-align:center;font-size:14px;font-weight:800;min-height:22px;margin:6px 4px}
 .ocrima{display:inline-block;background:color-mix(in srgb,var(--yel) 22%,var(--card));border:2px solid color-mix(in srgb,var(--yel) 60%,transparent);border-radius:12px;padding:4px 10px;font-weight:800;animation:ocrima .3s ease-out}
 @keyframes ocrima{from{transform:scale(.85);opacity:0}}
 .ocacc{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 8px}

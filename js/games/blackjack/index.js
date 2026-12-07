@@ -1,6 +1,7 @@
 import { $, esperar } from '../../core/dom.js';
 import { cartaHTML } from '../../core/cartas.js';
 import { grupoMesa, grupoDorso, grupoBarajaFr } from '../../core/aspectos.js';
+import { mk, mkPon, espejo } from '../../core/marcador.js';
 import * as BJ from './motor.js';
 
 let S = null, api = null, asp = null, root = null, prev = { banca: 0, manos: [] }, bloqueo = false, tBloq = null, regRonda = 0, consejoOn = true, contarOn = false;
@@ -25,13 +26,14 @@ export async function mount(r, a) {
   const g = api.cargar(); S = g ? g.s : BJ.nuevoEstado(); regRonda = g ? g.regRonda : 0; consejoOn = api.pref('consejo', true); contarOn = api.pref('contar', false);
   prev = { banca: S.banca.length, manos: S.manos.map(h => h.c.length) };
   root.innerHTML = `
-    <div class="bjtop"><div class="bjbank">🪙 <span id="bjF">0</span><small id="bjPico"></small></div><button class="btn" data-ac="consejo" id="bjCons"></button></div>
+    ${mk([{ id: 'bjF', l: 'Fichas', v: '0' }, { id: 'bjPico', l: 'Mejor', v: '0' }])}<div class="mk-txt" id="bjTxt"></div>
     <div class="mesa bjmesa"><div><div class="bjlbl">Banca <span class="bjb" id="bjTB"></span></div><div class="bjrow" id="bjBanca"></div></div>
       <div class="bjmsg" id="bjMsg" role="status" aria-live="polite"></div>
       <div><div class="bjmanos" id="bjManos"></div></div></div>
     <div class="bjcuenta" id="bjCuenta" hidden></div>
     <div id="bjPanel"></div>
-    <div class="bar"><button class="btn" data-ac="contar" id="bjContar"></button><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    <div class="bar"><button class="btn" data-ac="consejo" id="bjCons"></button><button class="btn" data-ac="contar" id="bjContar"></button><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+  espejo('#bjMsg', '#bjTxt');
   root.addEventListener('click', clic);
   api.barra({ nueva: () => reiniciar(),
     salir: () => { location.hash = '#/cat/cartas'; },
@@ -68,7 +70,7 @@ function filaCartas(cs, previas, { oculta2 = false, esBanca = false, inicial = f
 function pintar() {
   if (!S) return;
   const jugando = S.fase === 'jugador' || S.fase === 'seguro', inicial = prev.banca === 0 && S.banca.length > 0;
-  $('#bjF').textContent = S.fichas; $('#bjPico').textContent = `mejor ${S.pico}`;
+  mkPon('bjF', S.fichas); mkPon('bjPico', S.pico);
   $('#bjCons').textContent = `💡 Consejo: ${consejoOn ? 'sí' : 'no'}`;
   $('#bjBanca').innerHTML = filaCartas(S.banca, prev.banca, { oculta2: jugando || bloqueo && false, esBanca: true, inicial });
   $('#bjTB').textContent = !S.banca.length ? '' : jugando ? String(BJ.valor(S.banca[0])) : bloqueo ? '…' : totTxt(S.banca);
