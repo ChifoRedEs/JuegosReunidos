@@ -45,5 +45,3 @@
 .bg2d-b.cae{animation:bgcae .7s ease-in forwards}
 @keyframes bgrueda{from{transform:translate(-120px,-60px) rotate(0)}to{transform:translate(0,0) rotate(720deg)}}
 @keyframes bgcae{to{transform:translateY(120px) scale(.3);opacity:.2}}
-
-.juego-bingolive .e3d-cv{touch-action:pan-y !important}
