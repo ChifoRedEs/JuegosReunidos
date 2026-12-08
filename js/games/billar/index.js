@@ -101,7 +101,7 @@ function armar() {
     <div class="msg bimsg" id="biMsg" role="status" aria-live="polite"></div>
     <div class="bizona" id="biZona"><canvas id="biCv" aria-label="Mesa de billar: toca o arrastra para apuntar"${modo3d ? ' style="display:none"' : ''}></canvas>${modo3d ? '<div class="e3d bi3d" id="bi3d"></div>' : ''}</div>
     <div class="bicesto" id="biCesto" aria-label="Bolas metidas"></div>
-    <div class="bar" style="justify-content:center"><button class="btn" data-ac="panel">📍 Recolocar controles</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="panel">📍 Recolocar controles</button></div>${api.barraHtml()}`;
   cv = $('#biCv'); ctx = cv.getContext('2d'); dpr = Math.min(window.devicePixelRatio || 1, 3);
   cv.addEventListener('pointerdown', abajo); cv.addEventListener('pointermove', mueve);
   for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => { arrastre = null; });

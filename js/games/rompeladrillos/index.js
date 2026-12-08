@@ -81,8 +81,8 @@ function editar(i) {
     <input class="pedir" id="ldNom" maxlength="24" value="${esc(ed.nombre)}" aria-label="Nombre del nivel">
     <div class="lded" id="ldEd" role="grid" aria-label="Editor del nivel"></div>
     <div class="ldpal" id="ldPal">${L.PIEZAS_EDITOR.map(ch => `<button type="button" class="btn" data-pin="${ch}" aria-label="${NOMBRE_PIEZA[ch]}"><i style="${ch === '.' ? '' : `background:${COLOR_PIEZA[ch]}`}">${ch === '.' ? '✕' : ch === '?' ? '?' : ch === 'D' ? '2' : ch === 'T' ? '3' : ch === 'M' ? '■' : ''}</i><small>${NOMBRE_PIEZA[ch]}</small></button>`).join('')}</div>
-    <div class="bar"><button class="btn" data-ac="espejo" id="ldEsp">↔️ Simetría</button><button class="btn" data-ac="vaciar">🧹 Vaciar</button><button class="btn" data-ac="azar">🎲 Al azar</button></div>
-    <div class="bar"><button class="btn on" data-ac="guardarnivel">💾 Guardar</button><button class="btn" data-ac="probar">▶️ Probar</button><button class="btn" data-ac="opciones">Cancelar</button></div>`;
+    <div class="mk mka"><button class="btn" data-ac="espejo" id="ldEsp">↔️ Simetría</button><button class="btn" data-ac="vaciar">🧹 Vaciar</button><button class="btn" data-ac="azar">🎲 Al azar</button></div>
+    <div class="mk mka"><button class="btn on" data-ac="guardarnivel">💾 Guardar</button><button class="btn" data-ac="probar">▶️ Probar</button><button class="btn" data-ac="opciones">↩️ Cancelar</button></div>`;
   const g = $('#ldEd');
   g.innerHTML = Array.from({ length: L.FILAS * L.COLS }, (_, k) => `<button type="button" class="ldc" data-c="${k}" aria-label="Fila ${(k / L.COLS | 0) + 1}, columna ${k % L.COLS + 1}"></button>`).join('');
   let pintando = false;
