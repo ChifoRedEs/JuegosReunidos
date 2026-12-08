@@ -1,3 +1,4 @@
+import { mkRender } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { crearTeclado } from '../../core/teclado.js';
@@ -60,7 +61,7 @@ function setup() {
     ${pieMenu({})}`;
 }
 function armar() {
-  root.innerHTML = `<div class="enjug" id="enJug"></div>
+  root.innerHTML = `<div class="mk" id="enJug"></div><div class="mk-txt" id="enTxt"></div>
     <div class="encadena" id="enCadena"></div>
     <div class="enreq" id="enReq"></div>
     <div class="enbarra" id="enBarra"><i id="enBarraI"></i></div>
@@ -154,7 +155,8 @@ function pintarResp() {
 function pintar() {
   if (!S || !$('#enJug')) return;
   const fin = S.fase === 'fin';
-  $('#enJug').innerHTML = S.jug.map((J, k) => `<div class="enj ${k === S.turno && !fin ? 'turno' : ''} ${J.vidas ? '' : 'fuera'}"><b>${J.cpu ? '🤖 ' : ''}${esc(J.nombre)}</b><span>${'❤️'.repeat(J.vidas)}${'🤍'.repeat(E.VIDAS - J.vidas)}</span><small>${J.palabras} palabra${J.palabras === 1 ? '' : 's'}</small>${k === S.turno && J.cpu && bocadillo ? `<div class="enbo">${esc(bocadillo)}</div>` : ''}</div>`).join('')
+  $('#enTxt').textContent = bocadillo;
+  mkRender($('#enJug'), [...S.jug.map((J, k) => ({ l: (J.cpu ? '🤖 ' : '') + J.nombre, v: `${J.vidas}❤️`, on: k === S.turno && !fin })), { l: 'Palabras', v: S.jug.reduce((t, J) => t + J.palabras, 0) }]);
     + (S.modo === 'solo' ? `<div class="enj"><b>Cadena</b><span>${S.cadena.filter(c => !c.inicio).length}</span><small>récord ${Math.max(marcador.record, S.mejorCadena)}</small></div>` : '');
   const vis = S.cadena.slice(-5);
   $('#enCadena').innerHTML = vis.map((c, i) => `<div class="enw ${i === vis.length - 1 ? 'ultima' : ''} ${c.inicio ? 'enini' : ''}">${c.inicio ? '<small>Empieza la cadena</small>' : `<small>${esc(S.jug[c.j] ? S.jug[c.j].nombre : '')}</small>`}<b>${palabraHTML(c.w, i > 0 && !c.inicio)}</b></div>`).join('<span class="enflecha">→</span>');

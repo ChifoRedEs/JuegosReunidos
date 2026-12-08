@@ -1,4 +1,5 @@
 // Billar: Pool 8, Pool 9 y Snooker de 6 rojas, contra la CPU o entre 2 personas en el mismo móvil.
+import { mkHtml } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { enSegundoPlano } from '../../core/ia/remoto.js';
@@ -96,7 +97,7 @@ function empezar() {
 }
 function armar() {
   cerrar3D(); modo3d = quiere3D();
-  root.innerHTML = `<div class="bihud" id="biHud"></div>
+  root.innerHTML = `<div class="mk" id="biHud"></div>
     <div class="msg bimsg" id="biMsg" role="status" aria-live="polite"></div>
     <div class="bizona" id="biZona"><canvas id="biCv" aria-label="Mesa de billar: toca o arrastra para apuntar"${modo3d ? ' style="display:none"' : ''}></canvas>${modo3d ? '<div class="e3d bi3d" id="bi3d"></div>' : ''}</div>
     <div class="bicesto" id="biCesto" aria-label="Bolas metidas"></div>
@@ -404,12 +405,12 @@ function pintarHud() {
   if (S.modo === 'pool8' && ahora !== gruposVistos && S.jug.some(j => j.grupo)) popHasta = performance.now() + 1600;   // se acaban de repartir lisas/rayadas
   gruposVistos = ahora; const nuevo = performance.now() < popHasta;
   const info = j => {
-    if (S.modo === 'snooker') return `<b>${S.jug[j].puntos}</b> puntos`;
-    if (S.modo === 'pool9') return j === S.turno ? `Toca la <b>${B.menor(S)}</b>` : '';
+    if (S.modo === 'snooker') return String(S.jug[j].puntos);
+    if (S.modo === 'pool9') return j === S.turno ? `Toca la ${B.menor(S)}` : '–';
     const gr = S.jug[j].grupo;
-    return gr ? `${iconoGrupo(gr)}<span class="biquedan">${B.quedanDelGrupo(S, gr) ? `quedan <b>${B.quedanDelGrupo(S, gr)}</b>` : 'a por la <b>8</b>'}</span>` : '<span class="biabierta">Mesa abierta</span>';
+    return gr ? `${gr === 'lisas' ? 'Lisas' : 'Rayadas'} ${B.quedanDelGrupo(S, gr) || 'a la 8'}` : 'Mesa abierta';
   };
-  const hud = S.jug.map((p, j) => `<span class="${j === S.turno && S.fase !== 'fin' ? 'turno' : ''} ${S.ganador === j ? 'gana' : ''} ${nuevo ? 'nuevo' : ''}"><small>${esc(p.nombre)}${p.cpu ? ' 🤖' : ''}</small><em>${info(j)}</em></span>`).join('');
+  const hud = mkHtml(S.jug.map((p, j) => ({ l: p.nombre + (p.cpu ? ' 🤖' : ''), v: info(j), on: j === S.turno && S.fase !== 'fin', st: S.ganador === j ? 'border-color:var(--ok)' : '' })));
   if (hud !== hudPrev) { $('#biHud').innerHTML = hud; hudPrev = hud; }          // solo se repinta si cambia (no corta la animación del icono)
   const turnoHumano = humanoJuega();
   $('#biMsg').textContent = S.fase === 'fin' ? S.msg : anim ? '' : pensando ? 'La CPU está pensando…' : S.msg + (turnoHumano && S.enMano ? ' Arrastra la blanca para colocarla.' : '');

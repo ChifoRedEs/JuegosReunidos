@@ -1,4 +1,5 @@
 // Air Hockey: contra la CPU (3 niveles) o 2 jugadores en el mismo móvil (cada uno controla su mitad con un dedo).
+import { mkHtml } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $ } from '../../core/dom.js';
 import * as A from './motor.js';
@@ -70,7 +71,7 @@ function setup() {
     ${pieMenu({ seguir: S && S.fase !== 'fin' ? 'seguir' : null })}`;
 }
 function armar() {
-  root.innerHTML = `<div class="ahhud" id="ahHud"></div>
+  root.innerHTML = `<div class="mk" id="ahHud"></div>
     <div class="ahzona" id="ahZona"><canvas id="ahCv" aria-label="Mesa de air hockey"></canvas><div class="ahover" id="ahOver" hidden></div></div>
     ${api.barraHtml()}`;
   cv = $('#ahCv'); ctx = cv.getContext('2d'); dpr = Math.min(window.devicePixelRatio || 1, 3); hudAnt = '';
@@ -189,7 +190,7 @@ function dibujar() {
 }
 function pintarHud() {
   const h = $('#ahHud'); if (!h || !S) return;
-  const n = nombres(), html = `<span style="--c:${colJ(0)}"><small>${n[0]}</small><b>${S.goles[0]}</b></span><em>a ${S.meta}${S.modo === 'cpu' ? ` · ${A.NIVELES[S.nivel].nombre}` : ''}</em><span style="--c:${colJ(1)}"><small>${n[1]}</small><b>${S.goles[1]}</b></span>`;
+  const n = nombres(), html = mkHtml([{ l: n[0], v: S.goles[0], st: `border-color:${colJ(0)}` }, { l: S.modo === 'cpu' ? A.NIVELES[S.nivel].nombre : 'Meta', v: `a ${S.meta}` }, { l: n[1], v: S.goles[1], st: `border-color:${colJ(1)}` }]);
   if (html !== hudAnt) { hudAnt = html; h.innerHTML = html; }
 }
 function pintarOver() {

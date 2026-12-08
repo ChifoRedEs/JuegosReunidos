@@ -1,3 +1,4 @@
+import { mk, mkPon } from '../../core/marcador.js';
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoTablero, grupoFondo } from '../../core/aspectos.js';
@@ -65,7 +66,7 @@ export async function mount(r, a) {
   const g = api.cargar();
   S = g ? { ...g } : null;
   root.innerHTML = `<div id="spReto"></div>
-    <div class="info"><span class="mut" id="spInfo"></span><span id="spCrono" aria-label="Tiempo">0:00</span></div>
+    ${mk([{ id: 'spCrono', l: 'Tiempo', v: '0:00' }, { id: 'spPal', l: 'Palabras', v: '0/0' }, { id: 'spPis', l: 'Pistas', v: '0' }])}
     <div class="spw0"><div class="spg" id="spGrid" role="group" aria-label="Sopa de letras"></div><svg class="spo" id="spSvg" aria-hidden="true"></svg></div>
     <div class="msg" id="spMsg" role="status" aria-live="polite"></div>
     <div class="spl" id="spList"></div>
@@ -178,7 +179,7 @@ function pintar() {
     api.sonido('ganar'); api.vibrar([60, 40, 60]); guardar();
   }
   cel.forEach((b, i) => b.classList.toggle('an', ancla === i));
-  $('#spInfo').textContent = `${nHalladas(S)}/${S.palabras.length} palabras${S.pistas ? ` · ${S.pistas} pista${S.pistas > 1 ? 's' : ''}` : ''}`;
+  mkPon('spPal', `${nHalladas(S)}/${S.palabras.length}`); mkPon('spPis', S.pistas || 0);
   $('#spCrono').textContent = fmtTiempo(S.t);
   $('#spList').innerHTML = S.palabras.map((w, i) => { const h = S.halladas.find(x => x.i === i); return `<span class="${h ? (h.r ? 'rev' : 'ok') : ''}" ${h && !h.r ? `style="background:${colorDe(i)}"` : ''}>${w.p}</span>`; }).join('');
   const m = $('#spMsg'); m.className = 'msg' + (completa(S) ? ' win' : '');

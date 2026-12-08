@@ -1,3 +1,4 @@
+import { mk, mkPon } from '../../core/marcador.js';
 import { $, esc } from '../../core/dom.js';
 import { grupoTablero, grupoFondo, grupoPantalla } from '../../core/aspectos.js';
 import { NIVELES, temasDe, elegir, base, mayus } from './palabras.js';
@@ -35,7 +36,7 @@ export async function mount(r, a) {
   await api.css(new URL('./elahorcado.css', import.meta.url));
   const g = api.cargar(); S = g ? { ...g } : null;
   root.innerHTML = `
-    <div class="ahinfo"><span class="ahvidas" id="ahVidas" aria-live="polite"></span><span id="ahMarc"></span></div>
+    ${mk([{ id: 'ahVidas', l: 'Vidas', v: '0' }, { id: 'ahG', l: 'Ganadas', v: '0' }, { id: 'ahP', l: 'Perdidas', v: '0' }, { id: 'ahR', l: 'Racha', v: '0' }])}
     <div class="ahfig" id="ahFig"></div>
     <div class="ahword" id="ahWord" role="button" tabindex="0" data-ac="teclado"></div>
     <p class="ahtoca" id="ahToca">⌨️ Toca las casillas para escribir</p>
@@ -114,8 +115,7 @@ function pintar(anima) {
   if (!S) return;
   const cfg = NIVELES[S.nivel], f = fase(), t = temasDe(S.nivel).find(x => x.id === S.tema) || temasDe(S.nivel)[0];
   $('#ahFig').innerHTML = DISENOS[asp.valores.dibujo].svg(S.fin === 'pierde' ? TOTAL : f, !!anima && f > faseAnterior); faseAnterior = f;
-  $('#ahVidas').innerHTML = Array.from({ length: cfg.fallos }, (_, i) => (i < cfg.fallos - S.fallos ? '❤️' : '🖤')).join('');
-  $('#ahMarc').textContent = `✔ ${S.marcador.g} · ✘ ${S.marcador.p}${S.marcador.racha > 1 ? ` · racha ${S.marcador.racha}` : ''}`;
+  mkPon('ahVidas', `${cfg.fallos - S.fallos}/${cfg.fallos}`); mkPon('ahG', S.marcador.g); mkPon('ahP', S.marcador.p); mkPon('ahR', S.marcador.racha || 0);
   const palabras = S.palabra.split(' ').map(w => [...w].map(c => {
     if (!LETRA.test(c)) return `<span class="ahl sep">${esc(c)}</span>`;
     const b = base(c), vis = S.usadas.includes(b), perdida = S.fin === 'pierde' && !vis;

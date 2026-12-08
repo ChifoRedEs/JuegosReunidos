@@ -1,4 +1,5 @@
 // Números y Letras: rondas alternas de Letras (la palabra más larga con 9 letras) y Cifras (llegar a un número con 6).
+import { mkRender } from '../../core/marcador.js';
 import { $, esc } from '../../core/dom.js';
 import { grupoFondo, grupoTablero } from '../../core/aspectos.js';
 import * as D from '../../core/diccionario.js';
@@ -48,6 +49,7 @@ function guardar() { if (!S) return; const d = { s: S, reg }; const r = resumen(
 /* ---------- pantallas ---------- */
 function armar() {
   root.innerHTML = `<div id="cyReto"></div>
+    <div class="mk" id="cyMk"></div>
     <div class="cymesa" id="cyMesa"></div>
     <div class="bar" style="justify-content:center"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
   if (!S) { empezar(); return; }
@@ -86,9 +88,9 @@ function pintar() {
   root.dataset.fichas = asp.valores.fichas;
   pintarReto();
   const tipo = C.tipoRonda(S.ronda), m = $('#cyMesa');
-  const marcador = `<div class="cymarc"><span class="yo"><small>Tú</small><b>${S.puntos[0]}</b></span><em>${S.fase === 'fin' ? 'Final' : `Ronda ${S.ronda + 1} de ${S.rondas}`}<br><b>${S.fase === 'fin' ? '' : tipo === 'letras' ? '🔤 Letras' : '🔢 Cifras'}</b></em>${S.rival === 'cpu' ? `<span><small>CPU ${NIVEL[S.nivel].toLowerCase()}</small><b>${S.puntos[1]}</b></span>` : '<span class="vacio"></span>'}</div>`;
+  mkRender($('#cyMk'), [{ l: 'Tú', v: S.puntos[0] }, { l: 'Ronda', v: S.fase === 'fin' ? 'Final' : `${S.ronda + 1}/${S.rondas}` }, { l: 'Prueba', v: S.fase === 'fin' ? '–' : tipo === 'letras' ? 'Letras' : 'Cifras' }, ...(S.rival === 'cpu' ? [{ l: `CPU ${NIVEL[S.nivel].toLowerCase()}`, v: S.puntos[1] }] : [])]);
   const barra = S.fase === 'pensar' && S.tiempo ? `<div class="cybarra" id="cyBarra" style="--p:${S.quedan / S.tiempo}"><i></i><span id="cySeg">${Math.ceil(S.quedan)}</span></div>` : '';
-  m.innerHTML = marcador + barra + (S.fase === 'fin' ? htmlFin() : S.fase === 'resultado' ? htmlResultado(tipo) : tipo === 'letras' ? htmlLetras() : htmlCifras());
+  m.innerHTML = barra + (S.fase === 'fin' ? htmlFin() : S.fase === 'resultado' ? htmlResultado(tipo) : tipo === 'letras' ? htmlLetras() : htmlCifras());
 }
 function pintarReto() {
   const r = $('#cyReto'); if (!r) return;

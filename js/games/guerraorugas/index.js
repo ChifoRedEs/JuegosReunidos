@@ -1,5 +1,6 @@
 // Guerra de Orugas (Arcade) · vista: pantalla de ajustes, canvas, controles táctiles/teclado, cámara, efectos y guardado.
 // La lógica está en motor.js (físicas, armas, turnos) e ia.js (CPU), ambos sin DOM.
+import { mkHtml } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import * as M from './motor.js';
@@ -138,7 +139,7 @@ function empezar() {
 }
 function armar() {
   root.innerHTML = `<div class="wmfondo wmjuego" id="wmJ">
-    <div class="wmhud" id="wmHud"></div>
+    <div class="mk" id="wmHud"></div>
     <div class="wmzona" id="wmZona"><canvas id="wmCv" aria-label="Campo de batalla"></canvas><div class="wmban" id="wmBan" aria-live="polite"></div><div class="wmcpu" id="wmCpu" hidden>🤖 La CPU está jugando…</div><div class="wmpausa" id="wmPausa" hidden data-ac="seguirpausa"><b>⏸️ Pausa</b><small>Toca para seguir</small></div><div class="wmfin" id="wmFin" hidden></div><div class="wmzoom" aria-label="Zoom"><small>Zoom</small><button type="button" class="btn" data-ac="zmenos" aria-label="Alejar">−</button><button type="button" class="btn" data-ac="zmas" aria-label="Acercar">+</button></div></div>
     <div class="wmpanel" id="wmPanel">
       <div class="wmfila">
@@ -525,10 +526,10 @@ function dibujar(t = performance.now() / 1000) {
 /* ---------- interfaz (HUD y panel) ---------- */
 function interfaz() {
   if (!S) return; const T = S.turno, w = M.activo(S), cpu = S.eq[T.eq].cpu;
-  const n = S.cfg.n * M.HP, barra = e => { const hp = M.hpEquipo(S, e), v = M.vivos(S, e).length; return `<div class="wmeq ${T.eq === e && T.fase !== 'fin' ? 'act' : ''}" style="--c:${M.COLORES[e]}"><b>${S.eq[e].cpu ? '🤖 CPU' : (e ? '🔵 ' : '🔴 ') + S.eq[e].nombre}</b><span class="wmbarra"><i style="width:${Math.round(hp / n * 100)}%"></i></span><small>${v} 🪱 · ${hp} ❤️</small></div>`; };
+  const barra = e => { const hp = M.hpEquipo(S, e); return { l: S.eq[e].cpu ? '🤖 CPU' : (e ? '🔵 ' : '🔴 ') + S.eq[e].nombre, v: hp, on: T.eq === e && T.fase !== 'fin', st: `border-color:${M.COLORES[e]}` }; };
   const tiempo = T.fase === 'turno' ? Math.ceil(Math.max(0, T.t)) : T.fase === 'retirada' ? '🏃' + Math.ceil(Math.max(0, T.t)) : '·';
-  const v = S.viento, wv = `<span class="wmviento" title="Viento"><i class="${v < 0 ? 'izq' : 'der'}" style="width:${Math.abs(v) * 5}%"></i><em></em></span>`;
-  const h = `${barra(0)}<div class="wmcen"><div class="wmtime ${T.fase === 'turno' && T.t <= 5 ? 'ur' : ''}">${tiempo}</div><div class="wmv">💨 ${v === 0 ? '0' : (v < 0 ? '◀ ' + -v : v + ' ▶')}${wv}</div><small>Ronda ${S.ronda}</small></div>${barra(1)}`;
+  const v = S.viento;
+  const h = mkHtml([barra(0), { l: 'Tiempo', v: tiempo, on: T.fase === 'turno' && T.t <= 5 }, { l: 'Viento', v: v === 0 ? '0' : (v < 0 ? '◀ ' + -v : v + ' ▶') }, { l: 'Ronda', v: S.ronda }, barra(1)]);
   if (h !== hudAnt) { hudAnt = h; $('#wmHud').innerHTML = h; }
   if (T.fase === 'cambio' && w && T.t > 0.1) { const b = $('#wmBan'); if (b && !b.classList.contains('on')) { b.innerHTML = `<b style="color:${M.COLORES[T.eq]}">${S.eq[T.eq].cpu ? '🤖 CPU' : S.eq[T.eq].nombre}</b> · ${esc(w.nombre)}`; b.classList.add('on'); bannerT = 1.3; } }
   const cp = $('#wmCpu'); if (cp) cp.hidden = !(cpu && T.fase !== 'fin' && !pausa);

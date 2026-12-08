@@ -1,5 +1,6 @@
 // Palabras Cruzadas en español: tablero de 15 × 15, 100 fichas (con CH, LL, RR y Ñ), contra la CPU (3 niveles) o entre 2-4 personas
 // en el mismo móvil. Las palabras se comprueban con el diccionario común (core/diccionario.js) en un Worker (trabajador.js).
+import { mkRender } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { grupoFondo } from '../../core/aspectos.js';
@@ -113,9 +114,8 @@ function empezar() {
 /* ---------- partida ---------- */
 function armar() {
   temp = []; sel = -1; cursor = null; cambio = null; previa = null; aviso = '';
-  root.innerHTML = `<div class="scmesa" id="scMesa">
-      <div class="schud" id="scHud"></div>
-      <div class="msg scmsg" id="scMsg" role="status" aria-live="polite"></div>
+  root.innerHTML = `<div class="mk" id="scHud"></div><div class="mk-txt" id="scMsg" role="status" aria-live="polite"></div>
+    <div class="scmesa" id="scMesa">
       <div class="sctabw ${zoom ? 'zoom' : ''}" id="scTabW"><div class="sctab" id="scTab">${Array.from({ length: 225 }, (_, i) => `<button type="button" class="scc" data-i="${i}"></button>`).join('')}</div></div>
       <div class="scprev" id="scPrev"></div>
       <div class="scatril" id="scAtril" aria-label="Tus fichas"></div>
@@ -140,9 +140,7 @@ function pintar() {
   if (!S || !root || !$('#scTab')) return;
   const turnoMio = jugadorHumano();
   // marcador
-  $('#scHud').innerHTML = S.jug.map((j, k) => `<span class="${k === S.turno && S.fase !== 'fin' ? 'turno' : ''} ${S.ganador === k && S.fase === 'fin' ? 'gana' : ''}"><small>${esc(j.nombre)}${j.cpu ? ' 🤖' : ''}</small><b>${j.pts}</b></span>`).join('')
-    + `<span class="scbolsa" title="Fichas en la bolsa"><small>Bolsa</small><b>🎒 ${S.bolsa.length}</b></span>`;
-  $('#scHud').style.setProperty('--n', S.jug.length + 1);
+  mkRender($('#scHud'), [...S.jug.map((j, k) => ({ l: j.nombre + (j.cpu ? ' 🤖' : ''), v: j.pts, on: k === S.turno && S.fase !== 'fin' })), { l: 'Bolsa', v: S.bolsa.length }]);
   // tablero
   const nuevas = new Map(temp.map(t => [t.i, t])), ult = new Set(S.ult), bl = new Set(S.bl), celdas = $('#scTab').children;
   for (let i = 0; i < 225; i++) {

@@ -1,3 +1,4 @@
+import { mk, mkPon } from '../../core/marcador.js';
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoTablero, grupoFondo } from '../../core/aspectos.js';
@@ -46,7 +47,7 @@ export async function mount(r, a) {
   const g = api.cargar();
   S = g ? { ...g, sel: null, done: completo(g) } : null;
   root.innerHTML = `<div id="cwReto"></div>
-    <div class="info"><span class="mut" id="cwInfo"></span><span id="cwCrono" aria-label="Tiempo">0:00</span></div>
+    ${mk([{ id: 'cwCrono', l: 'Tiempo', v: '0:00' }, { id: 'cwLet', l: 'Letras', v: '0/0' }, { id: 'cwAyu', l: 'Ayudas', v: '0' }])}
     <div class="cwban"><button data-ac="prev" aria-label="Pista anterior">‹</button><div class="tx" id="cwPista" aria-live="polite"></div><button data-ac="next" aria-label="Pista siguiente">›</button></div>
     <div class="cwv"><div class="cwg" id="cwGrid" role="group" aria-label="Crucigrama"></div></div>
     <div class="msg" id="cwMsg" role="status" aria-live="polite"></div>
@@ -149,7 +150,7 @@ function pintar() {
   $('#cwPista').innerHTML = `<small>${info.num.get(x.f)} · ${x.d === 'H' ? 'Horizontal' : 'Vertical'} · ${x.p.length} letras</small>${x.def}`;
   root.querySelectorAll('#cwLista button').forEach(b => { const k = +b.dataset.w; b.classList.toggle('on', k === wi); b.classList.toggle('ok', palCompleta(k)); });
   const tot = S.sol.filter(Boolean).length, lle = S.cur.filter(Boolean).length;
-  $('#cwInfo').textContent = `${lle}/${tot} letras${S.pistas ? ` · ${S.pistas} ayuda${S.pistas > 1 ? 's' : ''}` : ''}`;
+  mkPon('cwLet', `${lle}/${tot}`); mkPon('cwAyu', S.pistas || 0);
   $('#cwCrono').textContent = fmtTiempo(S.t);
   const m = $('#cwMsg'); m.className = 'msg' + (S.done ? ' win' : ''); m.textContent = S.done ? `¡Crucigrama resuelto en ${fmtTiempo(S.t)}!` : '';
   const ac = cel[S.sel.i]; if (ac && ac.scrollIntoView && !S.done) ac.scrollIntoView({ block: 'nearest', inline: 'nearest' });

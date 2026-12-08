@@ -1,3 +1,4 @@
+import { mkHtml } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import * as L from './motor.js';
@@ -118,7 +119,7 @@ function jugarPropio(n) {
   particulas = []; palaX = null; armar(); dibujar(); arrancar();
 }
 function armar() {
-  root.innerHTML = `<div class="ldhud" id="ldHud"></div>
+  root.innerHTML = `<div class="mk" id="ldHud"></div>
     <div class="ldzona" id="ldZona"><canvas id="ldCv" aria-label="Campo del rompe-ladrillos"></canvas><div class="ldover" id="ldOver" data-ac="tocar"></div></div>
     <p class="note ldayuda">Arrastra el dedo (en cualquier parte del campo) para mover la pala · toca para lanzar la bola · ← → y espacio con teclado.</p>
     ${api.barraHtml()}`;
@@ -315,7 +316,7 @@ function dibujarResto(k, ahora) {
 function pintarHud() {
   const h = $('#ldHud'); if (!h || !S) return;
   const ef = Object.entries(S.efectos).map(([k, ms]) => `<i style="--c:${CAP_COLOR[k]}" title="${L.CAPSULAS[k].nombre}">${L.CAPSULAS[k].letra}<small>${Math.ceil(ms / 1000)}</small></i>`).join('');
-  const html = `<span><small>Puntos</small><b>${S.puntos.toLocaleString('es-ES')}</b></span><span><small>Nivel</small><b>${S.nivel}</b></span><span><small>Vidas</small><b class="vid">${'❤️'.repeat(Math.min(S.vidas, 6))}</b></span>${ef ? `<span class="ef">${ef}</span>` : ''}`;
+  const html = mkHtml([{ l: 'Puntos', v: S.puntos.toLocaleString('es-ES') }, { l: 'Nivel', v: S.nivel }, { l: 'Vidas', vh: '❤️'.repeat(Math.min(S.vidas, 6)) || '0' }]) + (ef ? `<div class="ldef">${ef}</div>` : '');
   if (html !== hudAnt) { hudAnt = html; h.innerHTML = html; }         // solo cuando cambia (antes, 60 veces por segundo)
 }
 function pintarOver() {

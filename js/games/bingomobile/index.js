@@ -1,5 +1,6 @@
 // Bingo Mobile — el bingo de bolsillo: tus cartones en 3D, el bombo y el tablero, hasta 8 jugadores CPU que cantan línea y bingo, fichas y apuestas.
 // Marcas a mano o automáticas, uno o varios premios de línea, la voz del dispositivo canta las bolas.
+import { mkRender } from '../../core/marcador.js';
 import { $, esc } from '../../core/dom.js';
 import * as B from '../../core/bingo/motor.js';
 import * as Par from '../../core/bingo/partida.js';
@@ -69,7 +70,7 @@ function alCambiar() {
 
 /* ---------- pantalla ---------- */
 function armar() {
-  root.innerHTML = `<div class="bgHud" id="bmHud"></div>
+  root.innerHTML = `<div class="mk" id="bmMk"></div><div class="bgHud" id="bmHud"></div>
     <div class="bmWrap"><div class="bgEsc bmEsc" id="bmEsc"></div>
     <div class="bmAcc" id="bmAcc"><button class="btn on" id="bmSacar" data-ac="sacar">🎱 Sacar bola</button><button class="btn bmL" id="bmLinea" data-ac="linea">🙋 ¡Línea!</button><button class="btn bmB" id="bmBingo" data-ac="bingo">🏆 ¡Bingo!</button></div></div>
     <p class="note bgNota" id="bmNota"></p>
@@ -108,8 +109,9 @@ function hud() {
   const h = $('#bmHud'); if (!h || !G) return; const n = G.n ? G.orden[G.n - 1] : 0, pal = val('bolas') || 'clasico';
   const ult = G.orden.slice(Math.max(0, G.n - 6), G.n).reverse();
   const chips = G.premios.map(p => { const ok = p.g.length; return `<span class="bgChip ${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${Par.ETIQUETA[p.id]}${ok ? ' · ' + esc(p.g.map(nombreDe).join(', ')) : ''}</span>`; }).join('');
+  mkRender($('#bmMk'), [{ l: 'Bola', v: `${G.n}/90` }, { l: 'Tu dinero', v: banco }, { l: 'Bote', v: G.bote }]);
   h.innerHTML = `<div class="bgAct">${n ? `<b class="bgBola" style="--c:${colorBola(pal, n)};${fondoBola(colorBola(pal, n))}"><em>${n}</em></b><span class="bgApodo">${val('apodos') === 'numero' ? '' : esc(APODOS[n - 1])}</span>` : '<span class="bgApodo">Pulsa «Sacar bola» para empezar</span>'}</div>
-    <div class="bgInfo"><b>Bola ${G.n} de 90</b><div class="bgUlt">${ult.slice(1).map(x => `<i style="--c:${colorBola(pal, x)}">${x}</i>`).join('')}</div><div class="bgChips"><span class="bgChip bmFi">💰 ${banco}</span><span class="bgChip">🏦 Bote ${G.bote}</span></div></div>
+    <div class="bgInfo"><div class="bgUlt">${ult.slice(1).map(x => `<i style="--c:${colorBola(pal, x)}">${x}</i>`).join('')}</div></div>
     <div class="bgChips bmPrem">${chips}</div>`;
 }
 function botones() {

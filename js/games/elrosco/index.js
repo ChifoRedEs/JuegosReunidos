@@ -1,3 +1,4 @@
+import { mkRender } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { crearTeclado } from '../../core/teclado.js';
@@ -56,7 +57,7 @@ function setup() {
     ${pieMenu({})}`;
 }
 function armar() {
-  root.innerHTML = `<div class="rcpanel" id="rcRival"></div>
+  root.innerHTML = `<div class="mk" id="rcMk"></div><div class="rcpanel" id="rcRival"></div>
     <div class="rcdef" id="rcDef" aria-live="polite"></div>
     <div class="rcresp" id="rcResp" role="button" tabindex="0" data-ac="teclado" aria-label="Tu respuesta: toca para escribir"></div>
     <div class="bar rcacc" id="rcAcc"><button class="btn on" data-ac="responder">✔ Responder</button><button class="btn rcpasa" data-ac="pasa">⏩ Paso la Cabra</button><button class="btn tkabrir" data-ac="teclado" aria-label="Abrir teclado">⌨️</button></div>
@@ -156,6 +157,7 @@ const mmss = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60
 function pintarTiempo() {
   const J = S.jug[0], el = $('#rcTiempo'); if (!el) return;
   el.textContent = mmss(J.tiempo); el.classList.toggle('poco', J.tiempo < 20000 && !J.fin);
+  const mt = $('#rcMk .mk-c b'); if (mt) mt.textContent = mmss(J.tiempo);
   const t2 = $('#rcT2'); if (t2) { t2.textContent = `⏱ ${mmss(J.tiempo)}`; t2.classList.toggle('poco', J.tiempo < 20000); }
   if (S.modo === 'cpu') { const t = $('#rcTcpu'); if (t) t.textContent = mmss(S.jug[1].tiempo); }
 }
@@ -172,7 +174,8 @@ function pintar() {
     const x = J.letras[i];
     el.className = 'rcl' + (x.estado === 1 ? ' ok' : x.estado === 2 ? ' mal' : '') + (!fin && i === J.idx && !J.fin ? ' act' : '') + (flash && flash.j === 0 && flash.i === i ? (flash.ok ? ' fxok' : ' fxmal') : '');
   });
-  $('#rcAc').innerHTML = `<b>${R.aciertos(J)}</b> aciertos${R.fallos(J) ? ` · ${R.fallos(J)} fallos` : ''}`;
+  $('#rcAc').innerHTML = '';
+  mkRender($('#rcMk'), [{ l: 'Tiempo', v: mmss(J.tiempo), on: S.turno === 0 && !fin }, { l: 'Aciertos', v: R.aciertos(J) }, { l: 'Fallos', v: R.fallos(J) }, ...(S.modo === 'cpu' ? [{ l: 'CPU', v: R.aciertos(S.jug[1]), on: S.turno === 1 && !fin }] : [])]);
   pintarTiempo();
   // rival (duelo)
   const rv = $('#rcRival');

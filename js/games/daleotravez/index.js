@@ -1,3 +1,4 @@
+import { mkRender, espejo } from '../../core/marcador.js';
 import { $, esc } from '../../core/dom.js';
 import { TEMAS } from './temas.js';
 import { NIVELES, RONDAS, OTRAVEZ, preparar, buscar, conocimiento, turnoCPU, retardoCPU, temaAlAzar, ganaPartida } from './motor.js';
@@ -40,7 +41,7 @@ export async function mount(r, a) {
   ], cambioAspecto);
   await api.css(new URL('./daleotravez.css', import.meta.url));
   const g = api.cargar(); S = g ? { ...g } : null;
-  root.innerHTML = `<div class="dv-top"><span id="dvRonda"></span><b id="dvPts"></b></div>
+  root.innerHTML = `<div class="mk" id="dvMk"></div>div class="mk-txt" id="dvLinea"></div>
     <div class="dv-plato" id="dvPlato">
       <div class="dv-p dv-yo"><div class="dv-bub" id="dvBubYo" hidden></div><img id="dvImgYo" alt=""><small id="dvNomYo"></small></div>
       <div class="dv-centro"><img id="dvIcono" alt=""><b id="dvTema"></b><span id="dvCuenta" class="mut"></span></div>
@@ -52,6 +53,7 @@ export async function mount(r, a) {
     <div class="dv-otra"><span class="mut">Otra vez:</span><span id="dvOtra"></span></div>
     <div class="dv-dichas" id="dvDichas" aria-label="Respuestas dichas"></div>
     <div class="dv-fin" id="dvFin" hidden></div>${api.barraHtml()}`;
+  espejo('#dvMsg', '#dvLinea');
   $('#dvForm').addEventListener('submit', enviar);
   root.addEventListener('click', clic);
   api.barra({ nueva: () => nueva(false), etiqueta: 'Nueva partida',
@@ -141,9 +143,8 @@ function msg(t) { const m = $('#dvMsg'); if (m) m.innerHTML = t; }
 function pintarOtra() { $('#dvOtra').innerHTML = Array.from({ length: OTRAVEZ }, (_, k) => `<img class="${k < S.otra ? '' : 'gasta'}" src="${IMG}o-otra.webp" alt="" width="22" height="22">`).join(''); }
 function pintar() {
   if (!S || !root) return; const t = TEMA[S.tema], ent = entradas(S.tema), j = root.closest('.juego-daleotravez'); if (j) j.dataset.escenario = asp.valores.escenario || 'dia';
-  $('#dvRonda').textContent = S.fin === 'partida' ? 'Final' : `Ronda ${S.ronda} de ${S.rondas}`;
-  $('#dvPts').textContent = `Tú ${S.pts[0]} – ${S.pts[1]} ${NOMBRES[S.rival]}`;
-  $('#dvIcono').src = `${IMG}t-${t.icono}.webp`; $('#dvTema').textContent = t.nombre; $('#dvCuenta').textContent = `${S.dichas.length} dicha${S.dichas.length === 1 ? '' : 's'}`;
+  mkRender($('#dvMk'), [{ l: 'Ronda', v: S.fin === 'partida' ? 'Final' : `${S.ronda}/${S.rondas}` }, { l: 'Tú', v: S.pts[0] }, { l: NOMBRES[S.rival], v: S.pts[1] }, { l: 'Dichas', v: S.dichas.length }]);
+  $('#dvIcono').src = `${IMG}t-${t.icono}.webp`; $('#dvTema').textContent = t.nombre; $('#dvCuenta').textContent = '';
   const hab = (q, im, nom, bub) => {
     const ult = [...S.dichas].reverse().find(x => x[1] === q), hablando = !S.fin && S.turno === q;
     $(im).src = `${IMG}c${q === 0 ? S.yo : S.rival}-${hablando ? 'b' : 'a'}.webp`; $(nom).textContent = q === 0 ? 'Tú' : NOMBRES[S.rival];

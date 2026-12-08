@@ -1,3 +1,4 @@
+import { mkHtml } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import * as B from './motor.js';
@@ -72,7 +73,7 @@ function setup() {
     ${pieMenu({ seguir: S && S.fase === 'pausa' ? 'seguir' : null, podio: true })}`;
 }
 function armar() {
-  root.innerHTML = `<div class="blhud" id="blHud"></div>
+  root.innerHTML = `<div class="mk" id="blHud"></div>
     <div class="blzona">
       <div class="bllado"><small>Reserva</small><canvas id="blRes" class="blmini"></canvas><button class="btn blres" data-ac="reservar" aria-label="Reservar pieza">⇄</button></div>
       <div class="bltab" id="blTab"><canvas id="blCv" aria-label="Tablero de bloques"></canvas><div class="blover" id="blOver" data-ac="tocar"></div><div class="bllet" id="blLet"></div></div>
@@ -263,7 +264,7 @@ function mini(c, piezas, P, F, apagada) {
 function pintarHud() {
   const h = $('#blHud'); if (!h || !S) return;
   const t = S.modo === 'ultra' ? reloj(B.restante(S)) : reloj(S.tiempo);
-  const html = `<span><small>Puntos</small><b>${S.puntos.toLocaleString('es-ES')}</b></span>${S.modo === 'excavar' ? `<span><small>Basura</small><b>${B.basuraRestante(S)}<i>/${B.FILAS_BASURA}</i></b></span>` : `<span><small>Líneas</small><b>${S.lineas}${S.modo === 'sprint' ? `<i>/${B.META_SPRINT}</i>` : ''}</b></span>`}${!B.porTiempo(S.modo) ? `<span><small>Nivel</small><b>${S.nivel}</b></span>` : ''}<span><small>${S.modo === 'ultra' ? 'Quedan' : 'Tiempo'}</small><b class="${S.modo === 'ultra' && B.restante(S) < 15000 ? 'poco' : ''}">${t}</b></span>`;
+  const html = mkHtml([{ l: 'Puntos', v: S.puntos.toLocaleString('es-ES') }, S.modo === 'excavar' ? { l: 'Basura', v: `${B.basuraRestante(S)}/${B.FILAS_BASURA}` } : { l: 'Líneas', v: S.modo === 'sprint' ? `${S.lineas}/${B.META_SPRINT}` : S.lineas }, ...(!B.porTiempo(S.modo) ? [{ l: 'Nivel', v: S.nivel }] : []), { l: S.modo === 'ultra' ? 'Quedan' : 'Tiempo', v: t, on: S.modo === 'ultra' && B.restante(S) < 15000 }]);
   if (html !== hudAnt) { hudAnt = html; h.innerHTML = html; }          // el reloj cambia cada décima: no se reescribe en cada fotograma
 }
 function pintarLetrero() {

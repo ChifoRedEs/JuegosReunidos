@@ -1,3 +1,4 @@
+import { mkRender, espejo } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { grupoTablero, grupoFondo } from '../../core/aspectos.js';
@@ -78,7 +79,7 @@ function empezar() {
 /* ---------- pantalla de juego ---------- */
 function armar() {
   cerrar3D(); modo3d = quiere3D();
-  root.innerHTML = `<div class="rlj" id="rlJ"></div>
+  root.innerHTML = `<div class="mk" id="rlJ"></div><div class="mk-txt" id="rlTxt"></div>
     <div class="rlpanel" id="rlPanel" data-ac="teclado" tabindex="0" role="button" aria-label="Panel">
       <div class="rlboard" id="rlBoard"></div><div class="rlcat" id="rlCat"></div></div>
     <p class="rltoca" id="rlToca"></p>
@@ -91,6 +92,7 @@ function armar() {
     </div>
     <ul class="rllog" id="rlLog"></ul>
     <div class="bar"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+  espejo('#rlMsg', '#rlTxt');
   cv = $('#rlCanvas'); dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = 400 * dpr; cv.height = 400 * dpr;
   if (modo3d) iniciar3D(); else dibujar();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cv) { claveRueda = ''; dibujar(); } });
@@ -218,8 +220,7 @@ function comprobarRes() {
 function pintar() {
   if (!S || !$('#rlBoard')) return;
   const yo = R.jugador(S), fin = S.fase === 'fin', finRonda = S.fase === 'ronda' || fin, cons = R.quedan(S, false).length, voc = R.quedan(S, true).length;
-  $('#rlJ').style.setProperty('--nj', S.jug.length);
-  $('#rlJ').innerHTML = S.jug.map((p, j) => `<div class="rlp ${j === S.turno && !finRonda ? 'turno' : ''} ${finRonda && (fin ? j === S.ganador : j === S.ganadorRonda) ? 'gana' : ''}" style="--c:${COL[j]}"><div class="nom"><i></i>${esc(p.nombre)}${p.cpu ? ' 🤖' : ''}</div><b>${R.dinero(p.banco)}</b><small>Total ${R.dinero(p.total)}</small></div>`).join('');
+  mkRender($('#rlJ'), S.jug.map((p, j) => ({ l: `${p.nombre}${p.cpu ? ' 🤖' : ''} · ${p.total}`, v: R.dinero(p.banco), on: j === S.turno && !finRonda, st: `border-color:${COL[j]}` })));
   // panel de letras
   const t = R.panel(S).t;
   $('#rlBoard').style.setProperty('--n', Math.max(8, ...t.split(' ').map(w => w.length)));

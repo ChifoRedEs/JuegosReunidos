@@ -18,3 +18,6 @@ export function espejo(origen, destino){
   new MutationObserver(c).observe(o, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   c();
 }
+
+// Solo las tarjetas (HTML) para juegos que repintan su marcador entero (`vh` = valor con HTML propio y de confianza).
+export const mkHtml = ts => ts.map(t => `<div class="mk-c${t.on ? ' on' : ''}"${t.st ? ` style="${esc(t.st)}"` : ''}><b${t.vh === undefined && String(t.v ?? '').length > 9 ? ' class="l"' : ''}>${t.vh !== undefined ? t.vh : esc(t.v ?? '')}</b><small>${esc(t.l)}</small></div>`).join('');

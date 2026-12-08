@@ -1,3 +1,4 @@
+import { mk, mkPon } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import * as M from './motor.js';
@@ -66,7 +67,7 @@ function setup() {
     ${pieMenu({ seguir: S && S.fase === 'pausa' ? 'seguir' : null, podio: true })}`;
 }
 function armar() {
-  root.innerHTML = `<div class="snhud"><span>🍎 <b id="snCom">0</b></span><span class="pts"><b id="snPts">0</b> puntos</span><span>🏆 <b id="snRec">0</b></span><button class="btn snpausa" data-ac="pausa" aria-label="Pausa">⏸️</button></div>
+  root.innerHTML = `${mk([{ id: 'snPts', l: 'Puntos', v: '0' }, { id: 'snCom', l: 'Comidas', v: '0' }, { id: 'snRec', l: 'Récord', v: '0' }])}
     <div class="snzona" id="snZona"><canvas id="snCv" aria-label="Tablero de la serpiente"></canvas><div class="snover" id="snOver" data-ac="tocar"></div></div>
     <div class="sncruz" id="snCruz" ${cfg.cruceta ? '' : 'hidden'}><button class="btn" data-dir="0" aria-label="Arriba">▲</button><button class="btn" data-dir="3" aria-label="Izquierda">◀</button><button class="btn" data-dir="2" aria-label="Abajo">▼</button><button class="btn" data-dir="1" aria-label="Derecha">▶</button></div>
     <p class="note snayuda">Desliza el dedo sobre el tablero (o usa la cruceta o las flechas del teclado). Espacio = pausa.</p>
@@ -277,8 +278,8 @@ function mezcla(a, b, f) { const h = s => [1, 3, 5].map(k => parseInt(s.slice(k,
 function pintarHud() {
   if (!S || !$('#snPts')) return;
   const clave = S.puntos + '|' + S.comidas; if (clave === hudAnt) return; hudAnt = clave;   // solo si ha cambiado algo
-  $('#snPts').textContent = S.puntos.toLocaleString('es-ES'); $('#snCom').textContent = S.comidas;
-  $('#snRec').textContent = Math.max(recordAct, S.puntos).toLocaleString('es-ES');
+  mkPon('snPts', S.puntos.toLocaleString('es-ES')); mkPon('snCom', S.comidas);
+  mkPon('snRec', Math.max(recordAct, S.puntos).toLocaleString('es-ES'));
 }
 function pintarOver() {
   const o = $('#snOver'); if (!o || !S) return;

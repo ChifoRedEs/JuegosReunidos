@@ -1,3 +1,4 @@
+import { mkRender } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc, esperar } from '../../core/dom.js';
 import { grupoTablero, grupoFondo, grupoPersonaje, imgPersonaje } from '../../core/aspectos.js';
@@ -48,7 +49,7 @@ function setup() {
     <p class="note">${cfg.nCat === 6 ? 'Geografía, Historia, Ciencias, Arte y literatura, Espectáculos y Deportes.' : 'Añade Mitología y filosofía, Gastronomía y Cultura general (partidas más largas).'} Banco de 450 definiciones y ${cfg.nCat * 15} preguntas clásicas.</p>`;
 }
 function armar() {
-  root.innerHTML = `<div class="tvj" id="tvJ"></div><svg class="tvb" id="tvB" viewBox="0 0 320 320" role="img" aria-label="Tablero circular del Trivia Quesitos"></svg><div class="tvpanel" id="tvP"></div><ul class="tvlog" id="tvL"></ul>
+  root.innerHTML = `<div class="mk" id="tvJ"></div><svg class="tvb" id="tvB" viewBox="0 0 320 320" role="img" aria-label="Tablero circular del Trivia Quesitos"></svg><div class="tvpanel" id="tvP"></div><ul class="tvlog" id="tvL"></ul>
     <div class="bar"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); api.borrar(); setup(); }
@@ -96,8 +97,7 @@ function tablero() {
 function pintar() {
   if (!S || !$('#tvB')) return;
   const cats = T.categorias(S.nCat), yo = S.jug[S.turno];
-  $('#tvJ').style.setProperty('--nj', S.jug.length);
-  $('#tvJ').innerHTML = S.jug.map((p, j) => `<div class="tvp ${j === S.turno && S.fase !== 'fin' ? 'turno' : ''}" style="--c:${T.COLORES_J[j]}"><div class="nom"><i></i>${esc(p.nombre)}${p.centro ? ' 🏆' : ''}</div><div class="qs">${cats.map((c, k) => `<b class="${p.q[k] ? 'on' : ''}" style="--qc:${c.color}" title="${c.nombre}"></b>`).join('')}</div></div>`).join('');
+  mkRender($('#tvJ'), S.jug.map((p, j) => ({ l: p.nombre + (p.centro ? ' 🏆' : ''), v: `${p.q.filter(Boolean).length}/${cats.length}`, on: j === S.turno && S.fase !== 'fin', st: `border-color:${T.COLORES_J[j]}` })));
   tablero();
   $('#tvL').innerHTML = S.log.map(l => `<li>${esc(l)}</li>`).join('');
   panel();

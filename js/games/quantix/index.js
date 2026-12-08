@@ -1,3 +1,4 @@
+import { mk, mkPon } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import * as M from './motor.js';
@@ -75,7 +76,7 @@ function setup() {
     ${pieMenu({ seguir: S && S.fase === 'pausa' ? 'seguir' : null })}`;
 }
 function armar() {
-  root.innerHTML = `<div class="qxhud"><span class="vi" id="qxVid"></span><span class="pts"><b id="qxPts">0</b> puntos</span><span id="qxNiv"></span><button class="btn qxpausa" data-ac="pausa" aria-label="Pausa">⏸️</button></div>
+  root.innerHTML = `${mk([{ id: 'qxPts', l: 'Puntos', v: '0' }, { id: 'qxVid', l: 'Vidas', v: '0' }, { id: 'qxNiv', l: 'Nivel', v: '1' }])}
     <div class="qxprog"><i id="qxBar"></i><u id="qxObj"></u><span id="qxPct">0 %</span></div>
     <div class="qxzona" id="qxZona"><canvas id="qxCv" aria-label="Panel de juego"></canvas><div class="qxover" id="qxOver"></div></div>
     ${api.barraHtml()}`;
@@ -246,8 +247,8 @@ function jefe(b, t, emo, k) {
 function pintarHud() {
   if (!S || !$('#qxPts')) return;
   const p = M.pct(S), clave = S.puntos + '|' + S.vidas + '|' + Math.round(p * 10); if (clave === hudAnt) return; hudAnt = clave;
-  $('#qxPts').textContent = S.puntos.toLocaleString('es-ES'); $('#qxVid').textContent = '❤️'.repeat(Math.max(0, S.vidas)) + '🖤'.repeat(Math.max(0, S.vidas0 - S.vidas));
-  $('#qxNiv').textContent = `Nivel ${S.nivel}`; $('#qxBar').style.width = Math.min(100, p) + '%'; $('#qxObj').style.left = S.obj + '%'; $('#qxPct').textContent = `${Math.floor(p)} % / ${S.obj} %`;
+  mkPon('qxPts', S.puntos.toLocaleString('es-ES')); mkPon('qxVid', `${Math.max(0, S.vidas)}/${S.vidas0}`);
+  mkPon('qxNiv', S.nivel); $('#qxBar').style.width = Math.min(100, p) + '%'; $('#qxObj').style.left = S.obj + '%'; $('#qxPct').textContent = `${Math.floor(p)} % / ${S.obj} %`;
 }
 function pintarOver() {
   const o = $('#qxOver'); if (!o || !S) return;

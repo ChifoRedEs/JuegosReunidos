@@ -1,3 +1,4 @@
+import { mk, mkPon } from '../../core/marcador.js';
 import { $, esc } from '../../core/dom.js';
 import * as M from './motor.js';
 
@@ -27,7 +28,7 @@ export async function mount(r, a) {
   ], () => { if (cv) dibujar(); });
   await api.css(new URL('./pinball.css', import.meta.url));
   const g = api.cargar();
-  root.innerHTML = `<div class="pbhud"><span>Bola <b id="pbBola">1</b>/<b id="pbDe">3</b></span><span class="pts"><b id="pbPts">0</b> pts</span><span id="pbMult" class="mult" title="Multiplicador">×1</span><span>🏆 <b id="pbRec">0</b></span></div>
+  root.innerHTML = `${mk([{ id: 'pbBola', l: 'Bola', v: '1/3' }, { id: 'pbPts', l: 'Puntos', v: '0' }, { id: 'pbMult', l: 'Multiplicador', v: '×1' }, { id: 'pbRec', l: 'Récord', v: '0' }])}
     <div class="pbzona" id="pbZona"><canvas id="pbCv" aria-label="Mesa de pinball"></canvas><div class="pbover" id="pbOver" hidden></div></div>
     <div class="pbctl"><button class="btn pbfl" data-f="0" aria-label="Aleta izquierda">◀</button><button class="btn on pblan" id="pbLan" aria-label="Lanzar (mantén y suelta)">⬆ Lanzar</button><button class="btn pbfl" data-f="1" aria-label="Aleta derecha">▶</button></div>
     <p class="note pbayuda">Mantén <b>Lanzar</b> para cargar el muelle y suéltalo. ◀ ▶ (o las flechas / Z y M del teclado; Espacio lanza) mueven las aletas.</p>${api.barraHtml()}`;
@@ -159,5 +160,5 @@ function dibujar() {
 }
 function hud() {
   const t = `${S.bolaN}|${S.bolas}|${S.pts}|${S.mult}|${Math.max(record, S.pts)}`; if (t === hudAnt) return; hudAnt = t;
-  $('#pbBola').textContent = S.bolaN; $('#pbDe').textContent = S.bolas; $('#pbPts').textContent = S.pts.toLocaleString('es-ES'); $('#pbMult').textContent = '×' + S.mult; $('#pbRec').textContent = Math.max(record, S.pts).toLocaleString('es-ES');
+  mkPon('pbBola', `${S.bolaN}/${S.bolas}`); mkPon('pbPts', S.pts.toLocaleString('es-ES')); mkPon('pbMult', '×' + S.mult); mkPon('pbRec', Math.max(record, S.pts).toLocaleString('es-ES'));
 }

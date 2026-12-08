@@ -1,5 +1,6 @@
 // Catapulta — lanza proyectiles con la catapulta y derriba las fortalezas de los enemigos. Física con Matter.js (js/vendor).
 // Apuntas con el círculo táctil del menú flotante (dirección = hacia dónde mueves el punto, fuerza = lo lejos que lo pones).
+import { mkHtml } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import * as C from './motor.js';
@@ -118,7 +119,7 @@ function jugar(n) {
   if (!validarNivel(n)) n = 1;
   cancelAnimationFrame(raf); clearTimeout(finTimer); quitarFl(); limpiarMundo(); nivel = n; cfg.nivel = n; api.setPref('cfg', cfg);
   m = C.crear(M, n); part = []; textos = []; ultimo = null; podioPos = -1; hudAnt = ''; acum = 0; anim = null; armAng = brazoAng(mira.fz); flags = ''; patrones.clear();
-  root.innerHTML = `<div class="cthud" id="ctHud"></div>
+  root.innerHTML = `<div class="mk" id="ctHud"></div>
     <div class="ctzona" id="ctZona"><canvas id="ctCv" aria-label="Campo de juego"></canvas><div class="ctover" id="ctOver" hidden></div></div>
     <p class="note ctayuda" id="ctAyuda"></p>${api.barraHtml()}`;
   root.classList.add('ctraiz'); root.style.minHeight = Math.max(0, innerHeight - root.getBoundingClientRect().top - 104) + 'px';
@@ -311,7 +312,7 @@ function clic(e) {
 function pintarHud() {
   const h = $('#ctHud'); if (!h || !m) return;
   const s = `${nivel}|${m.puntos}|${C.cerdosVivos(m)}|${m.cola.join()}`; if (s === hudAnt) return; hudAnt = s;
-  h.innerHTML = `<span><small>Nivel</small><b>${nivel}</b></span><span><small>Puntos</small><b>${m.puntos.toLocaleString('es-ES')}</b></span><span><small>Enemigos</small><b class="ctenem"><img src="${url(imgEnemigo(enemigo()))}" alt=""> ${C.cerdosVivos(m)}</b></span><span><small>Disparos</small><b class="ctcola">${m.cola.map(k => `<img src="${url(imgAve(avatar(), k))}" alt="">`).join('') || '—'}</b></span>`;
+  h.innerHTML = mkHtml([{ l: 'Nivel', v: nivel }, { l: 'Puntos', v: m.puntos.toLocaleString('es-ES') }, { l: 'Enemigos', vh: `<span class="ctenem"><img src="${url(imgEnemigo(enemigo()))}" alt=""> ${C.cerdosVivos(m)}</span>` }, { l: 'Disparos', vh: `<span class="ctcola">${m.cola.map(k => `<img src="${url(imgAve(avatar(), k))}" alt="">`).join('') || '—'}</span>` }]);
 }
 
 /* ---------- dibujo ---------- */

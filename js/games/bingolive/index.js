@@ -1,5 +1,6 @@
 // Bingo Live — el bingo de sala: la pantalla es el tablero de las 90 bolas (bombo, carril y tablero en 3D), un botón saca la bola y la voz del
 // dispositivo la canta. Los jugadores usan cartones de papel; «Comprobar cartón» valida línea y bingo con los números que han salido.
+import { mkRender } from '../../core/marcador.js';
 import { $, esc } from '../../core/dom.js';
 import * as B from '../../core/bingo/motor.js';
 import { APODOS } from '../../core/bingo/apodos.js';
@@ -78,7 +79,7 @@ function configuracion() {
 
 /* ---------- pantalla ---------- */
 function armar() {
-  root.innerHTML = `<div class="bgHud" id="bgHud"></div>
+  root.innerHTML = `<div class="mk" id="bgMk"></div><div class="bgHud" id="bgHud"></div>
     <div class="bgWrap"><div class="bgEsc" id="bgEsc"></div>
     <div class="bgAcc" id="bgAcc"><button class="btn on" id="bgSacar" data-ac="sacar">🎱 Sacar bola</button><button class="btn" data-ac="comprobar">🔍 Comprobar</button></div></div>
     <p class="note bgNota" id="bgNota"></p>${api.barraHtml()}`;
@@ -102,9 +103,10 @@ function hud() {
   const h = $('#bgHud'); if (!h) return; const n = S.n ? S.orden[S.n - 1] : 0;
   const ult = S.orden.slice(Math.max(0, S.n - 6), S.n).reverse(), pal = val('bolas') || 'clasico';
   const chip = (t, ok) => `<span class="bgChip ${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${t}</span>`;
-  const p = premios(), chips = (p === 'llb' ? [chip('1.ª línea', S.lineas >= 1), chip('2.ª línea', S.lineas >= 2)] : p === 'lb' ? [chip('Línea', S.lineas >= 1)] : []).concat(chip('Bingo', S.bingo)).join('');
+  const p = premios();
+  mkRender($('#bgMk'), [{ l: 'Bola', v: `${S.n}/90` }, ...(p === 'llb' ? [{ l: '1.ª línea', v: S.lineas >= 1 ? '✓' : '–', on: S.lineas >= 1 }, { l: '2.ª línea', v: S.lineas >= 2 ? '✓' : '–', on: S.lineas >= 2 }] : p === 'lb' ? [{ l: 'Línea', v: S.lineas >= 1 ? '✓' : '–', on: S.lineas >= 1 }] : []), { l: 'Bingo', v: S.bingo ? '✓' : '–', on: !!S.bingo }]);
   h.innerHTML = `<div class="bgAct">${n ? `<b class="bgBola" style="--c:${colorBola(pal, n)};${fondoBola(colorBola(pal, n))}"><em>${n}</em></b><span class="bgApodo">${val('apodos') === 'numero' ? '' : esc(APODOS[n - 1])}</span>` : '<span class="bgApodo">Pulsa «Sacar bola» para empezar</span>'}</div>
-    <div class="bgInfo"><b>Bola ${S.n} de 90</b><div class="bgUlt">${ult.slice(1).map(x => `<i style="--c:${colorBola(pal, x)}">${x}</i>`).join('')}</div><div class="bgChips">${chips}</div></div>`;
+    <div class="bgInfo"><div class="bgUlt">${ult.slice(1).map(x => `<i style="--c:${colorBola(pal, x)}">${x}</i>`).join('')}</div></div>`;
 }
 const cacheTex = new Map();
 function fondoBola(hex) {                                              // textura elegida para la bola grande de arriba (Apariencia → Texturas)

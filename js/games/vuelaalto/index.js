@@ -1,3 +1,4 @@
+import { mk, mkPon } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import * as M from './motor.js';
@@ -87,7 +88,7 @@ function setup() {
     ${pieMenu({ seguir: S && S.fase === 'pausa' ? 'seguir' : null, podio: true })}`;
 }
 function armar() {
-  root.innerHTML = `<div class="vahud"><span>🪙 <b id="vaMon">0</b></span><span class="pts"><b id="vaPts">0</b> puntos</span><span id="vaDist">0 m</span><button class="btn vapausa" data-ac="pausa" aria-label="Pausa">⏸️</button></div>
+  root.innerHTML = `${mk([{ id: 'vaPts', l: 'Puntos', v: '0' }, { id: 'vaMon', l: 'Monedas', v: '0' }, { id: 'vaDist', l: 'Distancia', v: '0 m' }])}
     <div class="vaprog" id="vaProg"><i id="vaBar"></i></div>
     <div class="vazona" id="vaZona"><canvas id="vaCv" aria-label="Zona de vuelo"></canvas><div class="vaover" id="vaOver"></div></div>
     ${api.barraHtml()}`;
@@ -284,8 +285,8 @@ function pintarHud() {
   if (!S || !$('#vaPts')) return;
   const m = M.metros(S), pr = S.modo === 'niveles' ? Math.min(100, Math.round(S.x / Mu.fin * 100)) : 0;
   const clave = S.puntos + '|' + S.mon + '|' + m + '|' + pr; if (clave === hudAnt) return; hudAnt = clave;
-  $('#vaPts').textContent = S.puntos.toLocaleString('es-ES'); $('#vaMon').textContent = S.mon;
-  $('#vaDist').textContent = S.modo === 'niveles' ? `${m} / ${M.distanciaNivel(S.nivel)} m` : `${m} m`;
+  mkPon('vaPts', S.puntos.toLocaleString('es-ES')); mkPon('vaMon', S.mon);
+  mkPon('vaDist', S.modo === 'niveles' ? `${m}/${M.distanciaNivel(S.nivel)} m` : `${m} m`);
   $('#vaBar').style.width = (S.modo === 'niveles' ? pr : 0) + '%'; $('#vaProg').hidden = S.modo !== 'niveles';
   if (S.modo === 'infinito') $('#vaDist').title = `Récord ${Math.max(recordAct, S.puntos)}`;
 }
