@@ -1,7 +1,7 @@
 // Carta Blanca (FreeCell) · 8 columnas, 4 casillas libres y 4 bases. Reglas en motor.js; solver.js da pistas y repartos con solución.
 import { $, fmtTiempo } from '../../core/dom.js';
 import { mk, mkPon } from '../../core/marcador.js';
-import { zoomar, zoomHtml } from '../../core/zoom.js';
+import { zoomar } from '../../core/zoom.js';
 import { de, claveValida, asegurar as asegurarBaraja, familiaDe } from '../../core/barajasol.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoMesa, grupoDorso, grupoBarajaSolitarios } from '../../core/aspectos.js';
@@ -34,8 +34,8 @@ export async function mount(r, a) {
     ${mk([{ id: 'fcCrono', l: 'Tiempo', v: '0:00' }, { id: 'fcMov', l: 'Movimientos' }, { id: 'fcBas', l: 'En bases' }])}
     <div class="zv"><div class="mesa fc" id="fcBoard"></div></div>
     <div class="msg" id="fcMsg" role="status" aria-live="polite"></div>
-    <div class="bar"><button class="btn" data-ac="undo" id="fcUndo">↶ Deshacer</button><button class="btn" data-ac="pista" id="fcPista">💡 Pista</button>${zoomHtml('fcZoom')}</div>${api.barraHtml()}`;
-  zoomar(api, $('#fcBoard'), $('#fcZoom'));
+    <div class="bar"><button class="btn" data-ac="undo" id="fcUndo">↶ Deshacer</button><button class="btn" data-ac="pista" id="fcPista">💡 Pista</button></div>${api.barraHtml()}`;
+  zoomar(api, $('#fcBoard'), { excluir: '.carta,.fcpile' });
   root.addEventListener('click', clic);
   const b = $('#fcBoard'); b.addEventListener('pointerdown', pDown); b.addEventListener('pointermove', pMove); b.addEventListener('pointerup', pUp); b.addEventListener('pointercancel', pCancel);
   api.barra({ nueva: () => nueva(),

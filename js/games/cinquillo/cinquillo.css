@@ -1,7 +1,7 @@
 /* Cinquillo · usa css/cartas.css (mesa, dorso y baraja española) */
 .juego-cinquillo{--sw:calc((min(100vw,520px) - 98px) / 10);--hw:var(--c-mano)}
 .cqtop{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13.5px;margin:6px 0;color:var(--mut)}
-.cqm{color:#fff;padding:10px 6px 12px;display:flex;flex-direction:column;gap:8px}
+.cqm{color:#fff;padding:8px 6px 10px;display:flex;flex-direction:column;gap:4px}
 .cqops{display:grid;grid-template-columns:repeat(var(--no),minmax(0,1fr));gap:6px}
 .cqseat{position:relative;background:rgba(0,0,0,.28);border:3px solid transparent;border-radius:14px;padding:5px 4px 8px;text-align:center;min-width:0}
 .cqseat.turno{border-color:var(--yel);background:rgba(255,194,26,.2)}
@@ -10,7 +10,7 @@
 .cqseat .carta{--cw:var(--c-rival);margin:0 -8px}
 .cqseat .pts{font-size:11.5px;font-weight:800;color:#FFE08A}
 .cqseat .bocadillo{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:#fff;color:#1B2340;font:800 11.5px Nunito,sans-serif;padding:2px 9px;border-radius:99px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.3);z-index:2}
-.cqmesa{display:grid;gap:5px;margin-top:6px}
+.cqmesa{display:grid;gap:3px;margin-top:2px}
 .cqfila{display:flex;align-items:center;gap:2px;background:rgba(0,0,0,.16);border-radius:10px;padding:3px}
 .cqpalo{width:18px;height:18px;flex:none;margin:0 2px}
 .cqslot{width:var(--sw);height:calc(var(--sw) * 1.4);flex:none;border-radius:calc(var(--sw) * .13)}

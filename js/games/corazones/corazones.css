@@ -11,7 +11,7 @@
 .coseat.o .cs,.coseat.e .cs{height:34px}
 .coseat.o .carta,.coseat.e .carta{margin:0 -10px}
 /* baza en el centro: cada carta del lado de quien la juega */
-.cobaza{position:relative;height:clamp(200px,56vw,250px);display:flex;align-items:center;justify-content:center}
+.cobaza{position:relative;height:150px;display:flex;align-items:center;justify-content:center}
 .cobaza .cb{position:absolute;left:50%;top:50%}
 .cobaza .cb.in .carta{animation:coen .25s ease-out}
 .cobaza .carta{--cw:var(--c-mesa)}

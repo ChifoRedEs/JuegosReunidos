@@ -1,7 +1,7 @@
 import { $, fmtTiempo } from '../../core/dom.js';
 import { de, claveValida, asegurar as asegurarBaraja, familiaDe } from '../../core/barajasol.js';
 import { mk, mkPon } from '../../core/marcador.js';
-import { zoomar, zoomHtml } from '../../core/zoom.js';
+import { zoomar } from '../../core/zoom.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoMesa, grupoDorso, grupoBarajaSolitarios } from '../../core/aspectos.js';
 import * as K from './motor.js';
@@ -72,8 +72,8 @@ export async function mount(r, a) {
     <div class="zv"><div class="mesa kl" id="klBoard"></div></div>
     <button type="button" class="klburb calc" id="klBurb" data-ac="analizador" aria-label="Abrir el analizador de la partida"></button>
     <div class="msg" id="klMsg" role="status" aria-live="polite"></div>
-    <div class="bar"><button class="btn" data-ac="undo" id="klUndo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button><button class="btn" data-ac="auto" id="klAuto" hidden>⚡ Auto-relleno</button>${zoomHtml('klZoom')}</div>${api.barraHtml()}`;
-  zoomar(api, $('#klBoard'), $('#klZoom'));
+    <div class="bar"><button class="btn" data-ac="undo" id="klUndo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button><button class="btn" data-ac="auto" id="klAuto" hidden>⚡ Auto-relleno</button></div>${api.barraHtml()}`;
+  zoomar(api, $('#klBoard'), { excluir: '.carta,.kpile' });
   root.addEventListener('click', clic);
   const b = $('#klBoard'); b.addEventListener('pointerdown', pDown); b.addEventListener('pointermove', pMove); b.addEventListener('pointerup', pUp); b.addEventListener('pointercancel', pCancel);
   api.barra({ nueva: () => nueva(S.robar, S.extra),

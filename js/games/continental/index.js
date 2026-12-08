@@ -76,6 +76,7 @@ function armar() {
     <div id="cnRes"></div>
     <ul class="cnlog" id="cnLog"></ul>
     <div class="bar"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+  espejo('#cnMsg', '#cnTxt');
   if (arr) arr.destruir();
   arr = hacerOrdenable($('#cnMano'), { sel: '.cnc', alSoltar: ids => { ord = { modo: 'libre', ids }; pintar(); guardar(); } });
 }

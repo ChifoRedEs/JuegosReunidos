@@ -43,12 +43,11 @@
 .carta.es.comodin .cc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:calc(var(--cw) * .55);line-height:1}
 
 /* Estándar de cartas (3.136): mano 58 px · mesa 42 px · rivales 30 px · tablero de 520 px · margen lateral 6 px (el de Klondike) */
-:root{--c-mano:58px;--c-mesa:42px;--c-rival:30px;--mesa-alto:520px}
+:root{--c-mano:58px;--c-mesa:42px;--c-rival:30px;--mesa-alto:450px}
 .brm,.chm,.msm,.hpm,.cqm,.cnm,.com,.hm,.pcm,.bjmesa{min-height:var(--mesa-alto);padding-left:6px;padding-right:6px;justify-content:space-between}
 /* Manos en una sola fila a 58 px; si no caben, js/core/solapar.js solapa las cartas lo justo (se ve la esquina con el valor) */
 .juego .chmano,.juego .cqmano,.juego .cnmano,.juego .comano,.juego .msmano,.juego .hpmano{display:flex;flex-wrap:nowrap;justify-content:center;gap:3px;max-width:100%}
 .juego .chg{flex:none}
-/* Zoom de solitarios: el marco .zv deja desplazar el tablero ampliado */
-.zv.zoom{overflow:auto;max-width:100%;border-radius:24px;overscroll-behavior:contain}
-.zv.zoom>.mesa{width:max-content;min-width:100%;box-sizing:border-box}
-.bar:has(#spZoom) .btn{padding-left:9px;padding-right:9px;font-size:13px;gap:4px}
+/* Zoom de solitarios (doble toque, como Partxís): el marco .zv deja mover el tablero ampliado con el dedo */
+.zv.zoom{overflow:auto;max-width:100%;height:clamp(var(--mesa-alto),62dvh,560px);border-radius:24px;overscroll-behavior:contain}
+.zv.zoom>.mesa{width:max-content;min-width:100%;min-height:100%;box-sizing:border-box;touch-action:pan-x pan-y}
