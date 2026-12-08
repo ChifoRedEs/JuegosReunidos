@@ -1,5 +1,6 @@
 // Catapulta — lanza proyectiles con la catapulta y derriba las fortalezas de los enemigos. Física con Matter.js (js/vendor).
 // Apuntas con el círculo táctil del menú flotante (dirección = hacia dónde mueves el punto, fuerza = lo lejos que lo pones).
+import { altoVista, topAbs, asentar } from '../../core/altura.js';
 import { mkHtml } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
@@ -122,8 +123,8 @@ function jugar(n) {
   root.innerHTML = `<div class="mk" id="ctHud"></div>
     <div class="ctzona" id="ctZona"><canvas id="ctCv" aria-label="Campo de juego"></canvas><div class="ctover" id="ctOver" hidden></div></div>
     <p class="note ctayuda" id="ctAyuda"></p>${api.barraHtml()}`;
-  root.classList.add('ctraiz'); root.style.minHeight = Math.max(0, innerHeight - root.getBoundingClientRect().top - 104) + 'px';
-  cv = $('#ctCv'); ctx = cv.getContext('2d'); dpr = Math.min(window.devicePixelRatio || 1, 3); ajustar();
+  root.classList.add('ctraiz'); root.style.minHeight = Math.max(0, altoVista() - topAbs(root) - 104) + 'px';
+  cv = $('#ctCv'); ctx = cv.getContext('2d'); dpr = Math.min(window.devicePixelRatio || 1, 3); ajustar(); asentar(() => { if (cv && cv.isConnected) { ajustar(); dibujar(); dibujarPad(); } });
   $('#ctZona').addEventListener('pointerdown', () => { if (fase === 'vuelo') habilidad(); });
   fl = crearFlotante(api, { ancla: $('#ctZona'), raiz: root, centro: true, clave: 'flotCt', fijo: true,
     botones: [{ id: 'hab', texto: '✨ Habilidad', lado: 'der' }, { id: 'lanzar', texto: '🚀 Lanzar', lado: 'der' }],

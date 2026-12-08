@@ -1,5 +1,6 @@
 // Guerra de Orugas (Arcade) · vista: pantalla de ajustes, canvas, controles táctiles/teclado, cámara, efectos y guardado.
 // La lógica está en motor.js (físicas, armas, turnos) e ia.js (CPU), ambos sin DOM.
+import { altoVista, topAbs } from '../../core/altura.js';
 import { mkHtml } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
@@ -174,7 +175,7 @@ function armar() {
 }
 function ajustar() {
   if (!zona || !cv) return;
-  cw = Math.max(240, zona.clientWidth || 360); ch = Math.round(Math.min(Math.max(cw * .8, 250), Math.max(250, innerHeight * .5)));
+  cw = Math.max(240, zona.clientWidth || 360); ch = Math.round(Math.min(Math.max(cw * .8, 250), Math.max(250, altoVista() * .5)));
   dpr = Math.min(window.devicePixelRatio || 1, 2); cv.style.height = ch + 'px'; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
 }
 const humano = () => !!(S && !pausa && !S.eq[S.turno.eq].cpu && (S.turno.fase === 'turno' || S.turno.fase === 'retirada'));

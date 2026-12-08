@@ -1,3 +1,4 @@
+import { altoVista, topAbs, asentar } from '../../core/altura.js';
 import { mk, mkPon } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
@@ -102,12 +103,12 @@ function armar() {
   });
   zona.addEventListener('contextmenu', e => e.preventDefault());
   zona.addEventListener('gesturestart', e => e.preventDefault()); zona.addEventListener('dblclick', e => e.preventDefault());
-  encajar(); ajustarTamano(); pintarOver();
+  encajar(); ajustarTamano(); pintarOver(); asentar(() => { if (cv && S && cv.isConnected) { encajar(); ajustarTamano(); dibujar(); } });
 }
 function encajar() {            // tablero fijo: ocupa todo el ancho y todo el alto que quede libre (sin hacer scroll)
   const z = $('#vaZona'); if (!z) return;
   z.style.width = '100%'; const pw = z.parentElement.getBoundingClientRect().width, zr = z.getBoundingClientRect(), ult = (root.closest('main') || root).getBoundingClientRect();
-  const top = zr.top + (document.getElementById('app')?.scrollTop || 0), extra = ult.bottom - zr.bottom, h = innerHeight - top - extra - 2;
+  const top = topAbs(z), extra = ult.bottom - zr.bottom, h = altoVista() - top - extra - 2;
   z.style.width = Math.floor(Math.max(220, Math.min(pw, h * M.W / M.H))) + 'px';
 }
 function ajustarTamano() {

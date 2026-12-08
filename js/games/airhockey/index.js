@@ -1,4 +1,5 @@
 // Air Hockey: contra la CPU (3 niveles) o 2 jugadores en el mismo móvil (cada uno controla su mitad con un dedo).
+import { altoVista, topAbs, asentar } from '../../core/altura.js';
 import { mkHtml } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $ } from '../../core/dom.js';
@@ -79,13 +80,13 @@ function armar() {
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(t, dedoArriba);
   // Tocar la mesa en pausa (o antes de empezar) arranca el juego y ese mismo dedo ya mueve el mazo
   $('#ahOver').addEventListener('pointerdown', e => { if (!S || S.fase === 'fin' || e.target.closest('button')) return; seguir(); dedoAbajo(e); });
-  ajustar(); dibujar(); pintarHud(); pintarOver();
+  ajustar(); dibujar(); pintarHud(); pintarOver(); asentar(() => { if (cv && S && cv.isConnected) { ajustar(); dibujar(); } });
 }
 function ajustar() {
   if (!cv) return;
   const zona = $('#ahZona'), anchoMax = zona.parentElement.getBoundingClientRect().width;
   const proporcion = (A.ANCHO / CAMPO.w) / (A.ALTO / CAMPO.h);                              // ancho / alto de toda la mesa (marco incluido)
-  const altoDisp = Math.max(400, innerHeight - zona.getBoundingClientRect().top - 90);       // que quepa entera en pantalla
+  const altoDisp = Math.max(400, altoVista() - topAbs(zona) - 90);       // que quepa entera en pantalla
   const zw = Math.floor(Math.min(anchoMax, 520, altoDisp * proporcion)), zh = Math.round(zw / proporcion);
   zona.style.width = zw + 'px'; zona.style.height = zh + 'px';
   const cw = zw * CAMPO.w, ch = zh * CAMPO.h;
