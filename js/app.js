@@ -214,20 +214,33 @@ function crearApi(j, ent, mod, root) {
   const PANEL = ['sopaletras', 'crucigramas', 'elrosco', 'ruletamillonaria', 'encadenadas', 'numerosyletras', 'elahorcado'];
   let celebrada = 0;
   function selloVictoria() { const T = stats.todas(); return { id, n: Object.values(T).reduce((a, s) => a + (s && s.victorias || 0), 0), juego: (JUEGOS.find(j => j.id === id) || {}).nombre || '' }; }
-  function victoria() {
-    if (aj.ajustes().celebrar === false || Date.now() - celebrada < 3000) return;
+  // Ventana estándar de Fin de Partida (core/victoria.js): victoria, derrota y tablas. `x` = {tiempo, puntos, resumen, siguiente:{t,fn}, revancha:{t,fn}} que aporta el juego.
+  function fin(tipo, x = {}) {
+    if (Date.now() - celebrada < 3000) return;
     celebrada = Date.now();
+    const animar = aj.ajustes().celebrar !== false;
     setTimeout(() => {
       if (!root.isConnected) return;
-      import('./core/victoria.js').then(m => { if (root.isConnected) m.celebrar({ sello: selloVictoria(), etiqueta: etiquetaNueva(), nueva: defBarra && defBarra.nueva ? () => defBarra.nueva() : null }); }).catch(() => {});
+      import('./core/victoria.js').then(m => {
+        if (!root.isConnected) return;
+        const resumen = x.resumen ? x.resumen.slice() : [];
+        if (!x.resumen) {
+          if (Number.isFinite(x.tiempo) && x.tiempo > 0) resumen.push({ v: Math.floor(x.tiempo / 60) + ':' + String(Math.round(x.tiempo % 60)).padStart(2, '0'), t: 'tiempo' });
+          if (Number.isFinite(x.puntos)) resumen.push({ v: String(x.puntos), t: 'puntos' });
+          const S = stats.todas()[id]; if (S && S.partidas) resumen.push({ v: S.victorias + '/' + S.partidas, t: 'ganadas' });
+        }
+        m.celebrar({ tipo, animar, resumen: resumen.slice(0, 3), sello: tipo === 'victoria' ? selloVictoria() : null,
+          acciones: {
+            repetir: x.repetir || (defBarra && defBarra.nueva ? () => defBarra.nueva() : null),
+            nueva: INICIOS[id] || hayConfig() ? () => apiRef.gen('nueva') : null,
+            menu: () => { location.hash = j.categoria ? '#/cat/' + j.categoria : '#/'; },
+            siguiente: x.siguiente ? { t: x.siguiente.t, fn: x.siguiente.fn } : null,
+            revancha: x.revancha ? { t: x.revancha.t, fn: x.revancha.fn } : null } });
+      }).catch(() => {});
     }, 900);
   }
-  let ultRes = 0;
-  function resultadoSuave(res, primero) {          // derrota o tablas: tarjeta pequeña con Goli (se respeta «Celebrar al ganar» = no)
-    if (aj.ajustes().celebrar === false || Date.now() - ultRes < 3000) return;
-    ultRes = Date.now();
-    setTimeout(() => { if (!root.isConnected) return; import('./core/resultado.js').then(m => { if (root.isConnected) m.mostrarResultado({ res, primero, juego: j.nombre, nueva: defBarra && defBarra.nueva ? () => defBarra.nueva() : null, etiqueta: etiquetaNueva() }); }).catch(() => {}); }, 700);
-  }
+  const victoria = x => fin('victoria', x);
+  const resultadoSuave = (res, primero, x) => fin(res === 'tablas' ? 'tablas' : 'derrota', x);
   const etiquetaNueva = () => (defBarra && defBarra.etiqueta) || (j.categoria === 'logica' || PANEL.includes(id) ? 'Nuevo panel' : 'Nueva partida');
   // Pausa: el juego puede dar `pausar()/reanudar()` propios y/o `crono: () => cronómetro` (se para y se reanuda solo si estaba en marcha).
   const parar_ = () => {
@@ -415,7 +428,7 @@ function crearApi(j, ent, mod, root) {
     const mas = extra.length ? el('button', { class: 'btn', style: 'width:100%;margin-top:10px', onclick: () => { decidido = true; cerrar(); seguir('salir'); setTimeout(() => abrirMenu(extra), 0); } }, '⋯ Más opciones del juego') : null;
     cerrar = hoja([el('h2', {}, '⏸️ Partida en pausa'), el('p', {}, '¿Salir de la partida?'), el('div', { class: 'bar', style: 'margin-top:14px' }, si, no), mas], () => { if (!decidido) seguir('salir'); });
   }
-  return {
+  const apiRef = {
     barra(def) { defBarra = def; },
     barraHtml() {
       return `<div class="barra-gen" role="group" aria-label="Controles de la partida"><button type="button" data-gen="nueva"><span aria-hidden="true">${imgIc('nueva', 26)}</span>${esc(j.categoria === 'logica' || PANEL.includes(id) ? 'Nuevo panel' : 'Nueva partida')}</button>${abrirAsp ? `<button type="button" data-gen="aspecto"><span aria-hidden="true">${imgIc('apariencia', 26)}</span>Apariencia</button>` : ''}<button type="button" data-gen="reglas"><span aria-hidden="true">${imgIc('reglas', 26)}</span>Reglas</button><button type="button" data-gen="salir"><span aria-hidden="true">${icoF('pausa', '⏸️', 26)}</span>Pausa / Salir</button></div>`;
@@ -439,17 +452,19 @@ function crearApi(j, ent, mod, root) {
     guardar: (datos, resumen = null, fin = false) => store.setJuego(id, datos, resumen, fin),
     borrar: () => store.borrarJuego(id),
     // r.silencio: anota la estadística sin abrir la ventana de victoria/derrota (juegos con muchas manos seguidas, como Blackjack)
-    final: res => resultadoSuave(res, false),
+    final: (res, x) => resultadoSuave(res, false, x),
     registrar: r => {
       const primero = !((stats.todas()[id] || {}).partidas);
       stats.registrar(id, r); revisarLogros();
       if (r && r.silencio) return;
-      if (r && r.res === 'victoria') victoria();
-      else if (r && (r.res === 'derrota' || r.res === 'tablas')) resultadoSuave(r.res, primero);
+      if (r && r.res === 'victoria') victoria(r);
+      else if (r && (r.res === 'derrota' || r.res === 'tablas')) resultadoSuave(r.res, primero, r);
     },
     // Victoria: mensaje y animación al azar con el botón de nueva partida (core/victoria.js), común a todos los juegos.
     // Se lanza sola con registrar({ res: 'victoria' }); los modos sin CPU (2 jugadores) que no puntúan llaman a api.victoria() al acabar con ganador.
     victoria,
+    // Ventana de Fin de Partida sin registrar estadística (p. ej. cada nivel de una campaña): api.fin('victoria'|'derrota'|'tablas', {resumen, siguiente:{t,fn}, revancha:{t,fn}, repetir})
+    fin,
     record: variante => stats.record(id, variante),
     pref: (k, d) => aj.pref(id, k, d), setPref: (k, v) => aj.setPref(id, k, v),
     sonido: son.play, vibrar: son.vibrar,
@@ -668,6 +683,7 @@ function crearApi(j, ent, mod, root) {
       return new Promise(res => { const l = el('link', { rel: 'stylesheet', href, 'data-juego': comun ? '*' : id }); l.onload = l.onerror = () => res(); document.head.append(l); });
     },
   };
+  return apiRef;
 }
 
 /* ---------- rutas ---------- */

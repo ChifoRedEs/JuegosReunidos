@@ -27,11 +27,11 @@ const reducido = () => (typeof matchMedia === 'function' && matchMedia('(prefers
 const BASE = new URL('../../img/victoria/', import.meta.url);
 
 const CSS = `
-.vic{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,10,50,.62);animation:vicIn .25s ease-out}
-.vic-card{position:relative;z-index:2;width:min(92vw,380px);background:var(--card,#fff);color:var(--ink,#222);border-radius:26px;padding:18px 16px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:vicPop .5s cubic-bezier(.2,1.4,.4,1)}
+.vic{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;padding-top:calc(var(--htop,0px) + 8px);background:rgba(15,10,50,.62);animation:vicIn .25s ease-out}
+.vic-card{position:relative;z-index:2;width:min(92vw,358px);max-height:calc(100vh - var(--htop,0px) - 20px);overflow:auto;background:var(--card,#fff);color:var(--ink,#222);border-radius:26px;padding:18px 16px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:vicPop .5s cubic-bezier(.2,1.4,.4,1)}
 .vic-t{font-family:var(--f-titulo,inherit);font-weight:800;font-size:clamp(28px,8.5vw,38px);line-height:1.05;margin:0;background:linear-gradient(90deg,#E4572E,#F2B134,#1B998B);-webkit-background-clip:text;background-clip:text;color:transparent}
 .vic-s{margin:4px 0 12px;font-size:14px;opacity:.75}
-.vic-m{height:min(42vh,250px);border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.vic-m{height:min(26vh,190px);border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .vic-m img{max-width:100%;max-height:100%;object-fit:contain}
 .vic-m b{font-size:96px;line-height:1;animation:vicBota 1.1s ease-in-out infinite alternate}
 .vic-sello{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;text-align:left}
@@ -44,7 +44,15 @@ const CSS = `
 .vic-sello strong{font:900 22px 'Fraunces',Georgia,serif}
 .vic-sello small{font-size:12px;opacity:.8;font-weight:700}
 @keyframes vicSello{from{transform:scale(2.4) rotate(-30deg);opacity:0}60%{opacity:1}to{transform:rotate(-8deg);opacity:1}}
-.vic-b{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.vic-b{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.vic-t.suave{background:none;-webkit-text-fill-color:currentColor;color:inherit;font-size:clamp(24px,7vw,30px)}
+.vic-res{display:flex;justify-content:space-around;gap:6px;margin-top:10px;padding:6px;border-radius:12px;background:rgba(127,127,127,.14);font-size:11px}
+.vic-res b{display:block;font-size:16px}
+.vic-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.vic-act{border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;border-radius:12px;padding:8px 2px;font:700 12px/1.15 inherit;cursor:pointer}
+.vic-act i{display:block;font-style:normal;font-size:22px;margin-bottom:2px}
+.vic-sec{display:flex;justify-content:center;gap:16px}
+.vic-lk{background:none;border:0;color:inherit;opacity:.75;font:600 13px inherit;padding:4px 6px;cursor:pointer}
 .vic-b .btn{width:100%}
 .vic-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .vic-fx canvas{width:100%;height:100%;display:block}
@@ -89,17 +97,29 @@ function lluvia(capa, emojis, sube) {
   setTimeout(() => { for (const e of capa.querySelectorAll('.vic-e')) e.remove(); }, 6500);
 }
 
-/** Muestra la celebración. opciones: { nueva: () => void, etiqueta: 'Nueva partida', sello: { n, juego } (el sello que se estampa en el pasaporte) } */
-export function celebrar({ nueva = null, etiqueta = 'Nueva partida', sello = null } = {}) {
+const DERROTA = ['Esta vez no pudo ser', 'Ánimo: la próxima es tuya', 'Casi… ¡otra y lo consigues!'];
+const TABLAS = ['Tablas: nadie cede', 'Empate: buena partida'];
+const SUB_D = ['Cada partida enseña algo', 'La práctica hace al maestro'];
+const SUB_T = ['Muy igualados', 'Nadie gana, nadie pierde'];
+
+/** Ventana estándar de Fin de Partida (victoria, derrota y tablas), con animación mientras está abierta.
+ *  opciones: { tipo: 'victoria'|'derrota'|'tablas', animar: true, resumen: [{v,t}],
+ *    acciones: { repetir, nueva, menu, siguiente: {t, fn}, revancha: {t, fn} }, sello: {id,n,juego} }
+ *  Botones fijos: Repetir (misma configuración) · Nueva partida (pantalla Inicio) · Menú (de la categoría);
+ *  «Siguiente…» y «Revancha» solo si el juego los facilita; «Ver tablero» cierra la ventana. */
+export function celebrar({ tipo = 'victoria', animar = true, resumen = [], acciones = {}, sello = null } = {}) {
   if (typeof document === 'undefined' || document.querySelector('.vic')) return null;
   if (!document.getElementById('jr-victoria')) { const s = document.createElement('style'); s.id = 'jr-victoria'; s.textContent = CSS; document.head.append(s); }
-  const quieta = reducido();
-  const a = quieta ? ANIMACIONES.find(x => x.img === 'trofeo.webp') : R(ANIMACIONES);
-  const fondo = document.createElement('div'); fondo.className = 'vic'; fondo.setAttribute('role', 'dialog'); fondo.setAttribute('aria-modal', 'true'); fondo.setAttribute('aria-label', 'Has ganado la partida');
+  const quieta = !animar || reducido();
+  const gana = tipo === 'victoria';
+  const a = !gana ? { img: null, goli: tipo === 'tablas' ? 'tablas' : 'derrota', fondo: tipo === 'tablas' ? 'linear-gradient(180deg,#b7c4d6,#e8edf4)' : 'linear-gradient(180deg,#8b97b5,#d7dcea)', efecto: null, emoji: tipo === 'tablas' ? '🤝' : '😅' }
+    : quieta ? ANIMACIONES.find(x => x.img === 'trofeo.webp') : R(ANIMACIONES);
+  const fondo = document.createElement('div'); fondo.className = 'vic'; fondo.setAttribute('role', 'dialog'); fondo.setAttribute('aria-modal', 'true'); fondo.setAttribute('aria-label', gana ? 'Has ganado la partida' : tipo === 'tablas' ? 'Partida en tablas' : 'Has perdido la partida');
   const fx = document.createElement('div'); fx.className = 'vic-fx'; fx.setAttribute('aria-hidden', 'true');
   const card = document.createElement('div'); card.className = 'vic-card';
-  const t = document.createElement('h2'); t.className = 'vic-t'; t.textContent = R(MENSAJES);
-  const s = document.createElement('p'); s.className = 'vic-s'; s.textContent = R(SUBTITULOS);
+  const t = document.createElement('h2'); t.className = 'vic-t'; t.textContent = gana ? R(MENSAJES) : R(tipo === 'tablas' ? TABLAS : DERROTA);
+  if (!gana) t.classList.add('suave');
+  const s = document.createElement('p'); s.className = 'vic-s'; s.textContent = R(gana ? SUBTITULOS : tipo === 'tablas' ? SUB_T : SUB_D);
   const m = document.createElement('div'); m.className = 'vic-m'; m.style.background = a.fondo; m.setAttribute('aria-hidden', 'true');
   if (a.img) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = new URL(a.img, BASE).href; m.append(im); }
   else if (a.goli) { const im = new Image(); im.alt = ''; im.className = 'vic-goli'; im.decoding = 'async'; im.src = new URL('../goli/' + a.goli + '.webp', BASE).href; m.append(im); }
@@ -108,26 +128,37 @@ export function celebrar({ nueva = null, etiqueta = 'Nueva partida', sello = nul
   let parar = () => {};
   const cerrar = () => { parar(); fondo.remove(); document.removeEventListener('keydown', tecla); };
   const tecla = e => { if (e.key === 'Escape') cerrar(); };
-  if (nueva) { const bn = document.createElement('button'); bn.type = 'button'; bn.className = 'btn on grande'; bn.textContent = '🆕 ' + etiqueta; bn.addEventListener('click', () => { cerrar(); nueva(); }); bs.append(bn); }
-  if (sello && sello.n) {
-    const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn'; bp.textContent = '📤 Compartir mi sello';
-    bp.addEventListener('click', async () => { try { const m = await import('./imagen.js'); await m.compartirImagen({ emblema: sello.id, titulo: sello.juego ? '¡Victoria en ' + sello.juego + '!' : '¡Victoria!', linea: 'Sello n.º ' + sello.n.toLocaleString('es-ES'), pie: 'Otro destino para mi pasaporte', texto: '¡He ganado en JugamiGO!' }); } catch (e) { console.error(e); } });
-    bs.append(bp);
+  const boton = (cls, html, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; b.addEventListener('click', () => { cerrar(); fn && fn(); }); return b; };
+  let res = null;
+  if (resumen.length) { res = document.createElement('div'); res.className = 'vic-res'; for (const r of resumen) { const x = document.createElement('span'); const v = document.createElement('b'); v.textContent = r.v; x.append(v, document.createTextNode(r.t)); res.append(x); } }
+  const ppal = [];
+  if (acciones.siguiente) ppal.push(boton('btn on grande', '➡️ ' + acciones.siguiente.t, acciones.siguiente.fn));
+  if (acciones.revancha) ppal.push(boton('btn on grande', '⚔️ ' + (acciones.revancha.t || 'Revancha'), acciones.revancha.fn));
+  bs.append(...ppal);
+  const g3 = document.createElement('div'); g3.className = 'vic-g3';
+  const std = (ic, tx, fn) => { if (!fn) return; const b = boton('vic-act', `<i aria-hidden="true">${ic}</i>${tx}`, fn); g3.append(b); };
+  std('🔁', 'Repetir', acciones.repetir); std('⚙️', 'Nueva partida', acciones.nueva); std('🏠', 'Menú', acciones.menu);
+  if (g3.children.length) bs.append(g3);
+  const sec = document.createElement('div'); sec.className = 'vic-sec';
+  sec.append(boton('vic-lk', '👁️ Ver tablero'));
+  if (gana && sello && sello.n) {
+    const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'vic-lk'; bp.textContent = '📤 Compartir';
+    bp.addEventListener('click', async () => { try { const m = await import('./imagen.js'); await m.compartirImagen({ emblema: sello.id, titulo: sello.juego ? '¡Victoria en ' + sello.juego + '!' : '¡Victoria!', linea: 'Sello n.º ' + sello.n.toLocaleString('es-ES') }); } catch (e) {} });
+    sec.append(bp);
   }
-  const bc = document.createElement('button'); bc.type = 'button'; bc.className = 'btn'; bc.textContent = 'Ver el tablero'; bc.addEventListener('click', cerrar); bs.append(bc);
+  bs.append(sec);
   let st = null;
-  if (sello && sello.n) {
+  if (gana && sello && sello.n) {
     st = document.createElement('div'); st.className = 'vic-sello'; st.setAttribute('role', 'status');
     const im = new Image(); im.alt = ''; im.src = new URL('../../img/marca/sello.webp', import.meta.url).href;
-    const go = sello.id ? new Image() : document.createElement('b'); if (sello.id) { go.alt = ''; go.className = 'vic-em'; go.src = new URL('../../img/sellos/' + sello.id + '.webp', import.meta.url).href; go.onerror = () => go.remove(); } else { go.textContent = 'GO'; go.setAttribute('aria-hidden', 'true'); }
+    const go = sello.id ? new Image() : document.createElement('b'); if (sello.id) { go.alt = ''; go.className = 'vic-em'; go.src = new URL('../../img/sellos/' + sello.id + '.webp', import.meta.url).href; go.onerror = () => go.remove(); } else { go.textContent = '★'; }
     const tx = document.createElement('span'); tx.innerHTML = '<small>Sello</small>'; const nn = document.createElement('strong'); nn.textContent = 'n.º ' + sello.n.toLocaleString('es-ES'); tx.append(nn);
-    if (sello.juego) { const g = document.createElement('small'); g.textContent = sello.juego; tx.append(g); }
     const caja = document.createElement('div'); caja.className = 'vic-sello-i'; caja.append(im, go); st.append(caja, tx);
   }
-  card.append(t, s, m); if (st) card.append(st); card.append(bs); fondo.append(fx, card);
+  card.append(t, s, m); if (res) card.append(res); if (st) card.append(st); card.append(bs); fondo.append(fx, card);
   fondo.addEventListener('click', e => { if (e.target === fondo) cerrar(); });
   document.addEventListener('keydown', tecla); document.body.append(fondo);
-  const primero = bs.firstChild; if (primero) primero.focus({ preventScroll: true });
+  const primero = bs.querySelector('button'); if (primero) primero.focus({ preventScroll: true });
   if (!quieta && a.efecto) {
     if (a.efecto === 'confeti') parar = confeti(fx);
     else lluvia(fx, a.efecto, a.emoji === '💐');
