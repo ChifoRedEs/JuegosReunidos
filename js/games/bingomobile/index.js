@@ -47,7 +47,10 @@ export async function mount(r, a) {
   ], alCambiar);
   await api.css(new URL('./bingomobile.css', import.meta.url));
   armar();
-  api.barra({ etiqueta: 'Nueva partida', nueva: () => nuevaPartida(false), salir: () => { parar(); location.hash = '#/cat/tablero'; }, pausar: () => parar(), reanudar: o => { if (o === 'salir') programar(); }, config: { pantalla: () => configuracion() } });
+  api.barra({ etiqueta: 'Nueva partida', nueva: () => nuevaPartida(false), salir: () => { parar(); location.hash = '#/cat/tablero'; }, pausar: () => parar(), reanudar: o => { if (o === 'salir') programar(); }, config: {
+      valores: () => Object.fromEntries(CFG.map(c => [c.k, val(c.k)])),
+      grupos: v => CFG.map(c => ({ clave: c.k, titulo: c.t, opciones: c.o, visible: c.k === 'tiempo' ? v.saca === 'auto' : true })),
+      aplicar: v => { CFG.forEach(c => { cfg[c.k] = v[c.k]; }); api.setPref('cfg', { ...cfg }); nuevaPartida(true); } } });
   api.menu([{ texto: 'Reglas del Bingo Mobile', accion: reglas }]);
   root.addEventListener('click', clic);
   const previa = api.cargar(); G = previa && !previa.fin ? previa : null;
@@ -227,19 +230,10 @@ function finPartida() {
 }
 
 /* ---------- configuración y ayuda ---------- */
-function configuracion() {
-  const cuerpo = () => CFG.map(c => `<div class="bgCfg"><b>${c.t}</b><div class="seg">${c.o.map(([id, n]) => `<button class="btn ${val(c.k) === id ? 'on' : ''}" data-cf="${c.k}" data-v="${id}">${n}</button>`).join('')}</div></div>`).join('');
-  const m = api.modal('⚙️ Configuración de pantalla', `<div id="bgCfgC">${cuerpo()}</div><p class="note">Jugadores, cartones, apuesta y premios valen para la <b>siguiente</b> partida. El aspecto está en 🎨 Apariencia.</p>`);
-  m.cuerpo.addEventListener('click', e => {
-    const b = e.target.closest('[data-cf]'); if (!b) return;
-    cfg[b.dataset.cf] = b.dataset.v; api.setPref('cfg', { ...cfg }); m.cuerpo.querySelector('#bgCfgC').innerHTML = cuerpo(); hud(); botones();
-  });
-  const o = new MutationObserver(() => { if (!document.body.contains(m.cuerpo)) { o.disconnect(); programar(); } }); o.observe(document.body, { childList: true, subtree: true });
-}
 function reglas() {
   api.modal('📖 Bingo Mobile', `<p>Bingo de <b>90 bolas</b> con cartones de 3 filas × 9 columnas (15 números). Cada cartón cuesta lo que apuestes; todas las apuestas forman el <b>bote</b>.</p>
   <ul><li>Pulsa <b>🎱 Sacar bola</b> (o déjalo automático): la bola sale del bombo, baja por el carril y se canta.</li>
-  <li><b>Marca</b> en tus cartones los números que salgan (o activa el marcado automático en ⚙️ Configurar partida).</li>
+  <li><b>Marca</b> en tus cartones los números que salgan (o activa el marcado automático al empezar una partida nueva).</li>
   <li>Con una fila completa pulsa <b>🙋 ¡Línea!</b>; con el cartón entero, <b>🏆 ¡Bingo!</b>. Las CPU cantan unos segundos después de completar: ¡sé más rápido!</li>
   <li>Premios del bote: solo bingo; línea (20 %) y bingo (80 %); o dos líneas (15 % + 15 %) y bingo (70 %). Si cantas sin tenerlo, es falsa alarma.</li>
   <li>Las fichas se guardan entre partidas; si te quedas sin ellas, la banca te presta 500.</li></ul>`);

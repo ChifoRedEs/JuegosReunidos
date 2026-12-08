@@ -60,3 +60,4 @@
 .ij-pasos li{display:flex;gap:10px;align-items:flex-start;line-height:1.35}
 .ij-pasos b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ij);color:#fff;display:grid;place-items:center;font-size:.8rem}
 .ij-jugar{width:100%;justify-content:center;font-size:1.3rem;padding:14px;background:var(--ij)!important;border-color:var(--ij)!important;color:#fff!important;box-shadow:0 0 14px color-mix(in srgb,var(--ij) 60%,transparent)}
+.ini-juego .bar.pie [data-ij=volver]{flex-basis:100%}

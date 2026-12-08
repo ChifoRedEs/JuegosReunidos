@@ -223,6 +223,6 @@ function reglas() {
     <li>Las <b>4 casillas libres</b> de arriba a la izquierda guardan <b>una carta cada una</b> de forma temporal.</li>
     <li>Puedes mover una <b>fila ordenada</b> de golpe: cuantas más casillas libres y columnas vacías tengas, más cartas caben ((casillas libres + 1) × 2 por cada columna vacía). Una columna vacía admite cualquier carta o fila.</li>
     <li><b>Arrastra</b> una carta o una fila, o <b>tócala</b> para que se envíe a donde mejor encaje (primero a las bases, luego a una columna y por último a una casilla libre).</li>
-    <li>Las cartas que ya no hacen falta suben <b>solas</b> a las bases (se puede desactivar en ⚙️ Configurar partida); un solo ↶ Deshacer revierte la jugada y esa subida.</li>
+    <li>Las cartas que ya no hacen falta suben <b>solas</b> a las bases (se puede desactivar al empezar una partida nueva); un solo ↶ Deshacer revierte la jugada y esa subida.</li>
     <li>✅ <b>Siempre con solución</b> (por defecto): antes de repartir se comprueba que la partida se puede ganar. 💡 <b>Pista</b> calcula la mejor jugada.</li></ul>`);
 }

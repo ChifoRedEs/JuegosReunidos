@@ -1,5 +1,4 @@
 // Textos de la pantalla de inicio de cada juego (js/app.js · pantallaInicio): t = explicación, p = cómo se juega (pasos cortos).
-// Los juegos con pantalla propia (Aeropuerto, Cumbre Blanca…) no la usan.
 export const INICIOS = {
   sudoku: { t: 'Rellena la cuadrícula de 9×9 para que cada fila, columna y región de 3×3 tenga los números del 1 al 9 sin repetir. Cada nivel te enseña una técnica nueva, y tienes notas a lápiz para anotar candidatos.', p: ['Toca una casilla y elige un número.', 'Usa las notas cuando dudes entre varios.', 'Pide pista si te atascas y prueba el reto del día.'] },
   nonogram: { t: 'Un puzle de lógica con números en los bordes que indican cuántas casillas seguidas hay que pintar en cada fila y columna. Al acertar todo, aparece el dibujo escondido.', p: ['Los números dicen los bloques de casillas pintadas.', 'Marca las casillas que seguro están vacías.', 'Deduce fila a fila hasta completar la imagen.'] },
@@ -59,4 +58,6 @@ export const INICIOS = {
   partxis: { t: 'El juego de las fichas que vuelven a casa: de 2 a 4 jugadores, o por parejas, con personas o CPU.', p: ['Saca una ficha con el 5.', 'Avanza y captura fichas rivales.', 'Lleva todas a la meta.'] },
   bingolive: { t: 'Bingo de 90 bolas para sala, con bombo en 3D y bolas cantadas con voz. Ideal para jugar con otras personas en la misma habitación.', p: ['Se canta una bola tras otra.', 'Marca los números de tu cartón.', 'Canta línea y bingo.'] },
   bingomobile: { t: 'Bingo de 90 bolas en el móvil: tus cartones en 3D, contra la CPU, con fichas y apuestas.', p: ['Elige tus cartones y apuesta.', 'Marca los números que salgan.', 'Completa línea y bingo antes que la CPU.'] },
+  hotel: { t: 'Compra las parcelas junto a la pista, pide permisos de obras y levanta tus hoteles de montaña fase a fase. Cada vez que un rival cae en uno de tus accesos, te paga las noches. Gana quien siga en pie cuando los demás quiebren.', p: ['Tira el dado y avanza por la pista.', 'Compra parcelas y pide permisos de obras.', 'Construye tu hotel fase a fase y abre accesos al cruzar la Oficina de Montaña.', 'Cobra a tus rivales y arruínalos.'] },
+  magnateurbano: { t: 'Compra billetes de destino, terminales y servicios del aeropuerto; con todos los destinos de una zona mejoras tus vuelos y cobras más a tus rivales. Gana quien siga en pie cuando los demás quiebren.', p: ['Tira el dado y avanza por el tablero.', 'Compra destinos, terminales y servicios.', 'Completa una zona para mejorar tus vuelos y cobrar más.', 'Negocia con los demás y deja a todos en la quiebra.'] },
 };

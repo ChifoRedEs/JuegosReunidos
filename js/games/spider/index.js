@@ -186,7 +186,7 @@ function reglas() {
     <li><b>Arrastra</b> una carta o un grupo, o <b>tócalo</b> para que se envíe a donde mejor encaje.</li>
     <li>Toca el mazo (o 🃏 Repartir) para colocar <b>una carta nueva en cada columna</b>. Hay 5 repartos (4 con la baraja española) y <b>no se puede repartir con una columna vacía</b>.</li>
     <li>🃏 En 🎨 Apariencia > Barajas puedes jugar con baraja <b>francesa</b> (104 cartas, series de 13) o <b>española</b> (80 cartas, series de 10: de la A al 7, sota, caballo y rey). Cambiar de familia empieza una partida nueva.</li>
-    <li>Dificultad: <b>1 palo</b> (solo ♠), <b>2 palos</b> (♠♥) o <b>4 palos</b> (los cuatro), en ⚙️ Configurar partida.</li>
+    <li>Dificultad: <b>1 palo</b> (solo ♠), <b>2 palos</b> (♠♥) o <b>4 palos</b> (los cuatro), al empezar una partida nueva.</li>
     <li>Puntos: empiezas con 500, pierdes 1 por movimiento y ganas 100 por cada serie completada.</li>
     <li>💡 <b>Pista</b> y ↶ <b>Deshacer</b> (todos los movimientos que quieras).</li></ul>`);
 }

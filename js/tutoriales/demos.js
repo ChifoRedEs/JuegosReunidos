@@ -121,7 +121,7 @@ DEMOS.hotel = { h: '<p>Un turno típico:</p>', marcos: [
   [R('Estancia', '<span class="grande">💸 Pagas al dueño</span>'), 'Si caes en un acceso de un hotel ajeno, pagas la <b>estancia</b>. Al pasar por la Taquilla de forfaits cobras 2.000 €, y si caes encima, 4.000 €.'],
 ] };
 DEMOS.bingolive = { h: '<p>Cómo se usa en una sala:</p>', marcos: [
-  [R('Configurar partida', '<span class="grande">⚙️ apodos · voz · premios</span>'), 'Antes de empezar, en ⚙️ pones los apodos, la voz y los premios.'],
+  [R('Nueva partida', '<span class="grande">⚙️ apodos · voz · premios</span>'), 'Antes de empezar, en ⚙️ pones los apodos, la voz y los premios.'],
   [R('Sacar bola', '<span class="grande">🎱 47</span>'), 'Pulsas 🎱 <b>Sacar bola</b>: sale un número y se anuncia en voz alta.'],
   [R('Panel', '<span class="grande">1 2 3 … 47 … 90</span>'), 'El panel va marcando los números ya cantados.'],
   [R('Alguien grita', '<span class="grande">🙋 ¡Línea!</span>'), 'Cuando alguien canta línea o bingo, abres 🔍 <b>Comprobar cartón</b> y marcas sus números: 5 para una línea, 15 para bingo.'],

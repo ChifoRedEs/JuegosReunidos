@@ -233,7 +233,8 @@ function crearApi(j, ent, mod, root) {
     try { c = defBarra && defBarra.crono ? defBarra.crono() : null; activo = !!(c && c.activo); if (activo) c.pausar(); defBarra && defBarra.pausar && defBarra.pausar(); } catch (e) { console.error(e); }
     return origen => { try { if (activo && c && !c.activo) c.iniciar(); defBarra && defBarra.reanudar && defBarra.reanudar(origen); } catch (e) { console.error(e); } };
   };
-  const pausaTemp = fn => { const seguir = parar_(); fn(() => seguir('aux')); };
+  let pausaExt = false;                            // mientras la pantalla de Inicio abierta desde «Nueva partida» mantiene el juego en pausa
+  const pausaTemp = fn => { if (pausaExt) return fn(() => {}); const seguir = parar_(); fn(() => seguir('aux')); };
   // Tutorial del juego (js/tutoriales/<id>.js): ventana con pasos; se pausa la partida mientras dura.
   async function lanzarTutorial() {
     if (!TUTORIALES[id]) return;
@@ -344,9 +345,12 @@ function crearApi(j, ent, mod, root) {
     sigue();
   }
   // Pantalla de inicio común: descripción del juego y «Jugar» (abre Configurar partida), «Apariencia» y «Reglas». Se quita al empezar una partida.
-  function pantallaInicio(A) {
+  function pantallaInicio(A, medio = false) {
     const quitar = () => { const o = document.getElementById('iniJuego'); if (o) o.remove(); };
     quitar();
+    let seguirExt = null;
+    if (medio) { seguirExt = parar_(); pausaExt = true; }   // abierta a mitad de partida: se pausa hasta jugar de nuevo o volver
+    const soltar = reanudar => { if (!medio || !seguirExt) return; const s = seguirExt; seguirExt = null; pausaExt = false; if (reanudar) s('aux'); };
     const p = el('div', { id: 'iniJuego', class: 'ini-juego' });
     const T = INICIOS[id] || {}, pasos = (T.p || []).map((x, i) => `<li><b>${i + 1}</b><span>${esc(x)}</span></li>`).join('');
     p.style.setProperty('--ij', j.color || '#2A8FD1');
@@ -354,10 +358,11 @@ function crearApi(j, ent, mod, root) {
       <div class="ij-cab"><img class="ij-sello" src="img/sellos/${esc(id)}.webp" alt="" onerror="this.style.display='none'"><div><h2>${esc(j.nombre)}</h2><small>${esc(CATEGORIAS[j.categoria] || '')}</small></div></div>
       <div class="ij-card"><p>${esc(T.t || j.descripcion || '')}</p>${pasos ? `<h3>Cómo se juega</h3><ol class="ij-pasos">${pasos}</ol>` : ''}</div>
       <button class="btn on pm ij-jugar" data-ij="jugar">${imgIc('jugar', 26)} Jugar</button>
-      <div class="bar pie"><button class="btn" data-ij="aspecto">${imgIc('apariencia', 22)} Apariencia</button><button class="btn" data-ij="reglas">${imgIc('reglas', 22)} Reglas</button>${TUTORIALES[id] ? '<button class="btn" data-ij="tutorial">🎓 Tutorial</button>' : ''}</div></div>`;
+      <div class="bar pie">${medio ? '<button class="btn" data-ij="volver">⬅️ Volver a la partida</button>' : ''}<button class="btn" data-ij="aspecto">${imgIc('apariencia', 22)} Apariencia</button><button class="btn" data-ij="reglas">${imgIc('reglas', 22)} Reglas</button>${TUTORIALES[id] ? '<button class="btn" data-ij="tutorial">🎓 Tutorial</button>' : ''}</div></div>`;
     p.addEventListener('click', e => {
       const b = e.target.closest('[data-ij]'); if (!b) return; const a = b.dataset.ij;
-      if (a === 'jugar') { if (hayConfig()) abrirConfig('inicio', ap => { if (ap) quitar(); }); else quitar(); }
+      if (a === 'jugar') { if (hayConfig()) abrirConfig('inicio', ap => { if (ap) { quitar(); soltar(false); } }); else { quitar(); soltar(false); if (medio && defBarra && defBarra.nueva) defBarra.nueva(); } }
+      else if (a === 'volver') { quitar(); soltar(true); }
       else if (a === 'aspecto') A.gen('aspecto'); else if (a === 'reglas') A.gen('reglas'); else if (a === 'tutorial') lanzarTutorial();
     });
     root.append(p);
@@ -398,12 +403,12 @@ function crearApi(j, ent, mod, root) {
   return {
     barra(def) { defBarra = def; },
     barraHtml() {
-      return `<div class="barra-gen" role="group" aria-label="Controles de la partida"><button type="button" data-gen="nueva"><span aria-hidden="true">${imgIc('nueva', 26)}</span>${esc(etiquetaNueva())}</button><button type="button" data-gen="config"><span aria-hidden="true">${icoF('configurar', '⚙️', 26)}</span>Configurar partida</button>${abrirAsp ? `<button type="button" data-gen="aspecto"><span aria-hidden="true">${imgIc('apariencia', 26)}</span>Apariencia</button>` : ''}<button type="button" data-gen="reglas"><span aria-hidden="true">${imgIc('reglas', 26)}</span>Reglas</button><button type="button" data-gen="salir"><span aria-hidden="true">${icoF('pausa', '⏸️', 26)}</span>Pausa / Salir</button></div>`;
+      return `<div class="barra-gen" role="group" aria-label="Controles de la partida"><button type="button" data-gen="nueva"><span aria-hidden="true">${imgIc('nueva', 26)}</span>${esc(j.categoria === 'logica' || PANEL.includes(id) ? 'Nuevo panel' : 'Nueva partida')}</button>${abrirAsp ? `<button type="button" data-gen="aspecto"><span aria-hidden="true">${imgIc('apariencia', 26)}</span>Apariencia</button>` : ''}<button type="button" data-gen="reglas"><span aria-hidden="true">${imgIc('reglas', 26)}</span>Reglas</button><button type="button" data-gen="salir"><span aria-hidden="true">${icoF('pausa', '⏸️', 26)}</span>Pausa / Salir</button></div>`;
     },
     gen(ac) {
       if (!defBarra) return;
-      if (ac === 'nueva') { if (defBarra.nueva) defBarra.nueva(); }
-      else if (ac === 'config') abrirConfig();
+      if (ac === 'nueva') { if (INICIOS[id] || hayConfig()) pantallaInicio(this, true); else if (defBarra.nueva) defBarra.nueva(); }   // «Nueva partida» abre la pantalla de Inicio del juego (desde ahí: Jugar → opciones → partida nueva)
+      else if (ac === 'config') abrirConfig('inicio');
       else if (ac === 'aspecto') { if (abrirAsp) pausaTemp(volver => abrirAsp(volver)); }
       else if (ac === 'reglas') {
         const r = itemReglas();
@@ -707,16 +712,15 @@ async function abrirJuego(id, t) {
 }
 window.addEventListener('hashchange', render);
 /* Deslizar a izquierda/derecha cambia de pantalla en el orden del menú superior (Lógica → … → Ajustes).
-   En una partida solo cuenta si el gesto empieza en el fondo (no sobre tableros, botones, campos ni lienzos) y es claramente horizontal. */
+   Dentro de un juego está desactivado. */
 (() => {
   let t0 = null;
-  const INTERACTIVO = 'button,a,input,select,textarea,canvas,label,summary,[role=button],[tabindex],[draggable=true],.e3d,.ck,.hoja,.modal,.flotante,[class*=tab],[class*=tablero],[class*=rejilla],[class*=grid]';
   const desplazable = n => { for (; n && n !== document.body; n = n.parentElement) { const o = getComputedStyle(n).overflowX; if ((o === 'auto' || o === 'scroll') && n.scrollWidth > n.clientWidth + 2) return true; } return false; };
   document.addEventListener('touchstart', e => {
     t0 = null; if (e.touches.length !== 1 || document.querySelector('.hoja,.modal,.htmodal,.flotante')) return;
     const r = ruta(), tg = e.target; if (!(tg instanceof Element)) return;
-    if (r.v === 'juego' && (tg.closest(INTERACTIVO) || desplazable(tg))) return;
-    if (r.v !== 'juego' && desplazable(tg)) return;
+    if (r.v === 'juego') return;            // dentro de un juego nunca se cambia de categoría deslizando (solo en las pantallas de categorías)
+    if (desplazable(tg)) return;
     t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), r };
   }, { passive: true });
   document.addEventListener('touchend', e => {

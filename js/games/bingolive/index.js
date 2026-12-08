@@ -48,7 +48,10 @@ export async function mount(r, a) {
   await api.css(new URL('./bingolive.css', import.meta.url));
   S = api.cargar() || nueva();
   armar();
-  api.barra({ etiqueta: 'Nueva partida', nueva: nuevaPartida, salir: () => { parar(); location.hash = '#/cat/tablero'; }, pausar: () => parar(), reanudar: o => { if (o === 'salir') programar(); }, config: { pantalla: () => configuracion() } });
+  api.barra({ etiqueta: 'Nueva partida', nueva: nuevaPartida, salir: () => { parar(); location.hash = '#/cat/tablero'; }, pausar: () => parar(), reanudar: o => { if (o === 'salir') programar(); }, config: {
+      valores: () => Object.fromEntries(CFG.map(c => [c.k, val(c.k)])),
+      grupos: v => CFG.map(c => ({ clave: c.k, titulo: c.t, opciones: c.o, visible: c.k === 'tiempo' ? v.saca === 'auto' : true })),
+      aplicar: v => { CFG.forEach(c => { cfg[c.k] = v[c.k]; }); api.setPref('cfg', { ...cfg }); nuevaPartida(true); } } });
   api.menu([{ texto: 'Reglas del Bingo Live', accion: reglas }]);
   root.addEventListener('click', clic);
   await montarVista();
@@ -66,15 +69,6 @@ function alCambiar() {
   if (val('calidad') !== calAnt) { calAnt = val('calidad'); montarVista().then(() => hud()); }
   else if (V && V.paleta) V.paleta(val('bolas') || 'clasico');
   hud(); botones(); programar();
-}
-function configuracion() {
-  const cuerpo = () => CFG.map(c => `<div class="bgCfg"><b>${c.t}</b><div class="seg">${c.o.map(([id, n]) => `<button class="btn ${val(c.k) === id ? 'on' : ''}" data-cf="${c.k}" data-v="${id}">${n}</button>`).join('')}</div></div>`).join('');
-  const m = api.modal('⚙️ Configuración de pantalla', `<div id="bgCfgC">${cuerpo()}</div><p class="note">El aspecto (colores de las bolas, texturas, tapete y calidad 3D) está en 🎨 Apariencia.</p>`);
-  m.cuerpo.addEventListener('click', e => {
-    const b = e.target.closest('[data-cf]'); if (!b) return;
-    cfg[b.dataset.cf] = b.dataset.v; api.setPref('cfg', { ...cfg }); m.cuerpo.querySelector('#bgCfgC').innerHTML = cuerpo(); hud(); botones();
-  });
-  const o = new MutationObserver(() => { if (!document.body.contains(m.cuerpo)) { o.disconnect(); programar(); } }); o.observe(document.body, { childList: true, subtree: true });
 }
 
 /* ---------- pantalla ---------- */
@@ -213,15 +207,15 @@ function finPartida(bingo) {
   hud(); botones(); parar();
   if (bingo) api.aviso('🏆 ¡Bingo! Fin de la partida.'); else api.aviso('Ya han salido las 90 bolas.');
 }
-async function nuevaPartida() {
-  if (S.n > 0 && !S.bingo && S.n < 90 && !await api.confirmar('¿Empezar una partida nueva? Se pierden las bolas sacadas.')) return;
+async function nuevaPartida(forzar) {
+  if (!forzar && S.n > 0 && !S.bingo && S.n < 90 && !await api.confirmar('¿Empezar una partida nueva? Se pierden las bolas sacadas.')) return;
   parar(); S = nueva(); guardar(); ocupado = false;
   if (V) V.reiniciar(); hud(); botones(); programar();
 }
 function reglas() {
   api.modal('📖 Bingo Live', `<p>Bingo de <b>90 bolas</b> para jugar en sala con <b>cartones de papel</b>: pon la pantalla en una tele o tablet y que la vea todo el mundo.</p>
   <ul><li>Pulsa <b>🎱 Sacar bola</b> (o toca el bombo): la bola sale del bombo, baja por el carril y se enciende en el tablero mientras la voz la canta.</li>
-  <li>En <b>⚙️ Configurar partida</b> eliges si se cantan solo los números o también los apodos de la tómbola, la voz, si se saca con el botón o automáticamente cada cierto tiempo, y si se juega a bingo, línea y bingo o dos líneas y bingo.</li><li>En <b>🎨 Apariencia</b>: tapete del panel, colores y texturas de las bolas y calidad 3D.</li>
+  <li>Al pulsar <b>Nueva partida</b> eliges si se cantan solo los números o también los apodos de la tómbola, la voz, si se saca con el botón o automáticamente cada cierto tiempo, y si se juega a bingo, línea y bingo o dos líneas y bingo.</li><li>En <b>🎨 Apariencia</b>: tapete del panel, colores y texturas de las bolas y calidad 3D.</li>
   <li>Cuando alguien cante <b>línea</b> o <b>bingo</b>, pulsa <b>🔍 Comprobar cartón</b> y toca en el panel los números: los 5 de la línea, o los 15 del cartón para el bingo. La app dice si todos han salido.</li>
   <li>La voz es la del dispositivo: para que funcione sin conexión necesita una voz en español instalada.</li></ul>`);
 }

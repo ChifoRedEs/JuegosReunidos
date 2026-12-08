@@ -7,7 +7,7 @@ const hueco = () => '<button class="tt-k" type="button"></button>';
 export const TUTORIAL = {
   titulo: 'CruciSumas',
   pasos: [
-    { t: 'Dos juegos en uno', h: `<p>CruciSumas tiene <b>dos modos</b> que eliges al pulsar <b>Jugar</b> (o en ⚙️ Configurar partida):</p>
+    { t: 'Dos juegos en uno', h: `<p>CruciSumas tiene <b>dos modos</b> que eliges al pulsar <b>Jugar</b> (o con Nueva partida):</p>
       <ul><li><b>Ecuaciones</b>: cada fila y cada columna es una suma, <i>a + b = total</i>. Hay que completar las casillas vacías, también los totales.</li>
       <li><b>Cuadro de sumas</b>: se colocan los números <b>1, 2, 3…</b> una sola vez en un cuadrado y las filas, columnas y la diagonal deben dar los totales que ves en los bordes.</li></ul>
       <p>En los dos modos hay <b>una única solución</b> y siempre se puede deducir con lógica.</p>` },
