@@ -1,4 +1,5 @@
 // Póker cubierto (de descarte, 5 cartas) contra bots: torneo o partida libre, apertura libre o con jotas o mejor.
+import { apuestaHtml, apuestaClic } from '../../core/apuesta.js';
 import { mk, mkPon, espejo } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
@@ -7,7 +8,7 @@ import { grupoMesa, grupoDorso, grupoBarajaFr } from '../../core/aspectos.js';
 import * as P from './motor.js';
 
 const NIVEL = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
-let S = null, api = null, asp = null, root = null, timer = null, consejo = true, subir = 0, marcadas = new Set();
+let S = null, api = null, asp = null, root = null, timer = null, consejo = true, subir = 0, abierto = false, tipClave = '', tipHtml = '', marcadas = new Set();
 let V3 = null, hay3d = false, modo3d = false, forzar2d = false, tok3 = 0;
 const quiere3D = () => hay3d && !forzar2d && !!asp && (asp.valores.vista || '2d') === '3d';
 let cfg = { bots: 3, nivel: 'medio', modo: 'torneo', ante: 'baja', apertura: 'libre' };
@@ -60,7 +61,7 @@ export async function mount(r, a) {
   S = api.cargar(); consejo = api.pref('consejo', true);
   const c0 = api.pref('cfg', null);
   if (c0 && c0.bots >= 1 && c0.bots <= 5 && NIVEL[c0.nivel]) cfg = { bots: c0.bots, nivel: c0.nivel, modo: c0.modo === 'libre' ? 'libre' : 'torneo', ante: P.ANTE_LIBRE[c0.ante] ? c0.ante : 'baja', apertura: P.APERTURA[c0.apertura] ? c0.apertura : 'libre' };
-  root.addEventListener('click', clic); root.addEventListener('input', alMover);
+  root.addEventListener('click', clic);
   api.barra({ nueva: async () => { if (S && S.modo === 'libre' && S.fase !== 'terminado') return levantarse(); if (S && S.fase !== 'terminado' && !await api.confirmar('¿Abandonar el torneo actual?')) return; clearTimeout(timer); empezar(); },
     salir: () => { clearTimeout(timer); if (S && S.modo === 'libre' && S.fase !== 'terminado') levantarse(true); else api.borrar(); location.hash = '#/cat/cartas'; },
     pausar: () => clearTimeout(timer),
@@ -71,7 +72,7 @@ export async function mount(r, a) {
     { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: 'Ranking de manos', accion: ranking }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
-export function unmount() { cerrar3D(); modo3d = false; clearTimeout(timer); if (root) { root.removeEventListener('click', clic); root.removeEventListener('input', alMover); } S = null; asp = null; }
+export function unmount() { cerrar3D(); modo3d = false; clearTimeout(timer); if (root) { root.removeEventListener('click', clic); } S = null; asp = null; }
 function guardar() { if (!S) return; const r = resumen(S); api.guardar(S, r.texto, r.fin); }
 
 /* ---------- pantallas ---------- */
@@ -170,7 +171,7 @@ function panel() {
     p.innerHTML = `<div class="bar" style="justify-content:center">${ev || S.fase === 'terminado' ? '<button class="btn on" data-ac="setup">Nueva partida</button>' : '<button class="btn on" data-ac="siguiente">Siguiente mano</button>'}</div>`;
     return;
   }
-  if (S.turno !== 0) { p.innerHTML = ''; return; }
+  if (S.turno !== 0) { p.innerHTML = ''; abierto = false; return; }
   const yo = S.jug[0];
   if (S.fase === 'descarte') {
     const sug = P.sugerirDescarte(yo.cartas), n = marcadas.size, ok = P.descarteValido(yo.cartas, [...marcadas]);
@@ -182,14 +183,12 @@ function panel() {
   const L = P.legal(S, 0), B = P.bote(S);
   if (subir < L.minTo || subir > L.maxTo) subir = L.minTo;
   let tip = '';
-  if (consejo) { const eq = P.equidad(yo.cartas, S, 0, 500), nec = L.aPagar / (B + L.aPagar); tip = `<div class="htip">💡 Probabilidad de ganar ≈ <b>${Math.round(eq * 100)} %</b>${S.fase === 'apuesta1' ? ' (contando el cambio de cartas)' : ''}${L.aPagar ? ` · para igualar necesitas más de un ${Math.round(nec * 100)} %` : ''}.</div>`; }
+  const clave = `${yo.cartas.join()}|${S.fase}|${L.aPagar}|${B}`;
+  if (consejo && clave === tipClave) tip = tipHtml;
+  else if (consejo) { const eq = P.equidad(yo.cartas, S, 0, 500), nec = L.aPagar / (B + L.aPagar); tip = `<div class="htip">💡 Probabilidad de ganar ≈ <b>${Math.round(eq * 100)} %</b>${S.fase === 'apuesta1' ? ' (contando el cambio de cartas)' : ''}${L.aPagar ? ` · para igualar necesitas más de un ${Math.round(nec * 100)} %` : ''}.</div>`; tipClave = clave; tipHtml = tip; }
   const aviso = L.cerrada ? '<p class="note">Jotas o mejor: necesitas al menos una pareja de jotas para abrir. Puedes pasar.</p>' : '';
-  p.innerHTML = `${tip}${aviso}<div class="hbtns"><button class="btn danger" data-act="fold">Retirarse</button>${L.pasar ? '<button class="btn on" data-act="check">Pasar</button>' : `<button class="btn on" data-act="call">${L.llamar >= yo.stack ? 'All-in ' : 'Igualar '}${L.llamar}</button>`}</div>
-    ${L.subir ? `<div class="hsub"><div>${S.apuestaMax ? 'Subir a' : S.fase === 'apuesta1' ? 'Abrir con' : 'Apostar'} <b id="pcSub">${subir}</b></div><input type="range" id="pcRng" min="${L.minTo}" max="${L.maxTo}" step="5" value="${subir}" aria-label="Cantidad a apostar">
-      <div class="pre"><button class="btn" data-pre="0.5">½ bote</button><button class="btn" data-pre="1">Bote</button><button class="btn" data-pre="max">All-in</button></div><button class="btn on" style="width:100%" data-act="raise">${textoSubir(L)}</button></div>` : ''}`;
+  p.innerHTML = tip + aviso + apuestaHtml({ L, subir, abierto, rotulo: S.apuestaMax ? 'Subir a' : S.fase === 'apuesta1' ? 'Abrir con' : 'Apostar', verbo: S.apuestaMax ? 'Subir' : S.fase === 'apuesta1' ? 'Abrir' : 'Apostar', stack: yo.stack });
 }
-const textoSubir = L => `${subir >= L.maxTo ? 'All-in' : S.apuestaMax ? 'Subir' : S.fase === 'apuesta1' ? 'Abrir' : 'Apostar'} ${subir}`;
-function alMover(e) { if (e.target.id !== 'pcRng') return; subir = +e.target.value; $('#pcSub').textContent = subir; root.querySelector('[data-act="raise"]').textContent = textoSubir(P.legal(S, 0)); }
 
 /* ---------- flujo ---------- */
 function bucle() {
@@ -214,6 +213,7 @@ function cierre() {
 }
 function humano(a) {
   if (!S || S.turno !== 0) return;
+  abierto = false;
   const pre = S.fase === 'apuesta1';
   if (P.actuar(S, 0, a)) { if (pre && (a.t === 'call' || a.t === 'raise')) S.mio.vpip = true; api.sonido('click'); pintar(); guardar(); bucle(); }
 }
@@ -222,6 +222,8 @@ function cambiar(idx) {
   if (!P.descartar(S, 0, idx)) { api.sonido('error'); return; }
   marcadas = new Set(); api.sonido(idx.length ? 'dado' : 'click'); pintar(); guardar(); bucle();
 }
+// Estado del cajón de apuestas (cantidad y si está abierto) para core/apuesta.js
+const cajon = () => ({ get subir() { return subir; }, set subir(v) { subir = v; }, get abierto() { return abierto; }, set abierto(v) { abierto = v; } });
 function clic(e) {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
@@ -229,6 +231,7 @@ function clic(e) {
   if (d.pmodo) { cfg.modo = d.pmodo; api.setPref('cfg', cfg); return setup(); } if (d.ante) { cfg.ante = d.ante; api.setPref('cfg', cfg); return setup(); }
   if (d.apertura) { cfg.apertura = d.apertura; api.setPref('cfg', cfg); return setup(); }
   if (d.carta != null) { const k = +d.carta; if (marcadas.has(k)) marcadas.delete(k); else marcadas.add(k); api.sonido('click'); return pintar(); }
+  if (S && S.turno === 0 && S.fase !== 'descarte' && apuestaClic(d, cajon(), P.legal(S, 0))) return panel();
   if (d.pre) { const L = P.legal(S, 0), B = P.bote(S); subir = d.pre === 'max' ? L.maxTo : Math.max(L.minTo, Math.min(L.maxTo, Math.round((S.apuestaMax + (B + L.aPagar) * +d.pre) / 5) * 5)); return panel(); }
   if (d.act) return humano({ t: d.act, a: subir });
   const ac = d.ac;

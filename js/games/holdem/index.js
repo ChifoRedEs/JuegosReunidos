@@ -1,3 +1,4 @@
+import { apuestaHtml, apuestaClic } from '../../core/apuesta.js';
 import { mk, mkPon, espejo } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
@@ -6,7 +7,7 @@ import { grupoMesa, grupoDorso, grupoBarajaFr } from '../../core/aspectos.js';
 import * as H from './motor.js';
 
 const NIVEL = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
-let S = null, api = null, asp = null, root = null, timer = null, prevTab = 0, cfg = { bots: 3, nivel: 'medio', modo: 'torneo', ciegas: 'baja' }, consejo = true, subir = 0, ocupado = false;
+let S = null, api = null, asp = null, root = null, timer = null, prevTab = 0, cfg = { bots: 3, nivel: 'medio', modo: 'torneo', ciegas: 'baja' }, consejo = true, subir = 0, abierto = false, tipClave = '', tipHtml = '', ocupado = false;
 let V3 = null, hay3d = false, modo3d = false, forzar2d = false, tok3 = 0;
 const quiere3D = () => hay3d && !forzar2d && !!asp && (asp.valores.vista || '2d') === '3d';
 // Estadísticas de tus manos (acumuladas en las preferencias): VPIP = manos en las que pusiste fichas voluntariamente antes del flop
@@ -59,7 +60,7 @@ export async function mount(r, a) {
   await api.css(new URL('../../../css/cartas.css', import.meta.url)); await api.css(new URL('./holdem.css', import.meta.url));
   const g = api.cargar(); S = g; consejo = api.pref('consejo', true);
   const c0 = api.pref('cfg', null); if (c0 && c0.bots >= 2 && c0.bots <= 5 && NIVEL[c0.nivel]) cfg = { bots: c0.bots, nivel: c0.nivel, modo: c0.modo === 'libre' ? 'libre' : 'torneo', ciegas: H.CIEGAS_LIBRE[c0.ciegas] ? c0.ciegas : 'baja' };
-  root.addEventListener('click', clic); root.addEventListener('input', alMover);
+  root.addEventListener('click', clic);
   api.barra({ nueva: async () => { if (S && S.modo === 'libre' && S.fase !== 'terminado') return levantarse(); if (S && S.fase !== 'terminado' && !await api.confirmar('¿Abandonar el torneo actual?')) return; clearTimeout(timer); empezar(); },
     salir: () => { clearTimeout(timer); if (S && S.modo === 'libre' && S.fase !== 'terminado') levantarse(true); else api.borrar(); location.hash = '#/cat/cartas'; },
     pausar: () => clearTimeout(timer),
@@ -68,7 +69,7 @@ export async function mount(r, a) {
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '📊 Mis estadísticas', accion: verEstad }, { texto: 'Mostrar mis probabilidades', accion: () => { consejo = !consejo; api.setPref('consejo', consejo); pintar(); }, activo: consejo }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: 'Ranking de manos', accion: ranking }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { prevTab = S.tablero.length; armar(); pintar(); bucle(); } else setup();
 }
-export function unmount() { cerrar3D(); modo3d = false; clearTimeout(timer); if (root) { root.removeEventListener('click', clic); root.removeEventListener('input', alMover); } S = null; asp = null; }
+export function unmount() { cerrar3D(); modo3d = false; clearTimeout(timer); if (root) { root.removeEventListener('click', clic); } S = null; asp = null; }
 function guardar() { if (!S) return; const r = resumen(S); api.guardar(S, r.texto, r.fin); }
 
 /* ---------- pantallas ---------- */
@@ -160,16 +161,15 @@ function panel() {
     p.innerHTML = ev || S.fase === 'terminado' ? `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="setup">Nuevo torneo</button></div>` : `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="siguiente">Siguiente mano</button></div>`;
     return;
   }
-  if (S.turno !== 0 || ocupado) { p.innerHTML = ''; return; }
+  if (S.turno !== 0 || ocupado) { p.innerHTML = ''; abierto = false; return; }
   const L = H.legal(S, 0), yo = S.jug[0], B = H.bote(S);
   if (subir < L.minTo || subir > L.maxTo) subir = L.minTo;
   let tip = '';
-  if (consejo) { const riv = H.vivos(S).length - 1, eq = H.equidad(yo.cartas, S.tablero, riv, 450), nec = L.aPagar / (B + L.aPagar); tip = `<div class="htip">💡 Probabilidad de ganar ≈ <b>${Math.round(eq * 100)} %</b>${L.aPagar ? ` · para igualar necesitas más de un ${Math.round(nec * 100)} %` : ''}.</div>`; }
-  p.innerHTML = `${tip}<div class="hbtns"><button class="btn danger" data-act="fold">Retirarse</button>${L.pasar ? '<button class="btn on" data-act="check">Pasar</button>' : `<button class="btn on" data-act="call">${L.llamar >= yo.stack ? 'All-in ' : 'Igualar '}${L.llamar}</button>`}</div>
-    ${L.subir ? `<div class="hsub"><div>${S.apuestaMax ? 'Subir a' : 'Apostar'} <b id="hSub">${subir}</b></div><input type="range" id="hRng" min="${L.minTo}" max="${L.maxTo}" step="5" value="${subir}" aria-label="Cantidad a apostar">
-      <div class="pre"><button class="btn" data-pre="0.5">½ bote</button><button class="btn" data-pre="1">Bote</button><button class="btn" data-pre="max">All-in</button></div><button class="btn on" style="width:100%" data-act="raise">${subir >= L.maxTo ? 'All-in' : S.apuestaMax ? 'Subir' : 'Apostar'} ${subir}</button></div>` : ''}`;
+  const clave = `${yo.cartas.join()}|${S.tablero.join()}|${L.aPagar}|${B}|${H.vivos(S).length}`;
+  if (consejo && clave === tipClave) tip = tipHtml;
+  else if (consejo) { const riv = H.vivos(S).length - 1, eq = H.equidad(yo.cartas, S.tablero, riv, 450), nec = L.aPagar / (B + L.aPagar); tip = `<div class="htip">💡 Probabilidad de ganar ≈ <b>${Math.round(eq * 100)} %</b>${L.aPagar ? ` · para igualar necesitas más de un ${Math.round(nec * 100)} %` : ''}.</div>`; tipClave = clave; tipHtml = tip; }
+  p.innerHTML = tip + apuestaHtml({ L, subir, abierto, rotulo: S.apuestaMax ? 'Subir a' : 'Apostar', verbo: S.apuestaMax ? 'Subir' : 'Apostar', stack: yo.stack });
 }
-function alMover(e) { if (e.target.id !== 'hRng') return; subir = +e.target.value; $('#hSub').textContent = subir; const b = root.querySelector('[data-act="raise"]'); const L = H.legal(S, 0); b.textContent = `${subir >= L.maxTo ? 'All-in' : S.apuestaMax ? 'Subir' : 'Apostar'} ${subir}`; }
 
 /* ---------- flujo ---------- */
 function bucle() {
@@ -188,15 +188,19 @@ function cierre() {
 }
 function humano(a) {
   if (!S || S.turno !== 0) return;
+  abierto = false;
   const pre = S.fase === 'preflop';
   if (H.actuar(S, 0, a)) {
     if (pre && (a.t === 'call' || a.t === 'raise')) S.mio.vpip = true;
     if (pre && a.t === 'raise') S.mio.pfr = true; api.sonido('click'); pintar(); guardar(); bucle(); } }
+// Estado del cajón de apuestas (cantidad y si está abierto) para core/apuesta.js
+const cajon = () => ({ get subir() { return subir; }, set subir(v) { subir = v; }, get abierto() { return abierto; }, set abierto(v) { abierto = v; } });
 function clic(e) {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (d.bots) { cfg.bots = +d.bots; return setup(); } if (d.niv) { cfg.nivel = d.niv; return setup(); }
   if (d.hmodo) { cfg.modo = d.hmodo; api.setPref('cfg', cfg); return setup(); } if (d.ciegas) { cfg.ciegas = d.ciegas; api.setPref('cfg', cfg); return setup(); }
+  if (S && S.turno === 0 && apuestaClic(d, cajon(), H.legal(S, 0))) return panel();
   if (d.pre) { const L = H.legal(S, 0), B = H.bote(S); subir = d.pre === 'max' ? L.maxTo : Math.max(L.minTo, Math.min(L.maxTo, Math.round((S.apuestaMax + (B + L.aPagar) * +d.pre) / 5) * 5)); return panel(); }
   if (d.act) return humano({ t: d.act, a: subir });
   const ac = d.ac;
