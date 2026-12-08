@@ -1,7 +1,7 @@
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
-import { mk, mkPon } from '../../core/marcador.js';
+import { mk, mkPon, mkAcc } from '../../core/marcador.js';
 import { grupoTableroDN, grupoColoresNumeros } from '../../core/aspectos.js';
 import { PARES, candidatos, generar } from './generador.js';
 
@@ -51,7 +51,7 @@ export async function mount(root, a) {
     <div class="sd" id="sdTab" role="group" aria-label="Tablero de Sudoku">${Array.from({ length: 81 }, (_, i) => `<button type="button" data-i="${i}"></button>`).join('')}</div>
     <div class="msg" id="sdMsg" role="status" aria-live="polite"></div>
     <div class="pad" id="sdPad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-n="${n}" aria-label="Poner ${n}">${n}<small></small></button>`).join('')}<button type="button" data-n="0" aria-label="Borrar">⌫</button></div>
-    <div class="pad pad4" id="sdAcc"><button type="button" class="acc" data-ac="notas" aria-pressed="false">✏️ Notas</button><button type="button" class="acc" data-ac="undo">↶ Deshacer</button><button type="button" class="acc" data-ac="pista">💡 Pista</button><button type="button" class="acc" data-ac="comprobar">✔ Comprobar</button></div>${api.barraHtml()}`;
+    ${mkAcc([{ ac: 'notas', ic: '✏️', t: 'Notas', pr: false }, { ac: 'undo', ic: '↶', t: 'Deshacer' }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'comprobar', ic: '✔', t: 'Comprobar' }], 'sdAcc')}${api.barraHtml()}`;
   cel = [...root.querySelectorAll('#sdTab button')];
   root.addEventListener('click', clic);
   onKey = teclado; document.addEventListener('keydown', onKey);

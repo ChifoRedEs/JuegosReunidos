@@ -1,7 +1,7 @@
 import { $, esperar, fmtTiempo, rnd } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
-import { mk, mkPon } from '../../core/marcador.js';
+import { mk, mkPon, mkAcc, mkAccPon } from '../../core/marcador.js';
 import { grupoTableroDN } from '../../core/aspectos.js';
 import { variablesTintadas } from '../../core/tinte.js';
 import { SIZES, panelDe, pistasMax, runs, colsOf, generarAleatorio } from './solver.js';
@@ -51,7 +51,7 @@ export async function mount(root, a) {
     <p class="note">Toca: rellenar → ✕ → limpiar · arrastra para pintar una línea</p>
     <div class="ngwrap"><div class="ng" id="ngTab"></div></div>
     <div class="msg" id="ngMsg" role="status" aria-live="polite"></div>
-    <div class="pad pad4" id="ngAcc"><button type="button" class="acc" data-ac="m" aria-pressed="false">⬛ Rellenar</button><button type="button" class="acc" data-ac="undo">↶ Deshacer</button><button type="button" class="acc" data-ac="pista">💡 Pista</button><button type="button" class="acc" data-ac="comprobar">✔ Comprobar</button></div>${api.barraHtml()}`;
+    ${mkAcc([{ ac: 'm', ic: '⬛', t: 'Rellenar', pr: false }, { ac: 'undo', ic: '↶', t: 'Deshacer' }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'comprobar', ic: '✔', t: 'Comprobar' }], 'ngAcc')}${api.barraHtml()}`;
   $('#ngAcc').addEventListener('click', e => { const b = e.target.closest('[data-ac]'); if (!b) return; e.stopPropagation(); if (b.disabled) return; const id = b.dataset.ac;
     if (id === 'm') { modo = modo === 'f' ? 'x' : 'f'; pintar(); } else if (id === 'undo') deshacer(); else if (id === 'pista') pista(); else if (id === 'comprobar') comprobar(); });
   root.addEventListener('click', clic);
@@ -188,7 +188,7 @@ function pintar() {
   }
   $('#ngTab').classList.toggle('ganado', N.done);
   pintarReto();
-  { const pad = $('#ngAcc'), bm = pad.querySelector('[data-ac="m"]'); bm.textContent = modo === 'f' ? '⬛ Rellenar' : '❌ Marcar'; bm.classList.toggle('on', modo === 'x'); bm.setAttribute('aria-pressed', String(modo === 'x'));
+  { const pad = $('#ngAcc'), bm = pad.querySelector('[data-ac="m"]'); mkAccPon(bm, modo === 'f' ? '⬛' : '❌', modo === 'f' ? 'Rellenar' : 'Marcar'); bm.classList.toggle('on', modo === 'x'); bm.setAttribute('aria-pressed', String(modo === 'x'));
     ['undo', 'pista', 'comprobar'].forEach(k => { pad.querySelector(`[data-ac="${k}"]`).disabled = !!N.done; }); }
   const m = $('#ngMsg'); m.className = 'msg' + (N.done ? ' win' : '');
   m.textContent = N.done ? `¡Completado en ${fmtTiempo(N.t)}!${N.nombre ? ` Era: ${N.nombre}.` : ''}` : '';

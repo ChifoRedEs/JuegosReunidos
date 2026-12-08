@@ -1,3 +1,4 @@
+import { mkAcc } from '../../core/marcador.js';
 import { $, fmtTiempo } from '../../core/dom.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoTableroDN, grupoFondo, modoOscuro } from '../../core/aspectos.js';
@@ -56,7 +57,7 @@ export async function mount(r, a) {
     <div class="bmtop"><div class="bmc" id="bmMinas" aria-label="Minas restantes">000</div><button class="bmf" id="bmCara" data-ac="nueva" aria-label="Nueva partida">${IMG('radar')}</button><div class="bmc t" id="bmT" aria-label="Tiempo">000</div></div>
     <div class="bm" id="bmTab" role="group" aria-label="Campo de minas"></div>
     <div class="msg" id="bmMsg" role="status" aria-live="polite"></div>
-    <div class="pad pad3" id="bmAcc"><button type="button" class="acc" data-ac="abrir" aria-pressed="false">👆 Abrir</button><button type="button" class="acc" data-ac="bandera" aria-pressed="false">🚩 Bandera</button><button type="button" class="acc" data-ac="pista">💡 Pista</button></div>${api.barraHtml()}`;
+    ${mkAcc([{ ac: 'abrir', ic: '👆', t: 'Abrir', pr: false }, { ac: 'bandera', ic: '🚩', t: 'Bandera', pr: false }, { ac: 'pista', ic: '💡', t: 'Pista' }], 'bmAcc')}${api.barraHtml()}`;
   $('#bmAcc').addEventListener('click', e => { const b = e.target.closest('[data-ac]'); if (!b) return; e.stopPropagation(); if (b.disabled) return; const id = b.dataset.ac; if (id === 'pista') pista(); else { modo = id; pintar(); } });
   root.addEventListener('click', clic);
   const tab = $('#bmTab');

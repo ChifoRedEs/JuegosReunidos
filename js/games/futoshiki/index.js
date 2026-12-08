@@ -1,7 +1,7 @@
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
-import { mk, mkPon } from '../../core/marcador.js';
+import { mk, mkPon, mkAcc } from '../../core/marcador.js';
 import { grupoTableroDN, grupoColoresNumeros, coloresTablero } from '../../core/aspectos.js';
 import { variablesTintadas } from '../../core/tinte.js';
 import { TAMANOS, DIFICULTADES, generar, evaluar } from './motor.js';
@@ -43,7 +43,7 @@ export async function mount(r, a) {
     <div class="fu" id="fuTab" role="group" aria-label="Tablero de Futoshiki"></div>
     <div class="msg" id="fuMsg" role="status" aria-live="polite"></div>
     <div class="kpad" id="fuPad"></div>
-    <div class="kpad" id="fuAcc" style="--n2:4"><button class="acc" data-ac="notas" aria-pressed="false">✏️ Notas</button><button class="acc" data-ac="undo">↶ Deshacer</button><button class="acc" data-ac="pista">💡 Pista</button><button class="acc" data-ac="comprobar">✔ Comprobar</button></div>${api.barraHtml()}`;
+    ${mkAcc([{ ac: 'notas', ic: '✏️', t: 'Notas', pr: false }, { ac: 'undo', ic: '↶', t: 'Deshacer' }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'comprobar', ic: '✔', t: 'Comprobar' }], 'fuAcc')}${api.barraHtml()}`;
   root.addEventListener('click', clic);
   onKey = teclado; document.addEventListener('keydown', onKey);
   api.barra({ nueva: () => nueva(S.n, S.dif, false, true),

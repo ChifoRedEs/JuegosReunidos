@@ -1,7 +1,7 @@
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
-import { mk, mkPon } from '../../core/marcador.js';
+import { mk, mkPon, mkAcc } from '../../core/marcador.js';
 import { NIVELES, construir, generar, resuelto, deducibles, grados, bloqueada, componentes, pista as buscarPista } from './motor.js';
 
 const U = 100, PH = 99, RETO = { dif: 'normal' };
@@ -81,7 +81,7 @@ export async function mount(r, a) {
     <div class="hs-wrap" id="hsWrap"><div class="hs-mar"><div class="hs-ad" id="hsAd" aria-hidden="true"></div>
       <svg id="hsSvg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Tablero de Puentes Hashi" preserveAspectRatio="xMidYMid meet"></svg></div></div>
     <div class="msg" id="hsMsg" role="status" aria-live="polite"></div>
-    <div class="hs-acc" id="hsAcc"><button class="acc" data-ac="undo"><i>↶</i>Deshacer</button><button class="acc" data-ac="redo"><i>↷</i>Rehacer</button><button class="acc" data-ac="boya" aria-pressed="false"><i>🛟</i>Boyas</button><button class="acc" data-ac="pista"><i>💡</i>Pista</button><button class="acc" data-ac="comprobar"><i>✔</i>Comprobar</button></div>${api.barraHtml()}`;
+    ${mkAcc([{ ac: 'undo', ic: '↶', t: 'Deshacer' }, { ac: 'redo', ic: '↷', t: 'Rehacer' }, { ac: 'boya', ic: '🛟', t: 'Boyas', pr: false }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'comprobar', ic: '✔', t: 'Comprobar' }], 'hsAcc')}${api.barraHtml()}`;
   const svg = $('#hsSvg');
   svg.addEventListener('pointerdown', abajo); svg.addEventListener('pointerup', arriba); svg.addEventListener('pointercancel', () => { arr = null; });
   root.addEventListener('click', clic);

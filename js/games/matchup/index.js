@@ -2,7 +2,7 @@
 // Reglas y lógica en motor.js; los bancos de imágenes (img/matchup/<tema>) se listan en bancos.js (tools/generar_matchup.py).
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
-import { mk, mkPon } from '../../core/marcador.js';
+import { mk, mkPon, mkAcc, mkAccPon } from '../../core/marcador.js';
 import { mejorarSelects } from '../../core/desplegable.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoTableroDN } from '../../core/aspectos.js';
@@ -111,7 +111,7 @@ function armar() {
     <div id="mrTab" class="mrtab" data-tema="${S.tema}" style="--c:${S.cols}" role="group" aria-label="Tablero del memorama">${S.deck.map((id, i) => {
       const tm = id.split('/')[0];
       return `<button type="button" class="mrc" data-i="${i}" data-tema="${tm}"><span class="mri"><span class="mrdorso"><i>?</i></span><span class="mrcara"><img src="${M.urlDe(id)}" alt="" decoding="async"><b>${esc(M.nombreDe(id))}</b></span></span></button>`; }).join('')}</div>
-    <div class="bar mrbar"><button class="btn" data-ac="vistazo" id="mrVz">👁️ Vistazo</button></div>${api.barraHtml()}`;
+    ${mkAcc([{ ac: 'vistazo', ic: '👁️', t: 'Vistazo' }], 'mrAcc')}${api.barraHtml()}`;
   aplicarAspecto();
   if (!S.done) { crono = new Cronometro(s => { S.t = s; info(); }, S.t); crono.iniciar(); }
   pintar();
@@ -136,7 +136,7 @@ function pintar() {
     b.setAttribute('aria-label', arriba ? `Carta ${i + 1}: ${M.nombreDe(S.deck[i])}${S.ok[i] ? ', pareja encontrada' : ''}` : `Carta ${i + 1}, boca abajo`);
   });
   if (S.modo !== 'solo') [0, 1].forEach(j => { mkPon('mrP' + j, S.pts[j]); const c = document.getElementById('mrP' + j); if (c) c.parentElement.classList.toggle('on', !S.done && S.turno === j); });
-  const vz = $('#mrVz'); if (vz) { vz.hidden = S.modo !== 'solo' || S.done; vz.disabled = S.vz >= M.MAX_VISTAZOS || bloqueo || vista; vz.textContent = `👁️ Vistazo (${M.MAX_VISTAZOS - S.vz})`; }
+  const vz = document.querySelector('#mrAcc [data-ac="vistazo"]'); if (vz) { $('#mrAcc').hidden = S.modo !== 'solo' || S.done; vz.disabled = S.vz >= M.MAX_VISTAZOS || bloqueo || vista; mkAccPon(vz, '👁️', `Vistazo (${M.MAX_VISTAZOS - S.vz})`); }
   const m = $('#mrMsg'); if (!m || vista) return;
   if (S.done) {
     if (S.modo === 'solo') m.innerHTML = `🎉 <b>¡Completado!</b> ${S.movs} movimientos · ${fmt(S.t)} · ${'⭐'.repeat(M.estrellas(S))}`;

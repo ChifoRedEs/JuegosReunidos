@@ -679,3 +679,13 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .mk-txt.win{color:#2a7a45}.mk-txt.err{color:#a83232}
 .mk-txt.win b,.mk-txt.err b{color:inherit}
 .ap-dd-o.dis{opacity:.28;pointer-events:none}
+
+/* Tarjetas-botón (core/marcador.js · mkAcc): ayudas, acciones y mandos bajo el tablero, con el diseño de las tarjetas de datos */
+.mka .mk-c{font:inherit;color:var(--ink);cursor:pointer;-webkit-appearance:none;appearance:none;padding:0 2px;box-shadow:0 3px 0 var(--line);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mka .mk-c b.ic{font:400 22px/1 system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.mka .mk-c small{color:var(--ink);font-size:11.5px}
+.mka .mk-c:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.mka .mk-c:disabled{opacity:.42;pointer-events:none}
+.mka .mk-c.on{background:color-mix(in srgb,var(--purple) 14%,var(--card))}
+.mk[hidden]{display:none}
+.mka.n5 .mk-c small{font-size:10px;letter-spacing:-.2px}

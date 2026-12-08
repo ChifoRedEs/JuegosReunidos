@@ -21,3 +21,10 @@ export function espejo(origen, destino){
 
 // Solo las tarjetas (HTML) para juegos que repintan su marcador entero (`vh` = valor con HTML propio y de confianza).
 export const mkHtml = ts => ts.map(t => `<div class="mk-c${t.on ? ' on' : ''}"${t.st ? ` style="${esc(t.st)}"` : ''}><b${t.vh === undefined && String(t.v ?? '').length > 9 ? ' class="l"' : ''}>${t.vh !== undefined ? t.vh : esc(t.v ?? '')}</b><small>${esc(t.l)}</small></div>`).join('');
+
+/* Tarjetas-botón (ayudas, acciones y mandos bajo el tablero): mismo diseño y altura que las tarjetas de datos.
+   items: [{ ac:'undo', ic:'↶', t:'Deshacer', on?:true, pr?:true }] · id: id del contenedor (los juegos lo usan para sus escuchas). */
+export const mkAcc = (items, id = '') => `<div class="mk mka${items.length > 4 ? ' n5' : ''}"${id ? ` id="${id}"` : ''} role="group" aria-label="Acciones">${items.map(i =>
+  `<button type="button" class="mk-c${i.on ? ' on' : ''}" data-ac="${i.ac}"${i.pr !== undefined ? ` aria-pressed="${i.pr}"` : ''}><b class="ic">${i.ic}</b><small>${i.t}</small></button>`).join('')}</div>`;
+// Cambia icono y texto de una tarjeta-botón ya pintada (p. ej. Rellenar ⇄ Marcar)
+export const mkAccPon = (b, ic, t) => { if (!b) return; const i = b.querySelector('b'), s = b.querySelector('small'); if (i && i.textContent !== ic) i.textContent = ic; if (s && s.textContent !== t) s.textContent = t; };

@@ -2,7 +2,7 @@
 // Vista 2D (HTML) o 3D (Three.js). Reglas y lógica en motor.js.
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
-import { mk, mkPon } from '../../core/marcador.js';
+import { mk, mkPon, mkAcc, mkAccPon } from '../../core/marcador.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoTableroDN } from '../../core/aspectos.js';
 import * as M from './motor.js';
@@ -141,9 +141,9 @@ function pintar() {
   if (!S) return; info();
   if (modo3d) { if (V3) V3.pintar({ S, sel }); } else pintar2D();
   document.querySelectorAll('#mmPal .mmb').forEach(b => b.classList.toggle('usado', !S.rep && S.cur.includes(+b.dataset.col)));
-  const ok = $('#mmOk'), pbtn = $('#mmPista');
+  const ok = document.querySelector('#mmAcc [data-ac="comprobar"]'), pbtn = document.querySelector('#mmAcc [data-ac="pista"]');
   const ac = M.actor(S), humano = ac === 'oculta' || ac === 'adivina';
-  if (ok) { ok.hidden = !humano; ok.textContent = ac === 'oculta' ? '🔒 Fijar código' : '✔ Comprobar'; ok.disabled = !M.llena(S); }
+  if (ok) { ok.hidden = !humano; mkAccPon(ok, ac === 'oculta' ? '🔒' : '✔', ac === 'oculta' ? 'Fijar código' : 'Comprobar'); ok.disabled = !M.llena(S); }
   if (pbtn) pbtn.hidden = !(S.modo === 'adivinar' && S.rival === 'uno') || S.done;
   if (panel) { panel.hidden = !humano; sincronizarPanel(); limitarPanel(); }
   const m = $('#mmMsg'); if (!m) return;
@@ -234,7 +234,7 @@ function crearPanel() {
   panel = document.createElement('div'); panel.className = 'mmpanel juego-codigocifrado'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Colores y acciones');
   panel.innerHTML = `<div class="mmasa" title="Arrastra para mover el panel"><span aria-hidden="true"></span><small>Mover</small></div>
     <div class="mmpal" id="mmPal" style="--n:${S.col}">${Array.from({ length: S.col }, (_, c) => `<button type="button" class="mmb" data-c="${c}" data-s="${SIMB[c]}" data-col="${c}" aria-label="Color ${c + 1}"></button>`).join('')}</div>
-    <div class="bar mmbar"><button class="btn on" data-ac="comprobar" id="mmOk">✔ Comprobar</button><button class="btn" data-ac="borrar">⌫ Borrar</button><button class="btn" data-ac="pista" id="mmPista">💡 Pista</button></div>`;
+    ${mkAcc([{ ac: 'comprobar', ic: '✔', t: 'Comprobar' }, { ac: 'borrar', ic: '⌫', t: 'Borrar' }, { ac: 'pista', ic: '💡', t: 'Pista' }], 'mmAcc')}`;
   document.body.append(panel); panel.addEventListener('click', clic);
   if (typeof ResizeObserver === 'function') { roPanel = new ResizeObserver(() => limitarPanel()); roPanel.observe(panel); }   // el hueco de #mmEsp sigue al alto del panel
   const asa = panel.querySelector('.mmasa');
