@@ -70,7 +70,7 @@ function armar() {
     <div class="mk mka cqacc" id="cqAcc"></div>
     <div id="cqRes"></div>
     <ul class="cqlog" id="cqLog"></ul>
-    <div class="mk mka"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    ${api.barraHtml()}`;
   espejo('#cqMsg', '#cqTxt');
   if (arr) arr.destruir();
   arr = hacerOrdenable($('#cqMano'), { sel: '.cqc', alSoltar: ids => { ord = { modo: 'libre', ids }; pintar(); guardar(); } });

@@ -78,7 +78,7 @@ function armar() {
     <div class="mssenas" id="msSenas"></div>
     <div id="msRec"></div>
     <ul class="mslog" id="msLog"></ul>
-    <div class="mk mka"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    ${api.barraHtml()}`;
   espejo('#msMsg', '#msTxt');
   if (arr) arr.destruir();
   arr = hacerOrdenable($('#msMano'), { sel: '.msc', alSoltar: ids => { ord = { modo: 'libre', ids }; api.sonido('click'); pintar(); guardar(); } });

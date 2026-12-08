@@ -91,7 +91,7 @@ function armar() {
       <div class="bar rlacc"><button class="btn on rlgirar" data-ac="girar" id="rlGirar">🎡 Girar</button><button class="btn" data-ac="vocal" id="rlVocal">Comprar vocal · ${R.dinero(R.PRECIO_VOCAL)}</button><button class="btn" data-ac="resolver" id="rlResolver">🧩 Resolver</button><button class="btn tkabrir" data-ac="teclado" id="rlTk" aria-label="Abrir teclado">⌨️</button></div>
     </div>
     <ul class="rllog" id="rlLog"></ul>
-    <div class="bar"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    ${api.barraHtml()}`;
   espejo('#rlMsg', '#rlTxt');
   cv = $('#rlCanvas'); dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = 400 * dpr; cv.height = 400 * dpr;
   if (modo3d) iniciar3D(); else dibujar();

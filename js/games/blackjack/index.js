@@ -32,7 +32,7 @@ export async function mount(r, a) {
       <div><div class="bjmanos" id="bjManos"></div></div></div>
     <div class="bjcuenta" id="bjCuenta" hidden></div>
     <div id="bjPanel"></div>
-    <div class="mk mka"><button class="btn" data-ac="consejo" id="bjCons"></button><button class="btn" data-ac="contar" id="bjContar"></button><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="consejo" id="bjCons"></button><button class="btn" data-ac="contar" id="bjContar"></button></div>${api.barraHtml()}`;
   espejo('#bjMsg', '#bjTxt');
   root.addEventListener('click', clic);
   api.barra({ nueva: () => reiniciar(),

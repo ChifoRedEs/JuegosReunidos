@@ -56,7 +56,7 @@ function armar() {
     <div class="mk mka hpacc" id="hpAcc"></div>
     <ul class="hplog" id="hpLog"></ul>
     <div id="hpRes"></div>
-    <div class="mk mka"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    ${api.barraHtml()}`;
   espejo('#hpMsg', '#hpTxt');
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); api.borrar(); setup(); }

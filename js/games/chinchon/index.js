@@ -78,7 +78,7 @@ function armar() {
     <div class="mk mka chacc" id="chAcc"><button class="btn" data-ac="tirar" id="chTirar">🗑️ Tirar carta</button><button class="btn on" data-ac="cerrar" id="chCerrar">🔒 Cerrar</button></div>
     <div id="chRec"></div>
     <ul class="chlog" id="chLog"></ul>
-    <div class="mk mka"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    ${api.barraHtml()}`;
   espejo('#chMsg', '#chTxt');
   montarArrastre();
 }

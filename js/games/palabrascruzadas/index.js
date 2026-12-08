@@ -123,7 +123,7 @@ function armar() {
       <div class="sctapa" id="scTapa" hidden></div>
     </div>
     <details class="schist"><summary>📜 Jugadas</summary><ol id="scHist"></ol></details>
-    <div class="bar" style="justify-content:center"><button class="btn" data-ac="zoom" id="scZoom"></button><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    <div class="bar" style="justify-content:center"><button class="btn" data-ac="zoom" id="scZoom"></button></div>${api.barraHtml()}`;
   const tab = $('#scTab'), atr = $('#scAtril');
   tab.addEventListener('pointerdown', abajoTablero); atr.addEventListener('pointerdown', abajoAtril);
   tapado = S.fase !== 'fin' && humanos() > 1 && !S.jug[S.turno].cpu;

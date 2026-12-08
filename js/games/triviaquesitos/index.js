@@ -50,7 +50,7 @@ function setup() {
 }
 function armar() {
   root.innerHTML = `<div class="mk" id="tvJ"></div><svg class="tvb" id="tvB" viewBox="0 0 320 320" role="img" aria-label="Tablero circular del Trivia Quesitos"></svg><div class="tvpanel" id="tvP"></div><ul class="tvlog" id="tvL"></ul>
-    <div class="bar"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    ${api.barraHtml()}`;
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); api.borrar(); setup(); }
 function empezar() {

@@ -70,7 +70,7 @@ function armar() {
     <div class="bar enacc" id="enAcc"><button class="btn on" data-ac="jugar">✔ Jugar</button><button class="btn" data-ac="nose">🏳️ No sé</button><button class="btn tkabrir" data-ac="teclado" aria-label="Abrir teclado">⌨️</button></div>
     <div id="enFin"></div>
     <ul class="enlog" id="enLog"></ul>
-    <div class="bar"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    ${api.barraHtml()}`;
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; parar(); api.borrar(); setup(); }
 function empezar() {

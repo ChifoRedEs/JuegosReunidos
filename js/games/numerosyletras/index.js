@@ -51,7 +51,7 @@ function armar() {
   root.innerHTML = `<div id="cyReto"></div>
     <div class="mk" id="cyMk"></div>
     <div class="cymesa" id="cyMesa"></div>
-    <div class="bar" style="justify-content:center"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    ${api.barraHtml()}`;
   if (!S) { empezar(); return; }
   pintar();
 }
