@@ -17,7 +17,7 @@
 .kdrag .carta{position:absolute;left:0;top:calc(var(--kw) * var(--y,0));--cw:var(--kw)}
 .kwin{text-align:center;color:#fff;font:800 22px 'Baloo 2',system-ui,sans-serif;margin:30px 0}
 .juego-klondike{--g:4px}
-.kl{--nc:7;--kw:calc((min(100vw,520px) - 40px - (var(--nc) - 1) * var(--g)) / var(--nc))}
+.kl{--nc:7;--kw:calc((min(100vw,520px) - 40px - (var(--nc) - 1) * var(--g)) / var(--nc) * var(--z,1))}
 .klrow{grid-template-columns:repeat(var(--nc),var(--kw))!important}
 .kcol.libre .vacia{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
 .kcol.libre .vacia::after{content:"Libre";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.7);font:800 calc(var(--kw) * .26) Nunito,sans-serif;letter-spacing:.5px;text-transform:uppercase}

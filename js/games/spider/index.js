@@ -1,6 +1,7 @@
 // Solitario Spider · 104 cartas, 10 columnas, 1, 2 o 4 palos. Reglas en motor.js. Apariencia como el resto de juegos de Cartas.
 import { $, fmtTiempo } from '../../core/dom.js';
 import { mk, mkPon } from '../../core/marcador.js';
+import { zoomar, zoomHtml } from '../../core/zoom.js';
 import { de, claveValida, asegurar as asegurarBaraja, familiaDe } from '../../core/barajasol.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoMesa, grupoDorso, grupoBarajaSolitarios } from '../../core/aspectos.js';
@@ -46,9 +47,10 @@ export async function mount(r, a) {
   alinearBaraja(); barSel = asp.elegida('barajasol');
   root.innerHTML = `
     ${mk([{ id: 'spCrono', l: 'Tiempo', v: '0:00' }, { id: 'spPal', l: 'Palos' }, { id: 'spSer', l: 'Series' }, { id: 'spPts', l: 'Puntos' }])}
-    <div class="mesa sp" id="spBoard"></div>
+    <div class="zv"><div class="mesa sp" id="spBoard"></div></div>
     <div class="msg" id="spMsg" role="status" aria-live="polite"></div>
-    <div class="bar"><button class="btn" data-ac="undo" id="spUndo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button><button class="btn" data-ac="repartir" id="spRep">🃏 Repartir</button></div>${api.barraHtml()}`;
+    <div class="bar"><button class="btn" data-ac="undo" id="spUndo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button><button class="btn" data-ac="repartir" id="spRep">🃏 Repartir</button>${zoomHtml('spZoom')}</div>${api.barraHtml()}`;
+  zoomar(api, $('#spBoard'), $('#spZoom'));
   root.addEventListener('click', clic);
   const b = $('#spBoard'); b.addEventListener('pointerdown', pDown); b.addEventListener('pointermove', pMove); b.addEventListener('pointerup', pUp); b.addEventListener('pointercancel', pCancel);
   api.barra({ nueva: () => nueva(S.palos),

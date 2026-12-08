@@ -1,5 +1,5 @@
 /* Póker cubierto · mismo estilo de mesa que el Texas Hold'em */
-.juego-pokercubierto .carta{--cw:50px}
+.juego-pokercubierto .carta{--cw:var(--c-mesa)}
 .pcm{color:#fff;padding:10px 8px 12px;display:flex;flex-direction:column;gap:10px}
 .pcbots{display:grid;grid-template-columns:repeat(var(--nb),minmax(0,1fr));gap:6px}
 .juego-pokercubierto .seat{position:relative;background:rgba(0,0,0,.28);border:3px solid transparent;border-radius:14px;padding:5px 4px 6px;text-align:center;min-width:0}
@@ -9,7 +9,7 @@
 .juego-pokercubierto .seat .nom{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .juego-pokercubierto .seat .stk{font-weight:800;font-size:12px;color:#FFE08A}
 .juego-pokercubierto .seat .cs{display:flex;justify-content:center;height:calc(26px * 1.4 + 2px);margin:3px 0}
-.juego-pokercubierto .seat .carta{--cw:26px;margin:0 -5px}
+.juego-pokercubierto .seat .carta{--cw:var(--c-rival);margin:0 -5px}
 .juego-pokercubierto .seat .txt{font-size:11px;font-weight:800;min-height:14px;line-height:1.2}
 .juego-pokercubierto .seat .txt small{display:block;color:#FFE08A;font-size:10.5px}
 .juego-pokercubierto .ap{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:99px;background:rgba(255,194,26,.95);color:#3A2800;font-weight:800;font-size:12px}
@@ -24,7 +24,7 @@
 .pcyo .nom{font-weight:800;font-size:15px}
 .pcyo .cs{display:flex;justify-content:center;gap:4px;margin:6px 0 4px}
 .pcyo .cs.elige{padding-top:18px}
-.pcyo .carta{--cw:min(15vw,60px)}
+.pcyo .carta{--cw:var(--c-mano)}
 .pcyo .txt{font-size:13px;font-weight:700;min-height:18px}
 /* descarte: las cartas marcadas suben y se oscurecen */
 .pcyo .pcc{padding:0;border:0;background:none;border-radius:8px;transition:transform .15s,filter .15s;cursor:pointer}

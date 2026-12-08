@@ -1,8 +1,8 @@
-.juego-blackjack .carta{--cw:58px}
+.juego-blackjack .carta{--cw:var(--c-mano)}
 .bjtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-weight:800}
 .bjbank{display:flex;align-items:center;gap:6px;font:800 24px 'Baloo 2',system-ui,sans-serif}
 .bjbank small{font:700 12px Nunito,sans-serif;color:var(--mut)}
-.bjmesa{color:#fff;padding:12px 10px 14px;min-height:430px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.bjmesa{color:#fff;padding:12px 10px 14px;min-height:var(--mesa-alto);display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 .bjlbl{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:14px;letter-spacing:.5px;text-transform:uppercase;opacity:.92}
 .bjrow{display:flex;justify-content:center;min-height:calc(var(--cw) * 1.4 + 4px);margin:4px 0}
 .bjrow .carta+.carta{margin-left:calc(var(--cw) * -.42)}

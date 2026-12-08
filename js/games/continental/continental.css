@@ -1,5 +1,5 @@
 /* Continental · usa css/cartas.css (mesa, dorso y baraja francesa) */
-.juego-continental{--hw:min(52px,calc((min(100vw,520px) - 56px) / 7.4))}
+.juego-continental{--hw:var(--c-mano)}
 .cnlista{margin:6px 0 4px 20px;font-size:14px;font-weight:700}
 .cnlista small{color:var(--mut);font-weight:600}
 .cntop{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0;font-weight:800;font-size:13px}
@@ -11,20 +11,20 @@
 .cnseat.turno{border-color:var(--yel);background:rgba(255,194,26,.2)}
 .cnseat .nom{font-weight:800;font-size:13px}
 .cnseat .cs{display:flex;justify-content:center;margin:3px 0;min-height:calc(22px * 1.4)}
-.cnseat .carta{--cw:22px;margin:0 -7px}
+.cnseat .carta{--cw:var(--c-rival);margin:0 -7px}
 .cnseat .pt{font-size:11px;font-weight:800;color:#FFE08A}
 .cnjugadas{display:flex;flex-direction:column;gap:6px;min-height:40px}
 .cnvacia{text-align:center;font-size:13px;opacity:.85;margin:8px 4px}
 .cngr{display:flex;flex-wrap:wrap;align-items:center;gap:5px;background:rgba(0,0,0,.15);border-radius:10px;padding:4px 6px}
 .cngr small{font-weight:800;font-size:11.5px;width:100%;opacity:.9}
 .cnset{position:relative;display:flex;padding:2px 4px;border-radius:8px;background:rgba(255,255,255,.1)}
-.cnset .carta{--cw:26px;margin-right:-11px}
+.cnset .carta{--cw:var(--c-mesa);margin-right:-18px}
 .cnset .carta:last-of-type{margin-right:0}
 .cnset.cabe{cursor:pointer;background:rgba(61,220,151,.28);box-shadow:0 0 0 2px #3DDC97}
 .cnset .mas{display:flex;align-items:center;font:800 18px Nunito,sans-serif;margin-left:6px;color:#C9FFE6}
 .cncentro{display:flex;justify-content:center;gap:24px}
 .cnpila{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:5px;border-radius:12px;color:#fff}
-.cnpila .carta{--cw:50px}
+.cnpila .carta{--cw:var(--c-mano)}
 .cnpila small{font-size:11px;font-weight:800;opacity:.9}
 .cnpila .vacio{width:50px;height:70px;border:2px dashed rgba(255,255,255,.4);border-radius:7px}
 .cnpila.activa{cursor:pointer;background:rgba(255,194,26,.18);box-shadow:0 0 0 3px var(--yel)}
@@ -52,7 +52,7 @@
 .cnrf{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0;font-size:13.5px}
 .cnrf.gana b{color:var(--purple)}
 .cnrf .cs{display:flex;flex-wrap:wrap;gap:1px}
-.cnrf .carta{--cw:24px}
+.cnrf .carta{--cw:var(--c-rival)}
 .cnrf span{font-weight:800}
 .cntabla{overflow-x:auto;margin-top:8px}
 .cntabla table{border-collapse:collapse;width:100%;font-size:13px;text-align:center}

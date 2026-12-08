@@ -7,14 +7,14 @@
 .coseat b{display:block;font-size:13px}
 .coseat small{display:block;font-weight:800;color:#FFE08A}
 .coseat .cs{display:flex;justify-content:center;height:32px;margin:3px 0;overflow:hidden}
-.coseat .carta{--cw:22px;margin:0 -8px}
+.coseat .carta{--cw:var(--c-rival);margin:0 -8px}
 .coseat.o .cs,.coseat.e .cs{height:34px}
 .coseat.o .carta,.coseat.e .carta{margin:0 -10px}
 /* baza en el centro: cada carta del lado de quien la juega */
 .cobaza{position:relative;height:clamp(200px,56vw,250px);display:flex;align-items:center;justify-content:center}
 .cobaza .cb{position:absolute;left:50%;top:50%}
 .cobaza .cb.in .carta{animation:coen .25s ease-out}
-.cobaza .carta{--cw:min(14vw,58px)}
+.cobaza .carta{--cw:var(--c-mesa)}
 .cobaza .p0{transform:translate(-50%,6%)}
 .cobaza .p1{transform:translate(-140%,-50%)}
 .cobaza .p2{transform:translate(-50%,-106%)}
@@ -29,7 +29,7 @@
 .comano{display:flex;justify-content:center;padding:18px 0 4px}
 .comano .coc{padding:0;border:0;background:none;margin-left:calc(min(12vw,56px) * -.45);transition:transform .12s;position:relative;cursor:pointer}
 .comano .coc:first-child{margin-left:0}
-.comano .carta{--cw:min(12vw,56px)}
+.comano .carta{--cw:var(--c-mano)}
 .comano.juega .cc:not(.no):hover,.comano.pasa .cc:hover{transform:translateY(-8px)}
 .comano .coc.sel{transform:translateY(-16px)}
 .comano .coc.sel .carta{outline:3px solid var(--yel);outline-offset:1px}

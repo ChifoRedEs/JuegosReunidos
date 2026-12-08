@@ -1,5 +1,6 @@
 // Shell de la aplicación: rutas por hash, menú, estadísticas, ajustes y copia de seguridad.
 import { traducirCopia } from './core/migrar_ids.js';   // debe ir primero: traslada los datos guardados a los nuevos identificadores
+import { activarSolape } from './core/solapar.js';
 import { JUEGOS, CATEGORIAS, PROXIMAMENTE, GRUPOS, entradas } from './registry.js';
 import { $, el, esc, fmtTiempo } from './core/dom.js';
 import * as store from './core/storage.js';
@@ -700,7 +701,7 @@ async function abrirJuego(id, t) {
   const api = crearApi(j, store.getJuego(id), mod, root);
   actual = { j, mod, api };
   window.scrollTo(0, 0);                                    // arriba al entrar (antes de montar: un montaje lento no debe devolver al jugador arriba cuando ya ha bajado)
-  try { await mod.mount(root, api); } catch (e) { console.error(e); root.innerHTML = '<p class="msg err">Error al abrir el juego.</p>'; return; }
+  try { await mod.mount(root, api); activarSolape(root); } catch (e) { console.error(e); root.innerHTML = '<p class="msg err">Error al abrir el juego.</p>'; return; }
   api.vigilarInicio(); api.arranque();
 }
 window.addEventListener('hashchange', render);

@@ -33,7 +33,6 @@ export async function mount(r, a) {
   api = a; root = r; ocupado = false; pistaPar = null; anim = false;
   asp = api.aspecto([{ ...grupoFondo('#mjTab'), def: 't-n-mahjong-jade' },
     { clave: 'vientos', titulo: 'Vientos', icono: '🧭', def: 'brujula', opciones: [{ id: 'brujula', nombre: 'Con brújula' }, { id: 'letras', nombre: 'Con letras' }] },
-    { clave: 'zoom', titulo: 'Tamaño de fichas', icono: '🔎', def: 'ajustado', opciones: [{ id: 'ajustado', nombre: 'Ajustado a la pantalla' }, { id: 'grande', nombre: 'Grande (se desplaza)' }] },
     { clave: 'libres', titulo: 'Fichas atrapadas', icono: '🀄', def: 'atenuar', opciones: [{ id: 'atenuar', nombre: 'Se ven más oscuras' }, { id: 'igual', nombre: 'Todas iguales' }] }], () => { if (S) { construir(); pintar(); } });
   await api.css(new URL('./mahjong.css', import.meta.url));
   const g = api.cargar();
@@ -43,7 +42,12 @@ export async function mount(r, a) {
     ${mk([{ id: 'mjCrono', l: 'Tiempo', v: '0:00' }, { id: 'mjFic', l: 'Fichas' }, { id: 'mjJug', l: 'Jugadas' }, { id: 'mjPis', l: 'Pistas', v: '0' }])}
     <div class="mj" id="mjTab" role="group" aria-label="Tablero de Mahjong"><div class="mjb" id="mjB"></div></div>
     <div class="msg" id="mjMsg" role="status" aria-live="polite"></div>
-    <div class="kpad" id="mjAcc" style="--n2:3"><button class="acc" data-ac="undo">↶ Deshacer</button><button class="acc" data-ac="pista">💡 Pista</button><button class="acc" data-ac="mezclar">🔀 Mezclar</button></div>${api.barraHtml()}`;
+    <div class="kpad" id="mjAcc" style="--n2:4"><button class="acc" data-ac="undo">↶ Deshacer</button><button class="acc" data-ac="pista">💡 Pista</button><button class="acc" data-ac="mezclar">🔀 Mezclar</button><button class="acc" id="mjZoom" type="button" aria-label="Zoom del tablero"></button></div>${api.barraHtml()}`;
+  zm = [1, 1.5, 2].includes(+api.pref('zoom', 1)) ? +api.pref('zoom', 1) : 1;
+  const bz = $('#mjZoom'), ZE = { 1: '1×', 1.5: '1,5×', 2: '2×' };
+  const pz = () => { bz.textContent = '🔍 ' + ZE[zm]; bz.classList.toggle('on', zm > 1); };
+  bz.addEventListener('click', () => { zm = zm === 1 ? 1.5 : zm === 1.5 ? 2 : 1; api.setPref('zoom', zm); pz(); ajustar(); });
+  pz();
   root.addEventListener('click', clic);
   onKey = teclado; document.addEventListener('keydown', onKey);
   onRes = () => ajustar(); addEventListener('resize', onRes);
@@ -56,6 +60,7 @@ export async function mount(r, a) {
   if (!S) await nueva(api.pref('id', 'tortuga'), true);
   else { reconstruirHist(); construir(); arrancar(); pintar(); }
 }
+let zm = 1;
 const RETO = { id: 'tortuga' };
 function menu() { api.menu([{ texto: 'Nueva partida', accion: () => nueva(S.id, false, true) }, { texto: '📅 Reto del día', accion: () => nueva(RETO.id, false, true, true) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]); }
 export function unmount() {
@@ -106,7 +111,7 @@ function construir() {
 function ajustar() {
   const c = $('#mjTab'), b = $('#mjB'); if (!c || !b || !pos.length) return;
   const W = Math.max(...pos.map(p => p.x)) + 2, H = Math.max(...pos.map(p => p.y)) + 2, Z = Math.max(...pos.map(p => p.z));
-  const gr = asp && asp.valores.zoom === 'grande', cw = c.clientWidth - 14, u = Math.floor(Math.min(cw / (W + Z * DX + .6) * (gr ? 1.6 : 1), gr ? 40 : 26) * 10) / 10;
+  const gr = zm > 1, cw = c.clientWidth - 14, u = Math.floor(Math.min(cw / (W + Z * DX + .6) * zm, 26 * zm) * 10) / 10;
   c.classList.toggle('gr', !!gr);
   b.style.setProperty('--u', u + 'px'); b.style.setProperty('--dx', DX); b.style.setProperty('--dy', DY); b.style.setProperty('--alto', ALTO);
   b.style.width = Math.ceil((W + Z * DX + .6) * u) + 'px'; b.style.height = Math.ceil((H * ALTO + Z * DY + .6) * u) + 'px';
