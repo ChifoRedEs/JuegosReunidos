@@ -67,7 +67,7 @@ function armar() {
     <div class="enbarra" id="enBarra"><i id="enBarraI"></i></div>
     <div class="enresp" id="enResp" role="button" tabindex="0" data-ac="teclado" aria-label="Tu palabra: toca para escribir"></div>
     <div class="endud" id="enDuda" hidden></div>
-    <div class="bar enacc" id="enAcc"><button class="btn on" data-ac="jugar">✔ Jugar</button><button class="btn" data-ac="nose">🏳️ No sé</button><button class="btn tkabrir" data-ac="teclado" aria-label="Abrir teclado">⌨️</button></div>
+    <div class="mk mka enacc" id="enAcc"><button class="btn on" data-ac="jugar">✔ Jugar</button><button class="btn" data-ac="nose">🏳️ No sé</button><button class="btn tkabrir" data-ac="teclado" aria-label="Abrir teclado">⌨️ Teclado</button></div>
     <div id="enFin"></div>
     <ul class="enlog" id="enLog"></ul>
     ${api.barraHtml()}`;
@@ -174,7 +174,7 @@ function pintarFin() {
   const el = $('#enFin'); if (S.fase !== 'fin') { el.innerHTML = ''; return; }
   const t = S.modo === 'solo' ? `🔗 Cadena más larga: ${S.mejorCadena} palabras` : S.modo === 'cpu' ? (S.ganador === 0 ? '🏆 ¡Le ganas a la CPU!' : '🤖 Gana la CPU') : `🏆 ¡Gana ${esc(S.jug[S.ganador].nombre)}!`;
   el.innerHTML = `<div class="enres"><h3>${t}</h3><p class="note">${S.jug.map(J => `${esc(J.nombre)}: ${J.palabras} palabras`).join(' · ')}${S.modo === 'solo' ? ` · récord: ${marcador.record}` : ''}</p>
-    <div class="bar" style="justify-content:center"><button class="btn on" data-ac="otra">🔁 Otra partida</button><button class="btn" data-ac="setup">Cambiar opciones</button></div></div>`;
+    <div class="mk mka"><button class="btn on" data-ac="otra">🔁 Otra partida</button><button class="btn" data-ac="setup">Cambiar opciones</button></div></div>`;
 }
 function cierre() {
   parar(); if (tk) tk.cerrar();

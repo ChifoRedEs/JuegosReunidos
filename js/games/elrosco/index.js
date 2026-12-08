@@ -60,12 +60,12 @@ function armar() {
   root.innerHTML = `<div class="mk" id="rcMk"></div><div class="rcpanel" id="rcRival"></div>
     <div class="rcdef" id="rcDef" aria-live="polite"></div>
     <div class="rcresp" id="rcResp" role="button" tabindex="0" data-ac="teclado" aria-label="Tu respuesta: toca para escribir"></div>
-    <div class="bar rcacc" id="rcAcc"><button class="btn on" data-ac="responder">✔ Responder</button><button class="btn rcpasa" data-ac="pasa">⏩ Paso la Cabra</button><button class="btn tkabrir" data-ac="teclado" aria-label="Abrir teclado">⌨️</button></div>
+    <div class="mk mka rcacc" id="rcAcc"><button class="btn on" data-ac="responder">✔ Responder</button><button class="btn rcpasa" data-ac="pasa">⏩ Paso la Cabra</button><button class="btn tkabrir" data-ac="teclado" aria-label="Abrir teclado">⌨️ Teclado</button></div>
     <div class="rcrosco" id="rcRosco">${R.LETRAS.map((L, i) => { const a = (i / R.LETRAS.length) * 2 * Math.PI - Math.PI / 2; return `<span class="rcl" data-i="${i}" style="left:${50 + 44 * Math.cos(a)}%;top:${50 + 44 * Math.sin(a)}%">${L}</span>`; }).join('')}
       <div class="rccentro"><div class="rctiempo" id="rcTiempo"></div><div class="rcac" id="rcAc"></div></div></div>
     <div id="rcFin"></div>
     <ul class="rclog" id="rcLog"></ul>
-    <div class="bar"><button class="btn" data-ac="plantarse">🏳️ Plantarse</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="plantarse">🏳️ Plantarse</button></div>${api.barraHtml()}`;
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar este rosco?')) return; parar(); api.borrar(); setup(); }
 function empezar() {
@@ -205,7 +205,7 @@ function pintarFin() {
   el.innerHTML = `<div class="rcres"><h3>${titulo}</h3>
     ${S.modo === 'cpu' ? `<p class="note">Tú: <b>${a}</b> aciertos y ${R.fallos(J)} fallos · CPU: <b>${R.aciertos(S.jug[1])}</b> aciertos y ${R.fallos(S.jug[1])} fallos.</p>` : `<p class="note">${R.fallos(J)} fallos · ${R.pendientes(J)} sin contestar · te sobraron ${mmss(J.tiempo)}.</p>`}
     ${mal.length ? `<div class="rcsol"><b>Soluciones:</b>${mal.map(x => `<div class="${x.estado === 2 ? 'mal' : ''}"><i>${x.L}</i><b>${esc(x.resp[0])}</b>${x.estado === 2 && x.dada ? `<small>tú: ${esc(x.dada)}</small>` : x.estado === 0 ? '<small>sin contestar</small>' : ''}</div>`).join('')}</div>` : ''}
-    <div class="bar" style="justify-content:center"><button class="btn on" data-ac="otra">🔁 Otro rosco</button><button class="btn" data-ac="setup">Cambiar opciones</button></div></div>`;
+    <div class="mk mka"><button class="btn on" data-ac="otra">🔁 Otro rosco</button><button class="btn" data-ac="setup">Cambiar opciones</button></div></div>`;
 }
 function cierre() {
   parar(); if (tk) tk.cerrar(); if (!S) return;

@@ -102,13 +102,13 @@ function htmlLetras() {
   if (S.fase === 'elegir') {
     const p = C.puedePedir(S.letras), hueco = Array.from({ length: 9 }, (_, i) => ficha(S.letras[i] || '', S.letras[i] ? '' : 'vacia')).join('');
     return `<p class="cyayuda">Pide 9 letras: al menos ${C.MIN_VOCALES} vocales y ${C.MIN_CONSONANTES} consonantes.</p><div class="cyfila l9">${hueco}</div>
-      <div class="bar cyctl"><button class="btn on" data-ac="vocal" ${p.v ? '' : 'disabled'}>Vocal</button><button class="btn on" data-ac="consonante" ${p.c ? '' : 'disabled'}>Consonante</button><button class="btn" data-ac="azar" ${S.letras.length ? 'disabled' : ''}>🎲 Al azar</button></div>`;
+      <div class="mk mka cyctl"><button class="btn on" data-ac="vocal" ${p.v ? '' : 'disabled'}>🅰️ Vocal</button><button class="btn on" data-ac="consonante" ${p.c ? '' : 'disabled'}>🔠 Consonante</button><button class="btn" data-ac="azar" ${S.letras.length ? 'disabled' : ''}>🎲 Al azar</button></div>`;
   }
   const usados = new Set(sel), palabra = sel.map(i => S.letras[i]).join('');
   return `<p class="cyayuda">Forma la palabra más larga que puedas con estas letras (cada una una vez). Tócalas o escríbelas.</p>
     <div class="cyfila l9">${S.letras.map((l, i) => `<button type="button" class="cyf ${usados.has(i) ? 'usada' : ''}" data-l="${i}" ${usados.has(i) ? 'disabled' : ''}>${l}</button>`).join('')}</div>
     <div class="cypal" aria-live="polite">${palabra ? [...palabra].map(l => ficha(l, 'mini')).join('') : '<span class="cyvacio">Tu palabra</span>'}</div>
-    <div class="bar cyctl"><button class="btn" data-ac="borrarL">⌫</button><button class="btn" data-ac="limpiar">Borrar</button><button class="btn on" data-ac="enviar" ${dicListo ? '' : 'disabled'}>${dicListo ? '✔ Listo' : 'Cargando diccionario…'}</button></div>`;
+    <div class="mk mka cyctl"><button class="btn" data-ac="borrarL">⌫ Quitar</button><button class="btn" data-ac="limpiar">🧹 Borrar</button><button class="btn on" data-ac="enviar" ${dicListo ? '' : 'disabled'}>${dicListo ? '✔ Listo' : 'Cargando diccionario…'}</button></div>`;
 }
 function disponibles() {                              // números que quedan tras los pasos (con su procedencia)
   const l = S.numeros.map((n, i) => ({ n, k: 'o' + i }));
@@ -118,14 +118,14 @@ function disponibles() {                              // números que quedan tra
 function htmlCifras() {
   if (S.fase === 'elegir') return `<p class="cyayuda">Seis números y un objetivo de tres cifras: acércate todo lo que puedas con + − × ÷ (resultados enteros y positivos).</p>
     <div class="cyobj">${'?'.repeat(3)}</div><div class="cyfila">${Array.from({ length: 6 }, () => ficha('', 'vacia num')).join('')}</div>
-    <div class="bar cyctl"><button class="btn on" data-ac="sacar">🎲 Sacar números</button></div>`;
+    <div class="mk mka cyctl"><button class="btn on" data-ac="sacar">🎲 Sacar números</button></div>`;
   const disp = disponibles(), mejor = disp.reduce((a, x) => (Math.abs(x.n - S.objetivo) < Math.abs(a.n - S.objetivo) ? x : a), disp[0]);
   return `<div class="cyobj">${S.objetivo}</div>
     <div class="cyfila">${disp.map(x => `<button type="button" class="cyf num ${pend && pend.a.k === x.k ? 'sel' : ''} ${x.k[0] === 'p' ? 'nuevo' : ''}" data-n="${x.k}">${x.n}</button>`).join('')}</div>
     <div class="cyops">${['+', '-', '×', '÷'].map(o => `<button type="button" class="btn ${pend && pend.op === o ? 'on' : ''}" data-op="${o}" ${pend ? '' : 'disabled'}>${o === '-' ? '−' : o}</button>`).join('')}</div>
     <ol class="cypasos">${pasos.map(([a, o, b, r]) => `<li>${a.n} ${o === '-' ? '−' : o} ${b.n} = <b>${r}</b></li>`).join('') || '<li class="cyvacio">Toca un número, una operación y otro número</li>'}</ol>
     <p class="cyayuda">Tu resultado: <b>${mejor.n}</b> ${mejor.n === S.objetivo ? '🎯' : `(a ${Math.abs(mejor.n - S.objetivo)})`}</p>
-    <div class="bar cyctl"><button class="btn" data-ac="deshacerC" ${pasos.length ? '' : 'disabled'}>↶ Deshacer</button><button class="btn on" data-ac="enviar">✔ Listo</button></div>`;
+    <div class="mk mka cyctl"><button class="btn" data-ac="deshacerC" ${pasos.length ? '' : 'disabled'}>↶ Deshacer</button><button class="btn on" data-ac="enviar">✔ Listo</button></div>`;
 }
 function htmlResultado(tipo) {
   const h = S.hist[S.hist.length - 1], cpu = S.rival === 'cpu';
@@ -141,13 +141,13 @@ function htmlResultado(tipo) {
       + `<div class="cymejor"><small>${S.mejor.valor === S.objetivo ? 'Una solución exacta' : `Lo más cerca posible: ${S.mejor.valor}`}</small><ol class="cypasos">${S.mejor.pasos.map(([a, o, b, r]) => `<li>${a} ${o === '-' ? '−' : o} ${b} = <b>${r}</b></li>`).join('') || '<li>Basta con uno de los números</li>'}</ol></div>`;
   }
   const ultima = S.ronda + 1 >= S.rondas;
-  return `<div class="cyresw">${cuerpo}</div><div class="bar cyctl"><button class="btn on" data-ac="siguiente">${ultima ? 'Ver el resultado final' : 'Siguiente ronda ▶'}</button></div>`;
+  return `<div class="cyresw">${cuerpo}</div><div class="mk mka cyctl"><button class="btn on" data-ac="siguiente">${ultima ? 'Ver el resultado final' : 'Siguiente ronda ▶'}</button></div>`;
 }
 function htmlFin() {
   const [a, b] = S.puntos, cpu = S.rival === 'cpu';
   const t = !cpu ? `Has sumado <b>${a}</b> puntos en ${S.rondas} rondas.` : a > b ? '🏆 ¡Has ganado a la CPU!' : a < b ? 'Ha ganado la CPU' : '🤝 Empate';
   return `<div class="cyfin"><p>${t}</p><table class="tabla">${S.hist.map((h, i) => `<tr><td>${i + 1}. ${h.tipo === 'letras' ? '🔤' : '🔢'} ${esc(h.resumen)}</td><td><b>${h.pts[0]}</b>${cpu ? ` · ${h.pts[1]}` : ''}</td></tr>`).join('')}</table>
-    <div class="bar cyctl"><button class="btn on" data-ac="start">🔁 Otra partida</button></div></div>`;
+    <div class="mk mka cyctl"><button class="btn on" data-ac="start">🔁 Otra partida</button></div></div>`;
 }
 
 /* ---------- jugar ---------- */

@@ -51,7 +51,7 @@ export async function mount(r, a) {
     <div class="cwban"><button data-ac="prev" aria-label="Pista anterior">‹</button><div class="tx" id="cwPista" aria-live="polite"></div><button data-ac="next" aria-label="Pista siguiente">›</button></div>
     <div class="cwv"><div class="cwg" id="cwGrid" role="group" aria-label="Crucigrama"></div></div>
     <div class="msg" id="cwMsg" role="status" aria-live="polite"></div>
-    <div class="bar"><button class="btn" data-ac="comprobar">✔ Comprobar</button><button class="btn" data-ac="letra">💡 Letra</button><button class="btn" data-ac="palabra">💡 Palabra</button><button class="btn tkabrir" data-ac="teclado" aria-label="Abrir teclado">⌨️</button></div>
+    <div class="mk mka"><button class="btn" data-ac="comprobar">✔ Comprobar</button><button class="btn" data-ac="letra">💡 Letra</button><button class="btn" data-ac="palabra">💡 Palabra</button><button class="btn tkabrir" data-ac="teclado" aria-label="Abrir teclado">⌨️ Teclado</button></div>
     <details><summary>Todas las pistas</summary><div class="cwl" id="cwLista"></div></details>${api.barraHtml()}`;
   tk = crearTeclado({ filas: FILAS, borrar: true, alPulsar: escribir, titulo: 'Crucigrama · escribe en la casilla' });
   root.addEventListener('click', clic);

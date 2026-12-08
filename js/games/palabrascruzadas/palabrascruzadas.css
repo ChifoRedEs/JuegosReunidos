@@ -68,10 +68,7 @@
 .scf.scorig{opacity:.3}
 .scfant{position:fixed;z-index:60;pointer-events:none;transform:scale(1.1);box-shadow:0 10px 22px rgba(0,0,0,.45)!important;opacity:.95}
 /* controles */
-.scctl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.scctl .btn{min-height:44px;margin:0;font-size:14px;padding:6px 10px}
-.scctl .scjugar{flex:1 1 100%;font-size:17px}
-.scctl .btn:disabled{opacity:.45}
+.scctl{display:block}
 .scfin{width:100%;background:var(--card);border-radius:12px}
 .scfin tr.gana td{font-weight:800;color:var(--ok)}
 .scfin td,.scfin th{padding:4px 8px;text-align:center}

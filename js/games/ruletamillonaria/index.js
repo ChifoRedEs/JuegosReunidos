@@ -84,11 +84,11 @@ function armar() {
       <div class="rlboard" id="rlBoard"></div><div class="rlcat" id="rlCat"></div></div>
     <p class="rltoca" id="rlToca"></p>
     <div class="msg" id="rlMsg" role="status" aria-live="polite"></div>
-    <div class="bar rlresbar" id="rlResBar" hidden><button class="btn" data-ac="rescancel">Cancelar</button><button class="btn on" data-ac="rescomp" id="rlResOk">✔ Comprobar solución</button></div>
+    <div class="mk mka rlresbar" id="rlResBar" hidden><button class="btn" data-ac="rescancel">Cancelar</button><button class="btn on" data-ac="rescomp" id="rlResOk">✔ Comprobar solución</button></div>
     <div class="rlfin" id="rlFin" hidden></div>
     <div class="rljuego" id="rlJuego">
       <div class="rlwheel ${modo3d ? 'r3' : ''}">${modo3d ? '<div class="e3d rl3d" id="rl3d"></div>' : '<div class="rlptr" aria-hidden="true"></div>'}<canvas id="rlCanvas" width="400" height="400" aria-label="Ruleta de premios"${modo3d ? ' style="display:none"' : ''}></canvas><div class="rlval" id="rlVal" aria-live="polite"></div></div>
-      <div class="bar rlacc"><button class="btn on rlgirar" data-ac="girar" id="rlGirar">🎡 Girar</button><button class="btn" data-ac="vocal" id="rlVocal">Comprar vocal · ${R.dinero(R.PRECIO_VOCAL)}</button><button class="btn" data-ac="resolver" id="rlResolver">🧩 Resolver</button><button class="btn tkabrir" data-ac="teclado" id="rlTk" aria-label="Abrir teclado">⌨️</button></div>
+      <div class="mk mka rlacc"><button class="btn on rlgirar" data-ac="girar" id="rlGirar">🎡 Girar</button><button class="btn" data-ac="vocal" id="rlVocal">🅰️ Vocal ${R.dinero(R.PRECIO_VOCAL)}</button><button class="btn" data-ac="resolver" id="rlResolver">🧩 Resolver</button><button class="btn tkabrir" data-ac="teclado" id="rlTk" aria-label="Abrir teclado">⌨️ Teclado</button></div>
     </div>
     <ul class="rllog" id="rlLog"></ul>
     ${api.barraHtml()}`;
@@ -265,7 +265,7 @@ function pintar() {
   if (finRonda) {
     const orden = S.jug.map((j, k) => ({ ...j, k })).sort((a, b) => b.total - a.total);
     f.innerHTML = `<h3>${fin ? '🏆 Clasificación final' : `Fin de la ronda ${S.ronda} de ${S.rondas}`}</h3><table>${orden.map(j => `<tr><td><i style="background:${COL[j.k]}"></i>${esc(j.nombre)}</td><td>${R.dinero(j.total)}</td></tr>`).join('')}</table>
-      <div class="bar" style="justify-content:center">${fin ? '<button class="btn on" data-ac="setup">Nueva partida</button>' : '<button class="btn on" data-ac="ronda">Siguiente ronda</button>'}</div>`;
+      <div class="mk mka">${fin ? '<button class="btn on" data-ac="setup">Nueva partida</button>' : '<button class="btn on" data-ac="ronda">Siguiente ronda</button>'}</div>`;
   }
   $('#rlLog').innerHTML = S.log.map(l => `<li>${esc(l)}</li>`).join('');
   refrescarTeclado();

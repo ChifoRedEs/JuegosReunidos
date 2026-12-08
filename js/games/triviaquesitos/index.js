@@ -110,7 +110,7 @@ function panel() {
   }
   if (S.fase === 'tirar') {
     p.innerHTML = rodando ? '<div class="tvdado">🎲 …</div>' : yo.centro ? (cpu ? `<div class="msg">${esc(yo.nombre)} juega la ronda final en el centro…</div>` : `<div class="tvfin0">🏆 Ronda final: acierta <b>${S.nCat} preguntas seguidas</b>, una de cada categoría. Si fallas una, lo intentas de nuevo en tu próximo turno.</div><div class="bar" style="justify-content:center"><button class="btn on" data-ac="centro">🏆 Empezar la ronda final</button></div>`)
-      : cpu ? `<div class="msg">${esc(yo.nombre)} tira el dado…</div>` : '<div class="bar" style="justify-content:center"><button class="btn on" data-ac="tirar">🎲 Tirar el dado</button></div>';
+      : cpu ? `<div class="msg">${esc(yo.nombre)} tira el dado…</div>` : '<div class="mk mka"><button class="btn on" data-ac="tirar">🎲 Tirar el dado</button></div>';
   } else if (S.fase === 'mover') {
     const t = pos => { const c = T.casilla(S, pos); return c.tipo === 'repite' ? '🎲 tira otra vez' : `${cats[c.cat].icono} ${cats[c.cat].nombre}${c.tipo === 'quesito' ? ' · quesito' : ''}`; };
     p.innerHTML = `<div class="tvdado">🎲 ${S.dado}</div>` + (cpu ? `<div class="msg" style="text-align:center">${esc(yo.nombre)} elige hacia dónde…</div>` : `<div class="msg" style="text-align:center">Elige el sentido (o toca la casilla en el tablero)</div><div class="tvdir"><button class="btn" data-dir="a">↺ Antihorario<br><small>${t(S.destinos[1])}</small></button><button class="btn" data-dir="h">↻ Horario<br><small>${t(S.destinos[0])}</small></button></div>`);

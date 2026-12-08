@@ -70,7 +70,7 @@ export async function mount(r, a) {
     <div class="spw0"><div class="spg" id="spGrid" role="group" aria-label="Sopa de letras"></div><svg class="spo" id="spSvg" aria-hidden="true"></svg></div>
     <div class="msg" id="spMsg" role="status" aria-live="polite"></div>
     <div class="spl" id="spList"></div>
-    <div class="bar"><button class="btn" data-ac="pista">💡 Pista</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="pista">💡 Pista</button></div>${api.barraHtml()}`;
   root.addEventListener('click', clic);
   const gr = $('#spGrid');
   gr.addEventListener('pointerdown', pDown); gr.addEventListener('pointermove', pMove); gr.addEventListener('pointerup', pUp); gr.addEventListener('pointercancel', pCancel);

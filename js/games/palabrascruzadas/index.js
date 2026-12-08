@@ -123,7 +123,7 @@ function armar() {
       <div class="sctapa" id="scTapa" hidden></div>
     </div>
     <details class="schist"><summary>📜 Jugadas</summary><ol id="scHist"></ol></details>
-    <div class="bar" style="justify-content:center"><button class="btn" data-ac="zoom" id="scZoom"></button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="zoom" id="scZoom"></button></div>${api.barraHtml()}`;
   const tab = $('#scTab'), atr = $('#scAtril');
   tab.addEventListener('pointerdown', abajoTablero); atr.addEventListener('pointerdown', abajoAtril);
   tapado = S.fase !== 'fin' && humanos() > 1 && !S.jug[S.turno].cpu;
@@ -195,20 +195,20 @@ function pintarCtl() {
   if (S.fase === 'fin') {
     const fil = S.jug.map((j, k) => `<tr class="${S.ganador === k ? 'gana' : ''}"><td>${esc(j.nombre)}</td><td>${S.final ? (S.final[k] > 0 ? '+' : '') + S.final[k] : ''}</td><td><b>${j.pts}</b></td></tr>`).join('');
     c.innerHTML = `<table class="tabla scfin"><tr><th>Jugador</th><th>Fichas al final</th><th>Puntos</th></tr>${fil}</table>
-      <div class="bar" style="justify-content:center"><button class="btn on" data-ac="start">🔁 Otra partida</button><button class="btn" data-ac="opciones">Opciones</button></div>`;
+      <div class="mk mka"><button class="btn on" data-ac="start">🔁 Otra partida</button><button class="btn" data-ac="opciones">Opciones</button></div>`;
     return;
   }
   const mio = jugadorHumano() && !tapado, ok = mio && previa && previa.estado === 'bien' && dicOk;
   if (cambio) {
-    c.innerHTML = `<button class="btn on" data-ac="hacercambio" ${cambio.size ? '' : 'disabled'}>🔄 Cambiar ${cambio.size || ''} ${cambio.size === 1 ? 'ficha' : 'fichas'}</button><button class="btn" data-ac="cancelar">Cancelar</button>`;
+    c.innerHTML = `<div class="mk mka"><button class="btn on" data-ac="hacercambio" ${cambio.size ? '' : 'disabled'}>🔄 Cambiar ${cambio.size || ''} ${cambio.size === 1 ? 'ficha' : 'fichas'}</button><button class="btn" data-ac="cancelar">↩️ Cancelar</button></div>`;
     return;
   }
-  c.innerHTML = `<button class="btn on scjugar" data-ac="jugar" ${ok ? '' : 'disabled'}>✅ Jugar${ok ? ' +' + previa.ev.pts : ''}</button>
-    <button class="btn" data-ac="recoger" ${mio && temp.length ? '' : 'disabled'} title="Devolver las fichas al atril">↩️ Recoger</button>
+  c.innerHTML = `<div class="mk mka"><button class="btn on scjugar" data-ac="jugar" ${ok ? '' : 'disabled'}>✅ Jugar${ok ? ' +' + previa.ev.pts : ''}</button></div>
+    <div class="mk mka n5"><button class="btn" data-ac="recoger" ${mio && temp.length ? '' : 'disabled'} title="Devolver las fichas al atril">↩️ Recoger</button>
     <button class="btn" data-ac="mezclar" ${mio ? '' : 'disabled'}>🔀 Mezclar</button>
     <button class="btn" data-ac="pista" ${mio && dicOk ? '' : 'disabled'}>💡 Pista</button>
     <button class="btn" data-ac="cambiar" ${mio && M.puedeCambiar(S) ? '' : 'disabled'} title="${M.puedeCambiar(S) ? 'Cambiar fichas con la bolsa' : 'Solo se puede cambiar con 7 o más fichas en la bolsa'}">🔄 Cambiar</button>
-    <button class="btn" data-ac="pasar" ${mio ? '' : 'disabled'}>⏭️ Pasar</button>`;
+    <button class="btn" data-ac="pasar" ${mio ? '' : 'disabled'}>⏭️ Pasar</button></div>`;
 }
 function pintarHist() {
   const h = $('#scHist'); if (!h) return;

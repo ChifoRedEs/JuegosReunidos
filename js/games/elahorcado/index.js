@@ -42,7 +42,7 @@ export async function mount(r, a) {
     <p class="ahtoca" id="ahToca">⌨️ Toca las casillas para escribir</p>
     <div class="ahpista" id="ahPista"></div>
     <div class="msg" id="ahMsg" role="status" aria-live="polite"></div>
-    <div class="bar"><button class="btn on" data-ac="nueva">Otra palabra</button><button class="btn" data-ac="dos">👥 2 jugadores</button><button class="btn" data-ac="letra" id="ahLetra">💡 Letra</button><button class="btn" data-ac="pista" id="ahBtnPista">🔎 Pista</button><button class="btn tkabrir" data-ac="teclado" id="ahTk" aria-label="Abrir teclado">⌨️</button><button class="btn" data-ac="aspecto">🎨</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn on" data-ac="nueva">🔄 Otra palabra</button><button class="btn" data-ac="dos">👥 2 jugad.</button><button class="btn" data-ac="letra" id="ahLetra">💡 Letra</button><button class="btn" data-ac="pista" id="ahBtnPista">🔎 Pista</button><button class="btn tkabrir" data-ac="teclado" id="ahTk" aria-label="Abrir teclado">⌨️ Teclado</button></div>${api.barraHtml()}`;
   tk = crearTeclado({ filas: FILAS, alPulsar: adivinar, titulo: 'El Ahorcado · elige una letra' });
   root.addEventListener('click', clic); root.addEventListener('keydown', teclaPalabra); onKey = teclado; document.addEventListener('keydown', onKey);
   api.barra({ nueva: () => nueva(S.nivel, S.tema),
