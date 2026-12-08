@@ -68,8 +68,8 @@ export async function mount(r, a) {
   alinearBaraja(); barSel = asp.elegida('barajasol');
   root.innerHTML = `
     ${mk([{ id: 'klCrono', l: 'Tiempo', v: '0:00' }, ...(S && S.vegas ? [{ id: 'klDol', l: 'Dólares' }, { id: 'klBan', l: 'Banca' }, { id: 'klPas', l: 'Pasada' }] : [{ id: 'klMov', l: 'Movimientos' }, { id: 'klBas', l: 'En bases' }])])}
-    <button type="button" class="klburb calc" id="klBurb" data-ac="analizador" aria-label="Abrir el analizador de la partida"></button>
     <div class="mesa kl" id="klBoard"></div>
+    <button type="button" class="klburb calc" id="klBurb" data-ac="analizador" aria-label="Abrir el analizador de la partida"></button>
     <div class="msg" id="klMsg" role="status" aria-live="polite"></div>
     <div class="bar"><button class="btn" data-ac="undo" id="klUndo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button><button class="btn" data-ac="auto" id="klAuto" hidden>⚡ Auto-relleno</button></div>${api.barraHtml()}`;
   root.addEventListener('click', clic);

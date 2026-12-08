@@ -416,9 +416,12 @@ function crearApi(j, ent, mod, root) {
     cargar() { if (!ent) return null; try { return mod.validar(ent.datos) || null; } catch { return null; } },
     guardar: (datos, resumen = null, fin = false) => store.setJuego(id, datos, resumen, fin),
     borrar: () => store.borrarJuego(id),
+    // r.silencio: anota la estadística sin abrir la ventana de victoria/derrota (juegos con muchas manos seguidas, como Blackjack)
+    final: res => resultadoSuave(res, false),
     registrar: r => {
       const primero = !((stats.todas()[id] || {}).partidas);
       stats.registrar(id, r); revisarLogros();
+      if (r && r.silencio) return;
       if (r && r.res === 'victoria') victoria();
       else if (r && (r.res === 'derrota' || r.res === 'tablas')) resultadoSuave(r.res, primero);
     },

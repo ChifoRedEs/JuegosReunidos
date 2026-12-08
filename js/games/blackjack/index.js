@@ -113,7 +113,8 @@ async function tras(prevFase) {            // animación de la banca y registro 
     if (bloqueo) { await esperar(nuevasBanca * 450 + 600); if (!S) return; bloqueo = false; }
     if (regRonda !== S.ronda) {
       regRonda = S.ronda; const r = S.resultado;
-      api.registrar({ res: r.texto === 'victoria' ? 'victoria' : r.texto === 'derrota' ? 'derrota' : 'tablas' });
+      api.registrar({ res: r.texto === 'victoria' ? 'victoria' : r.texto === 'derrota' ? 'derrota' : 'tablas', silencio: true });
+      if (S.fichas < BJ.APUESTA_MIN) api.final('derrota');
       api.sonido(r.texto === 'victoria' ? 'ganar' : r.texto === 'derrota' ? 'perder' : 'ok'); if (r.texto === 'victoria') api.vibrar(S.manos.some(h => h.res === 'bj') ? [60, 40, 60, 40, 120] : [40, 30, 40]);
     }
   }
