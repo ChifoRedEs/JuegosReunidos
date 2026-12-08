@@ -106,7 +106,7 @@ function pintarRes() {
 function decir(k, texto) { bocadillos[k] = texto; pintar(); setTimeout(() => { delete bocadillos[k]; if (S) pintar(); }, 1700); }
 function fin() {
   clearTimeout(timer); guardar();
-  if (!reg) { reg = true; api.registrar({ res: S.ganador === 0 ? 'victoria' : 'derrota', variante: `${S.jug.length - 1} CPU · ${H.NIVEL[S.nivel]}` }); guardar(); }
+  if (!reg) { reg = true; api.registrar({ res: S.ganador === 0 ? 'victoria' : 'derrota', variante: `${S.jug.length - 1} CPU · ${H.NIVEL[S.nivel]}`, silencio: true }); guardar(); }
   api.sonido(S.ganador === 0 ? 'ganar' : 'error'); pintar();
 }
 function bucle() {
