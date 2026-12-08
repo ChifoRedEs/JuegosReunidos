@@ -109,7 +109,7 @@ export function crearDuelo(def) {
         grupos: v => [
           { clave: 'v', titulo: 'Tablero', opciones: VARS.map(k => [k, def.variantes[k].corto]) },
           { clave: 'modo', titulo: 'Modo', opciones: [['cpu', 'Contra CPU'], ['dos', '2 jugadores']] },
-          { clave: 'nivel', titulo: 'Nivel de la CPU', visible: v.modo === 'cpu', opciones: Object.entries(NIVEL) },
+          { clave: 'nivel', titulo: 'Dificultad de la CPU', visible: v.modo === 'cpu', opciones: Object.entries(NIVEL) },
           { clave: 'serie', titulo: 'Partidas', opciones: Object.entries(SERIES).map(([k, l]) => [+k, l]) },
           { clave: 'inicio', titulo: 'Empieza', opciones: Object.entries(INICIO) },
           ...(def.cfgExtra ? def.cfgExtra.grupos(v) : []),
@@ -128,7 +128,7 @@ export function crearDuelo(def) {
       <div class="duSerie" id="duSerie" hidden></div>
       <div class="mk-txt duMsg" id="duMsg" role="status" aria-live="polite"></div>
       <div id="duTab"></div>
-      <div class="bar"><button class="btn" data-ac="undo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button></div>
+      <div class="mk mka"><button class="btn" data-ac="undo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button></div>
       <p class="note" id="duReg"></p>${api.barraHtml()}`;
     root.addEventListener('click', clic);
     api.menu([

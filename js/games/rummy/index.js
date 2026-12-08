@@ -50,7 +50,7 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); api.borrar(); location.hash = '#/cat/tablero'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'rivales', titulo: 'Rivales', opciones: [[1, '1 CPU'], [2, '2 CPU'], [3, '3 CPU']] }, { clave: 'nivel', titulo: 'Nivel', opciones: Object.entries(R.NIVEL) }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
+    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'rivales', titulo: 'Rivales', opciones: [[1, '1 CPU'], [2, '2 CPU'], [3, '3 CPU']] }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(R.NIVEL) }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); empezarTurno(); pintar(); bucle(); } else setup();
 }
@@ -63,7 +63,7 @@ function setup() {
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${cfg[k] === v ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   root.innerHTML = `<p class="note">El clásico juego de fichas numeradas: forma <b>grupos</b> (mismo número, colores distintos) y <b>escaleras</b> (números seguidos del mismo color), reorganiza la mesa a tu favor y quédate sin fichas antes que nadie.</p>
     <div class="bar"><span class="lbl">Rivales</span>${seg('rivales', [[1, '1 CPU'], [2, '2 CPU'], [3, '3 CPU']])}</div>
-    <div class="bar"><span class="lbl">Nivel</span>${seg('nivel', Object.entries(R.NIVEL))}</div>
+    <div class="bar"><span class="lbl">Dificultad</span>${seg('nivel', Object.entries(R.NIVEL))}</div>
     <p class="note">Marcador: ${marcador.g} ganadas · ${marcador.p} perdidas.</p>
     ${pieMenu({})}`;
 }

@@ -35,7 +35,7 @@ export async function mount(r, a) {
   onVis = () => { ultimo = performance.now(); }; document.addEventListener('visibilitychange', onVis);
   api.barra({ nueva: async () => { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar este rosco?')) return; parar(); empezar(); },
     salir: () => { parar(); api.borrar(); location.hash = '#/cat/palabras'; },
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['solo', 'Contrarreloj'], ['cpu', 'Duelo contra la CPU']] }, { clave: 'nivel', titulo: 'Nivel', opciones: Object.entries(R.NIVEL) }, { clave: 'tiempo', titulo: 'Tiempo', opciones: R.TIEMPOS.map(t => [t, `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`]) }], aplicar: v => { Object.assign(cfg, v); parar(); empezar(); } } });
+    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['solo', 'Contrarreloj'], ['cpu', 'Duelo contra la CPU']] }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(R.NIVEL) }, { clave: 'tiempo', titulo: 'Tiempo', opciones: R.TIEMPOS.map(t => [t, `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`]) }], aplicar: v => { Object.assign(cfg, v); parar(); empezar(); } } });
   api.menu([{ texto: 'Nuevo rosco', accion: nuevaSetup }, { texto: '🏳️ Plantarse', accion: plantarse }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); arrancar(); } else setup();
 }
@@ -51,7 +51,7 @@ function setup() {
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${cfg[k] === v ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   root.innerHTML = `<p class="note">Una definición por cada letra del abecedario: «empieza por…» o «contiene la…». Responde o di <b>paso la cabra</b> para volver a ella en la siguiente vuelta, antes de que se acabe el tiempo.</p>
     <div class="bar"><span class="lbl">Modo</span>${seg('modo', [['solo', 'Contrarreloj'], ['cpu', 'Duelo contra la CPU']])}</div>
-    <div class="bar"><span class="lbl">Nivel</span>${seg('nivel', Object.entries(R.NIVEL))}</div>
+    <div class="bar"><span class="lbl">Dificultad</span>${seg('nivel', Object.entries(R.NIVEL))}</div>
     <div class="bar"><span class="lbl">Tiempo</span>${seg('tiempo', R.TIEMPOS.map(t => [t, `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`]))}</div>
     <p class="note">${cfg.modo === 'cpu' ? 'Duelo: cada uno tiene su rosco y su reloj. Si fallas o dices paso la cabra, le toca a la CPU; gana quien más acierte. ' : ''}Fácil: palabras cotidianas · Normal: algo más variadas · Difícil: incluye las definiciones del Trivia Quesitos.<br>Tu mejor marca: ${marcador.mejor} aciertos${marcador.g + marcador.p + marcador.e ? ` · Duelos: ${marcador.g} ganados, ${marcador.p} perdidos, ${marcador.e} empates` : ''}.</p>
     ${pieMenu({})}`;

@@ -43,7 +43,7 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); api.borrar(); location.hash = '#/cat/palabras'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin' && !girando) bucle(); },
-    config: { valores: () => ({ jug: cfg.jug.map(j => [j[0], j[1]]), rondas: cfg.rondas, nivel: cfg.nivel }), grupos: v => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: COL, minimo: 1 }, { seccion: 'Partida', icono: '🎮', clave: 'rondas', titulo: 'Rondas', opciones: R.RONDAS.map(k => [k, String(k)]) }, { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Nivel CPU', opciones: Object.entries(R.NIVEL).map(([k, x]) => [k, x.nombre]) }], aplicar: v => { cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.rondas = v.rondas; cfg.nivel = v.nivel; empezar(); } } });
+    config: { valores: () => ({ jug: cfg.jug.map(j => [j[0], j[1]]), rondas: cfg.rondas, nivel: cfg.nivel }), grupos: v => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: COL, minimo: 1 }, { seccion: 'Partida', icono: '🎮', clave: 'rondas', titulo: 'Rondas', opciones: R.RONDAS.map(k => [k, String(k)]) }, { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: Object.entries(R.NIVEL).map(([k, x]) => [k, x.nombre]) }], aplicar: v => { cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.rondas = v.rondas; cfg.nivel = v.nivel; empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
@@ -63,7 +63,7 @@ function setup() {
   root.innerHTML = `<p class="note">Gira la ruleta, di consonantes para ganar dinero, compra vocales y resuelve el panel antes que nadie. Gana quien más dinero acumule al final de las rondas.</p>
     ${cfg.jug.map(([nom, t], i) => `<div class="jugfila" style="--c:${COL[i]}"><span class="jf-dot"></span><input class="nom" data-name="${i}" maxlength="14" value="${esc(nom)}" aria-label="Nombre del jugador ${i + 1}"><div class="seg">${[['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']].map(([k, l]) => `<button class="btn ${t === k ? 'on' : ''}" data-tipo="${i},${k}">${l}</button>`).join('')}</div></div>`).join('')}
     <div class="bar"><span class="lbl">Rondas</span><div class="seg">${R.RONDAS.map(k => `<button class="btn ${cfg.rondas === k ? 'on' : ''}" data-rondas="${k}">${k}</button>`).join('')}</div></div>
-    <div class="bar"><span class="lbl">Nivel CPU</span><div class="seg">${Object.entries(R.NIVEL).map(([k, v]) => `<button class="btn ${cfg.nivel === k ? 'on' : ''}" data-niv="${k}">${v.nombre}</button>`).join('')}</div></div>
+    <div class="bar"><span class="lbl">Dificultad de la CPU</span><div class="seg">${Object.entries(R.NIVEL).map(([k, v]) => `<button class="btn ${cfg.nivel === k ? 'on' : ''}" data-niv="${k}">${v.nombre}</button>`).join('')}</div></div>
     ${pieMenu({ deshabilitado: n < 1 })}
     <p class="note">${n < 1 ? 'Elige al menos un jugador.' : n === 1 ? 'Un solo jugador: juegas para hacer tu mejor marca.' : `${n} jugadores por turnos en este dispositivo.`}</p>`;
 }

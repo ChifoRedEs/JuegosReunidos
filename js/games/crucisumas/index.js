@@ -64,7 +64,7 @@ export async function mount(r, a) {
     salir: () => { location.hash = '#/cat/logica'; },
     crono: () => crono,
     config: { valores: () => ({ modo: S.modo, n: S.n, dif: S.dif }),
-      grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(MODOS) }, { clave: 'n', titulo: 'Tamaño', opciones: TAMANOS[v.modo].map(t => [t, `${t}×${t}`]) }, { clave: 'dif', titulo: 'Nivel', nota: (DIFICULTADES[v.dif] || {}).ayuda, opciones: Object.entries(DIFICULTADES).map(([k, x]) => [k, x.nombre]) }],
+      grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(MODOS) }, { clave: 'n', titulo: 'Tamaño', opciones: TAMANOS[v.modo].map(t => [t, `${t}×${t}`]) }, { clave: 'dif', titulo: 'Dificultad', nota: (DIFICULTADES[v.dif] || {}).ayuda, opciones: Object.entries(DIFICULTADES).map(([k, x]) => [k, x.nombre]) }],
       alCambiar: (v, c) => { if (c === 'modo' && !TAMANOS[v.modo].includes(v.n)) v.n = v.modo === 'cuadro' ? 4 : 3; },
       aplicar: v => nueva(v.modo, v.n, v.dif, true, true) } });
   menu();

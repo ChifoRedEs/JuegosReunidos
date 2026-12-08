@@ -50,7 +50,7 @@ export async function mount(r, a) {
     salir: () => { pausar(); location.hash = '#/cat/arcade'; },
     pausar: () => { eraJugando = !!S && (S.fase === 'juego' || S.fase === 'gol'); pausar(); },
     reanudar: o => { if (o === 'salir' && eraJugando) seguir(); },
-    config: { valores: () => ({ modo: cfg.modo, nivel: cfg.nivel, meta: cfg.meta }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(A.MODOS) }, { clave: 'nivel', titulo: 'Nivel de la CPU', visible: v.modo === 'cpu', opciones: Object.entries(A.NIVELES).map(([k, n]) => [k, n.nombre]) }, { clave: 'meta', titulo: 'Partido a', opciones: A.METAS.map(m => [m, `${m} goles`]) }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
+    config: { valores: () => ({ modo: cfg.modo, nivel: cfg.nivel, meta: cfg.meta }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(A.MODOS) }, { clave: 'nivel', titulo: 'Dificultad de la CPU', visible: v.modo === 'cpu', opciones: Object.entries(A.NIVELES).map(([k, n]) => [k, n.nombre]) }, { clave: 'meta', titulo: 'Partido a', opciones: A.METAS.map(m => [m, `${m} goles`]) }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: () => { pausar(); setup(); } }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S && S.fase !== 'fin') { if (S.fase !== 'listo') S.fase = 'pausa'; armar(); } else setup();
 }
@@ -67,7 +67,7 @@ function setup() {
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${cfg[k] === v ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   root.innerHTML = `<p class="note">Mueve tu mazo con el dedo (o con el ratón o las flechas) y mete el disco en la portería rival. ${cfg.modo === 'dos' ? 'En <b>2 jugadores</b>, cada uno juega desde su lado del móvil: el de abajo con la mitad de abajo y el de arriba con la de arriba, a la vez.' : 'Solo puedes moverte por tu mitad de la mesa.'}</p>
     <div class="bar"><span class="lbl">Modo</span>${seg('modo', Object.entries(A.MODOS))}</div>
-    ${cfg.modo === 'cpu' ? `<div class="bar"><span class="lbl">Nivel</span>${seg('nivel', Object.entries(A.NIVELES).map(([k, n]) => [k, n.nombre]))}</div>` : ''}
+    ${cfg.modo === 'cpu' ? `<div class="bar"><span class="lbl">Dificultad</span>${seg('nivel', Object.entries(A.NIVELES).map(([k, n]) => [k, n.nombre]))}</div>` : ''}
     <div class="bar"><span class="lbl">Partido a</span>${seg('meta', A.METAS.map(m => [m, `${m} goles`]))}</div>
     ${pieMenu({ seguir: S && S.fase !== 'fin' ? 'seguir' : null })}`;
 }

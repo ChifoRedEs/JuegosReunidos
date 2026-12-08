@@ -44,7 +44,7 @@ export async function mount(r, a) {
       valores: () => ({ ...cfg }),
       grupos: v => [
         { clave: 'modo', titulo: 'Modo', opciones: Object.entries(M.MODOS) },
-        { clave: 'nivel', titulo: 'Nivel de la CPU', visible: v.modo === 'cpu', opciones: Object.entries(M.NIVEL) },
+        { clave: 'nivel', titulo: 'Dificultad de la CPU', visible: v.modo === 'cpu', opciones: Object.entries(M.NIVEL) },
         { clave: 'n', titulo: 'Caras en el tablero', opciones: Object.entries(M.TAMANOS).map(([k, l]) => [Number(k), l]) },
         { clave: 'conjunto', titulo: 'Caras', opciones: Object.entries(M.CONJUNTOS) },
         { clave: 'fallo', titulo: 'Si fallas al arriesgar', opciones: Object.entries(M.FALLO) },
@@ -68,7 +68,7 @@ function setup() {
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${String(cfg[k]) === String(v) ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   root.innerHTML = `<p class="note">Cada jugador elige en secreto una cara del tablero. Por turnos, preguntad por un rasgo («¿lleva gafas?») y tumbad las caras que ya no pueden ser. ¡Gana quien adivine primero la cara del rival!</p>
     <div class="bar"><span class="lbl">Modo</span>${seg('modo', Object.entries(M.MODOS))}</div>
-    ${cfg.modo === 'cpu' ? `<div class="bar"><span class="lbl">Nivel de la CPU</span>${seg('nivel', Object.entries(M.NIVEL))}</div>` : ''}
+    ${cfg.modo === 'cpu' ? `<div class="bar"><span class="lbl">Dificultad de la CPU</span>${seg('nivel', Object.entries(M.NIVEL))}</div>` : ''}
     <div class="bar"><span class="lbl">Caras en el tablero</span>${seg('n', Object.entries(M.TAMANOS))}</div>
     <div class="bar"><span class="lbl">Caras</span>${seg('conjunto', Object.entries(M.CONJUNTOS))}</div>
     <div class="bar"><span class="lbl">Si fallas al arriesgar</span>${seg('fallo', Object.entries(M.FALLO))}</div>
@@ -132,7 +132,7 @@ function pintar() {
   } else if (S.fase === 'elegir') {
     const q = S.modo === 'cpu' ? 'Toca la cara que será tu personaje secreto.' : `${n[S.turno]}: toca la cara que será tu personaje secreto.`;
     msg.textContent = q;
-    panel.innerHTML = `${sel >= 0 ? `<div class="qcsec">${miniCara(sel)}<div><small>Has elegido a</small><b>${esc(S.caras[sel].nm)}</b></div></div>` : ''}<div class="bar"><button class="btn on" data-ac="elegir" ${sel < 0 ? 'disabled' : ''}>✅ Este es mi personaje</button></div>`;
+    panel.innerHTML = `${sel >= 0 ? `<div class="qcsec">${miniCara(sel)}<div><small>Has elegido a</small><b>${esc(S.caras[sel].nm)}</b></div></div>` : ''}<div class="mk mka"><button class="btn on" data-ac="elegir" ${sel < 0 ? 'disabled' : ''}>✅ Este es mi personaje</button></div>`;
   } else if (S.fase === 'turno') {
     const sec = S.secreto[p];
     const cabecera = `<div class="qcsec">${miniCara(sec)}<div><small>${S.modo === 'cpu' ? 'Tu personaje secreto' : `Personaje secreto de ${esc(n[p])}`}</small><b>${esc(S.caras[sec].nm)}</b></div><div class="qcque"><small>Quedan</small><b>${M.quedan(S, p)}</b></div></div>`;
@@ -141,7 +141,7 @@ function pintar() {
       panel.innerHTML = cabecera + (pensando ? '' : banner(p));
     } else {
       msg.textContent = S.pregunto ? 'Tumba las caras que ya no pueden ser y termina el turno.' : arriesgando ? '🎯 Toca la cara que crees que es.' : (S.modo === 'cpu' ? 'Tu turno: pregunta o arriesga.' : `Turno de ${n[S.turno]}: pregunta o arriesga.`);
-      panel.innerHTML = `${cabecera}${banner(p)}<div class="bar qcbar" style="--n:${S.pregunto && S.tumbar === 'mano' ? 4 : 3}">
+      panel.innerHTML = `${cabecera}${banner(p)}<div class="mk mka">
         <button class="btn on" data-ac="preguntar" ${S.pregunto ? 'disabled' : ''}>❓ Preguntar</button>
         <button class="btn ${arriesgando ? 'on' : ''}" data-ac="arriesgar" ${S.pregunto ? 'disabled' : ''}>${arriesgando ? '✖ Cancelar' : '🎯 Arriesgar'}</button>
         ${S.pregunto && S.tumbar === 'mano' ? '<button class="btn" data-ac="auto">🪄 Tumbar por mí</button>' : ''}
@@ -151,7 +151,7 @@ function pintar() {
     msg.innerHTML = `<b>${S.modo === 'cpu' ? (S.ganador === 0 ? '🏆 ¡Has ganado!' : '😔 Ha ganado la CPU') : `🏆 ¡Gana ${esc(n[S.ganador])}!`}</b>`;
     panel.innerHTML = `${banner(S.modo === 'cpu' ? 0 : S.ganador)}<div class="qcreveal"><div class="qcsec">${miniCara(S.secreto[0])}<div><small>${esc(S.modo === 'cpu' ? 'Tu personaje' : `Personaje de ${n[0]}`)}</small><b>${esc(S.caras[S.secreto[0]].nm)}</b></div></div>
       <div class="qcsec">${miniCara(S.secreto[1])}<div><small>${esc(S.modo === 'cpu' ? 'Personaje de la CPU' : `Personaje de ${n[1]}`)}</small><b>${esc(S.caras[S.secreto[1]].nm)}</b></div></div></div>
-      <div class="bar"><button class="btn on" data-ac="nueva">🔁 Otra partida</button></div>`;
+      <div class="mk mka"><button class="btn on" data-ac="nueva">🔁 Otra partida</button></div>`;
   }
   const lg = $('#qclog');
   if (lg) lg.innerHTML = S.hist.slice(-8).reverse().map(h => `<li><b>${esc(quienDijo(h.p))}:</b> ${h.g ? `arriesgó con ${esc(h.g)} — ${h.ok ? '¡acertó!' : 'falló'}` : `${esc(h.q)} — <b class="${h.r ? 'si' : 'no'}">${h.r ? 'Sí' : 'No'}</b>`}</li>`).join('');

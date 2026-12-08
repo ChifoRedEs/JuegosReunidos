@@ -59,7 +59,7 @@ export async function mount(r, a) {
   api.barra({ nueva: () => nueva(false), etiqueta: 'Nueva partida',
     pausar: () => { if (S && !S.fin && timer) { pausaMs = Math.max(500, tFin - Date.now()); parar(); } },
     reanudar: () => { if (S && !S.fin && pausaMs != null) { const r = pausaMs; pausaMs = null; turno(r); } }, salir: () => { location.hash = '#/cat/palabras'; },
-    config: { valores: () => ({ nivel: S.nivel, rondas: S.rondas }), grupos: v => [{ clave: 'nivel', titulo: 'Nivel', nota: (NIVELES[v.nivel] || {}).ayuda, opciones: Object.entries(NIVELES).map(([k, x]) => [k, x.nombre]) }, { clave: 'rondas', titulo: 'Rondas', opciones: RONDAS.map(n => [n, `Al mejor de ${n}`]) }], aplicar: v => nueva(true, v) } });
+    config: { valores: () => ({ nivel: S.nivel, rondas: S.rondas }), grupos: v => [{ clave: 'nivel', titulo: 'Dificultad', nota: (NIVELES[v.nivel] || {}).ayuda, opciones: Object.entries(NIVELES).map(([k, x]) => [k, x.nombre]) }, { clave: 'rondas', titulo: 'Rondas', opciones: RONDAS.map(n => [n, `Al mejor de ${n}`]) }], aplicar: v => nueva(true, v) } });
   api.menu([{ texto: 'Nueva partida', accion: () => nueva(false) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (!S) nueva(true); else reanudar();
 }

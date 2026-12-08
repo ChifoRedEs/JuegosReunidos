@@ -49,7 +49,7 @@ export async function mount(r, a) {
   api.barra({ nueva: () => { cfg = { modo: S.modo, tam: S.tam, nivel: cfg.nivel }; parar(); jugar(); },
     salir: () => { parar(); location.hash = '#/cat/logica'; },
     crono: () => crono,
-    config: { valores: () => ({ modo: cfg.modo, tam: cfg.tam, nivel: cfg.nivel }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(K.MODOS).map(([k, l]) => [k, l]) }, { clave: 'tam', titulo: 'Tablero', opciones: Object.entries(K.TAMANOS[v.modo]).map(([k, t]) => [k, etiquetaTam(t)]) }, { clave: 'nivel', titulo: 'Nivel', opciones: Object.entries(K.NIVELES) }], alCambiar: (v, c) => { if (c === 'modo' && !K.TAMANOS[v.modo][v.tam]) v.tam = v.modo === 'colores' ? '4x5' : '4x4'; }, aplicar: v => { cfg = { modo: v.modo, tam: v.tam, nivel: v.nivel }; parar(); jugar(); } } });
+    config: { valores: () => ({ modo: cfg.modo, tam: cfg.tam, nivel: cfg.nivel }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(K.MODOS).map(([k, l]) => [k, l]) }, { clave: 'tam', titulo: 'Tablero', opciones: Object.entries(K.TAMANOS[v.modo]).map(([k, t]) => [k, etiquetaTam(t)]) }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(K.NIVELES) }], alCambiar: (v, c) => { if (c === 'modo' && !K.TAMANOS[v.modo][v.tam]) v.tam = v.modo === 'colores' ? '4x5' : '4x4'; }, aplicar: v => { cfg = { modo: v.modo, tam: v.tam, nivel: v.nivel }; parar(); jugar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: () => { parar(); setup(); } }, { texto: '↶ Deshacer', accion: deshacer }, { texto: '💡 Pista', accion: pedirPista }, { texto: '↺ Reiniciar este puzle', accion: reiniciar },
     { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S && !S.done) armar(); else setup();
@@ -71,7 +71,7 @@ function setup() {
     : 'Ordena las fichas del <b>1</b> al <b>' + (K.dims('numeros', cfg.tam).w * K.dims('numeros', cfg.tam).h - 1) + '</b> deslizándolas por el hueco. Toca una ficha y se mueve toda la fila hacia el hueco.'}</p>
     <div class="bar"><span class="lbl">Modo</span>${seg('modo', Object.entries(K.MODOS).map(([k, v]) => [k, v]))}</div>
     <div class="bar"><span class="lbl">Tablero</span>${seg('tam', Object.entries(K.TAMANOS[cfg.modo]).map(([k, v]) => [k, v.nombre]))}</div>
-    <div class="bar"><span class="lbl">Nivel</span>${seg('nivel', Object.entries(K.NIVELES))}</div>
+    <div class="bar"><span class="lbl">Dificultad</span>${seg('nivel', Object.entries(K.NIVELES))}</div>
     ${mej ? `<p class="note">🏆 Tu mejor marca aquí: <b>${mej.movs}</b> movimientos · ${fmt(mej.t)}</p>` : ''}
     ${pieMenu({ ac: 'jugar', seguir: S && !S.done ? 'volver' : null })}`;
 }

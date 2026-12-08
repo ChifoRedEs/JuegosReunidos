@@ -40,7 +40,7 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); api.borrar(); location.hash = '#/cat/cartas'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'rivales', titulo: 'Rivales', opciones: [[2, '2 CPU'], [3, '3 CPU']] }, { clave: 'nivel', titulo: 'Nivel', opciones: Object.entries(C.NIVEL) }, { clave: 'rondas', titulo: 'Partida', opciones: [[1, '1 mano'], [3, '3 manos'], [5, '5 manos']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
+    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'rivales', titulo: 'Rivales', opciones: [[2, '2 CPU'], [3, '3 CPU']] }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(C.NIVEL) }, { clave: 'rondas', titulo: 'Partida', opciones: [[1, '1 mano'], [3, '3 manos'], [5, '5 manos']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '📜 Historial de la partida', accion: verHistorial }, { texto: '🗂️ Partidas anteriores', accion: () => api.modal('🗂️ Partidas anteriores', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
@@ -53,7 +53,7 @@ function setup() {
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${cfg[k] === v ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   root.innerHTML = `<p class="note">Cinquillo con baraja española: empieza el <b>5 de oros</b>. Cada palo se abre con un 5 y crece hacia arriba y hacia abajo. Quédate sin cartas antes que nadie.</p>
     <div class="bar"><span class="lbl">Rivales</span>${seg('rivales', [[2, '2 CPU'], [3, '3 CPU']])}</div>
-    <div class="bar"><span class="lbl">Nivel</span>${seg('nivel', Object.entries(C.NIVEL))}</div>
+    <div class="bar"><span class="lbl">Dificultad</span>${seg('nivel', Object.entries(C.NIVEL))}</div>
     <div class="bar"><span class="lbl">Partida</span>${seg('rondas', [[1, '1 mano'], [3, '3 manos'], [5, '5 manos']])}</div>
     <p class="note">${cfg.rivales === 2 ? 'Con 3 jugadores se reparten 13 o 14 cartas a cada uno.' : 'Con 4 jugadores, 10 cartas a cada uno.'} Marcador: ${marcador.g} ganadas · ${marcador.p} perdidas.</p>
     ${pieMenu({})}`;

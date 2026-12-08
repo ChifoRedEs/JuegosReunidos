@@ -77,7 +77,7 @@ export async function mount(r, a) {
   api.barra({ nueva: () => nueva(S.tema, S.nivel),
     salir: () => { location.hash = '#/cat/palabras'; },
     crono: () => crono,
-    config: { valores: () => ({ tema: S.tema, nivel: S.nivel }), grupos: v => [{ clave: 'tema', titulo: 'Tema', opciones: [...Object.entries(TEMAS), ['mezcla', { nombre: 'Mezcla', icono: '🎲' }], ['diccionario', { nombre: 'Diccionario', icono: '📚' }]].map(([k, t]) => [k, `${t.icono} ${t.nombre}`]) }, { clave: 'nivel', titulo: 'Nivel', opciones: Object.entries(LVL) }], aplicar: v => nueva(v.tema, v.nivel, true) } });
+    config: { valores: () => ({ tema: S.tema, nivel: S.nivel }), grupos: v => [{ clave: 'tema', titulo: 'Tema', opciones: [...Object.entries(TEMAS), ['mezcla', { nombre: 'Mezcla', icono: '🎲' }], ['diccionario', { nombre: 'Diccionario', icono: '📚' }]].map(([k, t]) => [k, `${t.icono} ${t.nombre}`]) }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(LVL) }], aplicar: v => nueva(v.tema, v.nivel, true) } });
   api.menu([
     { texto: 'Nueva sopa', accion: () => nueva(S.tema, S.nivel) },
     { texto: '📅 Reto del día', accion: () => nueva(RETO.tema, RETO.nivel, false, true) },

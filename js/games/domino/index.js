@@ -56,7 +56,7 @@ export async function mount(r, a) {
         { clave: 'n', titulo: 'Jugadores', visible: v.modo !== 'parejas', opciones: [[2, '2 jugadores'], [3, '3 jugadores'], [4, '4 jugadores']] },
         { clave: 'doble', titulo: 'Fichas', opciones: Object.entries(M.DOBLES).map(([k, l]) => [+k, l]) },
         { clave: 'objetivo', titulo: 'La partida termina…', opciones: Object.entries(M.OBJETIVOS).map(([k, l]) => [+k, l]) },
-        { clave: 'nivel', titulo: 'Nivel de la máquina', opciones: Object.entries(M.NIVELES) },
+        { clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: Object.entries(M.NIVELES) },
       ],
       alCambiar: (v, clave) => { if (clave === 'modo' && v.modo === 'parejas') v.n = 4; },
       aplicar: v => { cfg = M.normalizar(v); jugar(); },
@@ -99,7 +99,7 @@ function setup() {
     ${cfg.modo === 'parejas' ? '' : `<div class="bar"><span class="lbl">Jugadores</span>${seg('n', [[2, '👤 2'], [3, '👥 3'], [4, '👥 4']])}</div>`}
     <div class="bar"><span class="lbl">Fichas</span>${seg('doble', Object.entries(M.DOBLES).map(([k, l]) => [k, l]))}</div>
     <div class="bar"><span class="lbl">La partida termina…</span>${seg('objetivo', Object.entries(M.OBJETIVOS))}</div>
-    <div class="bar"><span class="lbl">Nivel de la máquina</span>${seg('nivel', Object.entries(M.NIVELES))}</div>
+    <div class="bar"><span class="lbl">Dificultad de la CPU</span>${seg('nivel', Object.entries(M.NIVELES))}</div>
     ${pieMenu({ ac: 'jugar', seguir: S && S.ganador === null ? 'volver' : null })}`;
 }
 function jugar() {
@@ -117,7 +117,7 @@ function armar() {
   root.innerHTML = `<div id="dmPts"></div>
     <p class="dmmsg" id="dmMsg" role="status" aria-live="polite"></p>
     <div id="dmMesa" class="dmmesa"><div class="dmcad" id="dmCad"></div><div class="dmlados" id="dmLados" hidden></div><div class="dmmano" id="dmMano"></div></div>
-    <div class="bar dmbar"><button class="btn" data-ac="robar" id="dmRobar">🂠 Robar</button><button class="btn" data-ac="pista">💡 Pista</button></div>
+    <div class="mk mka dmbar"><button class="btn" data-ac="robar" id="dmRobar"><b class="ic">🂠</b><small>Robar</small></button><button class="btn" data-ac="pista">💡 Pista</button></div>
     <div id="dmFin"></div>${api.barraHtml()}`;
   aplicarAspecto(); medir(); pintar();
   if (S.fin) finDeMano(true); else siguiente();
@@ -150,8 +150,8 @@ function pintar() {
   $('#dmMano').innerHTML = S.manos[0].map((f, i) => `<button type="button" class="dmx${mia && ok.has(i) ? ' ok' : ''}${sel === i ? ' sel' : ''}${pista === i ? ' pista' : ''}${mia && mv.length && !ok.has(i) ? ' no' : ''}" data-i="${i}" aria-label="Ficha ${f[0]} y ${f[1]}">${ficha(f, 'v')}</button>`).join('');
   // elegir extremo cuando la ficha encaja en los dos
   const lb = $('#dmLados'), ops = sel != null ? mv.filter(m => m.i === sel) : [];
-  if (ops.length > 1 && e) { lb.hidden = false; lb.innerHTML = `<span>Poner en:</span><button class="btn" data-lado="i">⬅️ ${e[0]}</button><button class="btn" data-lado="d">${e[1]} ➡️</button>`; } else lb.hidden = true;
-  const rb = $('#dmRobar'); rb.hidden = !M.conPozo(S.modo) || !!S.fin; rb.disabled = !(mia && M.puedeRobar(S, 0) && !pausado); rb.textContent = `🂠 Robar (${S.pozo.length})`;
+  if (ops.length > 1 && e) { lb.hidden = false; lb.innerHTML = `<div class="mk mka"><button class="btn" data-lado="i">⬅️ ${e[0]}</button><button class="btn" data-lado="d">${e[1]} ➡️</button></div>`; } else lb.hidden = true;
+  const rb = $('#dmRobar'); rb.hidden = !M.conPozo(S.modo) || !!S.fin; rb.disabled = !(mia && M.puedeRobar(S, 0) && !pausado); rb.innerHTML = `<b class="ic">🂠</b><small>Robar (${S.pozo.length})</small>`;
   const m = $('#dmMsg'); let t = describe(S.ultimo);
   if (!S.fin) t += `${t ? ' · ' : ''}${mia ? (M.puedeRobar(S, 0) ? '<b>No tienes ficha: roba del pozo</b>' : M.debePasar(S, 0) ? '<b>No tienes ficha: pasas</b>' : '<b>Tu turno</b>') : `Turno de ${esc(nombre(S.turno))}…`}`;
   m.innerHTML = t; anim = false;

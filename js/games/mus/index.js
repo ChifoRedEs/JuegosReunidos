@@ -43,7 +43,7 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); api.borrar(); location.hash = '#/cat/cartas'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'nivel', titulo: 'Nivel CPU', opciones: Object.entries(M.NIVEL) }, { clave: 'meta', titulo: 'Tantos', opciones: M.METAS.map(x => [x, `A ${x}`]) }, { clave: 'juegos', titulo: 'Partida', opciones: [[1, 'Un juego'], [2, 'Mejor de 3'], [3, 'Mejor de 5']] }, { clave: 'reyes', titulo: 'Reyes', opciones: [[8, '8 reyes'], [4, '4 reyes']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
+    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: Object.entries(M.NIVEL) }, { clave: 'meta', titulo: 'Tantos', opciones: M.METAS.map(x => [x, `A ${x}`]) }, { clave: 'juegos', titulo: 'Partida', opciones: [[1, 'Un juego'], [2, 'Mejor de 3'], [3, 'Mejor de 5']] }, { clave: 'reyes', titulo: 'Reyes', opciones: [[8, '8 reyes'], [4, '4 reyes']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '📜 Historial de la partida', accion: verHistorial }, { texto: '🗂️ Partidas anteriores', accion: () => api.modal('🗂️ Partidas anteriores', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
@@ -55,7 +55,7 @@ function setup() {
   S = null; clearTimeout(timer);
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${cfg[k] === v ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   root.innerHTML = `<p class="note">Mus por parejas con baraja española: tú y tu compañero (enfrente) contra dos rivales. Se juegan cuatro lances —<b>Grande, Chica, Pares y Juego</b> (o Punto)— con envites, «quiero», «no quiero» y órdagos.</p>
-    <div class="bar"><span class="lbl">Nivel CPU</span>${seg('nivel', Object.entries(M.NIVEL))}</div>
+    <div class="bar"><span class="lbl">Dificultad de la CPU</span>${seg('nivel', Object.entries(M.NIVEL))}</div>
     <div class="bar"><span class="lbl">Tantos</span>${seg('meta', M.METAS.map(v => [v, `A ${v}`]))}</div>
     <div class="bar"><span class="lbl">Partida</span>${seg('juegos', [[1, 'Un juego'], [2, 'Mejor de 3'], [3, 'Mejor de 5']])}</div>
     <div class="bar"><span class="lbl">Reyes</span>${seg('reyes', [[8, '8 reyes'], [4, '4 reyes']])}</div>

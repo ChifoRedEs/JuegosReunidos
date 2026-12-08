@@ -70,7 +70,7 @@ export async function mount(root, a) {
     reanudar: () => { pausado = false; if (C && !C.over && C.turn === 'b' && !pensando) programarCPU(); },
     config: {
       valores: () => ({ regla: C.regla, nivel: C.nivel }),
-      grupos: () => [{ clave: 'regla', titulo: 'Reglamento', opciones: Object.entries(REGLAS).map(([k, r]) => [k, r.corto || r.nombre]) }, { clave: 'nivel', titulo: 'Nivel de la CPU', opciones: Object.entries(NIVEL) }],
+      grupos: () => [{ clave: 'regla', titulo: 'Reglamento', opciones: Object.entries(REGLAS).map(([k, r]) => [k, r.corto || r.nombre]) }, { clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: Object.entries(NIVEL) }],
       aplicar: v => { pausado = false; nueva(v.regla, v.nivel, true); },
     },
   });
@@ -81,7 +81,7 @@ export async function mount(root, a) {
     <div class="e3d" id="dm3d" hidden></div>
     <div class="ck" id="dmTab" role="group" aria-label="Tablero de damas"></div>
     <div class="cnt" id="dmCnt"></div>
-    <div class="bar"><button class="btn" data-ac="undo">↶ Deshacer</button></div>
+    <div class="mk mka"><button class="btn" data-ac="undo">↶ Deshacer</button></div>
     <p class="note" id="dmReg"></p>${api.barraHtml()}`;
   const tab = $('#dmTab'); nTab = 0;
   root.addEventListener('click', clic); tab.addEventListener('keydown', tecla);

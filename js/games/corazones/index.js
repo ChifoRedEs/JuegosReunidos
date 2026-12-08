@@ -32,7 +32,7 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); api.borrar(); location.hash = '#/cat/cartas'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'nivel', titulo: 'Nivel', opciones: Object.entries(NIVEL) }, { clave: 'meta', titulo: 'Partida a', opciones: C.METAS.map(m => [m, `${m} puntos`]) }, { clave: 'luna', titulo: 'Tiro a la luna', opciones: [['resto', 'Los rivales +26'], ['resta', 'Tú −26']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
+    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(NIVEL) }, { clave: 'meta', titulo: 'Partida a', opciones: C.METAS.map(m => [m, `${m} puntos`]) }, { clave: 'luna', titulo: 'Tiro a la luna', opciones: [['resto', 'Los rivales +26'], ['resta', 'Tú −26']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '👀 Última baza', accion: verUltima }, { texto: '📜 Historial de la partida', accion: verHistorial },
     { texto: '🗂️ Partidas anteriores', accion: () => api.modal('🗂️ Partidas anteriores', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
@@ -45,7 +45,7 @@ function setup() {
   S = null; clearTimeout(timer);
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${cfg[k] === v ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   root.innerHTML = `<p class="note">Juegas contra tres rivales. Cada <b>corazón</b> que te lleves suma 1 punto y la <b>dama de picas</b>, 13. Gana quien tenga <b>menos puntos</b> cuando alguien llegue a ${cfg.meta}. Pero si te llevas todos los corazones y la dama… ¡has «tirado a la luna»!</p>
-    <div class="bar"><span class="lbl">Nivel</span>${seg('nivel', Object.entries(NIVEL))}</div>
+    <div class="bar"><span class="lbl">Dificultad</span>${seg('nivel', Object.entries(NIVEL))}</div>
     <div class="bar"><span class="lbl">Partida a</span>${seg('meta', C.METAS.map(m => [m, `${m} puntos`]))}</div>
     <div class="bar"><span class="lbl">Tiro a la luna</span>${seg('luna', [['resto', 'Los rivales +26'], ['resta', 'Tú −26']])}</div>
     ${pieMenu({})}`;

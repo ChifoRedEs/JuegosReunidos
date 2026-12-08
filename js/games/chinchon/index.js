@@ -42,7 +42,7 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); api.borrar(); location.hash = '#/cat/cartas'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'rivales', titulo: 'Rivales', opciones: [[1, '1 CPU'], [2, '2 CPU'], [3, '3 CPU']] }, { clave: 'nivel', titulo: 'Nivel', opciones: Object.entries(C.NIVEL) }, { clave: 'limite', titulo: 'Límite', opciones: C.LIMITES.map(x => [x, `${x} puntos`]) }, { clave: 'cierre', titulo: 'Cerrar con', opciones: C.CIERRES.map(x => [x, `≤ ${x} sueltos`]) }, { clave: 'comodines', titulo: 'Comodines', opciones: [[true, 'Sí'], [false, 'No']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
+    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'rivales', titulo: 'Rivales', opciones: [[1, '1 CPU'], [2, '2 CPU'], [3, '3 CPU']] }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(C.NIVEL) }, { clave: 'limite', titulo: 'Límite', opciones: C.LIMITES.map(x => [x, `${x} puntos`]) }, { clave: 'cierre', titulo: 'Cerrar con', opciones: C.CIERRES.map(x => [x, `≤ ${x} sueltos`]) }, { clave: 'comodines', titulo: 'Comodines', opciones: [[true, 'Sí'], [false, 'No']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '📜 Historial de la partida', accion: verHistorial }, { texto: '🗂️ Partidas anteriores', accion: () => api.modal('🗂️ Partidas anteriores', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
@@ -55,7 +55,7 @@ function setup() {
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${cfg[k] === v ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   root.innerHTML = `<p class="note">Chinchón con baraja española de 40 cartas (y comodines si quieres). Forma tríos, cuartetos y escaleras del mismo palo, y cierra cuando te queden pocas cartas sueltas. Si pasas del límite de puntos quedas eliminado: gana el último que quede… o quien haga <b>chinchón</b> (escalera de 7).</p>
     <div class="bar"><span class="lbl">Rivales</span>${seg('rivales', [[1, '1 CPU'], [2, '2 CPU'], [3, '3 CPU']])}</div>
-    <div class="bar"><span class="lbl">Nivel</span>${seg('nivel', Object.entries(C.NIVEL))}</div>
+    <div class="bar"><span class="lbl">Dificultad</span>${seg('nivel', Object.entries(C.NIVEL))}</div>
     <div class="bar"><span class="lbl">Límite</span>${seg('limite', C.LIMITES.map(v => [v, `${v} puntos`]))}</div>
     <div class="bar"><span class="lbl">Cerrar con</span>${seg('cierre', C.CIERRES.map(v => [v, `≤ ${v} sueltos`]))}</div>
     <label class="chk"><input type="checkbox" data-chk="comodines" ${cfg.comodines ? 'checked' : ''}><span><b>Jugar con comodines</b>: ${C.numComodines(cfg.rivales + 1, true)} con ${cfg.rivales + 1} jugadores (2 con 2 o 3 jugadores, 3 con 4). Sustituyen a cualquier carta de una jugada.</span></label>

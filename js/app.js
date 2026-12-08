@@ -178,10 +178,12 @@ new MutationObserver(ms => ms.forEach(m => {
 const ICONOS_SEC = { Partida: '🎮', Dificultad: '🧠', Tablero: '🧩', Reglas: '📏', Opciones: '⚙️' };
 const SEC_PALABRAS = [['Dificultad', /nivel|dificultad|m[aá]quina|memoria|rival|oponente|cpu|ia\b|ayuda|pistas?|errores|tiempo|velocidad/i], ['Tablero', /tama[nñ]o|tablero|im[aá]genes|tema|ancho|alto|filas|columnas|fichas|cartas|baraja|dorso|mazo|colores|letras|palabras|categor/i], ['Partida', /modo|jugador|equipos?|partida|contra|turno|ronda|duraci|termina|objetivo|apuesta|dinero|puntos?/i]];
 function seccionDe(g) { const t = String(g.titulo || ''); const f = SEC_PALABRAS.find(([, re]) => re.test(t)); return f ? f[0] : 'Reglas'; }
-function hoja(contenido, alCerrar = null) {
-  const m = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' }, el('div', { class: 'hoja' }, contenido));
+function hoja(contenido, alCerrar = null, estandar = false) {
+  // estandar: ventana centrada de tamaño fijo bajo el banner y las pestañas (Configurar partida); el resto son hojas desde el borde inferior
+  const m = el('div', { class: 'modal' + (estandar ? ' cfg-modal' : ''), role: 'dialog', 'aria-modal': 'true' }, el('div', { class: 'hoja' }, contenido));
+  const bloq = estandar ? el('div', { class: 'cfg-bloq', 'aria-hidden': 'true' }) : null; if (bloq) document.body.append(bloq);   // deja banner y pestañas visibles pero inactivos
   let cerrada = false, id = 0;
-  const cerrar = viaAtras => { if (cerrada) return; cerrada = true; m.remove(); document.removeEventListener('keydown', esc_);
+  const cerrar = viaAtras => { if (cerrada) return; cerrada = true; m.remove(); if (bloq) bloq.remove(); document.removeEventListener('keydown', esc_);
     bajaModal(id);
     if (alCerrar) alCerrar(); };
   const esc_ = e => { if (e.key === 'Escape' && [...document.querySelectorAll('.modal')].pop() === m) cerrar(); };   // con ventanas apiladas, Esc cierra solo la de encima
@@ -282,9 +284,9 @@ function crearApi(j, ent, mod, root) {
         }),
         g.minimo && activos(g) < g.minimo ? el('small', { class: 'note cfg-aviso' }, `Hacen falta al menos ${g.minimo} jugadores.`) : g.nota ? el('small', { class: 'note' }, g.nota) : null);
       const grupoEl = g => g.jugadores ? jugadoresEl(g) : el('div', { class: 'cfg-g' }, el('span', { class: 'lbl' }, g.titulo),
-        g.desplegable
+        g.desplegable || (g.opciones.length > 6 && !g.jugadores)
           ? el('select', { class: 'desplegable', 'data-ks': g.clave, 'aria-label': g.titulo }, ...g.opciones.map(([v, l]) => el('option', { value: JSON.stringify(v), selected: String(vals[g.clave]) === String(v) }, l)))
-          : el('div', { class: 'seg', role: 'group', 'aria-label': g.titulo }, ...g.opciones.map(([v, l, ic]) => el('button', { type: 'button', class: 'btn' + (String(vals[g.clave]) === String(v) ? ' on' : ''), 'data-k': g.clave, 'data-v': JSON.stringify(v), 'aria-pressed': String(vals[g.clave]) === String(v) }, ic ? el('span', { class: 'cfg-ico', 'aria-hidden': 'true' }, ic) : null, ic ? el('span', {}, l) : l))),
+          : el('div', { class: 'seg', role: 'group', 'data-n': g.opciones.length, 'aria-label': g.titulo }, ...g.opciones.map(([v, l, ic]) => el('button', { type: 'button', class: 'btn' + (String(vals[g.clave]) === String(v) ? ' on' : ''), 'data-k': g.clave, 'data-v': JSON.stringify(v), 'aria-pressed': String(vals[g.clave]) === String(v) }, ic ? el('span', { class: 'cfg-ico', 'aria-hidden': 'true' }, ic) : null, ic ? el('span', {}, l) : l))),
         g.nota ? el('small', { class: 'note' }, g.nota) : null);
       const resumen = gs => gs.map(g => { if (g.jugadores) return (vals[g.clave] || []).map((j, i) => j[1] !== 'n' ? j[0] || (g.ph ? g.ph(i) : '—') : null).filter(Boolean).join(', '); const o = g.opciones.find(([v]) => String(vals[g.clave]) === String(v)); return o ? String(o[1]).split('\n')[0].trim() : ''; }).filter(Boolean).join(' · ');
       const pintar = () => {
@@ -324,8 +326,9 @@ function crearApi(j, ent, mod, root) {
       let emp = null;
       pintar();
       emp = el('button', { class: 'btn on', onclick: () => { if (!validoJ()) return; aplicado = true; cerrar(); c.aplicar({ ...vals }); } }, modo === 'inicio' ? '▶️ Jugar' : '▶️ ' + etiquetaNueva()); actualizarEmp();
-      cerrar = hoja([el('h2', {}, '⚙️ Configurar partida'), el('p', { class: 'note' }, c.nota || (modo === 'inicio' ? 'Elige cómo quieres jugar y empieza.' : 'Elige las opciones y empieza una partida nueva. La partida actual se abandona.')), cont,
-        el('div', { class: 'bar cfg-pie' }, el('button', { class: 'btn', onclick: () => cerrar() }, modo === 'inicio' ? 'Ahora no' : 'Cancelar'), emp)], () => { if (!aplicado) volver(); else { const o = document.getElementById('iniJuego'); if (o) o.remove(); } if (alCerrar) alCerrar(aplicado); });
+      cerrar = hoja([el('div', { class: 'cfg-cab' }, el('span', { class: 'cfg-eng', 'aria-hidden': 'true' }, '⚙️'), el('div', {}, el('h2', {}, 'Configurar partida'), el('small', {}, (JUEGOS.find(x => x.id === id) || {}).nombre || ''))),
+        el('div', { class: 'cfg-cuerpo' }, el('p', { class: 'note' }, c.nota || (modo === 'inicio' ? 'Elige cómo quieres jugar y empieza.' : 'Elige las opciones y empieza una partida nueva. La partida actual se abandona.')), cont),
+        el('div', { class: 'bar cfg-pie' }, el('button', { class: 'btn', onclick: () => cerrar() }, modo === 'inicio' ? 'Ahora no' : 'Cancelar'), emp)], () => { if (!aplicado) volver(); else { const o = document.getElementById('iniJuego'); if (o) o.remove(); } if (alCerrar) alCerrar(aplicado); }, true);
     });
   }
   // Al abrir el juego: con partida guardada sin terminar se ofrece «Continuar»; sin ella se abre Configurar partida (el mismo diseño que el del menú inferior).

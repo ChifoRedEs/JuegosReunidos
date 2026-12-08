@@ -39,7 +39,7 @@ export async function mount(r, a) {
   root.addEventListener('click', clic); root.addEventListener('input', alEscribir); onKey = teclado; document.addEventListener('keydown', onKey);
   api.barra({ nueva: async () => { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; parar(); empezar(); },
     salir: () => { parar(); api.borrar(); location.hash = '#/cat/palabras'; },
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['cpu', 'Contra la CPU'], ['solo', 'Solo (récord)'], ['grupo', 'En grupo']] }, { clave: 'nivel', titulo: 'Nivel', visible: v.modo === 'cpu', opciones: Object.entries(E.NIVEL) }, { clave: 'n', titulo: 'Jugadores', visible: v.modo === 'grupo', opciones: [[2, '2'], [3, '3'], [4, '4']] }, { clave: 'enlace', titulo: 'Enlazar con', opciones: Object.entries(E.ENLACES) }, { clave: 'tiempo', titulo: 'Tiempo', opciones: E.TIEMPOS.map(t => [t, t ? `${t} s` : 'Sin límite']) }], aplicar: v => { Object.assign(cfg, v); parar(); empezar(); } } });
+    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['cpu', 'Contra la CPU'], ['solo', 'Solo (récord)'], ['grupo', 'En grupo']] }, { clave: 'nivel', titulo: 'Dificultad', visible: v.modo === 'cpu', opciones: Object.entries(E.NIVEL) }, { clave: 'n', titulo: 'Jugadores', visible: v.modo === 'grupo', opciones: [[2, '2'], [3, '3'], [4, '4']] }, { clave: 'enlace', titulo: 'Enlazar con', opciones: Object.entries(E.ENLACES) }, { clave: 'tiempo', titulo: 'Tiempo', opciones: E.TIEMPOS.map(t => [t, t ? `${t} s` : 'Sin límite']) }], aplicar: v => { Object.assign(cfg, v); parar(); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); empezarTurno(); } else setup();
 }
@@ -53,7 +53,7 @@ function setup() {
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${cfg[k] === v ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   root.innerHTML = `<p class="note">Cada palabra tiene que empezar por la <b>última sílaba</b> de la anterior: ca·<b>SA</b> → <b>SA</b>·po → <b>PO</b>·llo… Sin repetir. Si no se te ocurre ninguna a tiempo, pierdes una vida.</p>
     <div class="bar"><span class="lbl">Modo</span>${seg('modo', [['cpu', 'Contra la CPU'], ['solo', 'Solo (récord)'], ['grupo', 'En grupo']])}</div>
-    ${cfg.modo === 'cpu' ? `<div class="bar"><span class="lbl">Nivel</span>${seg('nivel', Object.entries(E.NIVEL))}</div>` : ''}
+    ${cfg.modo === 'cpu' ? `<div class="bar"><span class="lbl">Dificultad</span>${seg('nivel', Object.entries(E.NIVEL))}</div>` : ''}
     ${cfg.modo === 'grupo' ? `<div class="bar"><span class="lbl">Jugadores</span>${seg('n', [[2, '2'], [3, '3'], [4, '4']])}</div>${cfg.nombres.slice(0, cfg.n).map((n, i) => `<input class="ennom" data-name="${i}" maxlength="14" value="${esc(n)}" aria-label="Nombre del jugador ${i + 1}">`).join('')}` : ''}
     <div class="bar"><span class="lbl">Enlazar con</span>${seg('enlace', Object.entries(E.ENLACES))}</div>
     <div class="bar"><span class="lbl">Tiempo</span>${seg('tiempo', E.TIEMPOS.map(t => [t, t ? `${t} s` : 'Sin límite']))}</div>

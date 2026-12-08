@@ -36,7 +36,7 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); api.borrar(); location.hash = '#/cat/cartas'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'n', titulo: 'Jugadores', opciones: [[2, '2 · tú vs CPU'], [3, '3 · cada uno por su cuenta'], [4, '4 · en parejas']] }, { clave: 'nivel', titulo: 'Nivel', opciones: Object.entries(NIVEL) }, { clave: 'cambio', titulo: 'Cambiar el 7 del triunfo', opciones: [[true, 'Sí'], [false, 'No']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
+    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'n', titulo: 'Jugadores', opciones: [[2, '2 · tú vs CPU'], [3, '3 · cada uno por su cuenta'], [4, '4 · en parejas']] }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(NIVEL) }, { clave: 'cambio', titulo: 'Cambiar el 7 del triunfo', opciones: [[true, 'Sí'], [false, 'No']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '👀 Última baza', accion: verUltima }, { texto: '📜 Historial de partidas', accion: () => api.modal('📜 Historial de partidas', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); prevMesa = S.mesa.length; pintar(); bucle(); } else setup();
 }
@@ -48,7 +48,7 @@ function setup() {
   S = null; clearTimeout(timer);
   root.innerHTML = `<p class="note">Brisca con baraja española. Gana quien suma más puntos (el total de la baraja son 120): con 2 jugadores se necesitan más de 60; en parejas, la pareja que más sume.</p>
     <div class="bar"><span class="lbl">Jugadores</span><div class="seg"><button class="btn ${cfg.n === 2 ? 'on' : ''}" data-n="2">2 · tú vs CPU</button><button class="btn ${cfg.n === 3 ? 'on' : ''}" data-n="3">3 · cada uno por su cuenta</button><button class="btn ${cfg.n === 4 ? 'on' : ''}" data-n="4">4 · en parejas</button></div></div>
-    <div class="bar"><span class="lbl">Nivel</span><div class="seg">${Object.entries(NIVEL).map(([k, l]) => `<button class="btn ${cfg.nivel === k ? 'on' : ''}" data-niv="${k}">${l}</button>`).join('')}</div></div>
+    <div class="bar"><span class="lbl">Dificultad</span><div class="seg">${Object.entries(NIVEL).map(([k, l]) => `<button class="btn ${cfg.nivel === k ? 'on' : ''}" data-niv="${k}">${l}</button>`).join('')}</div></div>
     <label class="chk"><input type="checkbox" id="brCambio" ${cfg.cambio ? 'checked' : ''}><span><b>Cambiar el 7 del triunfo</b>: cuando salgas tú, puedes cambiar tu 7 de triunfo por la carta de triunfo que se ve en el mazo.</span></label>
     <p class="note">${cfg.n === 4 ? 'Juegas con el compañero de enfrente (CPU) contra los otros dos. ' : ''}${cfg.n === 3 ? 'Con 3 jugadores se retira el 2 de oros. ' : ''}Marcador: ${marcador.g} ganadas · ${marcador.p} perdidas · ${marcador.e} empates.</p>
     ${pieMenu({})}`;

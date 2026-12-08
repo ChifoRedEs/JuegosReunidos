@@ -76,7 +76,7 @@ export async function mount(r, a) {
   api.barra({ nueva: async () => { if (S && S.fase !== 'fin' && S.hist.length && !await api.confirmar('¿Abandonar la partida actual?')) return; empezar(); },
     salir: () => { api.borrar(); S = null; serie++; location.hash = '#/cat/palabras'; },
     etiqueta: 'Nueva partida',
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'jug', titulo: 'Jugadores', opciones: [[2, '2'], [3, '3'], [4, '4']] }, { clave: 'rival', titulo: 'Rivales', opciones: [['cpu', '🤖 CPU'], ['personas', '👥 Personas']] }, { clave: 'nivel', titulo: 'Nivel', visible: v.rival === 'cpu', opciones: Object.entries(M.NIVELES) }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
+    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'jug', titulo: 'Jugadores', opciones: [[2, '2'], [3, '3'], [4, '4']] }, { clave: 'rival', titulo: 'Rivales', opciones: [['cpu', '🤖 CPU'], ['personas', '👥 Personas']] }, { clave: 'nivel', titulo: 'Dificultad', visible: v.rival === 'cpu', opciones: Object.entries(M.NIVELES) }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🗂️ Partidas anteriores', accion: () => api.modal('🗂️ Partidas anteriores', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (dicOk === null) pedir('cargar').then(() => { dicOk = true; if (S && root) { pintar(); revisarPrevia(); } }, () => { dicOk = false; if (root) pintar(); });
   if (S && S.fase !== 'fin') armar(); else setup();
@@ -97,7 +97,7 @@ function setup() {
     <p class="note">Forma palabras cruzadas con tus 7 fichas y suma puntos con las casillas de premio. En español <b>CH</b>, <b>LL</b> y <b>RR</b> son una sola ficha y no hay K ni W.</p>
     <div class="bar"><span class="lbl">Jugadores</span>${seg('jug', [[2, '2'], [3, '3'], [4, '4']])}</div>
     <div class="bar"><span class="lbl">Rivales</span>${seg('rival', [['cpu', '🤖 CPU'], ['personas', '👥 Personas']])}</div>
-    ${cfg.rival === 'cpu' ? `<div class="bar"><span class="lbl">Nivel</span>${seg('nivel', Object.entries(M.NIVELES))}</div>` : ''}
+    ${cfg.rival === 'cpu' ? `<div class="bar"><span class="lbl">Dificultad</span>${seg('nivel', Object.entries(M.NIVELES))}</div>` : ''}
     ${pieMenu({})}
     ${dicOk === false ? '<p class="msg mal">No se ha podido cargar el diccionario. Conéctate a internet una vez para descargarlo (luego funciona sin conexión).</p>' : ''}</div>`;
 }

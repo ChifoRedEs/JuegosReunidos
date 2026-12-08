@@ -64,7 +64,7 @@ export async function mount(r, a) {
     salir: () => { serie++; anim = null; api.borrar(); S = null; location.hash = '#/cat/arcade'; },
     pausar: () => { pausado = true; },
     reanudar: () => { pausado = false; tPrev = performance.now(); turnoCPU(); },
-    config: { valores: () => ({ modo: cfg.modo, rival: cfg.rival, nivel: cfg.nivel, guia: cfg.guia }), grupos: v => [{ clave: 'modo', titulo: 'Juego', opciones: Object.entries(B.MODOS) }, { clave: 'rival', titulo: 'Rival', opciones: [['cpu', '🤖 CPU'], ['dos', '👥 2 jugadores']] }, { clave: 'nivel', titulo: 'Nivel de la CPU', visible: v.rival === 'cpu', opciones: Object.entries(NIVEL) }, { clave: 'guia', titulo: 'Ayuda', opciones: Object.entries(GUIA) }], aplicar: v => { Object.assign(cfg, v); pausado = false; empezar(); } } });
+    config: { valores: () => ({ modo: cfg.modo, rival: cfg.rival, nivel: cfg.nivel, guia: cfg.guia }), grupos: v => [{ clave: 'modo', titulo: 'Juego', opciones: Object.entries(B.MODOS) }, { clave: 'rival', titulo: 'Rival', opciones: [['cpu', '🤖 CPU'], ['dos', '👥 2 jugadores']] }, { clave: 'nivel', titulo: 'Dificultad de la CPU', visible: v.rival === 'cpu', opciones: Object.entries(NIVEL) }, { clave: 'guia', titulo: 'Ayuda', opciones: Object.entries(GUIA) }], aplicar: v => { Object.assign(cfg, v); pausado = false; empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🗂️ Partidas anteriores', accion: () => api.modal('🗂️ Partidas anteriores', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S && S.fase !== 'fin') armar(); else setup();
 }
@@ -85,7 +85,7 @@ function setup() {
   root.innerHTML = `<p class="note">Apunta tocando o arrastrando sobre la mesa, ajusta la fuerza y pulsa <b>Tirar</b>. ${cfg.modo === 'pool8' ? 'Pool 8: mete tus bolas (lisas o rayadas) y después la 8.' : cfg.modo === 'pool9' ? 'Pool 9: toca siempre primero la bola más baja; gana quien mete la 9.' : 'Snooker: roja y color, roja y color… y al final los colores en orden. Gana quien más puntos sume.'}</p>
     <div class="bar"><span class="lbl">Juego</span>${seg('modo', Object.entries(B.MODOS))}</div>
     <div class="bar"><span class="lbl">Rival</span>${seg('rival', [['cpu', '🤖 CPU'], ['dos', '👥 2 jugadores']])}</div>
-    ${cfg.rival === 'cpu' ? `<div class="bar"><span class="lbl">Nivel</span>${seg('nivel', Object.entries(NIVEL))}</div>` : ''}
+    ${cfg.rival === 'cpu' ? `<div class="bar"><span class="lbl">Dificultad</span>${seg('nivel', Object.entries(NIVEL))}</div>` : ''}
     <div class="bar"><span class="lbl">Ayuda</span>${seg('guia', Object.entries(GUIA))}</div>
     ${pieMenu({})}`;
 }

@@ -61,3 +61,23 @@
 .ij-pasos b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ij);color:#fff;display:grid;place-items:center;font-size:.8rem}
 .ij-jugar{width:100%;justify-content:center;font-size:1.3rem;padding:14px;background:var(--ij)!important;border-color:var(--ij)!important;color:#fff!important;box-shadow:0 0 14px color-mix(in srgb,var(--ij) 60%,transparent)}
 .ini-juego .bar.pie [data-ij=volver]{flex-basis:100%}
+
+/* ===== Ventana estándar «Configurar partida» (3.150): centrada, tamaño fijo, bajo el banner y las pestañas ===== */
+.modal.cfg-modal{top:var(--htop,0px);align-items:center;padding:16px max(16px,env(safe-area-inset-left,0px))}
+.cfg-bloq{position:fixed;left:0;right:0;top:0;height:var(--htop,0px);z-index:51}
+.modal.cfg-modal .hoja{width:min(100%,420px);height:min(520px,100%);max-height:none;padding:0;overflow:hidden;display:flex;flex-direction:column;border:3px solid var(--borde,var(--ink,#1d2a4a));border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.22)}
+.cfg-cab{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:2px solid var(--line,#e6dcc8);flex:none}
+.cfg-cab h2{margin:0;font-size:1.2rem;line-height:1.15}
+.cfg-cab small{display:block;color:var(--mut);font-size:.78rem}
+.cfg-eng{font-size:1.5rem;line-height:1}
+.cfg-cuerpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 0;display:flex;flex-direction:column;gap:10px}
+.cfg-cuerpo>.note{margin:0}
+.cfg-cuerpo::after{content:'';display:block;flex:none;position:sticky;bottom:0;height:26px;margin:0 -16px;background:linear-gradient(transparent,var(--card));pointer-events:none}
+.modal.cfg-modal .cfg-pie{position:static;flex:none;margin:0;padding:10px 16px 14px;border-top:2px solid var(--line,#e6dcc8);box-shadow:none;background:var(--card);display:flex;gap:10px}
+.modal.cfg-modal .cfg-pie .btn{flex:1;min-height:46px;justify-content:center}
+.modal.cfg-modal .cfg-pie .btn.on{flex:2}
+/* nº de opciones → filas: 4 en una fila de 4 · 5 o 6 en 2 filas de 3 · más de 6 en desplegable */
+.cfg-cont .cfg-g .seg.seg[data-n="2"]:has(> .btn){grid-template-columns:repeat(2,minmax(0,1fr))}
+.cfg-cont .cfg-g .seg.seg[data-n="3"]:has(> .btn),.cfg-cont .cfg-g .seg.seg[data-n="5"]:has(> .btn),.cfg-cont .cfg-g .seg.seg[data-n="6"]:has(> .btn){grid-template-columns:repeat(3,minmax(0,1fr))}
+.cfg-cont .cfg-g .seg.seg[data-n="4"]:has(> .btn){grid-template-columns:repeat(4,minmax(0,1fr))}
+.cfg-cont .cfg-g .seg.seg[data-n="4"]:has(> .btn) > .btn.btn{padding:8px 2px;font-size:.8rem}

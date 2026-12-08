@@ -89,7 +89,7 @@ export async function mount(r, a) {
   api.barra({ nueva: () => nueva(S.dif, false, true),
     salir: () => { location.hash = '#/cat/logica'; },
     crono: () => crono,
-    config: { valores: () => ({ dif: S.dif }), grupos: v => [{ clave: 'dif', titulo: 'Nivel', nota: (NIVELES[v.dif] || {}).ayuda, opciones: Object.entries(NIVELES).map(([k, x]) => [k, x.nombre]) }], aplicar: v => nueva(v.dif, true, true) } });
+    config: { valores: () => ({ dif: S.dif }), grupos: v => [{ clave: 'dif', titulo: 'Dificultad', nota: (NIVELES[v.dif] || {}).ayuda, opciones: Object.entries(NIVELES).map(([k, x]) => [k, x.nombre]) }], aplicar: v => nueva(v.dif, true, true) } });
   menu();
   crono = new Cronometro(() => { if (S) { S.t = crono.s; $('#hsCrono').textContent = fmtTiempo(crono.s); if (crono.s % 15 === 0) guardar(); } });
   if (!S) await nueva(NIVELES[api.pref('dif', 'normal')] ? api.pref('dif', 'normal') : 'normal', true);

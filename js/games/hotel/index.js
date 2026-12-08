@@ -105,7 +105,7 @@ export async function mount(r, a) {
       grupos: () => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: [0, 1, 2, 3].map(k => hexId(colorDe(k))), minimo: 2, marca: i => pz(i), pintar: n => repintarFig(n), nota: `${eur(DINERO_INICIAL)} cada uno. Las personas se pasan el móvil por turnos.`,
           boton: { texto: '🎨 Fichas', accion: (i, v) => { cfg.jug = v.jug.map(([n, t]) => [n, t]); return elegirFicha(i); } } },
         { seccion: 'Partida', icono: '🎮', clave: 'limite', titulo: 'Duración', opciones: [[0, 'Hasta la quiebra'], [40, '40 rondas'], [80, '80 rondas']] },
-        { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Nivel de la CPU', opciones: [1, 2, 3].map(k => [k, NIVELES[k]]) },
+        { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: [1, 2, 3].map(k => [k, NIVELES[k]]) },
         { seccion: 'Dificultad', clave: 'vel', titulo: 'Velocidad', opciones: Object.entries(VELOCIDAD).map(([k, x]) => [k, x.nombre]) }],
       aplicar: v => { enPausa = false; cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.limite = v.limite; cfg.nivel = v.nivel; cfg.vel = v.vel; ses++; bloqueado = false; api.borrar(); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🏨 Hoteles', accion: () => hoteles() }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
@@ -127,7 +127,7 @@ function setup() {
   root.innerHTML = `<p class="note">Compra las parcelas junto a la pista, pide <b>permisos de obras</b> y levanta tus hoteles de montaña fase a fase. Abre <b>accesos</b> al cruzar la Oficina de Montaña: cada vez que un rival cae en uno, te paga las noches. Gana el último jugador que no se arruine${cfg.limite ? ` (o quien tenga más patrimonio tras ${cfg.limite} rondas)` : ''}.</p>
     ${cfg.jug.map(([nom, t], i) => `<div class="jugfila" style="--c:${colK(i)}"><span class="htfichab" aria-hidden="true">${pz(i)}</span><input class="nom" data-name="${i}" maxlength="14" value="${esc(nom)}" aria-label="Nombre del jugador ${i + 1}"><div class="seg">${[['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']].map(([k, l]) => `<button class="btn ${t === k ? 'on' : ''}" data-tipo="${i},${k}">${l}</button>`).join('')}</div>${t === 'n' ? '' : `<button class="btn htfbtn" data-ficha="${i}" aria-label="Elegir la ficha de ${esc(nom)}">🎨 Fichas</button>`}</div>`).join('')}
     <div class="bar"><span class="lbl">Duración</span><div class="seg">${[[0, 'Hasta la quiebra'], [40, '40 rondas'], [80, '80 rondas']].map(([v, l]) => `<button class="btn ${cfg.limite === v ? 'on' : ''}" data-limite="${v}">${l}</button>`).join('')}</div></div>
-    <div class="bar"><span class="lbl">Nivel de la CPU</span><div class="seg">${[1, 2, 3].map(k => `<button class="btn ${cfg.nivel === k ? 'on' : ''}" data-nivel="${k}">${NIVELES[k]}</button>`).join('')}</div></div>
+    <div class="bar"><span class="lbl">Dificultad de la CPU</span><div class="seg">${[1, 2, 3].map(k => `<button class="btn ${cfg.nivel === k ? 'on' : ''}" data-nivel="${k}">${NIVELES[k]}</button>`).join('')}</div></div>
     <div class="bar"><span class="lbl">Velocidad</span><div class="seg">${Object.entries(VELOCIDAD).map(([k, v]) => `<button class="btn ${cfg.vel === k ? 'on' : ''}" data-vel="${k}">${v.nombre}</button>`).join('')}</div></div>
     ${pieMenu({ deshabilitado: n < 2 })}
     <p class="note">${n < 2 ? 'Hacen falta al menos 2 jugadores.' : `${n} jugadores, ${eur(DINERO_INICIAL)} cada uno. Las personas se pasan el móvil por turnos.`}</p>`;
@@ -152,7 +152,7 @@ function armar() {
     <div class="htvista" id="htVista"><div class="htcarga" id="htCarga">Preparando el tablero…</div><div class="htdado" id="htDado" style="left:${(LAGO_FR.x * 100).toFixed(2)}%;top:${(LAGO_FR.y * 100).toFixed(2)}%;width:${(LAGO_FR.w * 100).toFixed(2)}%;height:${(LAGO_FR.h * 100).toFixed(2)}%"></div></div>
     <div class="htpanel" id="htPanel" hidden><div class="htacc" id="htAcc"></div></div>
     <div class="msg htmsg" id="htMsg" role="status" aria-live="polite"></div>
-    <div class="bar htdos"><button class="btn" data-ac="leyenda">📖 Leyenda</button><button class="btn" data-ac="hoteles">🏨 Hoteles</button><button class="btn" data-ac="historial">📜 Historial</button></div>${api.barraHtml()}`;
+    <div class="mk mka htdos"><button class="btn" data-ac="leyenda">📖 Leyenda</button><button class="btn" data-ac="hoteles">🏨 Hoteles</button><button class="btn" data-ac="historial">📜 Historial</button></div>${api.barraHtml()}`;
   iniciarVista(); iniciarDado();
 }
 let D3 = null, tokD = 0;

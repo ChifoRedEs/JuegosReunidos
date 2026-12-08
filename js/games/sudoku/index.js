@@ -58,7 +58,7 @@ export async function mount(root, a) {
   api.barra({ nueva: () => nuevo(S ? S.level : 'medio'),
     salir: () => { location.hash = '#/cat/logica'; },
     crono: () => crono,
-    config: { valores: () => ({ nivel: S ? S.level : 'medio' }), grupos: v => [{ clave: 'nivel', titulo: 'Nivel', opciones: Object.entries(LVL) }], aplicar: v => nuevo(v.nivel, true) } });
+    config: { valores: () => ({ nivel: S ? S.level : 'medio' }), grupos: v => [{ clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(LVL) }], aplicar: v => nuevo(v.nivel, true) } });
   menuItems();
   crono = new Cronometro(() => { $('#sdCrono').textContent = fmtTiempo(crono.s); if (S) { S.t = crono.s; if (crono.s % 15 === 0) guardar(); } });
   if (!S) await nuevo('medio', true); else arrancar();

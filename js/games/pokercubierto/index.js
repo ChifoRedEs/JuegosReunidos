@@ -66,7 +66,7 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); if (S && S.modo === 'libre' && S.fase !== 'terminado') levantarse(true); else api.borrar(); location.hash = '#/cat/cartas'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'terminado') bucle(); },
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['torneo', '🏆 Torneo'], ['libre', '🃏 Partida libre']] }, { clave: 'ante', titulo: 'Entrada', visible: v.modo === 'libre', opciones: Object.entries(P.ANTE_LIBRE).map(([k, x]) => [k, x + ' fichas']) }, { clave: 'apertura', titulo: 'Apertura', opciones: Object.entries(P.APERTURA) }, { clave: 'bots', titulo: 'Rivales', opciones: [1, 2, 3, 4, 5].map(n => [n, String(n)]) }, { clave: 'nivel', titulo: 'Nivel', opciones: Object.entries(NIVEL) }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
+    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['torneo', '🏆 Torneo'], ['libre', '🃏 Partida libre']] }, { clave: 'ante', titulo: 'Entrada', visible: v.modo === 'libre', opciones: Object.entries(P.ANTE_LIBRE).map(([k, x]) => [k, x + ' fichas']) }, { clave: 'apertura', titulo: 'Apertura', opciones: Object.entries(P.APERTURA) }, { clave: 'bots', titulo: 'Rivales', opciones: [1, 2, 3, 4, 5].map(n => [n, String(n)]) }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(NIVEL) }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '📊 Mis estadísticas', accion: verEstad },
     { texto: 'Mostrar consejos y probabilidades', accion: () => { consejo = !consejo; api.setPref('consejo', consejo); pintar(); }, activo: consejo },
     { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: 'Ranking de manos', accion: ranking }, { texto: '📖 Reglas', accion: reglas }]);
@@ -83,7 +83,7 @@ function setup() {
     ${cfg.modo === 'libre' ? `<div class="bar"><span class="lbl">Entrada</span><div class="seg">${Object.entries(P.ANTE_LIBRE).map(([k, v]) => `<button class="btn ${cfg.ante === k ? 'on' : ''}" data-ante="${k}">${v} fichas</button>`).join('')}</div></div>` : ''}
     <div class="bar"><span class="lbl">Apertura</span><div class="seg">${Object.entries(P.APERTURA).map(([k, v]) => `<button class="btn ${cfg.apertura === k ? 'on' : ''}" data-apertura="${k}">${v}</button>`).join('')}</div></div>
     <div class="bar"><span class="lbl">Rivales</span><div class="seg">${[1, 2, 3, 4, 5].map(n => `<button class="btn ${cfg.bots === n ? 'on' : ''}" data-bots="${n}">${n}</button>`).join('')}</div></div>
-    <div class="bar"><span class="lbl">Nivel</span><div class="seg">${Object.entries(NIVEL).map(([k, l]) => `<button class="btn ${cfg.nivel === k ? 'on' : ''}" data-niv="${k}">${l}</button>`).join('')}</div></div>
+    <div class="bar"><span class="lbl">Dificultad</span><div class="seg">${Object.entries(NIVEL).map(([k, l]) => `<button class="btn ${cfg.nivel === k ? 'on' : ''}" data-niv="${k}">${l}</button>`).join('')}</div></div>
     ${pieMenu({ extra: '<button class="btn" data-ac="estad">📊 Mis estadísticas</button><button class="btn" data-ac="rank">🃏 Ranking de manos</button>' })}
     <p class="note">${cfg.apertura === 'jotas' ? '<b>Jotas o mejor</b>: para hacer la primera apuesta hace falta al menos una pareja de jotas. Si nadie puede abrir, se reparte de nuevo y el bote se acumula. ' : ''}Cada bot tiene su estilo: conservador, equilibrado, agresivo o farolero.</p>`;
 }
