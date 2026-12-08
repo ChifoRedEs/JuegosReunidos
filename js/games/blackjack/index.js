@@ -4,7 +4,7 @@ import { grupoMesa, grupoDorso, grupoBarajaFr } from '../../core/aspectos.js';
 import { mk, mkPon, espejo } from '../../core/marcador.js';
 import * as BJ from './motor.js';
 
-let S = null, api = null, asp = null, root = null, prev = { banca: 0, manos: [] }, bloqueo = false, tBloq = null, regRonda = 0, consejoOn = true, contarOn = false;
+let S = null, api = null, asp = null, root = null, prev = { banca: 0, manos: [] }, bloqueo = false, tBloq = null, regRonda = 0, consejoOn = true, contarOn = false, apAbierto = false;
 const NOMBRE_RES = { gana: 'Gana', bj: '¡Blackjack!', pierde: 'Pierdes', empate: 'Empate', rend: 'Rendida', pasa: 'Te pasas' };
 const netoMano = h => h.res === 'gana' ? h.ap : h.res === 'bj' ? h.ap * 1.5 : h.res === 'pierde' || h.res === 'pasa' ? -h.ap : h.res === 'rend' ? -h.ap / 2 : 0;
 const signo = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
@@ -94,9 +94,12 @@ function panel() {
   if (bloqueo) { p.innerHTML = ''; return; }
   if (S.fase === 'apuesta') {
     if (S.fichas < BJ.APUESTA_MIN) { p.innerHTML = '<div class="mk mka"><button class="btn on" data-ac="recargar">Recargar 1000 fichas</button></div>'; return; }
-    p.innerHTML = `<div class="bjapuesta">Apuesta: 🪙 <b>${S.apuesta}</b></div><div class="note" style="text-align:center">Victoria normal: <b>+100 %</b> de la apuesta · Blackjack (A + 10, J, Q o K): <b>+150 %</b></div>
-      <div class="bjfichas">${BJ.FICHAS.map(f => `<button class="chip c${f}" data-ch="${f}" ${S.apuesta + f > S.fichas ? 'disabled' : ''} aria-label="Añadir ${f} fichas">${f}</button>`).join('')}</div>
-      <div class="mk mka"><button class="btn" data-ac="borrar">Borrar</button><button class="btn" data-ac="todo" ${S.fichas ? '' : 'disabled'}>Todo</button><button class="btn on" data-ac="repartir" ${S.apuesta < BJ.APUESTA_MIN ? 'disabled' : ''}>Repartir</button></div>`;
+    if (!apAbierto) p.innerHTML = `<div class="note" style="text-align:center">Victoria normal: <b>+100 %</b> de la apuesta · Blackjack (A + 10, J, Q o K): <b>+150 %</b></div>
+      <div class="mk mka"><button class="btn" data-ac="apabrir"><b class="ic">🪙</b><small>Apuesta ${S.apuesta || 'mín. ' + BJ.APUESTA_MIN}</small></button><button class="btn on" data-ac="repartir" ${S.apuesta < BJ.APUESTA_MIN ? 'disabled' : ''}>▶️ Repartir</button></div>`;
+    else p.innerHTML = `<div class="apcant"><span>Apuesta</span><b>${S.apuesta}</b><span>mín. ${BJ.APUESTA_MIN} · máx. ${S.fichas}</span></div>
+      <div class="apchips" role="group" aria-label="Fichas">${BJ.FICHAS.map(f => `<button type="button" class="chip c${f}" data-ch="${f}" ${S.apuesta + f > S.fichas ? 'disabled' : ''} aria-label="Añadir ${f} fichas">${f}</button>`).join('')}</div>
+      <div class="mk mka"><button class="btn" data-ac="borrar">⌫ Borrar</button><button class="btn" data-ac="todo" ${S.fichas ? '' : 'disabled'}>🔥 Todo</button></div>
+      <div class="mk mka"><button class="btn" data-ac="apcerrar">↩️ Volver</button><button class="btn go" data-ac="repartir" style="grid-column:span 2" ${S.apuesta < BJ.APUESTA_MIN ? 'disabled' : ''}>▶️ Repartir ${S.apuesta}</button></div>`;
   } else if (S.fase === 'seguro') {
     const coste = Math.floor(S.manos[0].ap / 2);
     p.innerHTML = `<div class="bjtip">¿Quieres seguro? Cuesta 🪙 ${coste} y paga 2 a 1 si la banca tiene blackjack.${consejoOn ? `<br>💡 ${BJ.consejoSeguro()}` : ''}</div>
@@ -126,10 +129,12 @@ function clic(e) {
   if (d.ch) { BJ.apostar(S, +d.ch); api.sonido('click'); return pintar(); }
   const ac = d.ac;
   if (ac === 'aspecto') return asp.abrir(); if (ac === 'reglas') return reglas(); if (ac === 'consejo') return alternarConsejo(); if (ac === 'contar') return alternarContar();
+  if (ac === 'apabrir') { apAbierto = true; return pintar(); }
+  if (ac === 'apcerrar') { apAbierto = false; return pintar(); }
   if (ac === 'borrar') { BJ.apostar(S, 0); return pintar(); }
   if (ac === 'todo') { S.apuesta = S.fichas; return pintar(); }
   if (ac === 'recargar') { BJ.recargar(S); api.registrar({ res: 'derrota' }); return tras(f); }
-  if (ac === 'repartir') { if (BJ.repartir(S)) { api.sonido('mover'); tras(f); } return; }
+  if (ac === 'repartir') { if (BJ.repartir(S)) { apAbierto = false; api.sonido('mover'); tras(f); } return; }
   if (ac === 'seg-si' || ac === 'seg-no') { BJ.seguro(S, ac === 'seg-si'); return tras(f); }
   if (ac === 'siguiente') { BJ.nuevaRonda(S); prev = { banca: 0, manos: [] }; return tras(f); }
   if (['pedir', 'plantarse', 'doblar', 'dividir', 'rendirse'].includes(ac)) { if (BJ.accion(S, ac)) { api.sonido('mover'); tras(f); } }

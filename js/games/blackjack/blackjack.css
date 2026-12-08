@@ -14,14 +14,9 @@
 .bjb.apu{background:rgba(255,194,26,.9);color:#3A2800}
 .bjb.gana,.bjb.bj{background:#12B76A;color:#fff}.bjb.pierde{background:#E0243A;color:#fff}.bjb.empate{background:#8A93B8;color:#fff}
 .bjmsg{text-align:center;font:800 18px 'Baloo 2',system-ui,sans-serif;min-height:26px}
-.bjfichas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
-.chip{width:60px;height:60px;border-radius:50%;border:5px dashed rgba(255,255,255,.85);color:#fff;font:800 16px 'Baloo 2',system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3),inset 0 0 0 3px rgba(0,0,0,.18);padding:0}
-.chip:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
-.chip:disabled{opacity:.35}
 .bjact{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .bjact .btn{min-height:50px;font-size:15px}
 .bjtip{background:var(--card);border:2px solid var(--yel);border-radius:14px;padding:8px 12px;font-size:14px;font-weight:700;margin:8px 0}
-.bjapuesta{display:flex;align-items:center;justify-content:center;gap:10px;font:800 22px 'Baloo 2',system-ui,sans-serif;margin:6px 0}
 .mano.bj{border-color:#FFD33D;box-shadow:0 0 18px 4px rgba(255,211,61,.65);animation:bjglow 1s ease-in-out infinite alternate}
 .bjb.bj{background:linear-gradient(135deg,#FFD33D,#FF9F1C);color:#3A2800;box-shadow:0 0 10px rgba(255,211,61,.9)}
 @keyframes bjglow{to{box-shadow:0 0 28px 8px rgba(255,211,61,.85)}}

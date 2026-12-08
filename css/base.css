@@ -698,7 +698,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 
 /* Fichas de apuesta (Blackjack, Texas Hold'em, Póker Cubierto): colores de casino y amarillo dorado para la de 5 */
 .chip{border-radius:50%;border:5px dashed rgba(255,255,255,.85);color:#fff;font:800 16px 'Baloo 2',system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3),inset 0 0 0 3px rgba(0,0,0,.18);padding:0;cursor:pointer}
-.chip.c5{background:#E3A81B;color:#3B2A05;border-color:rgba(59,42,5,.55)}.chip.c10{background:#D62839}.chip.c50{background:#12984F}.chip.c100{background:#23262F}.chip.c500{background:#7A4DFF}
+.chip.c5{background:#0FA3B1}.chip.c10{background:#D62839}.chip.c50{background:#12984F}.chip.c100{background:#7A4DFF}.chip.c500{background:#E3A81B;color:#3B2A05;border-color:rgba(59,42,5,.55)}
 .apcant{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:6px 2px 2px;font-weight:800;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
 .apcant b{font:800 28px/1 'Baloo 2',system-ui,sans-serif;color:var(--ink);text-transform:none;letter-spacing:0}
 .apchips{display:flex;justify-content:space-between;gap:4px;margin:6px 0}

@@ -3,7 +3,7 @@
 // Cartas: enteros 0..51 (rango = id % 13: 0 = As … 12 = K). Fichas disponibles: 10, 50, 100, 500.
 import { nuevaBaraja, barajar, rangoDe } from '../../core/cartas.js';
 
-export const FICHAS = [10, 50, 100, 500], APUESTA_MIN = 10, INICIAL = 1000, MAZOS = 6;
+export const FICHAS = [5, 10, 50, 100, 500], APUESTA_MIN = 10, INICIAL = 1000, MAZOS = 6;
 export const valor = id => { const r = rangoDe(id); return r === 0 ? 11 : r >= 9 ? 10 : r + 1; };
 export function total(cartas) {
   let t = 0, ases = 0; for (const c of cartas) { t += valor(c); if (rangoDe(c) === 0) ases++; }
