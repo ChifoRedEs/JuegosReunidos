@@ -67,7 +67,7 @@ function armar() {
     </div>
     <div id="coPanel"></div>
     <div class="cotabla" id="coTabla"></div>
-    <div class="bar"><button class="btn" data-ac="ultima">👀 Última baza</button><button class="btn" data-ac="historial">📜 Historial</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="ultima">👀 Última baza</button><button class="btn" data-ac="historial">📜 Historial</button></div>${api.barraHtml()}`;
   espejo('#coMsg', '#coTxt');
 }
 
@@ -113,7 +113,7 @@ const etiqueta = c => `${['As', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J
 function panel() {
   const p = $('#coPanel');
   if (S.fase === 'pasar' && !S.pase[0]) {
-    p.innerHTML = `<div class="bar" style="justify-content:center"><button class="btn" data-ac="sugerir">💡 Sugerir</button><button class="btn on" data-ac="pasar" ${sel.size === 3 ? '' : 'disabled'}>Pasar ${sel.size}/3 cartas</button></div>`;
+    p.innerHTML = `<div class="mk mka"><button class="btn" data-ac="sugerir">💡 Sugerir</button><button class="btn on" data-ac="pasar" ${sel.size === 3 ? '' : 'disabled'}>Pasar ${sel.size}/3 cartas</button></div>`;
   } else if (S.fase === 'finMano') {
     const f = S.hist[S.hist.length - 1];
     p.innerHTML = `<div class="cores"><b>Mano ${S.mano}</b>${[0, 1, 2, 3].map(k => `<span>${C.NOMBRES[k]} <i>${f[k] > 0 ? '+' : ''}${f[k]}</i></span>`).join('')}</div><div class="bar" style="justify-content:center"><button class="btn on" data-ac="siguiente">Siguiente mano ▶</button></div>`;

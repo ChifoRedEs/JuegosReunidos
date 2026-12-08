@@ -72,12 +72,12 @@ function armar() {
   root.innerHTML = `<div class="rmrivales" id="rmRiv"></div>
     <div class="rmmsg" id="rmMsg" role="status" aria-live="polite"></div>
     ${modo3d ? '<div class="e3d rm3" id="rmMesa"></div>' : '<div class="rmmesa" id="rmMesa"></div>'}
-    <div class="bar rmdest" id="rmDest"></div>
+    <div class="mk mka rmdest" id="rmDest"></div>
     <div class="rmatril">
       <div class="rmatcab"><b>Tu atril</b><span id="rmCuenta"></span><span class="ordbar rmord" id="rmOrd"><button type="button" data-ord="color">Color</button><button type="button" data-ord="numero">Número</button></span></div>
       <div class="rmfichas" id="rmAtril"></div>
     </div>
-    <div class="bar rmacc" id="rmAcc"></div>
+    <div class="mk mka rmacc" id="rmAcc"></div>
     <div id="rmFin"></div>
     <div class="rmlogs"><div class="rmlogc"><b>Tus jugadas</b><ul class="rmlog" id="rmLog"></ul></div><div class="rmlogc"><b>CPUs</b><ul class="rmlog" id="rmLogCpu"></ul></div></div>${api.barraHtml()}`;
   if (arr) arr.destruir();

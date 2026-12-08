@@ -53,10 +53,10 @@ function armar() {
       <div class="hpmsg" id="hpMsg" role="status" aria-live="polite"></div>
       <div class="hpmano" id="hpMano"></div>
     </div>
-    <div class="bar hpacc" id="hpAcc"></div>
+    <div class="mk mka hpacc" id="hpAcc"></div>
     <ul class="hplog" id="hpLog"></ul>
     <div id="hpRes"></div>
-    <div class="bar"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
   espejo('#hpMsg', '#hpTxt');
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); api.borrar(); setup(); }

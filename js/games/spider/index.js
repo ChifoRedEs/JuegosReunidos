@@ -49,7 +49,7 @@ export async function mount(r, a) {
     ${mk([{ id: 'spCrono', l: 'Tiempo', v: '0:00' }, { id: 'spPal', l: 'Palos' }, { id: 'spSer', l: 'Series' }, { id: 'spPts', l: 'Puntos' }])}
     <div class="zv"><div class="mesa sp" id="spBoard"></div></div>
     <div class="msg" id="spMsg" role="status" aria-live="polite"></div>
-    <div class="bar"><button class="btn" data-ac="undo" id="spUndo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button><button class="btn" data-ac="repartir" id="spRep">🃏 Repartir</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="undo" id="spUndo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button><button class="btn" data-ac="repartir" id="spRep">🃏 Repartir</button></div>${api.barraHtml()}`;
   zoomar(api, $('#spBoard'), { excluir: '.carta,.sppile' });
   root.addEventListener('click', clic);
   const b = $('#spBoard'); b.addEventListener('pointerdown', pDown); b.addEventListener('pointermove', pMove); b.addEventListener('pointerup', pUp); b.addEventListener('pointercancel', pCancel);

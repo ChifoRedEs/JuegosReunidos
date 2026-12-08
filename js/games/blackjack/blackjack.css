@@ -31,3 +31,4 @@
 .juego-blackjack .bjc{display:flex;justify-content:space-around;gap:8px;text-align:center;font-size:12px;font-weight:800;color:var(--mut)}
 .juego-blackjack .bjc b{display:block;font:800 22px/1.1 'Baloo 2',system-ui,sans-serif;color:var(--ink)}
 .juego-blackjack .bjcuenta .note{margin:6px 0 0;text-align:center}
+.bjact.mka{grid-template-columns:none;gap:6px;margin:6px 0}

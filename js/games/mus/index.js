@@ -74,11 +74,11 @@ function armar() {
       <div class="msinfo" id="msInfo"></div>
       <div class="msicos" id="msSena" aria-hidden="true"></div>
     </div>
-    <div class="bar msacc" id="msAcc"></div>
+    <div class="mk mka msacc" id="msAcc"></div>
     <div class="mssenas" id="msSenas"></div>
     <div id="msRec"></div>
     <ul class="mslog" id="msLog"></ul>
-    <div class="bar"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
   espejo('#msMsg', '#msTxt');
   if (arr) arr.destruir();
   arr = hacerOrdenable($('#msMano'), { sel: '.msc', alSoltar: ids => { ord = { modo: 'libre', ids }; api.sonido('click'); pintar(); guardar(); } });
@@ -146,7 +146,7 @@ function pintarSenas() {
   if (!S || !(S.fase === 'mus' || S.fase === 'lance')) { el.innerHTML = ''; el.hidden = true; panelSenas = false; return; }
   el.hidden = false;
   const puede = M.puedeSenar(S);
-  let h = `<button class="btn ${panelSenas ? 'on' : ''}" data-ac="senas" aria-expanded="${panelSenas}">🤫 Hacer una seña</button>`;
+  let h = `<div class="mk mka"><button class="btn ${panelSenas ? 'on' : ''}" data-ac="senas" aria-expanded="${panelSenas}">🤫 Hacer una seña</button></div>`;
   if (panelSenas) h += `<div class="senagrid" role="group" aria-label="Señas para tu compañero">${M.SENAS.map(x => `<button type="button" class="sena-b" data-sena="${x.id}" ${puede ? '' : 'disabled'} title="${esc(x.texto)}"><img src="${IMG_MUS(x.img)}" alt=""><b>${esc(x.corto)}</b><small>${esc(x.texto)}</small></button>`).join('')}</div>${puede ? '' : '<p class="note">Ya has hecho una seña en este momento: espera al siguiente lance.</p>'}`;
   if (el.dataset.k !== h) { el.dataset.k = h; el.innerHTML = h; }
 }

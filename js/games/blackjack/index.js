@@ -32,7 +32,7 @@ export async function mount(r, a) {
       <div><div class="bjmanos" id="bjManos"></div></div></div>
     <div class="bjcuenta" id="bjCuenta" hidden></div>
     <div id="bjPanel"></div>
-    <div class="bar"><button class="btn" data-ac="consejo" id="bjCons"></button><button class="btn" data-ac="contar" id="bjContar"></button><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="consejo" id="bjCons"></button><button class="btn" data-ac="contar" id="bjContar"></button><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
   espejo('#bjMsg', '#bjTxt');
   root.addEventListener('click', clic);
   api.barra({ nueva: () => reiniciar(),
@@ -93,18 +93,18 @@ function panel() {
   const p = $('#bjPanel'), c = BJ.consejo(S);
   if (bloqueo) { p.innerHTML = ''; return; }
   if (S.fase === 'apuesta') {
-    if (S.fichas < BJ.APUESTA_MIN) { p.innerHTML = '<div class="bar"><button class="btn on" data-ac="recargar">Recargar 1000 fichas</button></div>'; return; }
+    if (S.fichas < BJ.APUESTA_MIN) { p.innerHTML = '<div class="mk mka"><button class="btn on" data-ac="recargar">Recargar 1000 fichas</button></div>'; return; }
     p.innerHTML = `<div class="bjapuesta">Apuesta: 🪙 <b>${S.apuesta}</b></div><div class="note" style="text-align:center">Victoria normal: <b>+100 %</b> de la apuesta · Blackjack (A + 10, J, Q o K): <b>+150 %</b></div>
       <div class="bjfichas">${BJ.FICHAS.map(f => `<button class="chip c${f}" data-ch="${f}" ${S.apuesta + f > S.fichas ? 'disabled' : ''} aria-label="Añadir ${f} fichas">${f}</button>`).join('')}</div>
-      <div class="bar" style="justify-content:center"><button class="btn" data-ac="borrar">Borrar</button><button class="btn" data-ac="todo" ${S.fichas ? '' : 'disabled'}>Todo</button><button class="btn on" data-ac="repartir" ${S.apuesta < BJ.APUESTA_MIN ? 'disabled' : ''}>Repartir</button></div>`;
+      <div class="mk mka"><button class="btn" data-ac="borrar">Borrar</button><button class="btn" data-ac="todo" ${S.fichas ? '' : 'disabled'}>Todo</button><button class="btn on" data-ac="repartir" ${S.apuesta < BJ.APUESTA_MIN ? 'disabled' : ''}>Repartir</button></div>`;
   } else if (S.fase === 'seguro') {
     const coste = Math.floor(S.manos[0].ap / 2);
     p.innerHTML = `<div class="bjtip">¿Quieres seguro? Cuesta 🪙 ${coste} y paga 2 a 1 si la banca tiene blackjack.${consejoOn ? `<br>💡 ${BJ.consejoSeguro()}` : ''}</div>
-      <div class="bar" style="justify-content:center"><button class="btn" data-ac="seg-no">No, gracias</button><button class="btn on" data-ac="seg-si" ${S.fichas < coste ? 'disabled' : ''}>Sí, seguro</button></div>`;
+      <div class="mk mka"><button class="btn" data-ac="seg-no">No, gracias</button><button class="btn on" data-ac="seg-si" ${S.fichas < coste ? 'disabled' : ''}>Sí, seguro</button></div>`;
   } else if (S.fase === 'jugador') {
     const ok = BJ.acciones(S), B = (a, t) => `<button class="btn ${consejoOn && c && c.accion === a ? 'on' : ''}" data-ac="${a}" ${ok[a] ? '' : 'disabled'}>${t}</button>`;
-    p.innerHTML = `${consejoOn && c ? `<div class="bjtip">💡 ${c.texto}</div>` : ''}<div class="bjact">${B('pedir', 'Pedir')}${B('plantarse', 'Plantarse')}${B('doblar', 'Doblar')}${B('dividir', 'Dividir')}${B('rendirse', 'Rendirse')}</div>`;
-  } else p.innerHTML = '<div class="bar" style="justify-content:center"><button class="btn on" data-ac="siguiente">Siguiente mano</button></div>';
+    p.innerHTML = `${consejoOn && c ? `<div class="bjtip">💡 ${c.texto}</div>` : ''}<div class="bjact mk mka">${B('pedir', 'Pedir')}${B('plantarse', 'Plantarse')}${B('doblar', 'Doblar')}${B('dividir', 'Dividir')}${B('rendirse', 'Rendirse')}</div>`;
+  } else p.innerHTML = '<div class="mk mka"><button class="btn on" data-ac="siguiente">Siguiente mano</button></div>';
 }
 async function tras(prevFase) {            // animación de la banca y registro de resultados
   const nuevasBanca = Math.max(0, S.banca.length - prev.banca);

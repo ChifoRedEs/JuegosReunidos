@@ -67,10 +67,10 @@ function armar() {
       <div class="ordbar" id="cqOrd"><span>Ordenar:</span><button type="button" data-ord="palo">Palo</button><button type="button" data-ord="numero">Número</button><em id="cqLibre">✋ a tu gusto</em></div>
       <div class="cqmano" id="cqMano"></div>
     </div>
-    <div class="bar cqacc" id="cqAcc"></div>
+    <div class="mk mka cqacc" id="cqAcc"></div>
     <div id="cqRes"></div>
     <ul class="cqlog" id="cqLog"></ul>
-    <div class="bar"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="reglas">📖 Reglas</button></div>${api.barraHtml()}`;
   espejo('#cqMsg', '#cqTxt');
   if (arr) arr.destruir();
   arr = hacerOrdenable($('#cqMano'), { sel: '.cqc', alSoltar: ids => { ord = { modo: 'libre', ids }; pintar(); guardar(); } });

@@ -59,7 +59,7 @@ function armar() {
     <div class="mesa brm"><div class="bropps" id="brOpps"></div>
       <div class="brcentro"><div id="brMazo"></div><div class="brbaza" id="brBaza"></div></div>
       <div class="brmsg" id="brMsg" role="status" aria-live="polite"></div><div class="brmano" id="brMano"></div></div>
-    <div class="bar" id="brAcc"></div><div class="bar"><button type="button" class="btn brult" data-ac="ultima">👀 Última baza</button></div><div id="brFin"></div>${api.barraHtml()}`;
+    <div class="mk mka" id="brAcc"></div><div id="brFin"></div>${api.barraHtml()}`;
   espejo('#brMsg', '#brTxt');
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la mano actual?')) return; clearTimeout(timer); api.borrar(); setup(); }
@@ -90,7 +90,7 @@ function pintar() {
   if (S.fase === 'fin') m.textContent = S.resultado.humano === 'gana' ? '🏆 ¡Has ganado la mano!' : S.resultado.humano === 'empate' ? 'Empate' : 'Has perdido la mano';
   else if (S.fase === 'baza') m.textContent = `Gana la baza ${nom[B.ganadorMesa(S)]}`;
   else m.textContent = turnoMio ? 'Tu turno: toca una carta' : `Juega ${nom[S.turno]}…`;
-  $('#brAcc').innerHTML = B.puedeCambiar(S, 0) ? '<button class="btn on" data-ac="cambiar">🔄 Cambiar el 7 del triunfo</button>' : '';
+  $('#brAcc').innerHTML = (B.puedeCambiar(S, 0) ? '<button class="btn on" data-ac="cambiar">🔄 Cambiar el 7 del triunfo</button>' : '') + '<button type="button" class="btn brult" data-ac="ultima">👀 Última baza</button>';
   $('#brFin').innerHTML = S.fase === 'fin' ? `<div class="brres"><table>${nom.map((n, j) => ({ n, j })).filter(x => S.n !== 4 || x.j < 2).map(({ j }) => `<tr><td>${S.n === 4 ? (j === 0 ? 'Tu pareja (tú y compañero)' : 'Rivales') : nom[j]}</td><td>${S.resultado.puntos[S.n === 4 ? (j === 0 ? B.equipoDe(S, 0) : 1 - B.equipoDe(S, 0)) : j]} puntos</td></tr>`).join('')}</table></div><div class="bar" style="justify-content:center"><button class="btn on" data-ac="otra">Otra mano</button><button class="btn" data-ac="setup">Cambiar ajustes</button></div>` : '';
 }
 

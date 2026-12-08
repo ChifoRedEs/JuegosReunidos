@@ -689,3 +689,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .mka .mk-c.on{background:color-mix(in srgb,var(--purple) 14%,var(--card))}
 .mk[hidden]{display:none}
 .mka.n5 .mk-c small{font-size:10px;letter-spacing:-.2px}
+.mka .mk-c[hidden],.mka:empty{display:none}
+.mka .mk-c small{white-space:normal;line-height:1.05;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.mka .mk-c b.tx{font:800 14px/1.1 Nunito,system-ui,sans-serif;white-space:normal;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;padding:0 2px}
+.mka .mk-c.rojo,.mka .mk-c.danger,.mka .mk-c.hpgrito{border-color:#C42621;color:#C42621}
+.mka .mk-c.rojo.on,.mka .mk-c.hpgrito{background:#E5322D!important;color:#fff!important}
+.mka .mk-c b.ic img{width:22px;height:22px;display:block}

@@ -1,6 +1,6 @@
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
-import { mk, mkPon } from '../../core/marcador.js';
+import { mk, mkPon, mkAcc } from '../../core/marcador.js';
 import { ZOOMS, ETQ_ZOOM, dobleToque } from '../../core/zoom.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoFondo } from '../../core/aspectos.js';
@@ -43,7 +43,7 @@ export async function mount(r, a) {
     ${mk([{ id: 'mjCrono', l: 'Tiempo', v: '0:00' }, { id: 'mjFic', l: 'Fichas' }, { id: 'mjJug', l: 'Jugadas' }, { id: 'mjPis', l: 'Pistas', v: '0' }])}
     <div class="mj" id="mjTab" role="group" aria-label="Tablero de Mahjong"><div class="mjb" id="mjB"></div></div>
     <div class="msg" id="mjMsg" role="status" aria-live="polite"></div>
-    <div class="kpad" id="mjAcc" style="--n2:3"><button class="acc" data-ac="undo">↶ Deshacer</button><button class="acc" data-ac="pista">💡 Pista</button><button class="acc" data-ac="mezclar">🔀 Mezclar</button></div>${api.barraHtml()}`;
+    ${mkAcc([{ ac: 'undo', ic: '↶', t: 'Deshacer' }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'mezclar', ic: '🔀', t: 'Mezclar' }], 'mjAcc')}${api.barraHtml()}`;
   zm = ZOOMS.includes(+api.pref('zoom', 1)) ? +api.pref('zoom', 1) : 1;
   const stz = { u: null };
   $('#mjTab').addEventListener('pointerup', e => { if (dobleToque(stz, e, true)) { zm = ZOOMS[(ZOOMS.indexOf(zm) + 1) % ZOOMS.length]; api.setPref('zoom', zm); ajustar(); api.aviso(ETQ_ZOOM(zm)); } });

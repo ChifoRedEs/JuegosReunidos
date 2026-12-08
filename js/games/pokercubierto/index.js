@@ -91,7 +91,7 @@ function armar() {
   root.innerHTML = `${mk([{ id: 'pcMa', l: 'Mano', v: '1' }, { id: 'pcFi', l: 'Fichas', v: '0' }, { id: 'pcBo', l: 'Bote', v: '0' }, { id: 'pcAn', l: 'Entrada', v: '–' }, ...(S.modo === 'libre' ? [{ id: 'pcBal', l: 'Balance', v: '0' }] : [])])}<div class="mk-txt" id="pcTxt"></div>${modo3d ? '<div class="e3d pk3" id="pcVista"></div><div class="pccentro hc3"><div class="pcbote" id="pcBote" hidden></div><div class="pcmsg" id="pcMsg" role="status" aria-live="polite"></div></div>' : `<div class="mesa pcm"><div class="pcbots" id="pcBots"></div>
     <div class="pccentro"><div class="pcbote" id="pcBote" hidden></div><div class="pcmsg" id="pcMsg" role="status" aria-live="polite"></div></div>
     <div class="pcyo" id="pcYo"></div></div>`}<div class="pcpanel" id="pcPanel"></div><ul class="pclog" id="pcLog"></ul>
-    <div class="bar">${S.modo === 'libre' ? '<button class="btn" data-ac="levantarse">🚪 Levantarse de la mesa</button>' : ''}<button class="btn" data-ac="estad">📊</button><button class="btn" data-ac="rank">Ranking</button></div>${api.barraHtml()}`;
+    <div class="mk mka">${S.modo === 'libre' ? '<button class="btn" data-ac="levantarse">🚪 Levantarse</button>' : ''}<button class="btn" data-ac="estad">📊 Estadísticas</button><button class="btn" data-ac="rank">🃏 Ranking</button></div>${api.barraHtml()}`;
   espejo('#pcMsg', '#pcTxt');
   if (modo3d) iniciar3D();
 }
