@@ -72,8 +72,12 @@ export async function mount(r, a) {
   api.barra({ nueva: () => { if (S && S.modo === 'campana') nivelCampana(S.nivel); else generado(cfg.tam || 'mediano'); },
     salir: () => { location.hash = '#/cat/logica'; },
     etiqueta: 'Nuevo nivel',
-    config: { valores: () => ({ modo: cfg.modo, tam: cfg.tam }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(MODOS) }, { clave: 'tam', titulo: 'Tamaño del almacén', visible: v.modo !== 'campana', opciones: Object.entries(K.TAMANOS).map(([k, t]) => [k, `${t.nombre} · ${t.cajas} cajas`]) }], aplicar: v => { cfg.modo = v.modo; cfg.tam = v.tam; api.setPref('cfg', cfg); if (v.modo === 'campana') elegirModo('campana'); else generado(v.tam); } } });
-  api.menu([{ texto: '🗺️ Campaña', accion: () => elegirModo('campana') }, { texto: '🎲 Nivel generado', accion: () => elegirModo('azar') }, { texto: '📅 Reto del día', accion: () => reto() },
+    config: { valores: () => ({ modo: cfg.modo, tam: cfg.tam, nivel: nivelSugerido() }),
+      grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(MODOS), plano: true },
+        ...(v.modo === 'campana' ? Object.entries(TRAMOS).map(([dif, t]) => ({ clave: 'nivel', titulo: `${t.nombre} · ${t.desc}`, plano: true, niveles: { icono: t.icono, ...itemsTramo(dif) } }))
+          : [{ clave: 'tam', titulo: 'Tamaño del almacén', plano: true, opciones: Object.entries(K.TAMANOS).map(([k, t]) => [k, `${t.nombre} · ${t.cajas} cajas`]) }])],
+      aplicar: v => { cfg.modo = v.modo; cfg.tam = v.tam; api.setPref('cfg', cfg); if (v.modo === 'campana') nivelCampana(v.nivel); else generado(v.tam); } } });
+  api.menu([{ texto: '🗺️ Campaña', accion: () => { cfg.modo = 'campana'; api.setPref('cfg', cfg); api.gen('nueva'); } }, { texto: '🎲 Nivel generado', accion: () => { cfg.modo = 'azar'; api.setPref('cfg', cfg); api.gen('nueva'); } }, { texto: '📅 Reto del día', accion: () => reto() },
     { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) armar(); else elegirModo(cfg.modo);
 }
@@ -82,6 +86,13 @@ function guardar() { if (!S) return; const r = resumen(S); api.guardar(S, r.text
 const TRAMOS = { facil: { nombre: 'Fácil', icono: '🟢', desc: '2-3 cajas' }, medio: { nombre: 'Medio', icono: '🟡', desc: '3-4 cajas' }, dificil: { nombre: 'Difícil', icono: '🔴', desc: '4-5 cajas' } };
 const superados = () => { const s = api.pref('superados', []); return Array.isArray(s) ? s.filter(i => ent(i, 0, NIVELES.length - 1)) : []; };
 const mejores = () => { const m = api.pref('mejores', {}); return m && typeof m === 'object' ? m : {}; };
+const primeroSinSuperar = () => { const h = new Set(superados()), i = NIVELES.findIndex((_, x) => !h.has(x)); return i === -1 ? NIVELES.length - 1 : i; };
+const nivelSugerido = () => primeroSinSuperar();
+// Un nivel está libre si ya se superó o es el siguiente por superar (o anterior): se desbloquean en orden
+function itemsTramo(dif) {
+  const h = new Set(superados()), tope = primeroSinSuperar(), idx = NIVELES.map((n, i) => i).filter(i => NIVELES[i].dif === dif);
+  return { resumen: `${idx.filter(i => h.has(i)).length}/${idx.length}`, items: idx.map(i => ({ v: i, t: i + 1, estado: h.has(i) ? 'ok' : i <= tope ? 'libre' : 'bloq' })) };
+}
 
 /* ---------- pantallas ---------- */
 function elegirModo(modo) {
@@ -89,15 +100,8 @@ function elegirModo(modo) {
   const hechos = new Set(superados()), M = mejores(), siguiente = NIVELES.findIndex((_, i) => !hechos.has(i));
   const hoy = api.reto.fecha(), retoHecho = api.reto.hecho();
   root.innerHTML = `<div class="reto ${retoHecho ? 'hecho' : ''}"><span>${retoHecho ? '✅' : '📅'}</span><div><b>Reto del día · ${api.reto.texto(hoy)}</b>${retoHecho ? 'Completado. Vuelve mañana para otro.' : 'Un almacén mediano, el mismo para todo el mundo hoy.'}</div>${retoHecho ? '' : '<button class="btn on" data-ac="reto">Jugar</button>'}</div>
-    <div class="bar"><div class="seg">${Object.entries(MODOS).map(([k, l]) => `<button class="btn ${modo === k ? 'on' : ''}" data-modo="${k}">${l}</button>`).join('')}</div></div>
-    ${modo === 'campana' ? `<p class="note">${hechos.size} de ${NIVELES.length} niveles superados. Los niveles se desbloquean en orden.</p>
-      ${Object.entries(TRAMOS).map(([dif, t]) => { const idx = NIVELES.map((n, i) => i).filter(i => NIVELES[i].dif === dif), hechosT = idx.filter(i => hechos.has(i)).length, tope = Math.max(0, siguiente === -1 ? NIVELES.length : siguiente), vis = idx.filter(i => hechos.has(i) || i <= tope);
-        if (!vis.length) return '';   // tramo todavía sin estrenar: oculto
-        return `<h3 class="sktramo">${t.icono} ${t.nombre} <small>${t.desc} · ${hechosT}/${idx.length}</small></h3><div class="skniveles">${vis.map(i => { const n = NIVELES[i], ok = hechos.has(i), libre = ok || i <= Math.max(0, siguiente === -1 ? NIVELES.length : siguiente), m = M[i];
-          return `<button class="sknv ${ok ? 'ok' : ''}" data-nivel="${i}" ${libre ? '' : 'disabled'} aria-label="Nivel ${i + 1}: ${esc(n.nombre)}${ok ? ', superado' : ''}"><b>${i + 1}</b><span>${esc(n.nombre)}</span><small>${ok ? `✔ ${m ? m[0] + ' mov.' : ''}` : libre ? '' : '🔒'}</small></button>`; }).join('')}</div>`; }).join('')}`
-    : `<p class="note">Niveles nuevos sin fin, creados al momento y comprobados: siempre tienen solución.</p>
-      <div class="bar"><span class="lbl">Tamaño</span><div class="seg">${Object.entries(K.TAMANOS).map(([k, t]) => `<button class="btn ${cfg.tam === k ? 'on' : ''}" data-tam="${k}">${t.nombre} · ${t.cajas} cajas</button>`).join('')}</div></div>
-      <div class="bar"><button class="btn on" data-ac="generar">🎲 Crear nivel</button></div>`}
+    <p class="note">${hechos.size} de ${NIVELES.length} niveles superados. Elige modo y nivel en <b>Nueva partida</b>.</p>
+    <div class="mk mka"><button class="btn on" data-ac="nuevo">🆕 Nueva partida</button></div>
     ${pieMenu({ seguir: S && !S.done ? 'volver' : null, sinNueva: true })}`;
 }
 function empezar(datos) {
@@ -273,7 +277,7 @@ function clic(e) {
   if (d.nivel != null) return nivelCampana(+d.nivel);
   const a = d.ac;
   if (a === 'deshacer') deshacer(); else if (a === 'reiniciar') reiniciar(); else if (a === 'pista') pista();
-  else if (a === 'volver') armar(); else if (a === 'generar') generado(cfg.tam); else if (a === 'reto') reto();
+  else if (a === 'volver') armar(); else if (a === 'generar') generado(cfg.tam); else if (a === 'reto') reto(); else if (a === 'nuevo') api.gen('nueva');
   else if (a === 'menu') elegirModo(S && S.modo === 'campana' ? 'campana' : cfg.modo); else if (a === 'siguiente') nivelCampana(S.nivel + 1); else if (a === 'aspecto') asp.abrir(); else if (a === 'reglas') reglas();
 }
 function reglas() {

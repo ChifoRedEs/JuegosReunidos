@@ -283,7 +283,17 @@ function crearApi(j, ent, mod, root) {
             el('div', { class: 'seg', role: 'group', 'data-n': (typeof g.tipos === 'function' ? g.tipos(i) : g.tipos || TIPOS_J).length, 'aria-label': `Tipo del jugador ${i + 1}` }, ...(typeof g.tipos === 'function' ? g.tipos(i) : g.tipos || TIPOS_J).map(([k, l]) => el('button', { type: 'button', class: 'btn' + (t === k ? ' on' : ''), 'aria-pressed': String(t === k), 'data-jt': g.clave + ',' + i, 'data-v': k }, l))));
         }),
         g.minimo && activos(g) < g.minimo ? el('small', { class: 'note cfg-aviso' }, `Hacen falta al menos ${g.minimo} jugadores.`) : g.nota ? el('small', { class: 'note' }, g.nota) : null);
-      const grupoEl = g => g.jugadores ? jugadoresEl(g) : el('div', { class: 'cfg-g' }, el('span', { class: 'lbl' }, g.titulo),
+      // Niveles numerados (Encajados): desplegable con una rejilla de 5 columnas; g.niveles = { items: [{ v, t, estado: 'ok' | 'libre' | 'bloq' }], icono, resumen }
+      const nivelesEl = g => {
+        const hay = g.niveles.items.some(i => i.estado !== 'bloq'), tit = g.titulo;
+        const d = el('details', { class: 'cfg-sec cfg-niv' + (hay ? '' : ' cfg-bloq-sec') }, el('summary', {}, el('span', { class: 'cfg-si', 'aria-hidden': 'true' }, g.niveles.icono || '🔢'), el('b', {}, tit), el('small', {}, g.niveles.resumen || '')),
+          el('div', { class: 'cfg-rejilla' }, ...g.niveles.items.map(i => el('button', { type: 'button', class: 'cfg-nv ' + i.estado + (String(vals[g.clave]) === String(i.v) ? ' on' : ''), 'data-kn': g.clave, 'data-v': JSON.stringify(i.v), disabled: i.estado === 'bloq', 'aria-label': `Nivel ${i.t}` + (i.estado === 'ok' ? ', superado' : i.estado === 'bloq' ? ', bloqueado' : '') }, el('b', {}, String(i.t)), el('small', {}, i.estado === 'ok' ? '✔' : i.estado === 'bloq' ? '🔒' : '')))));
+        d.open = hay && (abiertas.has(tit) ? abiertas.get(tit) : g.niveles.items.some(i => String(vals[g.clave]) === String(i.v)));
+        d.addEventListener('toggle', () => { if (!hay) { d.open = false; return; } abiertas.set(tit, d.open); });
+        d.querySelector('summary').addEventListener('click', e => { if (!hay) e.preventDefault(); });
+        return d;
+      };
+      const grupoEl = g => g.niveles ? nivelesEl(g) : g.jugadores ? jugadoresEl(g) : el('div', { class: 'cfg-g' }, el('span', { class: 'lbl' }, g.titulo),
         g.desplegable || (g.opciones.length > 6 && !g.jugadores)
           ? el('select', { class: 'desplegable', 'data-ks': g.clave, 'aria-label': g.titulo }, ...g.opciones.map(([v, l]) => el('option', { value: JSON.stringify(v), selected: String(vals[g.clave]) === String(v) }, l)))
           : el('div', { class: 'seg', role: 'group', 'data-n': g.opciones.length, 'aria-label': g.titulo }, ...g.opciones.map(([v, l, ic]) => el('button', { type: 'button', class: 'btn' + (String(vals[g.clave]) === String(v) ? ' on' : ''), 'data-k': g.clave, 'data-v': JSON.stringify(v), 'aria-pressed': String(vals[g.clave]) === String(v) }, ic ? el('span', { class: 'cfg-ico', 'aria-hidden': 'true' }, ic) : null, ic ? el('span', {}, l) : l))),
@@ -291,8 +301,8 @@ function crearApi(j, ent, mod, root) {
       const resumen = gs => gs.map(g => { if (g.jugadores) return (vals[g.clave] || []).map((j, i) => j[1] !== 'n' ? j[0] || (g.ph ? g.ph(i) : '—') : null).filter(Boolean).join(', '); const o = g.opciones.find(([v]) => String(vals[g.clave]) === String(v)); return o ? String(o[1]).split('\n')[0].trim() : ''; }).filter(Boolean).join(' · ');
       const pintar = () => {
         const vis = c.grupos(vals).filter(g => g.visible !== false), nodos = [], secs = [];
-        const auto = vis.length >= 4 && !vis.some(g => g.seccion);          // con 4 o más ajustes se ordenan solos en secciones por tema
-        const sec = g => g.seccion || (auto ? seccionDe(g) : null);
+        const auto = vis.filter(g => !g.plano).length >= 4 && !vis.some(g => g.seccion);          // con 4 o más ajustes se ordenan solos en secciones por tema
+        const sec = g => g.plano ? null : g.seccion || (auto ? seccionDe(g) : null);
         vis.forEach(g => {
           const t = sec(g);
           if (!t) { nodos.push(grupoEl(g)); return; }
@@ -319,6 +329,8 @@ function crearApi(j, ent, mod, root) {
         if (jt) { const [k, n] = jt.dataset.jt.split(','); vals[k][+n][1] = jt.dataset.v; if (c.alCambiar) c.alCambiar(vals, k); pintar(); actualizarEmp(); return; }
         const jb = e.target.closest('button[data-jb]');
         if (jb) { const [k, n] = jb.dataset.jb.split(','); const g = jugadoresGrupo(k); if (g && g.boton) { await g.boton.accion(+n, vals); pintar(); } return; }
+        const bn = e.target.closest('button[data-kn]');
+        if (bn) { vals[bn.dataset.kn] = JSON.parse(bn.dataset.v); if (c.alCambiar) c.alCambiar(vals, bn.dataset.kn); pintar(); return; }
         const b = e.target.closest('button[data-k]'); if (!b) return;
         vals[b.dataset.k] = JSON.parse(b.dataset.v); if (c.alCambiar) c.alCambiar(vals, b.dataset.k); pintar();
       });
