@@ -195,7 +195,7 @@ export function crearDuelo(def) {
   }
   function siguiente() {
     if (!S || S.e.fin || S.modo !== 'cpu' || S.e.turn === S.yo) return;
-    pensando = true; pintarMsg();
+    pensando = true; pintarMsg(); api.pensando && api.pensando(true, 2500);
     clearTimeout(timer);
     timer = setTimeout(async () => {
       if (pausado) return;

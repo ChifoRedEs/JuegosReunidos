@@ -156,6 +156,7 @@ function bucle() {
   clearTimeout(timer); if (!S) return;
   if (S.fase === 'fin') return cierre();
   if (S.fase !== 'jugar' || S.turno === 0) return;
+  api.pensando();
   timer = setTimeout(() => {
     if (!S) return;
     const j = S.turno, c = C.cpuCarta(S, j);

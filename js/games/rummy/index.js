@@ -194,7 +194,7 @@ function bucle() {
   clearTimeout(timer); if (!S) return;
   if (S.fase === 'fin') { W = null; return cierre(); }
   if (S.turno === 0) { if (!W) empezarTurno(); pintar(); return; }
-  W = null; pintar();
+  W = null; pintar(); api.pensando();
   timer = setTimeout(() => {
     if (!S) return;
     const p = S.turno, antes = new Set(S.mesa.flat()), sug = R.sugerir(S, p);

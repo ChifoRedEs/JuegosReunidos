@@ -99,7 +99,7 @@ function bucle() {
   clearTimeout(timer); if (!S) return;
   if (S.fase === 'fin') return cierre();
   if (S.fase === 'baza') { timer = setTimeout(() => { if (!S) return; B.cerrarBaza(S); api.sonido('ok'); pintar(); guardar(); bucle(); }, 1300); return; }
-  if (S.turno !== 0) timer = setTimeout(() => { if (!S || S.fase !== 'jugando' || S.turno === 0) return; const j = S.turno, c = elegir(S, j, S.nivel); B.jugar(S, j, c); api.sonido('mover'); pintar(); guardar(); bucle(); }, 650 + Math.random() * 350);
+  if (S.turno !== 0 && (api.pensando() || true)) timer = setTimeout(() => { if (!S || S.fase !== 'jugando' || S.turno === 0) return; const j = S.turno, c = elegir(S, j, S.nivel); B.jugar(S, j, c); api.sonido('mover'); pintar(); guardar(); bucle(); }, 650 + Math.random() * 350);
 }
 function cierre() {
   if (!reg) {

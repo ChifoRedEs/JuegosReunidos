@@ -167,7 +167,7 @@ function ocultar() { tim = 0; bloqueo = false; M.ocultar(S); pintar(); guardar()
 function siguiente() {
   clearTimeout(tim); tim = 0; if (!S || S.done || pausado) return;
   if (S.ab.length === 2) { tim = setTimeout(ocultar, PAUSA_FALLO); return; }
-  if (S.modo === 'cpu' && S.turno === 1) tim = setTimeout(() => { tim = 0; if (!S || S.done || pausado) return; destapar(M.jugadaCPU(S)); }, S.ab.length ? 800 : 650);
+  if (S.modo === 'cpu' && S.turno === 1 && (api.pensando() || true)) tim = setTimeout(() => { tim = 0; if (!S || S.done || pausado) return; destapar(M.jugadaCPU(S)); }, S.ab.length ? 800 : 650);
 }
 function vistazo() {
   if (!S || S.done || S.modo !== 'solo' || pausado || vista || bloqueo || !M.vistazo(S)) return;

@@ -175,6 +175,7 @@ function panel() {
 function bucle() {
   clearTimeout(timer); if (!S || S.turno < 0 || !['preflop', 'flop', 'turn', 'river'].includes(S.fase)) { cierre(); return; }
   const i = S.turno; if (!S.jug[i].bot) return;
+  api.pensando();
   timer = setTimeout(() => { if (!S || S.turno !== i) return; const a = H.decidir(S, i); if (!H.actuar(S, i, a)) H.actuar(S, i, H.legal(S, i).pasar ? { t: 'check' } : { t: 'call' }); api.sonido('click'); pintar(); guardar(); bucle(); }, 650 + Math.random() * 450);
 }
 function cierre() {

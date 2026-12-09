@@ -244,7 +244,7 @@ function bucle(t) {
 }
 async function turnoCPU() {
   if (!S || S.fase !== 'apuntar' || !S.jug[S.turno].cpu || pensando) return;
-  pensando = true; const tok = ++serie; pintarHud();
+  pensando = true; const tok = ++serie; pintarHud(); api.pensando(true, 2200);
   await new Promise(r => setTimeout(r, 500));
   if (tok !== serie || !S) return;
   if (pausado) { pensando = false; return; }

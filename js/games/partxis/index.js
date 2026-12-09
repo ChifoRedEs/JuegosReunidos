@@ -123,8 +123,8 @@ function drive() {
   const c = actual(P), t = ms => ms * velMult();
   clearTimeout(timer);
   if (P.phase === 'pass') timer = setTimeout(() => { if (!P) return; siguiente(P); guardar(); pintarJuego(); drive(); }, t(1200));
-  else if (esCPU(P, c) && P.phase === 'roll') timer = setTimeout(iniciarTirada, t(700));
-  else if (esCPU(P, c) && P.phase === 'move') timer = setTimeout(() => { if (P && P.phase === 'move') jugarMov(mejorJugada(P)); }, t(650));
+  else if (esCPU(P, c) && P.phase === 'roll' && (api.pensando() || true)) timer = setTimeout(iniciarTirada, t(700));
+  else if (esCPU(P, c) && P.phase === 'move' && (api.pensando() || true)) timer = setTimeout(() => { if (P && P.phase === 'move') jugarMov(mejorJugada(P)); }, t(650));
 }
 function iniciarTirada() {
   if (!P || P.phase !== 'roll' || rodando || P.anim) return;

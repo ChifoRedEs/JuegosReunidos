@@ -216,6 +216,7 @@ function bucle() {
     pintar(); guardar(); return;
   }
   const h = M.quienHabla(S); if (h === 0 || h < 0) return;
+  api.pensando();
   timer = setTimeout(() => {
     if (!S) return;
     if (S.fase === 'mus') { const q = M.cpuMus(S); M.decirMus(S, h, q); decir(h, q ? 'Mus' : 'No hay mus'); api.sonido('click'); }

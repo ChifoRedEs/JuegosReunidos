@@ -192,6 +192,7 @@ function bucle() {
   clearTimeout(timer); if (!S) return;
   if (S.fase === 'fin') return cierre();
   if (S.fase === 'finRonda' || S.turno === 0) return;
+  api.pensando();
   timer = setTimeout(() => { if (!S) return; K.cpuTurno(S, S.turno); api.sonido('mover'); pintar(); guardar(); bucle(); }, 1000);
 }
 function cierre() {

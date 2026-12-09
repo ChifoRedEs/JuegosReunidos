@@ -172,6 +172,7 @@ function siguiente() {
   clearTimeout(tim); tim = 0; if (!S || S.fin || pausado) return;
   const p = S.turno;
   if (p === 0) { if (M.debePasar(S, 0)) tim = setTimeout(() => { tim = 0; if (S && !S.fin && !pausado && S.turno === 0) ejecutar(0, { t: 'pasar' }); }, 1100); return; }
+  api.pensando();
   tim = setTimeout(() => { tim = 0; if (S && !S.fin && !pausado && S.turno === p) ejecutar(p, M.cpu(S)); }, 700 + Math.random() * 500);
 }
 function tocarFicha(i) {

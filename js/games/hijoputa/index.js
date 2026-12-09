@@ -112,7 +112,7 @@ function fin() {
 function bucle() {
   clearTimeout(timer); if (!S) return;
   if (S.fase === 'fin') { fin(); return; }
-  if (S.jug[S.turno].cpu) timer = setTimeout(pasoCPU, 1150);
+  if (S.jug[S.turno].cpu && (api.pensando() || true)) timer = setTimeout(pasoCPU, 1150);
   else pintar();
 }
 // Efectos de una jugada (propia o de una CPU): avisos y gritos

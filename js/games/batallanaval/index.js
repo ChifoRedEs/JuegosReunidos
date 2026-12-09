@@ -206,6 +206,7 @@ function bucle() {
   clearTimeout(timer); if (!S) return;
   if (S.fase === 'fin') return cierre();
   if (S.modo !== 'cpu' || S.fase !== 'jugar' || S.turno !== 1) return;
+  api.pensando();
   timer = setTimeout(() => {
     if (!S) return;
     const i = F.cpuDisparo(S), r = F.disparar(S, 1, i); if (!r) return;

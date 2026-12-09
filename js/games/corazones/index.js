@@ -135,7 +135,7 @@ function bucle() {
     return;
   }
   if (S.fase === 'baza') { timer = setTimeout(() => { if (!S) return; C.cerrarBaza(S); api.sonido(S.previa && S.previa.ganador === 0 && S.previa.puntos ? 'error' : 'ok'); pintar(); guardar(); bucle(); }, 1100); return; }
-  if (S.fase === 'jugar' && S.turno !== 0) timer = setTimeout(() => { if (!S || S.fase !== 'jugar' || S.turno === 0) return; const j = S.turno; C.jugar(S, j, C.elegir(S, j)); api.sonido('mover'); pintar(); guardar(); bucle(); }, 550 + Math.random() * 350);
+  if (S.fase === 'jugar' && S.turno !== 0 && (api.pensando() || true)) timer = setTimeout(() => { if (!S || S.fase !== 'jugar' || S.turno === 0) return; const j = S.turno; C.jugar(S, j, C.elegir(S, j)); api.sonido('mover'); pintar(); guardar(); bucle(); }, 550 + Math.random() * 350);
 }
 function cierre() {
   if (!reg) {

@@ -195,6 +195,7 @@ function bucle() {
   clearTimeout(timer);
   if (!S || S.turno < 0 || !enJuego()) { cierre(); return; }
   const i = S.turno; if (!S.jug[i].bot) return;
+  api.pensando();
   timer = setTimeout(() => {
     if (!S || S.turno !== i) return;
     if (S.fase === 'descarte') P.descartar(S, i, P.descarteBot(S, i));

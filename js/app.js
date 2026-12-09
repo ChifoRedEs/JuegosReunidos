@@ -8,6 +8,7 @@ import * as store from './core/storage.js';
 import * as aj from './core/ajustes.js';
 import * as stats from './core/stats.js';
 import * as son from './core/sonido.js';
+import * as goli from './core/goli.js';
 import { BARAJAS, urlTapete, buscarFondo, cargarBarajas, precargarSeleccion } from './core/cartas.js';
 import { filtrarTapetes, ocultarClasicas, modoOscuro } from './core/aspectos.js';
 import * as logros from './core/logros.js';
@@ -383,7 +384,7 @@ function crearApi(j, ent, mod, root) {
     const T = INICIOS[id] || {}, pasos = (T.p || []).map((x, i) => `<li><b>${i + 1}</b><span>${esc(x)}</span></li>`).join('');
     p.style.setProperty('--ij', j.color || '#2A8FD1');
     p.innerHTML = `<div class="ini-juego-c">
-      <div class="ij-cab"><img class="ij-sello" src="img/sellos/${esc(id)}.webp" alt="" onerror="this.style.display='none'"><div><h2>${esc(j.nombre)}</h2><small>${esc(CATEGORIAS[j.categoria] || '')}</small></div></div>
+      <div class="ij-cab"><img class="ij-sello" src="img/sellos/${esc(id)}.webp" alt="" onerror="this.style.display='none'"><div><h2>${esc(j.nombre)}</h2><small>${esc(CATEGORIAS[j.categoria] || '')}</small></div><img class="ij-goli" src="img/goli/saludando.webp" alt=""></div>
       <div class="ij-card"><p>${esc(T.t || j.descripcion || '')}</p>${pasos ? `<h3>Cómo se juega</h3><ol class="ij-pasos">${pasos}</ol>` : ''}</div>
       <button class="btn on pm ij-jugar" data-ij="jugar">${imgIc('jugar', 26)} Jugar</button>
       <div class="bar pie">${medio ? '<button class="btn" data-ij="volver">⬅️ Volver a la partida</button>' : ''}<button class="btn" data-ij="aspecto">${imgIc('apariencia', 22)} Apariencia</button><button class="btn" data-ij="reglas">${imgIc('reglas', 22)} Reglas</button>${TUTORIALES[id] ? '<button class="btn" data-ij="tutorial">🎓 Tutorial</button>' : ''}</div></div>`;
@@ -469,7 +470,8 @@ function crearApi(j, ent, mod, root) {
     fin,
     record: variante => stats.record(id, variante),
     pref: (k, d) => aj.pref(id, k, d), setPref: (k, v) => aj.setPref(id, k, v),
-    sonido: son.play, vibrar: son.vibrar,
+    sonido: (n, ...r) => { if (n === 'error') goli.fallo(); return son.play(n, ...r); }, vibrar: son.vibrar,
+    pensando: goli.pensando,   // la CPU piensa: Goli «Pensando…» (api.pensando() al programar su turno)
     confirmar: txt => confirmar(txt),
     aviso, modal, pedirTexto,
     compartir: texto => compartir(texto),
@@ -737,6 +739,7 @@ async function abrirJuego(id, t) {
   document.querySelectorAll('link[data-juego]').forEach(l => { l.disabled = !(l.dataset.juego === '*' || l.dataset.juego === id); });
   const root = el('div', { class: 'juego juego-' + id });
   app.innerHTML = ''; app.append(root);
+  goli.reiniciar(); goli.vigilarPistas();
   const api = crearApi(j, store.getJuego(id), mod, root);
   actual = { j, mod, api };
   window.scrollTo(0, 0);                                    // arriba al entrar (antes de montar: un montaje lento no debe devolver al jugador arriba cuando ya ha bajado)

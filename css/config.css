@@ -90,3 +90,9 @@
 .cfg-nv.on{border-color:var(--purple,#6c3fc5);background:color-mix(in srgb,var(--purple,#6c3fc5) 16%,var(--card));box-shadow:0 0 0 2px color-mix(in srgb,var(--purple,#6c3fc5) 35%,transparent)}
 .cfg-nv:disabled{opacity:.4;filter:grayscale(1);cursor:default}
 .cfg-bloq-sec{opacity:.5;filter:grayscale(1)}.cfg-bloq-sec>summary{cursor:default}.cfg-bloq-sec>summary::after{content:'🔒'}
+
+/* Goli saluda en el Inicio de cada juego */
+.ij-cab>div{flex:1;min-width:0}
+.ij-goli{width:72px;height:72px;margin:-6px -4px -6px 0;object-fit:contain;flex:none;transform-origin:50% 90%;animation:ijSaluda 2.6s ease-in-out infinite}
+@keyframes ijSaluda{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-9deg)}76%{transform:rotate(8deg)}84%{transform:rotate(-7deg)}92%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.ij-goli{animation:none}}

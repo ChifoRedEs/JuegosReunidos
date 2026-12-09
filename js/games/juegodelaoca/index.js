@@ -178,7 +178,7 @@ function imgOca(tipo, cl = 'ocimg') { const f = O.IMG_OCA[tipo]; return f ? `<im
 function bucle() {
   clearTimeout(timer); if (!S || anim) return;
   if (S.fase === 'fin') return cierre();
-  if (S.jug[S.turno].cpu) timer = setTimeout(tirar, 1100);
+  if (S.jug[S.turno].cpu && (api.pensando() || true)) timer = setTimeout(tirar, 1100);
 }
 function cierre() {
   if (!reg) {

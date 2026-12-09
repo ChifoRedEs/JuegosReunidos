@@ -209,7 +209,7 @@ function bucle() {
   finSiEliminado();
   if (S.fase === 'fin') return cierre();
   if (S.fase === 'recuento' || S.turno === 0) return;
-  ocupado = true;
+  ocupado = true; api.pensando();
   timer = setTimeout(() => {
     if (!S) return;
     const desc = C.cpuRobar(S), c = C.robar(S, desc);
