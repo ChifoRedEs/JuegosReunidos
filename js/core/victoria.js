@@ -10,17 +10,11 @@ const SUBTITULOS = ['Una partida para recordar', 'Se nota la práctica', 'Así s
 
 // img = animación (webp) · fondo = degradado de la ventana · efecto = capa extra sobre toda la pantalla · alto = alto de la ventana (px)
 const ANIMACIONES = [
-  { img: 'fuegos-1.webp', fondo: '#05060f', efecto: null },
-  { img: 'fuegos-2.webp', fondo: '#05060f', efecto: null },
-  { img: 'confeti-1.webp', fondo: 'linear-gradient(160deg,#5b3fd1,#e0508f)', efecto: 'confeti' },
-  { img: 'confeti-2.webp', fondo: 'linear-gradient(160deg,#1f7ae0,#25b8a0)', efecto: 'confeti' },
-  { img: 'globos-1.webp', fondo: 'linear-gradient(180deg,#78c4ff,#d9f0ff)', efecto: null },
-  { img: 'globos-2.webp', fondo: 'linear-gradient(180deg,#ffb38a,#ffe3c9)', efecto: null },
-  { img: 'monedas.webp', fondo: 'linear-gradient(180deg,#1b1450,#4a2a8a)', efecto: ['🪙'] },
-  { img: 'trofeo.webp', fondo: 'linear-gradient(180deg,#0d3b8e,#1a9b80)', efecto: 'confeti' },
-  { img: null, fondo: 'linear-gradient(180deg,#ff9ec4,#ffd9a8)', efecto: ['💐', '🌸', '🌷', '🌹', '🌼', '🌻'], emoji: '💐' },   // ramos de flores (sin imagen)
-  { img: null, fondo: 'linear-gradient(180deg,#8fd6cb,#f7e7bf)', efecto: ['⭐', '✨', '🎉', '🎊'], emoji: '🏆', goli: 'victoria' },
+  { img: 'baile.webp', fondo: 'linear-gradient(160deg,#ffd36e,#ff8fa3)', efecto: null },
+  { img: 'confeti-canon.webp', fondo: 'linear-gradient(160deg,#5b3fd1,#e0508f)', efecto: null },
+  { img: 'gorra.webp', fondo: 'linear-gradient(160deg,#1f7ae0,#25b8a0)', efecto: null },
 ];
+const ESTATICA = { img: null, goli: 'victoria', fondo: 'linear-gradient(180deg,#8fd6cb,#f7e7bf)', efecto: null, emoji: '🏆' };   // con «reducir animaciones»
 const COLORES = ['#ff5a5f', '#ffb400', '#2ec4b6', '#4361ee', '#b5179e', '#7ae582', '#ff8fab'];
 const R = a => a[Math.floor(Math.random() * a.length)];
 const reducido = () => (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) || (typeof document !== 'undefined' && document.documentElement.dataset.anim === 'no');
@@ -113,7 +107,7 @@ export function celebrar({ tipo = 'victoria', animar = true, resumen = [], accio
   const quieta = !animar || reducido();
   const gana = tipo === 'victoria';
   const a = !gana ? { img: null, goli: tipo === 'derrota' ? 'derrota' : 'tablas', fondo: tipo !== 'derrota' ? 'linear-gradient(180deg,#b7c4d6,#e8edf4)' : 'linear-gradient(180deg,#8b97b5,#d7dcea)', efecto: null, emoji: tipo !== 'derrota' ? '🤝' : '😅' }
-    : quieta ? ANIMACIONES.find(x => x.img === 'trofeo.webp') : R(ANIMACIONES);
+    : quieta ? ESTATICA : R(ANIMACIONES);
   const fondo = document.createElement('div'); fondo.className = 'vic'; fondo.setAttribute('role', 'dialog'); fondo.setAttribute('aria-modal', 'true'); fondo.setAttribute('aria-label', gana ? 'Has ganado la partida' : tipo === 'tablas' ? 'Partida en tablas' : 'Has perdido la partida');
   const fx = document.createElement('div'); fx.className = 'vic-fx'; fx.setAttribute('aria-hidden', 'true');
   const card = document.createElement('div'); card.className = 'vic-card';
