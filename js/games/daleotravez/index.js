@@ -100,6 +100,7 @@ function turno(resto) {
   const seg = NIVELES[S.nivel].seg; tFin = Date.now() + (resto || seg * 1000);
   timer = setInterval(reloj, 100); reloj();
   if (S.turno === 1) {
+    api.pensando(true, 1500);
     tCPU = setTimeout(jugadaCPU, Math.min(retardoCPU(S.nivel), (resto || seg * 1000) - 800));
   } else { const i = $('#dvTxt'); if (i && !bloqueo) setTimeout(() => i.focus({ preventScroll: true }), 50); }
 }

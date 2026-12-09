@@ -351,6 +351,7 @@ async function jugar() {
   const sid = sesion; jugando = true; pintar();
   try {
     do {
+      if (G.p().bot) api.pensando();
       await G.jugarTurno(); vigilaSesion(sid); guardar(); pintar();
       if (G.terminada) break;
       if (G.p().bot) await pausa(vel().bot);

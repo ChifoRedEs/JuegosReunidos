@@ -301,7 +301,7 @@ async function ciclo() {
   try {
     while (vivo && s === ses && S && S.fase !== 'fin') {
       const j = M.actor(S); if (!S.jug[j].cpu) break;
-      pintar(); await pausa(vel().bot); if (!vivo || s !== ses) return;
+      pintar(); api.pensando(); await pausa(vel().bot); if (!vivo || s !== ses) return;
       if (!(await ejecutar(M.cpuDecide(S)))) break;
     }
   } finally { if (s === ses) corriendo = false; }
