@@ -20,6 +20,7 @@ const ANIMACIONES = [
 const ANIM_TABLAS = [
   { img: '../tablas/hombros.webp', fondo: 'linear-gradient(180deg,#b7c4d6,#e8edf4)', efecto: null },
   { img: '../tablas/choque.webp', fondo: 'linear-gradient(180deg,#a9c9d9,#e6f2f6)', efecto: null },
+  { img: '../tablas/manos.webp', fondo: 'linear-gradient(180deg,#c9c3de,#f1eef8)', efecto: null },
 ];
 const ANIM_DERROTA = [
   { img: '../derrota/tormenta.webp', fondo: 'linear-gradient(180deg,#8b97b5,#d7dcea)', efecto: null },
