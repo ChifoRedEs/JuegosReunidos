@@ -137,6 +137,8 @@ function tras(ev) {
   } else api.sonido('click');
   if (S.fase === 'fin') terminar();
 }
+const tituloFin = () => S.modo === 'sprint' ? (S.motivo === 'meta' ? `¡40 líneas en ${reloj(S.tiempo)}!` : '¡Se acabó!') : S.modo === 'excavar' ? (S.motivo === 'meta' ? `¡Excavado en ${reloj(S.tiempo)}!` : '¡Se acabó!') : S.modo === 'ultra' && S.motivo === 'tiempo' ? '¡Tiempo!' : '¡Se acabó!';
+const extraFin = () => ({ titulo: tituloFin(), subtitulo: nuevoRecord ? '🎉 ¡Nuevo récord!' : '', resumen: [{ v: S.puntos.toLocaleString('es-ES'), t: 'puntos' }, { v: S.lineas, t: 'líneas' }, { v: S.nivel, t: 'nivel' }] });
 function terminar() {
   cancelAnimationFrame(raf); raf = 0; bajando = false; pararRep();
   if (!reg) {
@@ -144,10 +146,10 @@ function terminar() {
     if (B.porTiempo(S.modo)) {
       const k = S.modo === 'sprint' ? 'mejorSprint' : 'mejorExcavar', ok = S.motivo === 'meta', mejor = api.pref(k, 0);
       if (ok && (!mejor || S.tiempo < mejor)) { api.setPref(k, Math.round(S.tiempo)); nuevoRecord = true; }
-      api.registrar({ res: ok ? 'victoria' : 'derrota', variante: B.MODOS[S.modo], tiempo: ok ? S.tiempo / 1000 : null });
+      api.registrar({ res: ok ? 'victoria' : 'derrota', variante: B.MODOS[S.modo], tiempo: ok ? S.tiempo / 1000 : null, ...extraFin() });
     } else {
       const antes = api.record(B.MODOS[S.modo]); nuevoRecord = S.puntos > antes && S.puntos > 0;
-      api.registrar({ res: 'partida', variante: B.MODOS[S.modo], puntos: S.puntos });
+      api.registrar({ res: 'partida', variante: B.MODOS[S.modo], puntos: S.puntos, ...extraFin() });
     }
     api.sonido(S.motivo === 'meta' || nuevoRecord ? 'ganar' : 'perder'); api.vibrar([80, 40, 120]);
   }
@@ -275,10 +277,7 @@ function pintarOver() {
   const o = $('#blOver'); if (!o || !S) return;
   o.hidden = S.fase === 'jugar';
   if (S.fase === 'pausa') o.innerHTML = S.piezas ? '<div><b>⏸️ Pausa</b><span>Toca para seguir</span></div>' : `<div><b>🧱 ${esc(B.MODOS[S.modo])}</b><span>Toca para empezar</span></div>`;
-  else if (S.fase === 'fin') {
-    const tit = S.modo === 'sprint' ? (S.motivo === 'meta' ? `🏁 ¡40 líneas en ${reloj(S.tiempo)}!` : '💥 ¡Se acabó!') : S.modo === 'excavar' ? (S.motivo === 'meta' ? `⛏️ ¡Excavado en ${reloj(S.tiempo)}!` : '💥 ¡Se acabó!') : S.modo === 'ultra' && S.motivo === 'tiempo' ? '⏱️ ¡Tiempo!' : '💥 ¡Se acabó!';
-    o.innerHTML = `<div class="fin"><b>${tit}</b><span class="g">${S.puntos.toLocaleString('es-ES')} puntos</span><span>${S.lineas} líneas · nivel ${S.nivel}</span>${nuevoRecord ? '<span class="rec">🎉 ¡Nuevo récord!</span>' : ''}${podioPos >= 0 ? `<span>🏆 Puesto ${podioPos + 1} del podio</span>` : ''}<span class="bts"><button class="btn on" data-ac="otra">🔁 Otra</button><button class="btn" data-ac="opciones">⚙️</button></span></div>`;
-  }
+  else o.hidden = true;   // el final lo muestra la ventana estándar de Fin de Partida
 }
 
 /* ---------- teclado ---------- */

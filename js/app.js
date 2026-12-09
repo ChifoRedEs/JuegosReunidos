@@ -229,7 +229,7 @@ function crearApi(j, ent, mod, root) {
           if (Number.isFinite(x.puntos)) resumen.push({ v: String(x.puntos), t: 'puntos' });
           const S = stats.todas()[id]; if (S && S.partidas) resumen.push({ v: S.victorias + '/' + S.partidas, t: 'ganadas' });
         }
-        m.celebrar({ tipo, animar, resumen: resumen.slice(0, 3), sello: tipo === 'victoria' ? selloVictoria() : null,
+        m.celebrar({ tipo, animar, titulo: x.titulo || '', subtitulo: x.subtitulo || '', resumen: resumen.slice(0, 3), sello: tipo === 'victoria' ? selloVictoria() : null,
           acciones: {
             repetir: x.repetir || (defBarra && defBarra.nueva ? () => defBarra.nueva() : null),
             nueva: INICIOS[id] || hayConfig() ? () => apiRef.gen('nueva') : null,
@@ -459,6 +459,8 @@ function crearApi(j, ent, mod, root) {
       if (r && r.silencio) return;
       if (r && r.res === 'victoria') victoria(r);
       else if (r && (r.res === 'derrota' || r.res === 'tablas')) resultadoSuave(r.res, primero, r);
+      else if (r && (r.res === 'empate')) fin('tablas', r);
+      else if (r && r.res === 'partida') setTimeout(() => { if (Date.now() - celebrada > 1000) fin('fin', r); }, 0);   // sin ganador claro (arcade, solitario…): ventana neutra salvo que el juego llame enseguida a api.victoria()
     },
     // Victoria: mensaje y animación al azar con el botón de nueva partida (core/victoria.js), común a todos los juegos.
     // Se lanza sola con registrar({ res: 'victoria' }); los modos sin CPU (2 jugadores) que no puntúan llaman a api.victoria() al acabar con ganador.

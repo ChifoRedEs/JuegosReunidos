@@ -163,6 +163,7 @@ function mostrarFin() {
   const gano = S.quien === 0, tabla = S.quien === null, partida = S.fin === 'partida';
   const ic = tabla ? 'o-otra' : gano ? (partida ? 'o-copa' : 'o-ok') : 'o-no';
   const tit = partida ? (gano ? '¡Has ganado el concurso!' : `${NOMBRES[S.rival]} gana el concurso`) : tabla ? 'Ronda en tablas' : gano ? '¡Punto para ti!' : `Punto para ${NOMBRES[S.rival]}`;
+  if (partida) { f.hidden = true; return; }   // el final del concurso lo muestra la ventana estándar de Fin de Partida
   f.innerHTML = `<img src="${IMG}${ic}.webp" alt="" width="64" height="64"><h3>${esc(tit)}</h3><p>${esc(S.motivo)}</p>${resto.length ? `<p class="mut">También valían: ${esc(resto.join(', '))}…</p>` : ''}<p><b>Tú ${S.pts[0]} – ${S.pts[1]} ${esc(NOMBRES[S.rival])}</b></p><div class="bar"><button class="btn on" data-ac="${partida ? 'nueva' : 'sig'}">${partida ? 'Otra partida' : 'Siguiente ronda'}</button></div>`;
   f.hidden = false; f.querySelector('button').focus({ preventScroll: true });
 }

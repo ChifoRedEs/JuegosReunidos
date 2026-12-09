@@ -106,7 +106,7 @@ function panel() {
   const p = $('#tvP'), yo = S.jug[S.turno], cats = T.categorias(S.nCat), cpu = yo.cpu;
   if (S.fase === 'fin') {
     const ganador = S.jug[S.ganador];
-    p.innerHTML = `<div class="tvres"><h3>🏆 ¡Gana ${esc(ganador.nombre)}!</h3><table>${S.jug.map((j, k) => `<tr><td>${esc(j.nombre)}</td><td>${j.q.filter(Boolean).length} quesitos · ${S.aciertos[k]} aciertos · ${S.fallos[k]} fallos</td></tr>`).join('')}</table></div><div class="bar" style="justify-content:center"><button class="btn on" data-ac="setup">Nueva partida</button></div>`; return;
+    p.innerHTML = `<div class="tvres"><h3>🏆 ¡Gana ${esc(ganador.nombre)}!</h3><table>${S.jug.map((j, k) => `<tr><td>${esc(j.nombre)}</td><td>${j.q.filter(Boolean).length} quesitos · ${S.aciertos[k]} aciertos · ${S.fallos[k]} fallos</td></tr>`).join('')}</table></div>`; return;
   }
   if (S.fase === 'tirar') {
     p.innerHTML = rodando ? '<div class="tvdado">🎲 …</div>' : yo.centro ? (cpu ? `<div class="msg">${esc(yo.nombre)} juega la ronda final en el centro…</div>` : `<div class="tvfin0">🏆 Ronda final: acierta <b>${S.nCat} preguntas seguidas</b>, una de cada categoría. Si fallas una, lo intentas de nuevo en tu próximo turno.</div><div class="bar" style="justify-content:center"><button class="btn on" data-ac="centro">🏆 Empezar la ronda final</button></div>`)

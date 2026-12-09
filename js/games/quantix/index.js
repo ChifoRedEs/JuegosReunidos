@@ -158,7 +158,9 @@ function finPartida(gana) {
     if (S.nivel < M.N_NIVELES && S.nivel >= prog.max) prog.max = S.nivel + 1;
     api.setPref('prog', prog); api.sonido('ganar'); api.vibrar([60, 40, 60, 40, 120]);
   } else { api.sonido('perder'); }
-  if (!reg) { reg = true; api.registrar({ res: gana ? 'victoria' : 'partida', variante: v, puntos: S.puntos }); }
+  if (!reg) { reg = true; api.registrar({ res: gana ? 'victoria' : 'partida', variante: v, puntos: S.puntos,
+    ...(gana ? { resumen: [{ v: '★'.repeat(S.est) + '☆'.repeat(3 - S.est), t: 'estrellas' }, { v: S.puntos.toLocaleString('es-ES'), t: 'puntos' }], siguiente: S.nivel < M.N_NIVELES ? { t: 'Nivel ' + (S.nivel + 1), fn: () => { cfg.nivel = Math.min(M.N_NIVELES, S.nivel + 1); empezar(); } } : null }
+      : { titulo: '💥 ¡Sin vidas!', subtitulo: `${Math.floor(M.pct(S))} % de ${S.obj} % descubierto`, resumen: [{ v: S.puntos.toLocaleString('es-ES'), t: 'puntos' }] }) }); }
   guardar(); pintarHud();
   const t0 = performance.now(), anima = t => { dibujar(); if (t - t0 < 1400 && S && cv) requestAnimationFrame(anima); else pintarOver(); };
   requestAnimationFrame(anima); setTimeout(pintarOver, 1450);
@@ -256,10 +258,7 @@ function pintarOver() {
   o.hidden = S.fase === 'jugar'; const def = M.NIVELES[S.nivel - 1], nom = `Nivel ${S.nivel}: ${def.n}`;
   if (S.fase === 'listo') o.innerHTML = `<div><b>💠 ¡Preparado!</b><span>${esc(nom)}</span><span>Descubre el ${S.obj} % de la imagen</span><span>Pulsa junto a lo descubierto y desliza</span><span>Toca para empezar</span></div>`;
   else if (S.fase === 'pausa') o.innerHTML = `<div><b>⏸️ Pausa</b><span>${esc(nom)} · ${Math.floor(M.pct(S))} %</span><span>Toca para seguir</span></div>`;
-  else if (S.fase === 'meta') {
-    const sig = S.nivel < M.N_NIVELES;
-    o.innerHTML = `<div class="fin"><b>🏁 ¡Nivel superado!</b><span class="est">${'★'.repeat(S.est)}${'☆'.repeat(3 - S.est)}</span><span class="g">${S.puntos.toLocaleString('es-ES')} puntos</span><span class="bts">${sig ? '<button class="btn on" data-ac="siguiente">➡️ Siguiente</button>' : ''}<button class="btn ${sig ? '' : 'on'}" data-ac="otra">🔁 Repetir</button><button class="btn" data-ac="opciones">⚙️ Niveles</button></span></div>`;
-  } else if (S.fase === 'fin') o.innerHTML = `<div class="fin"><b>💥 ¡Sin vidas!</b><span class="g">${Math.floor(M.pct(S))} % de ${S.obj} % · ${S.puntos.toLocaleString('es-ES')} puntos</span><span class="bts"><button class="btn on" data-ac="otra">🔁 Otra vez</button><button class="btn" data-ac="opciones">⚙️ Opciones</button></span></div>`;
+  else o.hidden = true;   // meta / fin: los muestra la ventana estándar de Fin de Partida
 }
 
 /* ---------- entrada ---------- */

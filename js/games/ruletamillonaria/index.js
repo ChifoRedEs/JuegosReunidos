@@ -265,7 +265,7 @@ function pintar() {
   if (finRonda) {
     const orden = S.jug.map((j, k) => ({ ...j, k })).sort((a, b) => b.total - a.total);
     f.innerHTML = `<h3>${fin ? '🏆 Clasificación final' : `Fin de la ronda ${S.ronda} de ${S.rondas}`}</h3><table>${orden.map(j => `<tr><td><i style="background:${COL[j.k]}"></i>${esc(j.nombre)}</td><td>${R.dinero(j.total)}</td></tr>`).join('')}</table>
-      <div class="mk mka">${fin ? '<button class="btn on" data-ac="setup">Nueva partida</button>' : '<button class="btn on" data-ac="ronda">Siguiente ronda</button>'}</div>`;
+      <div class="mk mka">${fin ? '' : '<button class="btn on" data-ac="ronda">Siguiente ronda</button>'}</div>`;
   }
   $('#rlLog').innerHTML = S.log.map(l => `<li>${esc(l)}</li>`).join('');
   refrescarTeclado();

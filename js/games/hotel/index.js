@@ -211,7 +211,7 @@ function resaltados() {
   return h;
 }
 function accionesHTML(j) {
-  if (S.fase === 'fin') return '<button class="btn on grande" data-ac="nueva">Nueva partida</button>';
+  if (S.fase === 'fin') return '';
   const p = S.jug[j], L = M.legales(S);
   if (p.cpu) return `<small class="htesp">${esc(p.nombre)} está pensando…</small>`;
   if (bloqueado) return '<small class="htesp">…</small>';

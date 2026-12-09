@@ -178,7 +178,7 @@ function pintarRecuento() {
   const fin = S.fase === 'fin';
   el.innerHTML = `<div class="chres"><h3>${fin ? (R.chinchon ? '🏆 ¡Chinchón!' : '🏆 Fin de la partida') : `Recuento de la mano ${S.mano}`}</h3>${filas}
     <p class="note">Verde: jugadas · azul: cartas colocadas en las jugadas de quien cierra · rojo: sueltas (suman puntos).</p>
-    <div class="bar" style="justify-content:center">${fin ? '<button class="btn on" data-ac="setup">Nueva partida</button>' : '<button class="btn on" data-ac="siguiente">Siguiente mano</button>'}</div></div>`;
+    <div class="bar" style="justify-content:center">${fin ? '' : '<button class="btn on" data-ac="siguiente">Siguiente mano</button>'}</div></div>`;
 }
 
 /* ---------- jugadas ---------- */

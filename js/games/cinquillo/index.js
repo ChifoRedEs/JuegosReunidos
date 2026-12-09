@@ -143,7 +143,7 @@ function pintarRes() {
     ${S.jug.map((J, k) => `<div class="cqrf ${k === S.ganadorRonda ? 'gana' : ''}"><b>${esc(J.nombre)}</b><div class="cs">${J.mano.map(c => cartaEsHTML(c)).join('') || '<small>Sin cartas ✔</small>'}</div><span>${k === S.ganadorRonda ? '+0' : `+${J.mano.length}`}</span></div>`).join('')}
     <table>${orden.map((J, i) => `<tr class="${fin && J.k === S.ganador ? 'gana' : ''}"><td>${i + 1}.º ${esc(J.nombre)}</td><td>${pl(J.puntos, 'punto')}</td></tr>`).join('')}</table>
     <p class="note">Cada carta que te queda al terminar una mano suma 1 punto. Gana quien menos puntos tenga.</p>
-    <div class="bar" style="justify-content:center">${fin ? '<button class="btn on" data-ac="otra">🔁 Otra partida</button><button class="btn" data-ac="setup">Cambiar opciones</button>' : '<button class="btn on" data-ac="siguiente">Siguiente mano</button>'}</div></div>`;
+    <div class="bar" style="justify-content:center">${fin ? '' : '<button class="btn on" data-ac="siguiente">Siguiente mano</button>'}</div></div>`;
 }
 
 /* ---------- flujo ---------- */

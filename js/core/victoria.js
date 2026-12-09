@@ -107,19 +107,19 @@ const SUB_T = ['Muy igualados', 'Nadie gana, nadie pierde'];
  *    acciones: { repetir, nueva, menu, siguiente: {t, fn}, revancha: {t, fn} }, sello: {id,n,juego} }
  *  Botones fijos: Repetir (misma configuración) · Nueva partida (pantalla Inicio) · Menú (de la categoría);
  *  «Siguiente…» y «Revancha» solo si el juego los facilita; «Ver tablero» cierra la ventana. */
-export function celebrar({ tipo = 'victoria', animar = true, resumen = [], acciones = {}, sello = null } = {}) {
+export function celebrar({ tipo = 'victoria', animar = true, resumen = [], acciones = {}, sello = null, titulo = '', subtitulo = '' } = {}) {
   if (typeof document === 'undefined' || document.querySelector('.vic')) return null;
   if (!document.getElementById('jr-victoria')) { const s = document.createElement('style'); s.id = 'jr-victoria'; s.textContent = CSS; document.head.append(s); }
   const quieta = !animar || reducido();
   const gana = tipo === 'victoria';
-  const a = !gana ? { img: null, goli: tipo === 'tablas' ? 'tablas' : 'derrota', fondo: tipo === 'tablas' ? 'linear-gradient(180deg,#b7c4d6,#e8edf4)' : 'linear-gradient(180deg,#8b97b5,#d7dcea)', efecto: null, emoji: tipo === 'tablas' ? '🤝' : '😅' }
+  const a = !gana ? { img: null, goli: tipo === 'derrota' ? 'derrota' : 'tablas', fondo: tipo !== 'derrota' ? 'linear-gradient(180deg,#b7c4d6,#e8edf4)' : 'linear-gradient(180deg,#8b97b5,#d7dcea)', efecto: null, emoji: tipo !== 'derrota' ? '🤝' : '😅' }
     : quieta ? ANIMACIONES.find(x => x.img === 'trofeo.webp') : R(ANIMACIONES);
   const fondo = document.createElement('div'); fondo.className = 'vic'; fondo.setAttribute('role', 'dialog'); fondo.setAttribute('aria-modal', 'true'); fondo.setAttribute('aria-label', gana ? 'Has ganado la partida' : tipo === 'tablas' ? 'Partida en tablas' : 'Has perdido la partida');
   const fx = document.createElement('div'); fx.className = 'vic-fx'; fx.setAttribute('aria-hidden', 'true');
   const card = document.createElement('div'); card.className = 'vic-card';
-  const t = document.createElement('h2'); t.className = 'vic-t'; t.textContent = gana ? R(MENSAJES) : R(tipo === 'tablas' ? TABLAS : DERROTA);
+  const t = document.createElement('h2'); t.className = 'vic-t'; t.textContent = titulo || (gana ? R(MENSAJES) : tipo === 'fin' ? '¡Fin de la partida!' : R(tipo === 'tablas' ? TABLAS : DERROTA));
   if (!gana) t.classList.add('suave');
-  const s = document.createElement('p'); s.className = 'vic-s'; s.textContent = R(gana ? SUBTITULOS : tipo === 'tablas' ? SUB_T : SUB_D);
+  const s = document.createElement('p'); s.className = 'vic-s'; s.textContent = subtitulo || (gana ? R(SUBTITULOS) : tipo === 'fin' ? 'Buena partida' : tipo === 'tablas' ? R(SUB_T) : R(SUB_D));
   const m = document.createElement('div'); m.className = 'vic-m'; m.style.background = a.fondo; m.setAttribute('aria-hidden', 'true');
   if (a.img) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = new URL(a.img, BASE).href; m.append(im); }
   else if (a.goli) { const im = new Image(); im.alt = ''; im.className = 'vic-goli'; im.decoding = 'async'; im.src = new URL('../goli/' + a.goli + '.webp', BASE).href; m.append(im); }

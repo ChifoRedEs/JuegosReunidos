@@ -168,7 +168,7 @@ function panel() {
   const p = $('#pcPanel');
   if (!enJuego()) {
     const ev = P.evaluarFin(S);
-    p.innerHTML = `<div class="bar" style="justify-content:center">${ev || S.fase === 'terminado' ? '<button class="btn on" data-ac="setup">Nueva partida</button>' : '<button class="btn on" data-ac="siguiente">Siguiente mano</button>'}</div>`;
+    p.innerHTML = `<div class="bar" style="justify-content:center">${ev || S.fase === 'terminado' ? '' : '<button class="btn on" data-ac="siguiente">Siguiente mano</button>'}</div>`;
     return;
   }
   if (S.turno !== 0) { p.innerHTML = ''; abierto = false; return; }

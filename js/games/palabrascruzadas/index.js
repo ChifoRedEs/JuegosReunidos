@@ -194,8 +194,7 @@ function pintarCtl() {
   const c = $('#scCtl'); if (!c) return;
   if (S.fase === 'fin') {
     const fil = S.jug.map((j, k) => `<tr class="${S.ganador === k ? 'gana' : ''}"><td>${esc(j.nombre)}</td><td>${S.final ? (S.final[k] > 0 ? '+' : '') + S.final[k] : ''}</td><td><b>${j.pts}</b></td></tr>`).join('');
-    c.innerHTML = `<table class="tabla scfin"><tr><th>Jugador</th><th>Fichas al final</th><th>Puntos</th></tr>${fil}</table>
-      <div class="mk mka"><button class="btn on" data-ac="start">🔁 Otra partida</button><button class="btn" data-ac="opciones">Opciones</button></div>`;
+    c.innerHTML = `<table class="tabla scfin"><tr><th>Jugador</th><th>Fichas al final</th><th>Puntos</th></tr>${fil}</table>`;
     return;
   }
   const mio = jugadorHumano() && !tapado, ok = mio && previa && previa.estado === 'bien' && dicOk;

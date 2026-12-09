@@ -187,7 +187,7 @@ function pintarRecuento() {
   const R = S.recuento, r = S.reyes, fin = S.fase === 'fin';
   const manos = [0, 1, 2, 3].map(s => { const sm = M.suma(S.manos[s], r); return `<div class="mrh p${s % 2}"><b>${NOM[s]}</b><div class="cs">${S.manos[s].map(c => cartaEsHTML(c)).join('')}</div><small>${M.nombrePares(S.manos[s], r)} · ${sm >= 31 ? `juego ${sm}` : `${sm} al punto`}</small></div>`; }).join('');
   const lineas = R.lineas.map(l => `<tr><td>${l.L === 3 && S.punto ? 'Punto' : M.LANCES[l.L]}</td><td>${esc(l.texto)}</td><td class="e${l.equipo}">${l.equipo ? 'Ellos' : 'Vos.'} +${l.puntos}</td></tr>`).join('') || '<tr><td colspan="3">Nadie se lleva tantos en esta mano.</td></tr>';
-  const sig = fin ? '<button class="btn on" data-ac="setup">Nueva partida</button>' : `<button class="btn on" data-ac="siguiente">${R.finJuego != null ? 'Siguiente juego' : 'Siguiente mano'}</button>`;
+  const sig = fin ? '' : `<button class="btn on" data-ac="siguiente">${R.finJuego != null ? 'Siguiente juego' : 'Siguiente mano'}</button>`;
   el.innerHTML = `<div class="msres"><h3>${fin ? (S.ganador === 0 ? '🏆 ¡Partida ganada!' : 'Partida perdida') : R.finJuego != null ? 'Fin del juego' : `Recuento de la mano ${S.nMano}`}${R.ordago ? ' · órdago' : ''}</h3>
     <div class="mrmanos">${manos}</div><table>${lineas}</table>
     <p class="mrtot">Vosotros <b>${S.pts[0]}</b> · Ellos <b>${S.pts[1]}</b>${S.juegosMeta > 1 ? ` · juegos ${S.juegos[0]}–${S.juegos[1]}` : ''}</p>

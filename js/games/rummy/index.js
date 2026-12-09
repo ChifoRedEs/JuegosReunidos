@@ -162,7 +162,7 @@ function pintar() {
 function pintarFin() {
   const el = $('#rmFin'); if (S.fase !== 'fin') { el.innerHTML = ''; return; }
   el.innerHTML = `<div class="rmres"><h3>${S.ganador === 0 ? '🏆 ¡Victoria!' : 'Fin de la partida'}</h3>${S.jug.map((j, k) => `<div class="rmrf ${k === S.ganador ? 'gana' : ''}"><div class="rmrh"><b>${esc(j.nombre)}</b><span>${j.puntos > 0 ? '+' : ''}${j.puntos} puntos</span></div><div class="rmfichas peq">${j.fichas.map(id => fichaHTML(id, 'fija')).join('') || '<small>Sin fichas</small>'}</div></div>`).join('')}
-    <div class="bar" style="justify-content:center"><button class="btn on" data-ac="otra">🔁 Otra partida</button><button class="btn" data-ac="setup">Cambiar opciones</button></div></div>`;
+  </div>`;
 }
 
 /* ---------- acciones del jugador ---------- */

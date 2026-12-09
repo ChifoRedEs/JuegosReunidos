@@ -222,11 +222,8 @@ function cantarMio(tipo) {
 function finPartida() {
   parar(); clearTimeout(tClaim); claim = null;
   const gane = G.premios.some(p => p.id === 'b' && p.g.includes(0)), tot = yo().ganado;
-  if (!G.reg) { G.reg = true; api.registrar({ res: gane ? 'victoria' : 'derrota', variante: `${G.jug.length - 1} CPU · ${yo().cartones.length} cartón${yo().cartones.length > 1 ? 'es' : ''}` }); guardar(); }
+  if (!G.reg) { G.reg = true; api.registrar({ res: gane ? 'victoria' : 'derrota', variante: `${G.jug.length - 1} CPU · ${yo().cartones.length} cartón${yo().cartones.length > 1 ? 'es' : ''}`, resumen: [{ v: '+' + tot, t: 'fichas ganadas' }, { v: banco, t: '💰 ahora' }], subtitulo: G.premios.filter(p => p.g.includes(0)).map(p => Par.ETIQUETA[p.id]).join(' · ') || 'Sin premios esta vez' }); guardar(); }
   hud(); botones(); jugadores();
-  const filas = G.premios.map(p => `<li><b>${Par.ETIQUETA[p.id]}</b>: ${p.g.length ? esc(p.g.map(nombreDe).join(', ')) + ' (+' + p.imp + ')' : 'nadie'}</li>`).join('');
-  const m = api.modal(gane ? '🏆 ¡Bingo!' : '🎱 Fin de la partida', `<ul>${filas}</ul><p>Has ganado <b>${tot}</b> fichas en esta partida (apostaste ${Par.coste(G)}). Ahora tienes <b>${banco}</b> 💰.</p><div class="bar"><button class="btn on" data-bm="otra">Jugar otra</button></div>`);
-  m.cuerpo.addEventListener('click', e => { if (e.target.closest('[data-bm="otra"]')) { m.cerrar(); nuevaPartida(true); } });
 }
 
 /* ---------- configuración y ayuda ---------- */

@@ -199,7 +199,7 @@ function finDeMano(restaurada) {
   if (S.ganador === null) fin += '<div class="bar"><button class="btn on" data-ac="sigmano">▶️ Siguiente mano</button></div>';
   else {
     const g = S.ganador, txt = g === -1 ? '🤝 <b>¡Empate!</b>' : g === 0 ? `🏆 <b>${S.modo === 'parejas' ? '¡Ganáis la partida!' : '¡Has ganado la partida!'}</b>` : `😞 <b>${S.modo === 'parejas' ? 'Gana el equipo rival' : 'Gana ' + esc(nombre(g))}</b>`;
-    fin += `<p class="dmgan">${txt}</p><div class="bar"><button class="btn on" data-ac="jugar">🆕 Nueva partida</button></div>`;
+    fin += `<p class="dmgan">${txt}</p>`;
   }
   $('#dmFin').innerHTML = fin + '</div>'; guardar();
   if (restaurada) return;

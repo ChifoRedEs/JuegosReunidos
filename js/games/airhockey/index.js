@@ -155,8 +155,9 @@ function terminar() {
   const g = A.ganador(S);
   if (!reg) {
     reg = true;
-    if (S.modo === 'cpu') { api.registrar({ res: g === 0 ? 'victoria' : 'derrota', variante: `${A.NIVELES[S.nivel].nombre} · a ${S.meta}` }); api.sonido(g === 0 ? 'ganar' : 'perder'); if (g === 0) api.vibrar([60, 40, 60]); }
-    else { api.registrar({ res: 'partida', variante: `2 jugadores · a ${S.meta}` }); api.sonido('ganar'); api.victoria(); }
+    const x = { resumen: [{ v: `${S.goles[0]}–${S.goles[1]}`, t: 'goles' }, { v: S.golpes, t: 'golpes' }, { v: Math.round(S.maxVel / 10) + ' km/h', t: 'tiro más rápido' }] };
+    if (S.modo === 'cpu') { api.registrar({ res: g === 0 ? 'victoria' : 'derrota', variante: `${A.NIVELES[S.nivel].nombre} · a ${S.meta}`, ...x }); api.sonido(g === 0 ? 'ganar' : 'perder'); if (g === 0) api.vibrar([60, 40, 60]); }
+    else { api.registrar({ res: 'partida', variante: `2 jugadores · a ${S.meta}` }); api.sonido('ganar'); api.victoria(x); }
   }
   guardar(); pintarOver();
 }
@@ -198,11 +199,9 @@ function pintarOver() {
   const o = $('#ahOver'); if (!o || !S) return;
   const n = nombres();
   if (S.fase === 'juego' || S.fase === 'gol') { o.hidden = true; return; }
+  if (S.fase === 'fin') { o.hidden = true; return; }   // el final lo muestra la ventana estándar de Fin de Partida
   o.hidden = false;
-  if (S.fase === 'fin') {
-    const g = A.ganador(S), gano = S.modo === 'cpu' ? g === 0 : null;
-    o.innerHTML = `<div class="fin"><b>${gano === null ? `🏆 ¡Gana ${n[g]}!` : gano ? '🏆 ¡Has ganado!' : 'Ha ganado la CPU'}</b><span class="g">${S.goles[0]} – ${S.goles[1]}</span><span>${S.golpes} golpes · tiro más rápido ${Math.round(S.maxVel / 10)} km/h</span><span class="bts"><button class="btn on" data-ac="start">🔁 Revancha</button><button class="btn" data-ac="opciones">Opciones</button></span></div>`;
-  } else o.innerHTML = `<div><b>${S.fase === 'pausa' ? '⏸️ En pausa' : '🏒 ¿Preparado?'}</b><span>${S.modo === 'dos' ? 'Cada jugador mueve su mazo desde su mitad' : 'Arrastra tu mazo por tu mitad de la mesa'}</span><span>Toca para ${S.fase === 'pausa' ? 'seguir' : 'empezar'}</span></div>`;
+  o.innerHTML = `<div><b>${S.fase === 'pausa' ? '⏸️ En pausa' : '🏒 ¿Preparado?'}</b><span>${S.modo === 'dos' ? 'Cada jugador mueve su mazo desde su mitad' : 'Arrastra tu mazo por tu mitad de la mesa'}</span><span>Toca para ${S.fase === 'pausa' ? 'seguir' : 'empezar'}</span></div>`;
 }
 
 /* ---------- botones ---------- */

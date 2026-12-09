@@ -158,7 +158,7 @@ function panel() {
   const p = $('#hPanel'), fin = S.fase === 'fin' || S.fase === 'terminado';
   if (fin) {
     const ev = H.evaluarFin(S);
-    p.innerHTML = ev || S.fase === 'terminado' ? `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="setup">Nuevo torneo</button></div>` : `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="siguiente">Siguiente mano</button></div>`;
+    p.innerHTML = ev || S.fase === 'terminado' ? '' : `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="siguiente">Siguiente mano</button></div>`;
     return;
   }
   if (S.turno !== 0 || ocupado) { p.innerHTML = ''; abierto = false; return; }

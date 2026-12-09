@@ -150,8 +150,7 @@ function pintar() {
   } else {
     msg.innerHTML = `<b>${S.modo === 'cpu' ? (S.ganador === 0 ? '🏆 ¡Has ganado!' : '😔 Ha ganado la CPU') : `🏆 ¡Gana ${esc(n[S.ganador])}!`}</b>`;
     panel.innerHTML = `${banner(S.modo === 'cpu' ? 0 : S.ganador)}<div class="qcreveal"><div class="qcsec">${miniCara(S.secreto[0])}<div><small>${esc(S.modo === 'cpu' ? 'Tu personaje' : `Personaje de ${n[0]}`)}</small><b>${esc(S.caras[S.secreto[0]].nm)}</b></div></div>
-      <div class="qcsec">${miniCara(S.secreto[1])}<div><small>${esc(S.modo === 'cpu' ? 'Personaje de la CPU' : `Personaje de ${n[1]}`)}</small><b>${esc(S.caras[S.secreto[1]].nm)}</b></div></div></div>
-      <div class="mk mka"><button class="btn on" data-ac="nueva">🔁 Otra partida</button></div>`;
+      <div class="qcsec">${miniCara(S.secreto[1])}<div><small>${esc(S.modo === 'cpu' ? 'Personaje de la CPU' : `Personaje de ${n[1]}`)}</small><b>${esc(S.caras[S.secreto[1]].nm)}</b></div></div></div>`;
   }
   const lg = $('#qclog');
   if (lg) lg.innerHTML = S.hist.slice(-8).reverse().map(h => `<li><b>${esc(quienDijo(h.p))}:</b> ${h.g ? `arriesgó con ${esc(h.g)} — ${h.ok ? '¡acertó!' : 'falló'}` : `${esc(h.q)} — <b class="${h.r ? 'si' : 'no'}">${h.r ? 'Sí' : 'No'}</b>`}</li>`).join('');

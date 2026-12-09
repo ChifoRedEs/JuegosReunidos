@@ -161,7 +161,7 @@ function pintar() {
     cuerpo.innerHTML = `<div class="flcab"><b>🎯 Mar enemigo</b><span>Disparos ${c.t} · aciertos ${pct} %</span></div>
       ${usa3D() ? '<div id="fl3dph"></div>' : tablero('flRival', yo, 'rival', { clase: `grande ${miTurno ? 'activo' : ''}`, revelar: fin })}
       <div class="flcab"><span>Barcos de ${S.modo === 'cpu' ? 'la CPU' : esc(nom[rival])}:</span>${listaBarcos(yo, rival)}</div>
-      ${fin ? `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="revancha">🔁 Revancha</button><button class="btn" data-ac="setup">Cambiar opciones</button></div>` : `<div class="mk mka"><button class="btn" data-ac="pista" ${miTurno ? '' : 'disabled'}>💡 Pista</button></div>`}
+      ${fin ? '' : `<div class="mk mka"><button class="btn" data-ac="pista" ${miTurno ? '' : 'disabled'}>💡 Pista</button></div>`}
       <div class="flcab"><b>⚓ ${S.modo === 'cpu' ? 'Tu flota' : `Flota de ${esc(nom[yo])}`}</b>${listaBarcos(rival, yo)}</div>
       ${tablero('flPropio', yo, 'propio', { clase: 'peque' })}`;
   }

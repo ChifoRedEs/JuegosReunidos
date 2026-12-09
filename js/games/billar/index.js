@@ -419,7 +419,7 @@ function pintarHud() {
   panel.classList.toggle('sinefecto', S.fase === 'fin');
   if (S.fase === 'fin') {                                             // fin: el panel ofrece otra partida (solo se pinta una vez)
     panel.classList.remove('apagado');
-    if (!ctl.classList.contains('fin')) { ctl.classList.add('fin'); ctl.innerHTML = '<button class="btn on" data-ac="start">🔁 Otra partida</button><button class="btn" data-ac="opciones">Opciones</button>'; limitarPanel(); }
+    if (!ctl.classList.contains('fin')) { ctl.classList.add('fin'); ctl.innerHTML = ''; limitarPanel(); }
     return;
   }
   panel.classList.toggle('apagado', !turnoHumano);

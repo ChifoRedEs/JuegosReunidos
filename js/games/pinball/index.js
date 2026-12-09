@@ -114,14 +114,11 @@ function eventos() {
 }
 async function terminar() {
   if (reg) return; reg = true; nuevoRecord = S.pts > record; guardar();
-  api.registrar({ res: S.mult >= 2 || S.ganado ? 'victoria' : 'derrota', variante: variante(S.bolas), puntos: S.pts });   // ganas si enciendes las 5 luces (multiplicador ×2 o más)
+  api.registrar({ res: S.mult >= 2 || S.ganado ? 'victoria' : 'derrota', variante: variante(S.bolas), puntos: S.pts, subtitulo: nuevoRecord ? '🎉 ¡Nuevo récord!' : '' });   // ganas si enciendes las 5 luces (multiplicador ×2 o más)
   const o = $('#pbOver'); fin(o);
   const v = variante(S.bolas); if (api.podio.entra(v, S.pts)) { podioPos = await api.podio.anotar(v, S.pts); if (root) fin($('#pbOver')); }
 }
-function fin(o) {
-  if (!o) return; o.hidden = false;
-  o.innerHTML = `<div class="fin"><b>🎱 ¡Fin de la partida!</b><span class="g">${S.pts.toLocaleString('es-ES')} puntos</span>${nuevoRecord ? '<span class="rec">🎉 ¡Nuevo récord!</span>' : ''}${podioPos >= 0 ? `<span class="rec">🏆 Puesto ${podioPos + 1} del podio</span>` : ''}<button class="btn on" data-ac="nueva">Otra partida</button></div>`;
-}
+function fin(o) { if (o) o.hidden = true; }   // el final lo muestra la ventana estándar de Fin de Partida
 function verPodio() { api.modal('🏆 Podio', Object.keys(M.BOLAS).map(n => `<h3>${esc(variante(n))}</h3>${api.podio.html(variante(n))}`).join('')); }
 function reglas() {
   api.modal('Pinball', `<ul><li>Mantén <b>Lanzar</b> para tensar el muelle y suéltalo para lanzar la bola. Más tiempo = más fuerza.</li>

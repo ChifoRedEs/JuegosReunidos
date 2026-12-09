@@ -147,7 +147,7 @@ function htmlFin() {
   const [a, b] = S.puntos, cpu = S.rival === 'cpu';
   const t = !cpu ? `Has sumado <b>${a}</b> puntos en ${S.rondas} rondas.` : a > b ? '🏆 ¡Has ganado a la CPU!' : a < b ? 'Ha ganado la CPU' : '🤝 Empate';
   return `<div class="cyfin"><p>${t}</p><table class="tabla">${S.hist.map((h, i) => `<tr><td>${i + 1}. ${h.tipo === 'letras' ? '🔤' : '🔢'} ${esc(h.resumen)}</td><td><b>${h.pts[0]}</b>${cpu ? ` · ${h.pts[1]}` : ''}</td></tr>`).join('')}</table>
-    <div class="mk mka cyctl"><button class="btn on" data-ac="start">🔁 Otra partida</button></div></div>`;
+  </div>`;
 }
 
 /* ---------- jugar ---------- */

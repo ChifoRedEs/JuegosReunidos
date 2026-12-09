@@ -558,7 +558,7 @@ function final() {
   const quien = g === -1 ? 'Tablas' : cpu ? (g === 0 ? '¡Has ganado!' : 'Gana la CPU') : `¡Gana el equipo ${M.EQUIPOS[g]}!`;
   const vivosG = g >= 0 ? M.vivos(S, g).map(w => `<li>${esc(w.nombre)} · ${w.hp} ❤️</li>`).join('') : '';
   const f = $('#wmFin'); if (!f) return;
-  f.innerHTML = `<div class="wmfintarj"><h2>${g === -1 ? '🤝' : '🏆'} ${quien}</h2><p>${S.turnos} turnos · ronda ${S.ronda} · ${Math.round(S.reloj / 60)} min</p>${vivosG ? `<ul class="wmsup">${vivosG}</ul>` : ''}<div class="bar"><button class="btn on" data-ac="otra">🪱 Otra partida</button><button class="btn" data-ac="menu">Ajustes</button></div></div>`;
+  f.innerHTML = `<div class="wmfintarj"><h2>${g === -1 ? '🤝' : '🏆'} ${quien}</h2><p>${S.turnos} turnos · ronda ${S.ronda} · ${Math.round(S.reloj / 60)} min</p>${vivosG ? `<ul class="wmsup">${vivosG}</ul>` : ''}</div>`;
   f.hidden = false;
 }
 

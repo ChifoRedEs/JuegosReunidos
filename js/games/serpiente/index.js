@@ -133,8 +133,9 @@ function finPartida(ev) {
   cancelAnimationFrame(raf); raf = 0;
   efecto = { tipo: 'muerte', t: performance.now() };
   const v = M.variante(S), antes = api.record(v);
-  if (!reg) { reg = true; api.registrar({ res: ev === 'lleno' || S.comidas >= 15 ? 'victoria' : 'derrota', variante: v, puntos: S.puntos }); }   // ganas si llenas el tablero o comes 15 manzanas
   nuevoRecord = S.puntos > antes && S.puntos > 0;
+  if (!reg) { reg = true; api.registrar({ res: ev === 'lleno' || S.comidas >= 15 ? 'victoria' : 'derrota', variante: v, puntos: S.puntos,
+    titulo: ev === 'lleno' ? '¡Has llenado el tablero!' : '', subtitulo: nuevoRecord ? '🎉 ¡Nuevo récord!' : '', resumen: [{ v: S.puntos.toLocaleString('es-ES'), t: 'puntos' }, { v: S.comidas + ' 🍎', t: 'manzanas' }] }); }   // ganas si llenas el tablero o comes 15 manzanas
   if (ev === 'lleno') { api.sonido('ganar'); api.vibrar([60, 40, 60, 40, 120]); } else { api.sonido('perder'); api.vibrar([80, 40, 120]); }
   guardar(); pintarHud();
   const t0 = performance.now(), anima = t => { dibujar(); if (t - t0 < 600 && S && cv) requestAnimationFrame(anima); else { pintarOver(); anotarPodio(); } };
@@ -285,7 +286,7 @@ function pintarOver() {
   const o = $('#snOver'); if (!o || !S) return;
   o.hidden = S.fase === 'jugar';
   if (S.fase === 'pausa') o.innerHTML = S.pasos ? '<div><b>⏸️ Pausa</b><span>Toca o desliza para seguir</span></div>' : '<div><b>🐍 ¡Preparado!</b><span>Toca o desliza para empezar</span></div>';
-  else if (S.fase === 'fin') o.innerHTML = `<div class="fin"><b>${S.motivo === 'lleno' ? '🏆 ¡Has llenado el tablero!' : '💥 ¡Fin de la partida!'}</b><span class="g">${S.puntos.toLocaleString('es-ES')} puntos · ${S.comidas} 🍎</span>${nuevoRecord ? '<span class="rec">🎉 ¡Nuevo récord!</span>' : ''}${podioPos >= 0 ? `<span>🏆 Puesto ${podioPos + 1} del podio</span>` : ''}<span class="bts"><button class="btn on" data-ac="otra">🔁 Otra vez</button><button class="btn" data-ac="opciones">⚙️ Opciones</button></span></div>`;
+  else if (S.fase === 'fin') o.hidden = true;   // el final lo muestra la ventana estándar de Fin de Partida
 }
 
 /* ---------- entrada ---------- */

@@ -174,7 +174,7 @@ function pintarFin() {
   const el = $('#enFin'); if (S.fase !== 'fin') { el.innerHTML = ''; return; }
   const t = S.modo === 'solo' ? `🔗 Cadena más larga: ${S.mejorCadena} palabras` : S.modo === 'cpu' ? (S.ganador === 0 ? '🏆 ¡Le ganas a la CPU!' : '🤖 Gana la CPU') : `🏆 ¡Gana ${esc(S.jug[S.ganador].nombre)}!`;
   el.innerHTML = `<div class="enres"><h3>${t}</h3><p class="note">${S.jug.map(J => `${esc(J.nombre)}: ${J.palabras} palabras`).join(' · ')}${S.modo === 'solo' ? ` · récord: ${marcador.record}` : ''}</p>
-    <div class="mk mka"><button class="btn on" data-ac="otra">🔁 Otra partida</button><button class="btn" data-ac="setup">Cambiar opciones</button></div></div>`;
+  </div>`;
 }
 function cierre() {
   parar(); if (tk) tk.cerrar();

@@ -118,7 +118,7 @@ function panel() {
     const f = S.hist[S.hist.length - 1];
     p.innerHTML = `<div class="cores"><b>Mano ${S.mano}</b>${[0, 1, 2, 3].map(k => `<span>${C.NOMBRES[k]} <i>${f[k] > 0 ? '+' : ''}${f[k]}</i></span>`).join('')}</div><div class="bar" style="justify-content:center"><button class="btn on" data-ac="siguiente">Siguiente mano ▶</button></div>`;
   } else if (S.fase === 'fin') {
-    p.innerHTML = `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="start">🔁 Otra partida</button><button class="btn" data-ac="opciones">Opciones</button></div>`;
+    p.innerHTML = '';
   } else p.innerHTML = S.fase === 'jugar' && S.recibidas.length && S.nbaza === 0 ? `<p class="note" style="text-align:center">Las cartas recibidas están marcadas con ★</p>` : '';
 }
 function tabla() {

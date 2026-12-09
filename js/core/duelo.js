@@ -152,12 +152,12 @@ export function crearDuelo(def) {
 
   /* ---------- partida ---------- */
   const progreso = () => S.hist.length > 0 && !S.e.fin;
-  async function nuevaPartida(forzar = false, remontar = false) {
+  async function nuevaPartida(forzar = false, remontar = false, lado = '') {
     if (!forzar && progreso() && !await api.confirmar('¿Empezar una partida nueva? Perderás la actual.')) return;
     clearTimeout(timer); pensando = false; turnoIA++;
     const termino = S.e && S.e.fin;
     if (S.serie.fin || S.serie.n === 1) S.serie = serieVacia(S.serie.n);   // la serie terminada empieza de nuevo
-    if (S.inicio === 'tu') S.yo = 1; else if (S.inicio === 'cpu') S.yo = 2; else if (termino) S.yo = 3 - S.yo;
+    if (lado === 'cambiar') S.yo = 3 - S.yo; else if (lado === 'igual') { /* mismo bando */ } else if (S.inicio === 'tu') S.yo = 1; else if (S.inicio === 'cpu') S.yo = 2; else if (termino) S.yo = 3 - S.yo;
     S.e = def.estadoInicial(S.v); S.hist = []; S.reg = false; ctx.pista = null;
     if (remontar) montarTablero();
     pintar(); guardar(); siguiente();
@@ -170,6 +170,9 @@ export function crearDuelo(def) {
     pintar(); guardar();
     if (!S.e.fin) siguiente();
   }
+  // Datos para la ventana de Fin de Partida: marcador de la sesión, Repetir (mismo bando) y Revancha (cambian los bandos)
+  const extraFin = () => ({ resumen: [{ v: `${S.marcador.p1}–${S.marcador.p2}`, t: S.modo === 'cpu' ? 'tú – CPU' : 'J1 – J2' }, ...(S.marcador.t ? [{ v: S.marcador.t, t: 'tablas' }] : [])],
+    repetir: () => nuevaPartida(true, false, 'igual'), revancha: { t: 'Revancha', fn: () => nuevaPartida(true, false, 'cambiar') } });
   function terminar() {
     const w = S.e.fin.w;
     if (!w) S.marcador.t++; else if (w === S.yo) S.marcador.p1++; else S.marcador.p2++;
@@ -185,9 +188,9 @@ export function crearDuelo(def) {
       }
     }
     if (S.modo === 'cpu') {
-      api.registrar({ res: !w ? 'tablas' : w === S.yo ? 'victoria' : 'derrota', variante: `${J().nombre} · ${NIVEL[S.nivel]}` });
+      api.registrar({ res: !w ? 'tablas' : w === S.yo ? 'victoria' : 'derrota', variante: `${J().nombre} · ${NIVEL[S.nivel]}`, ...extraFin() });
       api.sonido(!w ? 'ok' : w === S.yo ? 'ganar' : 'perder');
-    } else { api.sonido(w ? 'ganar' : 'ok'); if (w) api.victoria(); }
+    } else { api.sonido(w ? 'ganar' : 'ok'); if (w) api.victoria(extraFin()); else api.fin('tablas', extraFin()); }
     if (w) api.vibrar([40, 30, 40]);
   }
   function siguiente() {

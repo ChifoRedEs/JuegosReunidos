@@ -155,7 +155,7 @@ function pintarRes() {
   el.innerHTML = `<div class="cnres"><h3>${fin ? '🏆 Clasificación final' : `Fin de la ronda ${S.ronda + 1} · ${K.CONTRATOS[S.ronda].nombre}`}</h3>
     ${S.jug.map((J, k) => `<div class="cnrf ${k === S.ganadorRonda ? 'gana' : ''}"><b>${esc(J.nombre)}</b><div class="cs">${J.cartas.map(id => cartaX(id)).join('') || '<small>Cerró ✔</small>'}</div><span>+${J.rondas[J.rondas.length - 1] ?? 0}</span></div>`).join('')}
     <div class="cntabla"><table><tr><th></th>${K.CONTRATOS.map((_, i) => `<th>${i + 1}</th>`).join('')}<th>Total</th></tr>${S.jug.map((J, k) => `<tr class="${fin && k === S.ganador ? 'gana' : ''}"><td>${esc(J.nombre)}</td>${K.CONTRATOS.map((_, i) => `<td>${J.rondas[i] ?? ''}</td>`).join('')}<td><b>${J.total}</b></td></tr>`).join('')}</table></div>
-    <div class="bar" style="justify-content:center">${fin ? '<button class="btn on" data-ac="otra">🔁 Otra partida</button><button class="btn" data-ac="setup">Cambiar opciones</button>' : `<button class="btn on" data-ac="siguiente">Ronda ${S.ronda + 2}: ${K.CONTRATOS[S.ronda + 1].nombre}</button>`}</div></div>`;
+    <div class="bar" style="justify-content:center">${fin ? '' : `<button class="btn on" data-ac="siguiente">Ronda ${S.ronda + 2}: ${K.CONTRATOS[S.ronda + 1].nombre}</button>`}</div></div>`;
 }
 
 /* ---------- acciones ---------- */

@@ -274,11 +274,14 @@ function terminar(gana) {
     const est = C.estrellas(nivel, pts), p = prog(); while (p.length < NIVELES.length) p.push({ est: 0, pts: 0 });
     const antes = p[nivel - 1], record = pts > antes.pts;
     p[nivel - 1] = { est: Math.max(antes.est, est), pts: Math.max(antes.pts, pts) }; api.setPref('prog', p);
-    api.registrar({ res: 'partida', variante: `Nivel ${nivel}`, puntos: pts });
+    const n0 = nivel, ultNiv = n0 >= NIVELES.length, todas = ultNiv && p.every(x => x.est > 0);
+    api.fin('victoria', { subtitulo: record ? '🎉 ¡Mejor marca del nivel!' : todas ? '🏴‍☠️ ¡Campaña completada!' : '', resumen: [{ v: '★'.repeat(est) + '☆'.repeat(3 - est), t: 'estrellas' }, { v: pts.toLocaleString('es-ES'), t: 'puntos' }, ...(bon ? [{ v: '+' + bon.toLocaleString('es-ES'), t: 'bonus' }] : [])],
+      repetir: () => jugar(n0), siguiente: n0 < NIVELES.length ? { t: 'Nivel ' + (n0 + 1), fn: () => jugar(n0 + 1) } : null });
+    api.registrar({ res: 'partida', variante: `Nivel ${nivel}`, puntos: pts, silencio: true });
     ultimo = { n: nivel, pts, bon, est, record, gana };
     api.sonido('ganar'); api.vibrar([40, 30, 80]);
-    if (nivel === NIVELES.length && p.every(x => x.est > 0)) { const total = p.reduce((s, x) => s + x.pts, 0); ultimo.campana = total; api.registrar({ res: 'victoria', variante: 'Campaña', puntos: total }); }
-  } else { ultimo = { n: nivel, pts, bon: 0, est: 0, gana: false }; api.sonido('perder'); }
+    if (nivel === NIVELES.length && p.every(x => x.est > 0)) { const total = p.reduce((s, x) => s + x.pts, 0); ultimo.campana = total; api.registrar({ res: 'victoria', variante: 'Campaña', puntos: total, silencio: true }); }
+  } else { const n0 = nivel; ultimo = { n: nivel, pts, bon: 0, est: 0, gana: false }; api.sonido('perder'); api.fin('derrota', { titulo: '☠️ Los enemigos resisten', subtitulo: 'Te has quedado sin proyectiles', resumen: [{ v: 'Nivel ' + n0, t: 'nivel' }, { v: pts.toLocaleString('es-ES'), t: 'puntos' }], repetir: () => jugar(n0) }); }
   finTimer = setTimeout(() => { if (!cv) return; pintarOver(); dibujar(); anotarPodio(); }, gana ? 500 : 400);
 }
 async function anotarPodio() {
@@ -290,11 +293,7 @@ function pintarOver() {
   const o = $('#ctOver'); if (!o) return;
   if (fase === 'pausa') { o.hidden = false; o.innerHTML = '<div><b>⏸️ Pausa</b><span class="bts"><button class="btn on" data-ac="seguir">Seguir</button></span></div>'; return; }
   if (fase !== 'fin' || !ultimo) { o.hidden = true; return; }
-  const u = ultimo, sig = u.gana && u.n < NIVELES.length;
-  o.hidden = false;
-  o.innerHTML = u.gana
-    ? `<div><b>🎉 ¡Nivel ${u.n} superado!</b><span class="ctest">${estr(u.est)}</span><span class="g">${u.pts.toLocaleString('es-ES')} puntos</span>${u.bon ? `<span>Incluye ${u.bon.toLocaleString('es-ES')} por proyectiles sobrantes</span>` : ''}${u.record ? '<span class="rec">¡Mejor marca del nivel!</span>' : ''}${u.campana ? `<span class="rec">🏴‍☠️ ¡Campaña completada! ${u.campana.toLocaleString('es-ES')} puntos</span>` : ''}<span class="bts">${sig ? `<button class="btn on" data-ac="nivel" data-n="${u.n + 1}">Nivel ${u.n + 1} ▶</button>` : ''}<button class="btn ${sig ? '' : 'on'}" data-ac="nivel" data-n="${u.n}">Repetir</button><button class="btn" data-ac="menu">Niveles</button></span></div>`
-    : `<div><b>☠️ Los enemigos resisten</b><span>Te has quedado sin proyectiles. Prueba otro ángulo o usa las habilidades.</span><span class="bts"><button class="btn on" data-ac="nivel" data-n="${u.n}">Reintentar</button><button class="btn" data-ac="menu">Niveles</button></span></div>`;
+  o.hidden = true;   // el final de nivel lo muestra la ventana estándar de Fin de Partida
 }
 function pausar() { if (!m || !cv || ['menu', 'fin', 'pausa'].includes(fase)) return; m.faseAntes = fase; fase = 'pausa'; pintarOver(); }
 function seguir() { if (fase !== 'pausa') return; fase = m.faseAntes || 'apuntar'; pintarOver(); tPrev = performance.now(); acum = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(bucle); }

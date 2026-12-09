@@ -156,8 +156,10 @@ function finPartida(gana) {
     if (S.nivel < M.N_NIVELES && S.nivel >= prog.max) prog.max = S.nivel + 1;
     api.setPref('prog', prog); api.sonido('ganar'); api.vibrar([60, 40, 60, 40, 120]);
   } else { api.sonido('perder'); api.vibrar([80, 40, 120]); efectos.push({ t: performance.now(), x: S.x, y: S.y, fin: 1 }); }
-  if (!reg) { reg = true; api.registrar({ res: gana ? 'victoria' : 'partida', variante: v, puntos: S.puntos }); }
   nuevoRecord = S.modo === 'infinito' && S.puntos > antes && S.puntos > 0;
+  if (!reg) { reg = true; api.registrar({ res: gana ? 'victoria' : 'partida', variante: v, puntos: S.puntos,
+    ...(gana ? { resumen: [{ v: '★'.repeat(S.est) + '☆'.repeat(3 - S.est), t: 'estrellas' }, { v: S.puntos.toLocaleString('es-ES'), t: 'puntos' }, { v: S.mon + ' 🪙', t: 'monedas' }], siguiente: S.nivel < M.N_NIVELES ? { t: 'Nivel ' + (S.nivel + 1), fn: () => { cfg.nivel = Math.min(M.N_NIVELES, S.nivel + 1); empezar(); } } : null }
+      : { titulo: S.motivo === 'suelo' ? '🌍 ¡Al suelo!' : '💥 ¡Choque!', subtitulo: nuevoRecord ? '🎉 ¡Nuevo récord!' : '', resumen: [{ v: S.puntos.toLocaleString('es-ES'), t: 'puntos' }, { v: M.metros(S) + ' m', t: 'distancia' }] }) }); }
   guardar(); pintarHud();
   const t0 = performance.now(), anima = t => { dibujar(); if (t - t0 < 700 && S && cv) requestAnimationFrame(anima); else { pintarOver(); anotarPodio(); } };
   requestAnimationFrame(anima);
@@ -296,10 +298,7 @@ function pintarOver() {
   o.hidden = S.fase === 'jugar'; const nom = S.modo === 'niveles' ? `Nivel ${S.nivel}: ${M.NOMBRES[S.nivel - 1]}` : 'Modo Infinito';
   if (S.fase === 'listo') o.innerHTML = `<div><b>🐦 ¡Preparado!</b><span>${esc(nom)}</span><span>Mantén pulsado para subir, suelta para bajar</span></div>`;
   else if (S.fase === 'pausa') o.innerHTML = `<div><b>⏸️ Pausa</b><span>${esc(nom)} · ${M.metros(S)} m</span><span>Mantén pulsado para seguir</span></div>`;
-  else if (S.fase === 'meta') {
-    const sig = S.nivel < M.N_NIVELES;
-    o.innerHTML = `<div class="fin"><b>🏁 ¡Nivel superado!</b><span class="est">${'★'.repeat(S.est)}${'☆'.repeat(3 - S.est)}</span><span class="g">${S.puntos.toLocaleString('es-ES')} puntos · ${S.mon} 🪙</span><span class="bts">${sig ? '<button class="btn on" data-ac="siguiente">➡️ Siguiente</button>' : ''}<button class="btn ${sig ? '' : 'on'}" data-ac="otra">🔁 Repetir</button><button class="btn" data-ac="opciones">⚙️ Niveles</button></span></div>`;
-  } else if (S.fase === 'fin') o.innerHTML = `<div class="fin"><b>${S.motivo === 'suelo' ? '🌍 ¡Al suelo!' : '💥 ¡Choque!'}</b><span class="g">${S.puntos.toLocaleString('es-ES')} puntos · ${M.metros(S)} m</span>${S.modo === 'niveles' ? `<span>Has llegado al ${Math.round(S.x / Mu.fin * 100)}% del nivel</span>` : ''}${nuevoRecord ? '<span class="rec">🎉 ¡Nuevo récord!</span>' : ''}${podioPos >= 0 ? `<span>🏆 Puesto ${podioPos + 1} del podio</span>` : ''}<span class="bts"><button class="btn on" data-ac="otra">🔁 Otra vez</button><button class="btn" data-ac="opciones">⚙️ Opciones</button></span></div>`;
+  else o.hidden = true;   // meta / fin: los muestra la ventana estándar de Fin de Partida
 }
 
 /* ---------- entrada ---------- */

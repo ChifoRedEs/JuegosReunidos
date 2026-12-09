@@ -141,7 +141,7 @@ function pintar() {
   if (S.fase === 'fin') m.innerHTML = `🏆 <b>¡${esc(S.jug[S.ganador].nombre)} ${S.jug[S.ganador].nombre === 'Tú' ? 'llegas al jardín de la Oca y ganas' : 'llega al jardín de la Oca y gana'}!</b>`;
   else if (msgEvento) m.innerHTML = msgEvento;
   else m.innerHTML = humano ? `Turno de <b style="color:${colF(J.color)}">${esc(J.nombre)}</b>: ¡tira el dado!` : `${esc(J.nombre)} va a tirar…`;
-  $('#ocFin').innerHTML = S.fase === 'fin' ? `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="otra">🔁 Otra partida</button><button class="btn" data-ac="setup">Cambiar jugadores</button></div>` : '';
+  $('#ocFin').innerHTML = S.fase === 'fin' ? '' : '';
   $('#ocLog').innerHTML = S.log.map(l => `<li>${esc(l)}</li>`).join('');
 }
 
