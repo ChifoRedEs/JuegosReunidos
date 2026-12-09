@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // La lista de archivos y VERSION se regeneran con:  python tools/generar_sw.py
-const VERSION = 'jr-77c7f05f27';
+const VERSION = 'jr-097b5bb486';
 const ARCHIVOS = [
 /*ARCHIVOS-INICIO*/
 './',
@@ -1016,6 +1016,9 @@ const EXTRA = [
 './img/daleotravez/t-sabana.webp',
 './img/daleotravez/t-transporte.webp',
 './img/daleotravez/t-verduras.webp',
+'./img/derrota/bandera.webp',
+'./img/derrota/mareada.webp',
+'./img/derrota/tormenta.webp',
 './img/domino/liso-0.webp',
 './img/domino/liso-13.webp',
 './img/domino/liso-65.webp',
@@ -2911,6 +2914,8 @@ const EXTRA = [
 './img/sopa/m-verde.webp',
 './img/sopa/ok.webp',
 './img/sopa/pergamino.webp',
+'./img/tablas/choque.webp',
+'./img/tablas/hombros.webp',
 './img/tresenraya/aro-1.webp',
 './img/tresenraya/aro-2.webp',
 './img/tresenraya/aro-3.webp',
@@ -2993,6 +2998,8 @@ const EXTRA = [
 './img/victoria/globos-2.webp',
 './img/victoria/gorra.webp',
 './img/victoria/monedas.webp',
+'./img/victoria/podio.webp',
+'./img/victoria/salto.webp',
 './img/victoria/trofeo.webp',
 './img/vuelaalto/avion.webp',
 './img/vuelaalto/globo.webp',
@@ -3352,7 +3359,7 @@ const DICC_TODO = [
 './data/diccionario/lemas-1f6f9c6b.txt'
 /*DICC-FIN*/
 ];
-const DESCARGA_MB = /*MB*/38/*MB-FIN*/;
+const DESCARGA_MB = /*MB*/44/*MB-FIN*/;
 // Tipografías de Google Fonts (Fraunces, Baloo 2, Chewy y Nunito): se guardan en una caché aparte que NO se borra al actualizar la app,
 // para que sin conexión los textos se vean igual que con internet. Debe ser la MISMA dirección que en index.html.
 const FUENTES = 'jr-fuentes', CARTAS = 'jr-cartas', DICC = 'jr-diccionario';      // cachés que se conservan entre versiones

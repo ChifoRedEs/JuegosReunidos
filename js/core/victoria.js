@@ -13,6 +13,18 @@ const ANIMACIONES = [
   { img: 'baile.webp', fondo: 'linear-gradient(160deg,#ffd36e,#ff8fa3)', efecto: null },
   { img: 'confeti-canon.webp', fondo: 'linear-gradient(160deg,#5b3fd1,#e0508f)', efecto: null },
   { img: 'gorra.webp', fondo: 'linear-gradient(160deg,#1f7ae0,#25b8a0)', efecto: null },
+  { img: 'salto.webp', fondo: 'linear-gradient(160deg,#ff9a56,#ffd36e)', efecto: null },
+  { img: 'trofeo.webp', fondo: 'linear-gradient(160deg,#7b4fd8,#f2b84b)', efecto: null },
+  { img: 'podio.webp', fondo: 'linear-gradient(160deg,#25b8a0,#7ae582)', efecto: null },
+];
+const ANIM_TABLAS = [
+  { img: '../tablas/hombros.webp', fondo: 'linear-gradient(180deg,#b7c4d6,#e8edf4)', efecto: null },
+  { img: '../tablas/choque.webp', fondo: 'linear-gradient(180deg,#a9c9d9,#e6f2f6)', efecto: null },
+];
+const ANIM_DERROTA = [
+  { img: '../derrota/tormenta.webp', fondo: 'linear-gradient(180deg,#8b97b5,#d7dcea)', efecto: null },
+  { img: '../derrota/mareada.webp', fondo: 'linear-gradient(180deg,#9aa4c4,#e4e1f0)', efecto: null },
+  { img: '../derrota/bandera.webp', fondo: 'linear-gradient(180deg,#a3adc8,#eceff7)', efecto: null },
 ];
 const ESTATICA = { img: null, goli: 'victoria', fondo: 'linear-gradient(180deg,#8fd6cb,#f7e7bf)', efecto: null, emoji: '🏆' };   // con «reducir animaciones»
 const COLORES = ['#ff5a5f', '#ffb400', '#2ec4b6', '#4361ee', '#b5179e', '#7ae582', '#ff8fab'];
@@ -106,8 +118,8 @@ export function celebrar({ tipo = 'victoria', animar = true, resumen = [], accio
   if (!document.getElementById('jr-victoria')) { const s = document.createElement('style'); s.id = 'jr-victoria'; s.textContent = CSS; document.head.append(s); }
   const quieta = !animar || reducido();
   const gana = tipo === 'victoria';
-  const a = !gana ? { img: null, goli: tipo === 'derrota' ? 'derrota' : 'tablas', fondo: tipo !== 'derrota' ? 'linear-gradient(180deg,#b7c4d6,#e8edf4)' : 'linear-gradient(180deg,#8b97b5,#d7dcea)', efecto: null, emoji: tipo !== 'derrota' ? '🤝' : '😅' }
-    : quieta ? ESTATICA : R(ANIMACIONES);
+  const fijo = { img: null, goli: tipo === 'derrota' ? 'derrota' : 'tablas', fondo: tipo !== 'derrota' ? 'linear-gradient(180deg,#b7c4d6,#e8edf4)' : 'linear-gradient(180deg,#8b97b5,#d7dcea)', efecto: null, emoji: tipo !== 'derrota' ? '🤝' : '😅' };   // con «reducir animaciones»
+  const a = quieta ? (gana ? ESTATICA : fijo) : R(gana ? ANIMACIONES : tipo === 'derrota' ? ANIM_DERROTA : ANIM_TABLAS);
   const fondo = document.createElement('div'); fondo.className = 'vic'; fondo.setAttribute('role', 'dialog'); fondo.setAttribute('aria-modal', 'true'); fondo.setAttribute('aria-label', gana ? 'Has ganado la partida' : tipo === 'tablas' ? 'Partida en tablas' : 'Has perdido la partida');
   const fx = document.createElement('div'); fx.className = 'vic-fx'; fx.setAttribute('aria-hidden', 'true');
   const card = document.createElement('div'); card.className = 'vic-card';
