@@ -77,7 +77,7 @@ export async function mount(r, a) {
         ...(v.modo === 'campana' ? Object.entries(TRAMOS).map(([dif, t]) => ({ clave: 'nivel', titulo: `${t.nombre} · ${t.desc}`, plano: true, niveles: { icono: t.icono, ...itemsTramo(dif) } }))
           : [{ clave: 'tam', titulo: 'Tamaño del almacén', plano: true, opciones: Object.entries(K.TAMANOS).map(([k, t]) => [k, `${t.nombre} · ${t.cajas} cajas`]) }])],
       aplicar: v => { cfg.modo = v.modo; cfg.tam = v.tam; api.setPref('cfg', cfg); if (v.modo === 'campana') nivelCampana(v.nivel); else generado(v.tam); } } });
-  api.menu([{ texto: '🗺️ Campaña', accion: () => { cfg.modo = 'campana'; api.setPref('cfg', cfg); api.gen('nueva'); } }, { texto: '🎲 Nivel generado', accion: () => { cfg.modo = 'azar'; api.setPref('cfg', cfg); api.gen('nueva'); } }, { texto: '📅 Reto del día', accion: () => reto() },
+  api.menu([{ texto: '📅 Reto del día', accion: () => reto() },
     { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) armar(); else elegirModo(cfg.modo);
 }

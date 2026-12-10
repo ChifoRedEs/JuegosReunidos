@@ -70,7 +70,7 @@ export async function mount(r, a) {
       aplicar: v => { cfg = { modo: v.modo, tema: v.tema, tam: v.tam, nivel: v.nivel }; jugar(); },
     },
   });
-  api.menu([{ texto: 'Nueva partida', accion: () => { parar(); setup(); } }, { texto: '👁️ Vistazo', accion: vistazo }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: 'Nueva partida', accion: () => { parar(); setup(); } }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   cargado = true;
   if (S && !S.done) armar(); else setup();
 }
@@ -170,9 +170,11 @@ function siguiente() {
   if (S.modo === 'cpu' && S.turno === 1 && (api.pensando() || true)) tim = setTimeout(() => { tim = 0; if (!S || S.done || pausado) return; destapar(M.jugadaCPU(S)); }, S.ab.length ? 800 : 650);
 }
 function vistazo() {
-  if (!S || S.done || S.modo !== 'solo' || pausado || vista || bloqueo || !M.vistazo(S)) return;
+  if (!S || S.done || S.modo !== 'solo' || pausado || vista || bloqueo) return;
+  if (S.ab.length) { api.aviso('Termina primero la pareja que tienes levantada'); return; }
+  if (!M.vistazo(S)) return;
   vista = true; pintar(); guardar(); api.sonido('click');
-  setTimeout(() => { vista = false; if (S) pintar(); }, 1400);
+  setTimeout(() => { vista = false; if (S) pintar(); }, 2200);
 }
 function terminar() {
   parar(); pintar();

@@ -45,3 +45,7 @@
 .juego-matchup[data-tablero^="neon"] .mrcara{box-shadow:0 0 9px color-mix(in srgb,var(--tb-acc) 40%,transparent)}
 .juego-matchup[data-tablero^="neon"] .mrmarc div{background:var(--tb-cell);border-color:var(--tb-line);color:var(--tb-ink)}
 .juego-matchup[data-tablero^="neon"] .mrmarc div.turno{border-color:var(--tb-acc);box-shadow:0 0 10px color-mix(in srgb,var(--tb-acc) 60%,transparent)}
+
+/* Vistazo: pestaña pequeña centrada bajo el tablero */
+#mrAcc{display:flex;justify-content:center;margin:2px 0 4px}
+#mrAcc .mk-c{flex:none;flex-direction:row;height:38px;padding:0 18px;border-radius:99px;gap:8px}
