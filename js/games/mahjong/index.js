@@ -37,7 +37,7 @@ export async function mount(r, a) {
     { clave: 'libres', titulo: 'Fichas atrapadas', icono: '🀄', def: 'atenuar', opciones: [{ id: 'atenuar', nombre: 'Se ven más oscuras' }, { id: 'igual', nombre: 'Todas iguales' }] }], () => { if (S) { construir(); pintar(); } });
   await api.css(new URL('./mahjong.css', import.meta.url));
   const g = api.cargar();
-  S = g ? { ...g, sel: -1 } : null;
+  S = g ? { ...g, sel: -1, registrado: g.vivo.every(v => !v) } : null;
   hist = new Pila(200, []);
   root.innerHTML = `<div id="mjReto"></div>
     ${mk([{ id: 'mjCrono', l: 'Tiempo', v: '0:00' }, { id: 'mjFic', l: 'Fichas' }, { id: 'mjJug', l: 'Jugadas' }, { id: 'mjPis', l: 'Pistas', v: '0' }])}

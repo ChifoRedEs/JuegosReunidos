@@ -38,7 +38,7 @@ export async function mount(r, a) {
   tintar();
   await api.css(new URL('./akari.css', import.meta.url));
   const g = api.cargar();
-  S = g ? { ...g, sel: 0 } : null;
+  S = g ? { ...g, sel: 0, done: evaluar(g, bombillas(g.cur)).completo } : null;
   hist = new Pila(80, g ? g.hist : []);
   root.innerHTML = `<div id="akReto"></div>
     ${mk([{ id: 'akCrono', l: 'Tiempo', v: '0:00' }, { id: 'akBom', l: 'Bombillas' }, { id: 'akOsc', l: 'A oscuras' }, { id: 'akPis', l: 'Pistas', v: '0' }])}

@@ -36,7 +36,7 @@ const BASE = new URL('../../img/victoria/', import.meta.url);
 const CSS = `
 .vic{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;padding-top:calc(var(--htop,0px) + 8px);background:rgba(15,10,50,.62);animation:vicIn .25s ease-out}
 .vic-card{position:relative;z-index:2;width:min(92vw,358px);max-height:calc(100vh - var(--htop,0px) - 20px);overflow:auto;background:var(--card,#fff);color:var(--ink,#222);border-radius:26px;padding:18px 16px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:vicPop .5s cubic-bezier(.2,1.4,.4,1)}
-.vic-t{font-family:var(--f-titulo,inherit);font-weight:800;font-size:clamp(28px,8.5vw,38px);line-height:1.05;margin:0;background:linear-gradient(90deg,#E4572E,#F2B134,#1B998B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vic-t{font-family:var(--f-titulo,inherit);font-weight:800;font-size:clamp(28px,8.5vw,38px);line-height:1.2;padding:.04em .06em .16em;margin:0 0 -.08em;overflow:visible;background:linear-gradient(90deg,#E4572E,#F2B134,#1B998B);-webkit-background-clip:text;background-clip:text;color:transparent}
 .vic-s{margin:4px 0 12px;font-size:14px;opacity:.75}
 .vic-m{height:min(26vh,190px);border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .vic-m img{max-width:100%;max-height:100%;object-fit:contain}

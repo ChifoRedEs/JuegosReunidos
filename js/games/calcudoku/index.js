@@ -44,7 +44,7 @@ export async function mount(r, a) {
   asp = api.aspecto([grupoTableroDN(), { clave: 'jaulas', titulo: 'Jaulas', def: 'bordes', opciones: [{ id: 'bordes', nombre: 'Solo bordes' }, { id: 'colores', nombre: 'De colores', sw: ['#FF8FA3', '#FFC857', '#6FD99B', '#6FCFE8', '#B79BFF'] }] }, grupoColoresNumeros()]);
   await api.css(new URL('./calcudoku.css', import.meta.url));
   const g = api.cargar();
-  S = g ? { ...g, sel: 0 } : null;
+  S = g ? { ...g, sel: 0, done: completo(g) } : null;
   hist = new Pila(60, g ? g.hist : []);
   root.innerHTML = `<div id="kkReto"></div>
     ${mk([{ id: 'kkCrono', l: 'Tiempo', v: '0:00' }, { id: 'kkCas', l: 'Casillas' }, { id: 'kkPis', l: 'Pistas', v: '0' }])}

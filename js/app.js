@@ -223,11 +223,11 @@ function crearApi(j, ent, mod, root) {
   let abrirAsp = null, defBarra = null;
   // Barra inferior común (Nuevo panel / Configurar / Apariencia / Pausa-Salir): cada juego la pide con api.barraHtml() al final de su pantalla de partida.
   const PANEL = ['sopaletras', 'crucigramas', 'elrosco', 'ruletamillonaria', 'encadenadas', 'numerosyletras', 'elahorcado'];
-  let celebrada = 0;
+  let celebrada = 0, cargadoFin = false;
   function selloVictoria() { const T = stats.todas(); return { id, n: Object.values(T).reduce((a, s) => a + (s && s.victorias || 0), 0), juego: (JUEGOS.find(j => j.id === id) || {}).nombre || '' }; }
   // Ventana estándar de Fin de Partida (core/victoria.js): victoria, derrota y tablas. `x` = {tiempo, puntos, resumen, siguiente:{t,fn}, revancha:{t,fn}} que aporta el juego.
   function fin(tipo, x = {}) {
-    if (Date.now() - celebrada < 3000) return;
+    if (cargadoFin || Date.now() - celebrada < 3000) return;
     celebrada = Date.now();
     const animar = aj.ajustes().celebrar !== false;
     setTimeout(() => {
@@ -459,12 +459,14 @@ function crearApi(j, ent, mod, root) {
       else if (ac === 'salir') preguntarSalir();
     },
     id, root, tutorial: () => lanzarTutorial(), ofrecerTutorial, arranque() { return arranque(this); }, vigilarInicio,
-    cargar() { if (!ent) return null; try { return mod.validar(ent.datos) || null; } catch { return null; } },
-    guardar: (datos, resumen = null, fin = false) => store.setJuego(id, datos, resumen, fin),
+    // Partida ya terminada que se reabre: no se vuelve a anotar ni a celebrar hasta que el juego guarde una partida en curso (nueva o con jugadas deshechas)
+    cargar() { if (!ent) return null; try { const d = mod.validar(ent.datos) || null; cargadoFin = !!(d && ent.fin); return d; } catch { return null; } },
+    guardar: (datos, resumen = null, fin = false) => { if (!fin) cargadoFin = false; return store.setJuego(id, datos, resumen, fin); },
     borrar: () => store.borrarJuego(id),
     // r.silencio: anota la estadística sin abrir la ventana de victoria/derrota (juegos con muchas manos seguidas, como Blackjack)
     final: (res, x) => resultadoSuave(res, false, x),
     registrar: r => {
+      if (cargadoFin) return;
       const primero = !((stats.todas()[id] || {}).partidas);
       stats.registrar(id, r); revisarLogros();
       if (r && r.silencio) return;

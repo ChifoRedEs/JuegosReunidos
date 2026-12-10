@@ -36,7 +36,7 @@ export async function mount(r, a) {
   asp = api.aspecto([grupoTableroDN(), grupoColoresNumeros()], () => { pintarImagenes(); if (S) pintar(); });
   await api.css(new URL('./futoshiki.css', import.meta.url));
   const g = api.cargar();
-  S = g ? { ...g, sel: 0 } : null;
+  S = g ? { ...g, sel: 0, done: completo(g) } : null;
   hist = new Pila(60, g ? g.hist : []);
   root.innerHTML = `<div id="fuReto"></div>
     ${mk([{ id: 'fuCrono', l: 'Tiempo', v: '0:00' }, { id: 'fuCas', l: 'Casillas' }, { id: 'fuPis', l: 'Pistas', v: '0' }])}
