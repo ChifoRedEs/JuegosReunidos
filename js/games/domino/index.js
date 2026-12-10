@@ -62,7 +62,7 @@ export async function mount(r, a) {
       aplicar: v => { cfg = M.normalizar(v); jugar(); },
     },
   });
-  api.menu([{ texto: 'Nueva partida', accion: () => { parar(); setup(); } }, { texto: '💡 Pista', accion: darPista }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: 'Nueva partida', accion: () => { parar(); setup(); } }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S && S.ganador === null) armar(); else setup();
 }
 export function unmount() {

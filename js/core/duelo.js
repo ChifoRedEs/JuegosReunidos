@@ -133,8 +133,6 @@ export function crearDuelo(def) {
     root.addEventListener('click', clic);
     api.menu([
       { texto: 'Nueva partida', accion: () => nuevaPartida() },
-      { texto: 'Deshacer', accion: deshacer },
-      { texto: 'Pista', accion: pista },
       { texto: '🎨 Apariencia', accion: () => asp.abrir() },
       ...(def.rendirse ? [{ texto: '🏳️ Abandonar la partida', accion: () => rendirse(), peligro: true }] : []),
       { texto: 'Reiniciar marcador', accion: reiniciarMarcador, peligro: true },

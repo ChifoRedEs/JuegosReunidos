@@ -96,7 +96,7 @@ export async function mount(r, a) {
         { seccion: 'Reglas', clave: 'unosPremio', titulo: 'Dos unos en los dados', opciones: SN, nota: `Sacar 1 y 1 da ${PREMIO_UNOS} M.` },
         { seccion: 'Reglas', clave: 'mejoraLibre', titulo: 'Mejoras de vuelo libres', opciones: SN, nota: 'Cada destino de una zona completa se mejora por separado, sin tener que hacerlo parejo.' }]; },
       aplicar: v => { enPausa = false; cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.dinero = v.dinero; cfg.rondas = v.rondas; cfg.vel = v.vel; cfg.bote = v.bote; cfg.subasta = v.subasta; cfg.dobleEmbarque = v.dobleEmbarque; cfg.unosPremio = v.unosPremio; cfg.mejoraLibre = v.mejoraLibre; api.setPref('cfg', cfg); empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🧳 Mis destinos', accion: () => gestionarDesdeBoton() }, { texto: '🤝 Negociar', accion: () => intercambioDesdeBoton() },
+  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, 
     { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (G && !G.terminada) { armar(); pintar(); log(`Partida recuperada: ronda ${G.ronda}.`); if (G.p().bot) jugar(); }
   else setup();

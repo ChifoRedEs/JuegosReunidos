@@ -108,7 +108,7 @@ export async function mount(r, a) {
         { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: [1, 2, 3].map(k => [k, NIVELES[k]]) },
         { seccion: 'Dificultad', clave: 'vel', titulo: 'Velocidad', opciones: Object.entries(VELOCIDAD).map(([k, x]) => [k, x.nombre]) }],
       aplicar: v => { enPausa = false; cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.limite = v.limite; cfg.nivel = v.nivel; cfg.vel = v.vel; ses++; bloqueado = false; api.borrar(); empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🏨 Hoteles', accion: () => hoteles() }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S && S.fase !== 'fin') { armar(); pintar(); ciclo(); } else setup();
 }
 export function unmount() {

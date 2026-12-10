@@ -87,7 +87,6 @@ export async function mount(root, a) {
   root.addEventListener('click', clic); tab.addEventListener('keydown', tecla);
   api.menu([
     { texto: 'Nueva partida', accion: () => nueva(C.regla, C.nivel) },
-    { texto: 'Deshacer jugada', accion: deshacer },
     { texto: '🎨 Apariencia', accion: () => asp.abrir() },
     { texto: 'Reiniciar marcador', accion: async () => { if (!await api.confirmar('¿Poner el marcador a cero?')) return; marc = { w: 0, b: 0, t: 0 }; api.setPref('marc', marc); pintar(); }, peligro: true },
     { texto: 'Reglamento', accion: reglamento },
