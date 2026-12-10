@@ -58,7 +58,7 @@ export async function mount(root, a) {
   api.barra({ nueva: () => nuevo(S ? S.level : 'medio'),
     salir: () => { location.hash = '#/cat/logica'; },
     crono: () => crono,
-    config: { valores: () => ({ nivel: S ? S.level : 'medio' }), grupos: v => [{ clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(LVL) }], aplicar: v => nuevo(v.nivel, true) } });
+    config: { valores: () => ({ nivel: S ? S.level : 'medio' , errores: api.pref('errores', false) ? 'si' : 'no' }), grupos: v => [{ clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(LVL) }, { clave: 'errores', titulo: 'Marcar errores al instante', nota: 'Pinta en rojo al momento lo que no encaja.', opciones: [['no', 'No'], ['si', 'Sí']] }], aplicar: v => { api.setPref('errores', v.errores === 'si'); return nuevo(v.nivel, true) } } });
   menuItems();
   crono = new Cronometro(() => { $('#sdCrono').textContent = fmtTiempo(crono.s); if (S) { S.t = crono.s; if (crono.s % 15 === 0) guardar(); } });
   if (!S) await nuevo('medio', true); else arrancar();
@@ -67,7 +67,7 @@ export async function mount(root, a) {
 function menuItems() { api.menu([
   { texto: 'Nuevo juego', accion: () => nuevo(S ? S.level : 'medio') },
   { texto: '📅 Reto del día', accion: () => nuevo(NIVEL_RETO, false, true) },
-  { texto: 'Marcar errores al instante', accion: () => { api.setPref('errores', !api.pref('errores', false)); pintar(); menuItems(); }, activo: api.pref('errores', false) },
+  
   { texto: 'Reiniciar tablero', accion: reiniciar, peligro: true },
   { texto: '🎨 Apariencia', accion: () => asp.abrir() },
   { texto: 'Reglas y consejos', accion: reglas },

@@ -50,14 +50,14 @@ export async function mount(r, a) {
   api.barra({ nueva: () => nueva(S.n, S.dif, false, true),
     salir: () => { location.hash = '#/cat/logica'; },
     crono: () => crono,
-    config: { valores: () => ({ n: S.n, dif: S.dif }), grupos: v => [{ clave: 'n', titulo: 'Tamaño', opciones: TAMANOS.map(t => [t, `${t}×${t}`]) }, { clave: 'dif', titulo: 'Dificultad', nota: (DIFICULTADES[v.dif] || {}).ayuda, opciones: Object.entries(DIFICULTADES).map(([k, x]) => [k, x.nombre]) }], aplicar: v => nueva(v.n, v.dif, true, true) } });
+    config: { valores: () => ({ n: S.n, dif: S.dif , errores: api.pref('errores', false) ? 'si' : 'no' }), grupos: v => [{ clave: 'n', titulo: 'Tamaño', opciones: TAMANOS.map(t => [t, `${t}×${t}`]) }, { clave: 'dif', titulo: 'Dificultad', nota: (DIFICULTADES[v.dif] || {}).ayuda, opciones: Object.entries(DIFICULTADES).map(([k, x]) => [k, x.nombre]) }, { clave: 'errores', titulo: 'Marcar errores al instante', nota: 'Pinta en rojo al momento lo que no encaja.', opciones: [['no', 'No'], ['si', 'Sí']] }], aplicar: v => { api.setPref('errores', v.errores === 'si'); return nueva(v.n, v.dif, true, true) } } });
   menu();
   crono = new Cronometro(() => { if (S) { S.t = crono.s; $('#akCrono').textContent = fmtTiempo(crono.s); if (crono.s % 15 === 0) guardar(); } });
   if (!S) await nueva(api.pref('n', 7), api.pref('dif', 'medio'), true);
   else { construir(); arrancar(); pintar(); }
 }
 const RETO = { n: 7, dif: 'medio' };
-function menu() { api.menu([{ texto: 'Nuevo panel', accion: () => nueva(S.n, S.dif, false, true) }, { texto: '📅 Reto del día', accion: () => nueva(RETO.n, RETO.dif, false, true, true) }, { texto: 'Comprobar', accion: comprobar }, { texto: 'Marcar errores al instante', accion: () => { api.setPref('errores', !api.pref('errores', false)); pintar(); menu(); }, activo: api.pref('errores', false) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]); }
+function menu() { api.menu([{ texto: 'Nuevo panel', accion: () => nueva(S.n, S.dif, false, true) }, { texto: '📅 Reto del día', accion: () => nueva(RETO.n, RETO.dif, false, true, true) }, { texto: 'Comprobar', accion: comprobar }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]); }
 export function unmount() {
   if (S && crono) { S.t = crono.s; guardar(); }
   if (crono) crono.detener();

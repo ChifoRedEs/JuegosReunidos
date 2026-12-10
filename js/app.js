@@ -194,17 +194,27 @@ function hoja(contenido, alCerrar = null, estandar = false) {
   id = altaModal(cerrar);
   return cerrar;
 }
+// Ventana estándar (misma que «Configurar partida»): cabecera fija, cuerpo con scroll y pie fijo; se centra bajo el banner y deja margen abajo
+function hojaStd(titulo, cuerpo, pie, alCerrar = null, sub = '') {
+  const ic = /^(\S+)\s+(.*)$/.exec(titulo) && !/^[\w¿¡«]/.test(titulo) ? /^(\S+)\s+(.*)$/.exec(titulo) : null;
+  const cab = el('div', { class: 'cfg-cab' }, ic ? el('span', { class: 'cfg-eng', 'aria-hidden': 'true' }, ic[1]) : null, el('div', {}, el('h2', {}, ic ? ic[2] : titulo), sub ? el('small', {}, sub) : null));
+  const cu = el('div', { class: 'cfg-cuerpo' }, ...[].concat(cuerpo).filter(Boolean));
+  const pi = pie && pie.length ? el('div', { class: 'bar cfg-pie' }, ...pie) : null;
+  const m = hoja([cab, cu, pi].filter(Boolean), alCerrar, true);
+  [...document.querySelectorAll('.modal.cfg-modal')].pop()?.querySelector('.hoja')?.classList.add('cfg-auto');
+  return m;
+}
 function modal(titulo, html) {
   const cuerpo = el('div', { class: 'cuerpo' }); cuerpo.innerHTML = html;
-  const b = el('button', { class: 'btn on', style: 'margin-top:12px' }, 'Cerrar');
-  const cerrar = hoja([el('h2', {}, titulo), cuerpo, b]); b.addEventListener('click', cerrar);
+  const b = el('button', { class: 'btn on' }, 'Cerrar');
+  const cerrar = hojaStd(titulo, [cuerpo], [b]); b.addEventListener('click', cerrar);
   return { cuerpo, cerrar };
 }
 function abrirMenu(lista) {
   if (!lista || !lista.length) return;
   let cerrar;
   const items = lista.map(it => el('button', { class: 'item' + (it.peligro ? ' danger' : ''), 'aria-pressed': it.activo == null ? false : String(!!it.activo), onclick: () => { cerrar(); it.accion(); } }, it.texto));
-  cerrar = hoja([el('h2', {}, nombreVista), ...items]);
+  cerrar = hojaStd('⋯ Más opciones', items, [el('button', { class: 'btn on', onclick: () => cerrar() }, 'Cerrar')], null, nombreVista);
 }
 
 /* ---------- API que reciben los juegos ---------- */
@@ -426,8 +436,8 @@ function crearApi(j, ent, mod, root) {
     const no = el('button', { class: 'btn on', onclick: () => { decidido = true; cerrar(); seguir('salir'); } }, 'No, seguir jugando');
     const si = el('button', { class: 'btn', onclick: () => { decidido = true; cerrar(); if (defBarra && defBarra.salir) defBarra.salir(); else location.hash = j.categoria ? '#/cat/' + j.categoria : '#/'; } }, 'Sí, salir');
     const extra = itemsExtra();
-    const mas = extra.length ? el('button', { class: 'btn', style: 'width:100%;margin-top:10px', onclick: () => { decidido = true; cerrar(); seguir('salir'); setTimeout(() => abrirMenu(extra), 0); } }, '⋯ Más opciones del juego') : null;
-    cerrar = hoja([el('h2', {}, '⏸️ Partida en pausa'), el('p', {}, '¿Salir de la partida?'), el('div', { class: 'bar', style: 'margin-top:14px' }, si, no), mas], () => { if (!decidido) seguir('salir'); });
+    const mas = extra.length ? el('button', { class: 'btn', style: 'width:100%', onclick: () => { decidido = true; cerrar(); seguir('salir'); setTimeout(() => abrirMenu(extra), 0); } }, '⋯ Más opciones del juego') : null;
+    cerrar = hojaStd('⏸️ Partida en pausa', [el('p', {}, '¿Salir de la partida?'), mas], [si, no], () => { if (!decidido) seguir('salir'); }, nombreVista);
   }
   const apiRef = {
     barra(def) { defBarra = def; },
@@ -444,7 +454,7 @@ function crearApi(j, ent, mod, root) {
         if (!TUTORIALES[id]) { if (r) r.accion(); return; }
         // Con tutorial: se elige entre leer las reglas o hacerlo
         let cerrar; const b1 = el('button', { class: 'item', onclick: () => { cerrar(); if (r) r.accion(); } }, '📖 Ver las reglas'), b2 = el('button', { class: 'item', onclick: () => { cerrar(); lanzarTutorial(); } }, '🎓 Hacer el tutorial (paso a paso)');
-        cerrar = hoja([el('h2', {}, nombreVista), b2, ...(r ? [b1] : [])]);
+        cerrar = hojaStd('📖 Reglas', [b2, ...(r ? [b1] : [])], [el('button', { class: 'btn on', onclick: () => cerrar() }, 'Cerrar')], null, nombreVista);
       }
       else if (ac === 'salir') preguntarSalir();
     },
@@ -674,7 +684,7 @@ function crearApi(j, ent, mod, root) {
         let cerrar;
         const rest = el('button', { class: 'btn', onclick: () => { defs.forEach(g => { elec[g.clave] = g.def; delete vals[g.clave]; }); resolver(true); poner(); guardar(); if (alCambiar) alCambiar({ ...vals }); cerrar(); } }, 'Restablecer');
         const ok = el('button', { class: 'btn on', onclick: () => cerrar() }, 'Listo');
-        cerrar = hoja([el('h2', {}, '🎨 Apariencia'), wrap, el('div', { class: 'bar', style: 'margin-top:14px' }, rest, ok)], typeof alCerrarV === 'function' ? alCerrarV : null);
+        cerrar = hojaStd('🎨 Apariencia', [wrap], [rest, ok], typeof alCerrarV === 'function' ? alCerrarV : null, nombreVista);
       };
       abrirAsp = abrir;
       return { valores: vals, abrir, sortear() { resolver(true); poner(); }, elegida: c => elec[c], elegir(c, v) { elec[c] = v; delete vals[c]; resolver(false); poner(); guardar(); } };   // sortear(): nueva baraja/dorso al azar (partida nueva)

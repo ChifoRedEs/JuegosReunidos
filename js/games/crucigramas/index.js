@@ -59,11 +59,11 @@ export async function mount(r, a) {
   api.barra({ nueva: () => nueva(S.tema, S.nivel),
     salir: () => { location.hash = '#/cat/palabras'; },
     crono: () => crono,
-    config: { valores: () => ({ tema: S.tema, nivel: S.nivel }), grupos: v => [{ clave: 'tema', titulo: 'Tema', opciones: [...Object.entries(BANCOS), ['mezcla', { nombre: 'Mezcla', icono: '🎲' }]].map(([k, t]) => [k, `${t.icono} ${t.nombre}`]) }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(LVL).map(([k, l]) => [k, `${l} ${NIVELES[k].n}×${NIVELES[k].n}`]) }], aplicar: v => nueva(v.tema, v.nivel, true) } });
+    config: { valores: () => ({ tema: S.tema, nivel: S.nivel , errores: api.pref('errores', false) ? 'si' : 'no' }), grupos: v => [{ clave: 'tema', titulo: 'Tema', opciones: [...Object.entries(BANCOS), ['mezcla', { nombre: 'Mezcla', icono: '🎲' }]].map(([k, t]) => [k, `${t.icono} ${t.nombre}`]) }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(LVL).map(([k, l]) => [k, `${l} ${NIVELES[k].n}×${NIVELES[k].n}`]) }, { clave: 'errores', titulo: 'Marcar errores al instante', nota: 'Pinta en rojo al momento lo que no encaja.', opciones: [['no', 'No'], ['si', 'Sí']] }], aplicar: v => { api.setPref('errores', v.errores === 'si'); return nueva(v.tema, v.nivel, true) } } });
   api.menu([
     { texto: 'Nuevo crucigrama', accion: () => nueva(S.tema, S.nivel) }, { texto: '📅 Reto del día', accion: () => nueva(RETO.tema, RETO.nivel, false, true) }, { texto: 'Comprobar', accion: comprobar },
     { texto: 'Revelar letra', accion: () => revelar('letra') }, { texto: 'Revelar palabra', accion: () => revelar('palabra') },
-    { texto: 'Marcar errores al instante', accion: () => { api.setPref('errores', !api.pref('errores', false)); pintar(); menuErrores(); }, activo: api.pref('errores', false) },
+    
     { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas },
   ]);
   crono = new Cronometro(() => { if (S) { S.t = crono.s; $('#cwCrono').textContent = fmtTiempo(crono.s); if (crono.s % 15 === 0) guardar(); } });
@@ -73,7 +73,7 @@ export async function mount(r, a) {
 function menuErrores() { api.menu([
   { texto: 'Nuevo crucigrama', accion: () => nueva(S.tema, S.nivel) }, { texto: '📅 Reto del día', accion: () => nueva(RETO.tema, RETO.nivel, false, true) }, { texto: 'Comprobar', accion: comprobar },
   { texto: 'Revelar letra', accion: () => revelar('letra') }, { texto: 'Revelar palabra', accion: () => revelar('palabra') },
-  { texto: 'Marcar errores al instante', accion: () => { api.setPref('errores', !api.pref('errores', false)); pintar(); menuErrores(); }, activo: api.pref('errores', false) },
+  
   { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]); }
 export function unmount() {
   if (S && crono) { S.t = crono.s; guardar(); }
@@ -214,6 +214,6 @@ function reglas() {
   api.modal('Crucigrama', `<ul><li>Rellena las palabras que se cruzan usando las pistas. El número de cada casilla indica a qué pista corresponde.</li>
     <li>Toca una casilla para elegirla y se abre el <b>teclado emergente</b>: arrástralo desde su barra a donde no estorbe y ciérralo con ✕ (también con ⌨️). <b>Tócala otra vez</b> para cambiar entre horizontal y vertical. Con ‹ › saltas de pista en pista.</li>
     <li><b>✔ Comprobar</b> marca en rojo lo que está mal. <b>💡 Letra / Palabra</b> revelan ayuda (con ayudas no cuenta el récord de tiempo).</li>
-    <li>En el menú ⋯ puedes activar «Marcar errores al instante». Con el teclado: letras, Borrar, flechas y Tab.</li>
+    <li>En «Configurar partida» puedes activar «Marcar errores al instante». Con el teclado: letras, Borrar, flechas y Tab.</li>
     <li>Los temas tienen definiciones propias; en 🎨 Apariencia cambias colores y letras.</li></ul>`);
 }
