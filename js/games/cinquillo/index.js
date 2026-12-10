@@ -41,7 +41,7 @@ export async function mount(r, a) {
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
     config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'rivales', titulo: 'Rivales', opciones: [[2, '2 CPU'], [3, '3 CPU']] }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(C.NIVEL) }, { clave: 'rondas', titulo: 'Partida', opciones: [[1, '1 mano'], [3, '3 manos'], [5, '5 manos']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '📜 Historial de la partida', accion: verHistorial }, { texto: '🗂️ Partidas anteriores', accion: () => api.modal('🗂️ Partidas anteriores', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
 export function unmount() { clearTimeout(timer); if (arr) { arr.destruir(); arr = null; } if (root) { root.removeEventListener('click', clic); root.removeEventListener('keydown', tecla); } S = null; asp = null; }
@@ -70,7 +70,8 @@ function armar() {
     <div class="mk mka cqacc" id="cqAcc"></div>
     <div id="cqRes"></div>
     <ul class="cqlog" id="cqLog"></ul>
-    ${api.barraHtml()}`;
+    <div class="mk mka sola"><button class="btn" data-ac="estad">📊 Estadísticas</button></div>${api.barraHtml()}`;
+  const be = root.querySelector('[data-ac="estad"]'); if (be) be.onclick = verHistorial;
   espejo('#cqMsg', '#cqTxt');
   if (arr) arr.destruir();
   arr = hacerOrdenable($('#cqMano'), { sel: '.cqc', alSoltar: ids => { ord = { modo: 'libre', ids }; pintar(); guardar(); } });
@@ -92,9 +93,9 @@ function puntosMano() {
   return act.map((v, k) => v - prev[k]);
 }
 function seguirHistorial() { if (S && (S.fase === 'finRonda' || S.fase === 'fin') && !hm.marcada) seguir(hm, true, puntosMano()); else if (S && !(S.fase === 'finRonda' || S.fase === 'fin')) seguir(hm, false); }
-function verHistorial() {
-  if (!S) { api.modal('📜 Historial de la partida', htmlPartidas(api)); return; }
-  api.modal('📜 Historial de la partida', htmlTabla(S.jug.map(J => J.nombre), hm.filas, { titulo: 'Mano', menosEsMejor: true }) + '<p class="note">Puntos sumados en cada mano: gana quien menos tenga.</p>');
+function verHistorial() {   // «Estadísticas»: mano a mano de la partida actual y partidas anteriores
+  const act = S ? (htmlTabla(S.jug.map(J => J.nombre), hm.filas, { titulo: 'Mano', menosEsMejor: true }) + '<p class="note">Puntos sumados en cada mano: gana quien menos tenga.</p>') : '';
+  api.modal('📊 Estadísticas', (act ? '<h3>Partida actual</h3>' + act + '<h3>Partidas anteriores</h3>' : '') + htmlPartidas(api));
 }
 function pintar() {
   seguirHistorial();

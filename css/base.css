@@ -707,3 +707,10 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .apchips .chip:disabled{opacity:.35}
 .mka .mk-c.go{background:linear-gradient(135deg,#D9481F,#B5341A);border-color:#7a2410;color:#fff}
 .mka .mk-c.go small,.mka .mk-c.go b{color:#fff}
+
+/* Una sola pestaña pequeña centrada bajo el tablero (Estadísticas, Vistazo…) */
+.mk.mka.sola{display:flex;justify-content:center}
+.mk.mka.sola .btn{flex:none;min-height:38px;padding:0 18px;border-radius:99px}
+/* Última baza desplegada bajo el tablero (con las cartas del juego) */
+.repaso.ult{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:10px;margin:6px 0}
+.repaso.ult>p{flex:1 1 100%;text-align:center;margin:0;font-size:14px}

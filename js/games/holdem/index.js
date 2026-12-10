@@ -65,8 +65,8 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); if (S && S.modo === 'libre' && S.fase !== 'terminado') levantarse(true); else api.borrar(); location.hash = '#/cat/cartas'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'terminado') bucle(); },
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['torneo', '🏆 Torneo'], ['libre', '🃏 Partida libre']] }, { clave: 'ciegas', titulo: 'Ciegas', visible: v.modo === 'libre', opciones: Object.entries(H.CIEGAS_LIBRE).map(([k, [a, b]]) => [k, `${a}/${b}`]) }, { clave: 'bots', titulo: 'Rivales', opciones: [2, 3, 4, 5].map(n => [n, n + ' bots']) }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(NIVEL) }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '📊 Mis estadísticas', accion: verEstad }, { texto: 'Mostrar mis probabilidades', accion: () => { consejo = !consejo; api.setPref('consejo', consejo); pintar(); }, activo: consejo }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: 'Ranking de manos', accion: ranking }, { texto: '📖 Reglas', accion: reglas }]);
+    config: { valores: () => ({ ...cfg, consejo }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['torneo', '🏆 Torneo'], ['libre', '🃏 Partida libre']] }, { clave: 'ciegas', titulo: 'Ciegas', visible: v.modo === 'libre', opciones: Object.entries(H.CIEGAS_LIBRE).map(([k, [a, b]]) => [k, `${a}/${b}`]) }, { clave: 'bots', titulo: 'Rivales', opciones: [2, 3, 4, 5].map(n => [n, n + ' bots']) }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(NIVEL) }, { clave: 'consejo', titulo: 'Consejos y probabilidades', opciones: [[true, 'Sí'], [false, 'No']] }], aplicar: v => { const { consejo: cs, ...resto } = v; consejo = !!cs; api.setPref('consejo', consejo); Object.assign(cfg, resto); empezar(); } } });
+  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { prevTab = S.tablero.length; armar(); pintar(); bucle(); } else setup();
 }
 export function unmount() { cerrar3D(); modo3d = false; clearTimeout(timer); if (root) { root.removeEventListener('click', clic); } S = null; asp = null; }
@@ -88,8 +88,7 @@ function armar() {
   cerrar3D(); modo3d = quiere3D();
   root.innerHTML = `${mk([{ id: 'hMa', l: 'Mano', v: '1' }, { id: 'hFi', l: 'Fichas', v: '0' }, { id: 'hBo', l: 'Bote', v: '0' }, { id: 'hBl', l: 'Ciegas', v: '–' }, ...(S.modo === 'libre' ? [{ id: 'hBal', l: 'Balance', v: '0' }] : [])])}<div class="mk-txt" id="hTxt"></div>${modo3d ? '<div class="e3d pk3" id="hVista"></div><div class="hcentro hc3"><div class="hbote" id="hBote" hidden></div><div class="hmsg" id="hMsg" role="status" aria-live="polite"></div></div>' : `<div class="mesa hm"><div class="hbots" id="hBots" style="--nb:${Math.min(nb, 3)}"></div>
     <div class="hcentro"><div class="hbote" id="hBote" hidden></div><div class="hboard" id="hBoard"></div><div class="hmsg" id="hMsg" role="status" aria-live="polite"></div></div>
-    <div class="yo" id="hYo"></div></div>`}<div class="hpanel" id="hPanel"></div><ul class="hlog" id="hLog"></ul>
-    <div class="mk mka">${S.modo === 'libre' ? '<button class="btn" data-ac="levantarse">🚪 Levantarse</button>' : ''}<button class="btn" data-ac="estad">📊 Estadísticas</button><button class="btn" data-ac="rank">🃏 Ranking</button></div>${api.barraHtml()}`;
+    <div class="yo" id="hYo"></div></div>`}<div class="hpanel" id="hPanel"></div><div class="hbajo"><ul class="hlog" id="hLog"></ul><div class="hbtns"><button class="btn" data-ac="estad">📊 Estadísticas</button><button class="btn" data-ac="rank">🃏 Ranking</button></div></div>${api.barraHtml()}`;
   espejo('#hMsg', '#hTxt');
   if (modo3d) iniciar3D();
 }
@@ -220,5 +219,5 @@ function reglas() {
     <li>Torneo: ganas cuando eliminas a todos los bots; pierdes si te quedas sin fichas.</li>
     <li><b>Partida libre</b>: ciegas fijas (las eliges tú) y nadie queda eliminado: quien se arruina recompra ${H.STACK} fichas. Levántate cuando quieras y se anota tu balance.</li>
     <li>📊 <b>Mis estadísticas</b>: manos jugadas, VPIP, PFR, manos ganadas y tu mejor jugada, acumuladas entre partidas.</li>
-    <li>💡 «Mostrar mis probabilidades» (menú ⋯) calcula tu opción de ganar y la compara con lo que cuesta igualar.</li></ul>`);
+    <li>💡 «Consejos y probabilidades» (en Configurar partida) calcula tu opción de ganar y la compara con lo que cuesta igualar.</li></ul>`);
 }

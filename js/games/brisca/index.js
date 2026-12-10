@@ -37,7 +37,7 @@ export async function mount(r, a) {
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
     config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'n', titulo: 'Jugadores', opciones: [[2, '2 · tú vs CPU'], [3, '3 · cada uno por su cuenta'], [4, '4 · en parejas']] }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(NIVEL) }, { clave: 'cambio', titulo: 'Cambiar el 7 del triunfo', opciones: [[true, 'Sí'], [false, 'No']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '👀 Última baza', accion: verUltima }, { texto: '📜 Historial de partidas', accion: () => api.modal('📜 Historial de partidas', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); prevMesa = S.mesa.length; pintar(); bucle(); } else setup();
 }
 export function unmount() { clearTimeout(timer); if (root) root.removeEventListener('click', clic); S = null; asp = null; }
@@ -59,7 +59,7 @@ function armar() {
     <div class="mesa brm"><div class="bropps" id="brOpps"></div>
       <div class="brcentro"><div id="brMazo"></div><div class="brbaza" id="brBaza"></div></div>
       <div class="brmsg" id="brMsg" role="status" aria-live="polite"></div><div class="brmano" id="brMano"></div></div>
-    <div class="mk mka" id="brAcc"></div><div id="brFin"></div>${api.barraHtml()}`;
+    <div class="mk mka" id="brAcc"></div><div class="repaso ult" id="brUlt" hidden></div><div id="brFin"></div>${api.barraHtml()}`;
   espejo('#brMsg', '#brTxt');
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la mano actual?')) return; clearTimeout(timer); api.borrar(); setup(); }
@@ -71,6 +71,7 @@ function empezar(lider = null) {
 /* ---------- pintado ---------- */
 const nombres = n => (n === 2 ? ['Tú', 'CPU'] : n === 3 ? ['Tú', 'CPU 1', 'CPU 2'] : ['Tú', 'Rival 1', 'Compañero', 'Rival 2']);
 function pintar() {
+  pintarUltima();
   if (!S || !$('#brOpps')) return;
   const nom = nombres(S.n), pts = B.puntosEquipo(S), yoE = B.equipoDe(S, 0), opp = [...Array(S.n).keys()].slice(1);
   $('#brOpps').style.setProperty('--no', opp.length);
@@ -90,7 +91,7 @@ function pintar() {
   if (S.fase === 'fin') m.textContent = S.resultado.humano === 'gana' ? '🏆 ¡Has ganado la mano!' : S.resultado.humano === 'empate' ? 'Empate' : 'Has perdido la mano';
   else if (S.fase === 'baza') m.textContent = `Gana la baza ${nom[B.ganadorMesa(S)]}`;
   else m.textContent = turnoMio ? 'Tu turno: toca una carta' : `Juega ${nom[S.turno]}…`;
-  $('#brAcc').innerHTML = (B.puedeCambiar(S, 0) ? '<button class="btn on" data-ac="cambiar">🔄 Cambiar el 7 del triunfo</button>' : '') + '<button type="button" class="btn brult" data-ac="ultima">👀 Última baza</button>';
+  $('#brAcc').innerHTML = (B.puedeCambiar(S, 0) ? '<button class="btn on" data-ac="cambiar">🔄 Cambiar el 7 del triunfo</button>' : '') + '<button type="button" class="btn brult" data-ac="ultima">👀 Última baza</button><button type="button" class="btn" data-ac="estad">📊 Estadísticas</button>';
   $('#brFin').innerHTML = S.fase === 'fin' ? `<div class="brres"><table>${nom.map((n, j) => ({ n, j })).filter(x => S.n !== 4 || x.j < 2).map(({ j }) => `<tr><td>${S.n === 4 ? (j === 0 ? 'Tu pareja (tú y compañero)' : 'Rivales') : nom[j]}</td><td>${S.resultado.puntos[S.n === 4 ? (j === 0 ? B.equipoDe(S, 0) : 1 - B.equipoDe(S, 0)) : j]} puntos</td></tr>`).join('')}</table></div><div class="bar" style="justify-content:center"><button class="btn on" data-ac="otra">Otra mano</button><button class="btn" data-ac="setup">Cambiar ajustes</button></div>` : '';
 }
 
@@ -112,16 +113,24 @@ function cierre() {
   pintar(); guardar();
 }
 // Repaso de la última baza cerrada: quién jugó qué y quién se la llevó
+let ultAbierta = false;
+function pintarUltima() {
+  const p = $('#brUlt'); if (!p) return;
+  const u = S && S.previa; if (!ultAbierta || !u || !u.mesa.length) { p.hidden = true; return; }
+  const nom = nombres(S.n);
+  p.innerHTML = `${u.mesa.map(m => `<div class="${m.j === u.ganador ? 'gana' : ''}">${cartaEsHTML(m.c)}<span>${esc(nom[m.j])}${m.j === u.ganador ? ' 🏆' : ''}</span></div>`).join('')}<p>Se la lleva <b>${esc(nom[u.ganador])}</b>${u.puntos ? ` con <b>${u.puntos}</b> punto${u.puntos > 1 ? 's' : ''}` : ' (sin puntos)'}.</p>`;
+  p.hidden = false;
+}
 function verUltima() {
   const u = S && S.previa; if (!u || !u.mesa.length) { api.aviso('Todavía no se ha cerrado ninguna baza'); return; }
-  const nom = nombres(S.n);
-  api.modal('👀 Última baza', `<div class="repaso">${u.mesa.map(m => `<div class="${m.j === u.ganador ? 'gana' : ''}">${cartaEsHTML(m.c)}<span>${esc(nom[m.j])}${m.j === u.ganador ? ' 🏆' : ''}</span></div>`).join('')}</div><p style="text-align:center">Se la lleva <b>${esc(nom[u.ganador])}</b> con <b>${u.puntos}</b> punto${u.puntos === 1 ? '' : 's'}.</p>`);
+  ultAbierta = !ultAbierta; pintarUltima();
 }
 function jugarMia(c) { if (!S || S.fase !== 'jugando' || S.turno !== 0) return; if (B.jugar(S, 0, c)) { api.sonido('mover'); pintar(); guardar(); bucle(); } }
 function clic(e) {
   const carta = e.target.closest('#brMano [data-c]'); if (carta) return jugarMia(+carta.dataset.c);
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.ac === 'ultima') return verUltima();
+  if (d.ac === 'estad') return api.modal('📊 Estadísticas', htmlPartidas(api));
   if (d.n) { cfg.n = +d.n; return setup(); } if (d.niv) { cfg.nivel = d.niv; return setup(); }
   const a = d.ac;
   if (a === 'start') empezar(); else if (a === 'aspecto') asp.abrir(); else if (a === 'reglas') reglas();

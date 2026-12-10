@@ -28,7 +28,7 @@ export async function crearVista(cont, o = {}) {
   if (!hayWebGL() || o.calidad === '2d') return crearVista2D(cont, o);
   const alta = o.calidad !== 'ligera'; let pal = PALETAS_BOLAS[o.paleta] ? o.paleta : 'clasico';
   const optsE = { orbita: false, sombras: false, fov: 32, pol: Math.PI / 2, az: 0, dist: 30, distMin: 4, distMax: 120, antialias: alta, hemi: { int: 1.5 }, sol: { pos: [-6, 10, 20], int: 2 }, etiqueta: 'Bombo y tablero del bingo' };
-  const E = crearEscena(cont, optsE);
+  const E = crearEscena(cont, optsE); E.canvas.style.touchAction = 'pan-y';   // solo es visual: dejar que el dedo desplace la pantalla
   const esc = E.escena, seg = alta ? [28, 20] : [14, 10], TW = alta ? 256 : 128;
   const offTex = new Map(), litTex = new Map();
   const tex = (n, act) => { const m = act ? litTex : offTex; if (!m.has(n)) m.set(n, textura(dibujarBola(n, act, TW, TW / 2, colorBola(pal, n)), 4)); return m.get(n); };

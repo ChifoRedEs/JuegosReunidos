@@ -66,10 +66,8 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); if (S && S.modo === 'libre' && S.fase !== 'terminado') levantarse(true); else api.borrar(); location.hash = '#/cat/cartas'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'terminado') bucle(); },
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['torneo', '🏆 Torneo'], ['libre', '🃏 Partida libre']] }, { clave: 'ante', titulo: 'Entrada', visible: v.modo === 'libre', opciones: Object.entries(P.ANTE_LIBRE).map(([k, x]) => [k, x + ' fichas']) }, { clave: 'apertura', titulo: 'Apertura', opciones: Object.entries(P.APERTURA) }, { clave: 'bots', titulo: 'Rivales', opciones: [1, 2, 3, 4, 5].map(n => [n, String(n)]) }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(NIVEL) }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '📊 Mis estadísticas', accion: verEstad },
-    { texto: 'Mostrar consejos y probabilidades', accion: () => { consejo = !consejo; api.setPref('consejo', consejo); pintar(); }, activo: consejo },
-    { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: 'Ranking de manos', accion: ranking }, { texto: '📖 Reglas', accion: reglas }]);
+    config: { valores: () => ({ ...cfg, consejo }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['torneo', '🏆 Torneo'], ['libre', '🃏 Partida libre']] }, { clave: 'ante', titulo: 'Entrada', visible: v.modo === 'libre', opciones: Object.entries(P.ANTE_LIBRE).map(([k, x]) => [k, x + ' fichas']) }, { clave: 'apertura', titulo: 'Apertura', opciones: Object.entries(P.APERTURA) }, { clave: 'bots', titulo: 'Rivales', opciones: [1, 2, 3, 4, 5].map(n => [n, String(n)]) }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(NIVEL) }, { clave: 'consejo', titulo: 'Consejos y probabilidades', opciones: [[true, 'Sí'], [false, 'No']] }], aplicar: v => { const { consejo: cs, ...resto } = v; consejo = !!cs; api.setPref('consejo', consejo); Object.assign(cfg, resto); empezar(); } } });
+  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
 export function unmount() { cerrar3D(); modo3d = false; clearTimeout(timer); if (root) { root.removeEventListener('click', clic); } S = null; asp = null; }
@@ -91,8 +89,7 @@ function armar() {
   cerrar3D(); modo3d = quiere3D();
   root.innerHTML = `${mk([{ id: 'pcMa', l: 'Mano', v: '1' }, { id: 'pcFi', l: 'Fichas', v: '0' }, { id: 'pcBo', l: 'Bote', v: '0' }, { id: 'pcAn', l: 'Entrada', v: '–' }, ...(S.modo === 'libre' ? [{ id: 'pcBal', l: 'Balance', v: '0' }] : [])])}<div class="mk-txt" id="pcTxt"></div>${modo3d ? '<div class="e3d pk3" id="pcVista"></div><div class="pccentro hc3"><div class="pcbote" id="pcBote" hidden></div><div class="pcmsg" id="pcMsg" role="status" aria-live="polite"></div></div>' : `<div class="mesa pcm"><div class="pcbots" id="pcBots"></div>
     <div class="pccentro"><div class="pcbote" id="pcBote" hidden></div><div class="pcmsg" id="pcMsg" role="status" aria-live="polite"></div></div>
-    <div class="pcyo" id="pcYo"></div></div>`}<div class="pcpanel" id="pcPanel"></div><ul class="pclog" id="pcLog"></ul>
-    <div class="mk mka">${S.modo === 'libre' ? '<button class="btn" data-ac="levantarse">🚪 Levantarse</button>' : ''}<button class="btn" data-ac="estad">📊 Estadísticas</button><button class="btn" data-ac="rank">🃏 Ranking</button></div>${api.barraHtml()}`;
+    <div class="pcyo" id="pcYo"></div></div>`}<div class="pcpanel" id="pcPanel"></div><div class="pcbajo"><ul class="pclog" id="pcLog"></ul><div class="pcbtns"><button class="btn" data-ac="estad">📊 Estadísticas</button><button class="btn" data-ac="rank">🃏 Ranking</button></div></div>${api.barraHtml()}`;
   espejo('#pcMsg', '#pcTxt');
   if (modo3d) iniciar3D();
 }
@@ -252,5 +249,5 @@ function reglas() {
     <li><b>Descarte</b>: cada jugador cambia de 0 a 3 cartas (hasta 4 si se queda con un as). Quien no cambia ninguna está <b>servido</b>. Fíjate en cuántas cartas cambia cada rival: da pistas de su mano.</li>
     <li><b>Segunda ronda de apuestas</b> y, si quedan dos o más, se enseñan las cartas: gana la mejor mano de 5. Puedes ir all-in; los all-in cortos generan botes secundarios.</li>
     <li>Torneo: la entrada sube cada ${P.MANOS_POR_NIVEL} manos y gana quien se quede con todas las fichas. Partida libre: entrada fija y recompras de ${P.STACK} fichas.</li>
-    <li>💡 Con los consejos activados (menú ⋯) ves tu probabilidad de ganar y qué cartas conviene cambiar.</li></ul>`);
+    <li>💡 Con «Consejos y probabilidades» activado (en Configurar partida) ves tu probabilidad de ganar y qué cartas conviene cambiar.</li></ul>`);
 }

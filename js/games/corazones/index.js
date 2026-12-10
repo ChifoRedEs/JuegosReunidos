@@ -33,8 +33,7 @@ export async function mount(r, a) {
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
     config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(NIVEL) }, { clave: 'meta', titulo: 'Partida a', opciones: C.METAS.map(m => [m, `${m} puntos`]) }, { clave: 'luna', titulo: 'Tiro a la luna', opciones: [['resto', 'Los rivales +26'], ['resta', 'Tú −26']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '👀 Última baza', accion: verUltima }, { texto: '📜 Historial de la partida', accion: verHistorial },
-    { texto: '🗂️ Partidas anteriores', accion: () => api.modal('🗂️ Partidas anteriores', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
 export function unmount() { clearTimeout(timer); if (root) root.removeEventListener('click', clic); S = null; asp = null; }
@@ -67,12 +66,13 @@ function armar() {
     </div>
     <div id="coPanel"></div>
     <div class="cotabla" id="coTabla"></div>
-    <div class="mk mka"><button class="btn" data-ac="ultima">👀 Última baza</button><button class="btn" data-ac="historial">📜 Historial</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="ultima">👀 Última baza</button><button class="btn" data-ac="historial">📊 Estadísticas</button></div><div class="repaso ult" id="coUlt" hidden></div>${api.barraHtml()}`;
   espejo('#coMsg', '#coTxt');
 }
 
 /* ---------- pintado ---------- */
 function pintar() {
+  pintarUltima();
   if (!S || !$('#coMano')) return;
   const pm = C.puntosMano(S);
   for (let j = 0; j < 4; j++) mkPon('coT' + j, S.total[j]); mkPon('coMt', S.meta);
@@ -146,13 +146,20 @@ function cierre() {
   }
   pintar(); guardar();
 }
+let ultAbierta = false;
+function pintarUltima() {
+  const p = $('#coUlt'); if (!p) return;
+  const u = S && S.previa; if (!ultAbierta || !u || !u.mesa.length) { p.hidden = true; return; }
+  p.innerHTML = `${u.mesa.map(x => `<div class="${x.j === u.ganador ? 'gana' : ''}">${cartaHTML(x.c)}<span>${esc(C.NOMBRES[x.j])}${x.j === u.ganador ? ' 🏆' : ''}</span></div>`).join('')}<p>Se la lleva <b>${C.NOMBRES[u.ganador]}</b>${u.puntos ? ` con <b>${u.puntos}</b> punto${u.puntos > 1 ? 's' : ''}` : ' (sin puntos)'}.</p>`;
+  p.hidden = false;
+}
 function verUltima() {
   const u = S && S.previa; if (!u || !u.mesa.length) { api.aviso('Todavía no se ha cerrado ninguna baza'); return; }
-  api.modal('👀 Última baza', `<div class="repaso">${u.mesa.map(x => `<div class="${x.j === u.ganador ? 'gana' : ''}">${cartaHTML(x.c)}<span>${esc(C.NOMBRES[x.j])}${x.j === u.ganador ? ' 🏆' : ''}</span></div>`).join('')}</div><p style="text-align:center">Se la lleva <b>${C.NOMBRES[u.ganador]}</b>${u.puntos ? ` con <b>${u.puntos}</b> punto${u.puntos > 1 ? 's' : ''}` : ' (sin puntos)'}.</p>`);
+  ultAbierta = !ultAbierta; pintarUltima();
 }
-function verHistorial() {
-  if (!S) { api.modal('📜 Historial', htmlPartidas(api)); return; }
-  api.modal('📜 Historial de la partida', htmlTabla(C.NOMBRES, S.hist, { titulo: 'Mano', menosEsMejor: true, totales: S.total }) + '<p class="note">Puntos de cada mano: gana quien menos tenga al final.</p>');
+function verHistorial() {   // «Estadísticas»: mano a mano de la partida actual y partidas anteriores
+  const act = S ? htmlTabla(C.NOMBRES, S.hist, { titulo: 'Mano', menosEsMejor: true, totales: S.total }) + '<p class="note">Puntos de cada mano: gana quien menos tenga al final.</p>' : '';
+  api.modal('📊 Estadísticas', (act ? '<h3>Partida actual</h3>' + act + '<h3>Partidas anteriores</h3>' : '') + htmlPartidas(api));
 }
 function clic(e) {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;

@@ -43,7 +43,7 @@ export async function mount(r, a) {
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
     config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'rivales', titulo: 'Rivales', opciones: [[1, '1 CPU'], [2, '2 CPU'], [3, '3 CPU']] }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(C.NIVEL) }, { clave: 'limite', titulo: 'Límite', opciones: C.LIMITES.map(x => [x, `${x} puntos`]) }, { clave: 'cierre', titulo: 'Cerrar con', opciones: C.CIERRES.map(x => [x, `≤ ${x} sueltos`]) }, { clave: 'comodines', titulo: 'Comodines', opciones: [[true, 'Sí'], [false, 'No']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '📜 Historial de la partida', accion: verHistorial }, { texto: '🗂️ Partidas anteriores', accion: () => api.modal('🗂️ Partidas anteriores', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
 export function unmount() { if (arr) { arr.destruir(); arr = null; } clearTimeout(timer); if (root) { root.removeEventListener('click', clic); root.removeEventListener('keydown', tecla); } S = null; asp = null; }
@@ -78,7 +78,8 @@ function armar() {
     <div class="mk mka chacc" id="chAcc"><button class="btn" data-ac="tirar" id="chTirar">🗑️ Tirar carta</button><button class="btn on" data-ac="cerrar" id="chCerrar">🔒 Cerrar</button></div>
     <div id="chRec"></div>
     <ul class="chlog" id="chLog"></ul>
-    ${api.barraHtml()}`;
+    <div class="mk mka sola"><button class="btn" data-ac="estad">📊 Estadísticas</button></div>${api.barraHtml()}`;
+  const be = root.querySelector('[data-ac="estad"]'); if (be) be.onclick = verHistorial;
   espejo('#chMsg', '#chTxt');
   montarArrastre();
 }
@@ -107,9 +108,9 @@ function puntosMano() {
   return act.map((v, k) => v - prev[k]);
 }
 function seguirHistorial() { if (S && (S.fase === 'recuento' || S.fase === 'fin') && !hm.marcada) seguir(hm, true, puntosMano()); else if (S && !(S.fase === 'recuento' || S.fase === 'fin')) seguir(hm, false); }
-function verHistorial() {
-  if (!S) { api.modal('📜 Historial de la partida', htmlPartidas(api)); return; }
-  api.modal('📜 Historial de la partida', htmlTabla(S.jug.map(J => J.nombre), hm.filas, { titulo: 'Mano', menosEsMejor: true }) + '<p class="note">Puntos sumados en cada mano: gana quien menos tenga.</p>');
+function verHistorial() {   // «Estadísticas»: mano a mano de la partida actual y partidas anteriores
+  const act = S ? (htmlTabla(S.jug.map(J => J.nombre), hm.filas, { titulo: 'Mano', menosEsMejor: true }) + '<p class="note">Puntos sumados en cada mano: gana quien menos tenga.</p>') : '';
+  api.modal('📊 Estadísticas', (act ? '<h3>Partida actual</h3>' + act + '<h3>Partidas anteriores</h3>' : '') + htmlPartidas(api));
 }
 function pintar() {
   seguirHistorial();

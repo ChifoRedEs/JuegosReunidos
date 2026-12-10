@@ -44,7 +44,7 @@ export async function mount(r, a) {
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
     config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: Object.entries(M.NIVEL) }, { clave: 'meta', titulo: 'Tantos', opciones: M.METAS.map(x => [x, `A ${x}`]) }, { clave: 'juegos', titulo: 'Partida', opciones: [[1, 'Un juego'], [2, 'Mejor de 3'], [3, 'Mejor de 5']] }, { clave: 'reyes', titulo: 'Reyes', opciones: [[8, '8 reyes'], [4, '4 reyes']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '📜 Historial de la partida', accion: verHistorial }, { texto: '🗂️ Partidas anteriores', accion: () => api.modal('🗂️ Partidas anteriores', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
 export function unmount() { if (arr) { arr.destruir(); arr = null; } clearTimeout(timer); senaTimers.forEach(clearTimeout); senaTimers = []; panelSenas = false; if (root) { root.removeEventListener('click', clic); root.removeEventListener('keydown', tecla); } S = null; asp = null; }
@@ -78,7 +78,8 @@ function armar() {
     <div class="mssenas" id="msSenas"></div>
     <div id="msRec"></div>
     <ul class="mslog" id="msLog"></ul>
-    ${api.barraHtml()}`;
+    <div class="mk mka sola"><button class="btn" data-ac="estad">📊 Estadísticas</button></div>${api.barraHtml()}`;
+  const be = root.querySelector('[data-ac="estad"]'); if (be) be.onclick = verHistorial;
   espejo('#msMsg', '#msTxt');
   if (arr) arr.destruir();
   arr = hacerOrdenable($('#msMano'), { sel: '.msc', alSoltar: ids => { ord = { modo: 'libre', ids }; api.sonido('click'); pintar(); guardar(); } });
@@ -98,9 +99,9 @@ function puntosMano() {
   return [0, 1].map(eq => S.recuento.lineas.filter(l => l.equipo === eq).reduce((s, l) => s + l.puntos, 0));
 }
 function seguirHistorial() { if (S && ((S.fase === 'recuento' || S.fase === 'fin') && !!S.recuento) && !hm.marcada) seguir(hm, true, puntosMano()); else if (S && !((S.fase === 'recuento' || S.fase === 'fin') && !!S.recuento)) seguir(hm, false); }
-function verHistorial() {
-  if (!S) { api.modal('📜 Historial de la partida', htmlPartidas(api)); return; }
-  api.modal('📜 Historial de la partida', htmlTabla(['Vosotros', 'Ellos'], hm.filas, { titulo: 'Mano', menosEsMejor: false }) + '<p class="note">Tantos de cada pareja en cada mano.</p>');
+function verHistorial() {   // «Estadísticas»: mano a mano de la partida actual y partidas anteriores
+  const act = S ? (htmlTabla(['Vosotros', 'Ellos'], hm.filas, { titulo: 'Mano', menosEsMejor: false }) + '<p class="note">Tantos de cada pareja en cada mano.</p>') : '';
+  api.modal('📊 Estadísticas', (act ? '<h3>Partida actual</h3>' + act + '<h3>Partidas anteriores</h3>' : '') + htmlPartidas(api));
 }
 function pintar() {
   seguirHistorial();

@@ -39,7 +39,7 @@ export async function mount(r, a) {
     salir: () => { location.hash = '#/cat/cartas'; },
     etiqueta: 'Nueva partida',
     config: { valores: () => ({ consejo: consejoOn, contar: contarOn }), grupos: v => [{ clave: 'consejo', titulo: 'Consejo de estrategia', opciones: [[true, 'Sí'], [false, 'No']] }, { clave: 'contar', titulo: 'Contador de cartas (Hi-Lo)', opciones: [[true, 'Sí'], [false, 'No']] }], aplicar: v => { consejoOn = v.consejo; contarOn = v.contar; api.setPref('consejo', consejoOn); api.setPref('contar', contarOn); reiniciar(true); } } });
-  api.menu([{ texto: 'Consejo de estrategia', accion: () => alternarConsejo(), activo: consejoOn }, { texto: '🧮 Contador de cartas (Hi-Lo)', accion: () => alternarContar(), activo: contarOn }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: 'Empezar de cero (1000 fichas)', accion: reiniciar, peligro: true }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: 'Empezar de cero (1000 fichas)', accion: reiniciar, peligro: true }, { texto: '📖 Reglas', accion: reglas }]);
   pintar();
 }
 export function unmount() { clearTimeout(tBloq); if (root) root.removeEventListener('click', clic); S = null; asp = null; }
