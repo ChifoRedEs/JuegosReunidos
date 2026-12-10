@@ -714,3 +714,26 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 /* Última baza desplegada bajo el tablero (con las cartas del juego) */
 .repaso.ult{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:10px;margin:6px 0}
 .repaso.ult>p{flex:1 1 100%;text-align:center;margin:0;font-size:14px}
+
+/* Analizador de los solitarios (burbuja bajo el tablero + ventana de detalle) */
+.klprob{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;margin:8px 0}
+.klprob .kt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.klprob .kp{font:800 20px 'Baloo 2',system-ui,sans-serif}
+.klprob .kbar{height:8px;border-radius:99px;background:var(--line);margin:6px 0;overflow:hidden}
+.klprob .kbar i{display:block;height:100%;border-radius:99px;background:var(--mut);transition:width .4s}
+.klprob.ok{border-color:var(--ok)}.klprob.ok .kbar i{background:var(--ok)}
+.klprob.mal{border-color:var(--red)}.klprob.mal .kbar i{background:var(--red)}
+.klprob.dud{border-color:var(--yel)}.klprob.dud .kbar i{background:var(--yel)}
+.klprob.calc .kbar i{background:linear-gradient(90deg,var(--purple),var(--blue));animation:kcalc 1s ease-in-out infinite alternate}
+@keyframes kcalc{from{opacity:.3}to{opacity:1}}
+.klprob .ks{font-size:12.5px;color:var(--mut);font-weight:700}
+/* analizador plegado en una burbuja de esquina */
+.klburb{position:static;display:flex;margin:6px auto;align-items:center;gap:5px;min-height:44px;padding:6px 12px 6px 9px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 6px 16px rgba(30,20,90,.28);font-size:16px}
+.klburb b{font:800 15px 'Baloo 2',system-ui,sans-serif}
+.klburb.ok{border-color:var(--ok)}.klburb.mal{border-color:var(--red)}.klburb.dud{border-color:var(--yel)}
+.klburb.calc span{animation:kcalc 1s ease-in-out infinite alternate}
+.klburb.cambio{animation:kburb .6s ease-out}
+.klburb.mal.cambio{animation:kburb .6s ease-out,ksacude .45s .6s}
+@keyframes kburb{0%{transform:scale(1.25)}100%{transform:none}}
+@keyframes ksacude{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.klpop .klprob{margin:4px 0 8px}

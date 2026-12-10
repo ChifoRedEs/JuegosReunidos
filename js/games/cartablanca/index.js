@@ -1,4 +1,5 @@
 // Carta Blanca (FreeCell) · 8 columnas, 4 casillas libres y 4 bases. Reglas en motor.js; solver.js da pistas y repartos con solución.
+import { crearAnalizador } from '../../core/analizador.js';
 import { $, fmtTiempo } from '../../core/dom.js';
 import { mk, mkPon } from '../../core/marcador.js';
 import { zoomar } from '../../core/zoom.js';
@@ -9,6 +10,7 @@ import * as K from './motor.js';
 
 const cartaHTML = (id, o) => de(S).html(id, o);                   // baraja francesa o española según la partida
 const DY = .3;
+let an = null;
 let S = null, hist = [], api = null, asp = null, root = null, crono = null, reg = false, pst = null, pstT = null, drag = null, auto = null, repartiendo = false, serie = 0, avisoBloq = false, pensando = false;
 
 /* ---------- validación / resumen ---------- */
@@ -30,9 +32,11 @@ export async function mount(r, a) {
   const g = api.cargar();
   if (g) { S = g.s; hist = g.hist; reg = g.reg; } else { S = K.nuevo(familiaDe(asp)); hist = []; reg = false; }
   alinearBaraja(); barSel = asp.elegida('barajasol');
+  an = crearAnalizador({ api, root, workerUrl: new URL('./solver.worker.js', import.meta.url), getS: () => S, ganada: K.gana });
   root.innerHTML = `
     ${mk([{ id: 'fcCrono', l: 'Tiempo', v: '0:00' }, { id: 'fcMov', l: 'Movimientos' }, { id: 'fcBas', l: 'En bases' }])}
     <div class="zv"><div class="mesa fc" id="fcBoard"></div></div>
+    ${an.html}
     <div class="msg" id="fcMsg" role="status" aria-live="polite"></div>
     <div class="mk mka"><button class="btn" data-ac="undo" id="fcUndo">↶ Deshacer</button><button class="btn" data-ac="pista" id="fcPista">💡 Pista</button></div>${api.barraHtml()}`;
   zoomar(api, $('#fcBoard'), { excluir: '.carta,.fcpile' });
@@ -48,9 +52,10 @@ export async function mount(r, a) {
   api.menu([{ texto: 'Nueva partida', accion: () => nueva() }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   crono = new Cronometro(() => { if (S) { $('#fcCrono').textContent = fmtTiempo(crono.s); if (crono.s % 15 === 0) guardar(); } }, g ? g.t : 0);
   if (S.mov > 0 && !K.gana(S)) crono.iniciar();
-  pintar(); revisarAuto();
+  pintar(); revisarAuto(); an.iniciar();
 }
 export function unmount() {
+  if (an) { an.destruir(); an = null; }
   if (S && crono) guardar();
   if (crono) crono.detener();
   serie++; repartiendo = false; clearTimeout(pstT); clearInterval(auto); quitarDrag();
@@ -96,9 +101,9 @@ async function nueva(forzar = false) {
     if (!nuevoS) api.aviso('No encontré a tiempo una partida con solución: esta es al azar');
   }
   S = nuevoS || K.nuevo(familiaDe(asp)); hist = []; reg = false; pst = null; avisoBloq = false;
-  pintar(); guardar();
+  pintar(); guardar(); an.nueva();
 }
-function antes() { hist.push(K.copia(S)); if (hist.length > 80) hist.shift(); if (S.mov === 0) crono.iniciar(); pst = null; }
+function antes() { an.antes(); hist.push(K.copia(S)); if (hist.length > 80) hist.shift(); if (S.mov === 0) crono.iniciar(); pst = null; }
 function despues(sonido = 'mover') {
   api.sonido(sonido); finJugada();
 }
@@ -106,11 +111,11 @@ function finJugada() {
   if (K.gana(S) && !reg) {
     reg = true; crono.detener(); api.registrar({ res: 'victoria', tiempo: crono.s }); api.sonido('ganar'); api.vibrar([60, 40, 60, 40, 90]);
   } else if (!K.gana(S) && !K.hayJugadas(S)) { if (!avisoBloq) api.aviso('No quedan jugadas: usa ↶ Deshacer'); avisoBloq = true; } else avisoBloq = false;
-  pintar(); guardar(); revisarAuto();
+  pintar(); guardar(); revisarAuto(); an.despues();
 }
 function deshacer() {
   if (!hist.length || K.gana(S)) { api.aviso('Nada que deshacer'); return; }
-  clearInterval(auto); auto = null; S = hist.pop(); pst = null; avisoBloq = false; pintar(); guardar();
+  clearInterval(auto); auto = null; S = hist.pop(); pst = null; avisoBloq = false; pintar(); guardar(); an.deshecho();
 }
 // Subida automática de cartas seguras a las bases (forma parte de la misma jugada: un solo Deshacer las revierte)
 const autoOn = () => api.pref('autosubir', true);

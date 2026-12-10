@@ -50,7 +50,7 @@ export async function mount(r, a) {
     salir: () => { parar(); location.hash = '#/cat/logica'; },
     crono: () => crono,
     config: { valores: () => ({ modo: cfg.modo, tam: cfg.tam, nivel: cfg.nivel }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(K.MODOS).map(([k, l]) => [k, l]) }, { clave: 'tam', titulo: 'Tablero', opciones: Object.entries(K.TAMANOS[v.modo]).map(([k, t]) => [k, etiquetaTam(t)]) }, { clave: 'nivel', titulo: 'Dificultad', opciones: Object.entries(K.NIVELES) }], alCambiar: (v, c) => { if (c === 'modo' && !K.TAMANOS[v.modo][v.tam]) v.tam = v.modo === 'colores' ? '4x5' : '4x4'; }, aplicar: v => { cfg = { modo: v.modo, tam: v.tam, nivel: v.nivel }; parar(); jugar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: () => { parar(); setup(); } }, { texto: '↺ Reiniciar este puzle', accion: reiniciar },
+  api.menu([{ texto: 'Nueva partida', accion: () => { parar(); setup(); } }, { texto: 'Reiniciar', accion: reiniciar },
     { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S && !S.done) armar(); else setup();
 }

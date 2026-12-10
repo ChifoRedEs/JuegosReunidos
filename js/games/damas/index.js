@@ -88,7 +88,7 @@ export async function mount(root, a) {
   api.menu([
     { texto: 'Nueva partida', accion: () => nueva(C.regla, C.nivel) },
     { texto: '🎨 Apariencia', accion: () => asp.abrir() },
-    { texto: 'Reiniciar marcador', accion: async () => { if (!await api.confirmar('¿Poner el marcador a cero?')) return; marc = { w: 0, b: 0, t: 0 }; api.setPref('marc', marc); pintar(); }, peligro: true },
+    { texto: 'Reiniciar', accion: async () => { if (!await api.confirmar('¿Reiniciar? El marcador vuelve a cero y empieza una partida nueva.')) return; marc = { w: 0, b: 0, t: 0 }; api.setPref('marc', marc); nueva(C.regla, C.nivel, true); }, peligro: true },
     { texto: 'Reglamento', accion: reglamento },
   ]);
   if (g) { C = { ...g, ruta: null }; construirTablero(); C.jug = jugadas(C.b, C.turn, R()); if (!C.over) comprobarFin(); }

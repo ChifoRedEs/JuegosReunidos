@@ -1,4 +1,5 @@
 // Solitario Spider · 104 cartas, 10 columnas, 1, 2 o 4 palos. Reglas en motor.js. Apariencia como el resto de juegos de Cartas.
+import { crearAnalizador } from '../../core/analizador.js';
 import { $, fmtTiempo } from '../../core/dom.js';
 import { mk, mkPon } from '../../core/marcador.js';
 import { zoomar } from '../../core/zoom.js';
@@ -9,6 +10,7 @@ import * as K from './motor.js';
 
 const cartaHTML = (id, o) => de(S).html(id, o);                   // baraja francesa o española según la partida
 const DY_ABAJO = .12, DY_ARRIBA = .3;
+let an = null;
 let S = null, hist = [], api = null, asp = null, root = null, crono = null, reg = false, pst = null, pstT = null, drag = null, avisoBloq = false;
 
 /* ---------- validación / resumen ---------- */
@@ -45,9 +47,11 @@ export async function mount(r, a) {
   const g = api.cargar();
   if (g) { S = g.s; hist = g.hist; reg = g.reg; } else { S = K.nuevo(api.pref('palos', 1), familiaDe(asp)); hist = []; reg = false; }
   alinearBaraja(); barSel = asp.elegida('barajasol');
+  an = crearAnalizador({ api, root, workerUrl: new URL('./solver.worker.js', import.meta.url), getS: () => S, ganada: K.gana, ms: 5000, ayuda: 'En Spider con 2 o 4 palos suele salir «No está claro»: es una partida muy difícil de resolver por completo.' });
   root.innerHTML = `
     ${mk([{ id: 'spCrono', l: 'Tiempo', v: '0:00' }, { id: 'spPal', l: 'Palos' }, { id: 'spSer', l: 'Series' }, { id: 'spPts', l: 'Puntos' }])}
     <div class="zv"><div class="mesa sp" id="spBoard"></div></div>
+    ${an.html}
     <div class="msg" id="spMsg" role="status" aria-live="polite"></div>
     <div class="mk mka"><button class="btn" data-ac="undo" id="spUndo">↶ Deshacer</button><button class="btn" data-ac="pista">💡 Pista</button><button class="btn" data-ac="repartir" id="spRep">🃏 Repartir</button></div>${api.barraHtml()}`;
   zoomar(api, $('#spBoard'), { excluir: '.carta,.sppile' });
@@ -61,9 +65,10 @@ export async function mount(r, a) {
   api.menu([{ texto: 'Nueva partida', accion: () => nueva(S.palos) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   crono = new Cronometro(() => { if (S) { $('#spCrono').textContent = fmtTiempo(crono.s); if (crono.s % 15 === 0) guardar(); } }, g ? g.t : 0);
   if (S.mov > 0 && !K.gana(S)) crono.iniciar();
-  pintar();
+  pintar(); an.iniciar();
 }
 export function unmount() {
+  if (an) { an.destruir(); an = null; }
   if (S && crono) guardar();
   if (crono) crono.detener();
   clearTimeout(pstT); quitarDrag();
@@ -79,19 +84,19 @@ async function nueva(palos, forzar = false) {
   asp.sortear(); api.setPref('palos', palos);
   crono.detener(); crono = new Cronometro(crono.alTick, 0);
   S = K.nuevo(palos, familiaDe(asp)); hist = []; reg = false; pst = null; avisoBloq = false;
-  pintar(); guardar();
+  pintar(); guardar(); an.nueva();
 }
-function antes() { hist.push(K.copia(S)); if (hist.length > 60) hist.shift(); if (S.mov === 0) crono.iniciar(); pst = null; }
+function antes() { an.antes(); hist.push(K.copia(S)); if (hist.length > 60) hist.shift(); if (S.mov === 0) crono.iniciar(); pst = null; }
 function despues(sonido = 'mover') {
   api.sonido(sonido);
   if (K.gana(S) && !reg) {
     reg = true; crono.detener(); api.registrar({ res: 'victoria', tiempo: crono.s, variante: txtPalos(S.palos) }); api.sonido('ganar'); api.vibrar([60, 40, 60, 40, 90]);
   } else if (!K.gana(S) && !K.hayJugadas(S)) { if (!avisoBloq) api.aviso('No quedan jugadas: usa ↶ Deshacer o empieza otra partida'); avisoBloq = true; } else avisoBloq = false;
-  pintar(); guardar();
+  pintar(); guardar(); an.despues();
 }
 function deshacer() {
   if (!hist.length || K.gana(S)) { api.aviso('Nada que deshacer'); return; }
-  S = hist.pop(); pst = null; avisoBloq = false; pintar(); guardar();
+  S = hist.pop(); pst = null; avisoBloq = false; pintar(); guardar(); an.deshecho();
 }
 function pista() {
   if (K.gana(S)) return;

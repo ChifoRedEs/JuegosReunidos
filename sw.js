@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // La lista de archivos y VERSION se regeneran con:  python tools/generar_sw.py
-const VERSION = 'jr-ebefde56c6';
+const VERSION = 'jr-5d2c27b523';
 const ARCHIVOS = [
 /*ARCHIVOS-INICIO*/
 './',
@@ -74,6 +74,7 @@ const ARCHIVOS = [
 './js/version.js',
 './js/core/ajustes.js',
 './js/core/altura.js',
+'./js/core/analizador.js',
 './js/core/anillo3d.js',
 './js/core/apuesta.js',
 './js/core/arrastrar.js',
@@ -268,6 +269,8 @@ const ARCHIVOS = [
 './js/games/mahjong/index.js',
 './js/games/mahjong/mahjong.css',
 './js/games/mahjong/motor.js',
+'./js/games/mahjong/solver.js',
+'./js/games/mahjong/solver.worker.js',
 './js/games/matchup/bancos.js',
 './js/games/matchup/index.js',
 './js/games/matchup/matchup.css',
@@ -336,6 +339,8 @@ const ARCHIVOS = [
 './js/games/sopaletras/sopaletras.css',
 './js/games/spider/index.js',
 './js/games/spider/motor.js',
+'./js/games/spider/solver.js',
+'./js/games/spider/solver.worker.js',
 './js/games/spider/spider.css',
 './js/games/sudoku/generador.js',
 './js/games/sudoku/index.js',

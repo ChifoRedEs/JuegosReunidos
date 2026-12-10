@@ -91,6 +91,7 @@ const itemReglas = () => menuItems.find(it => RE_REGLAS.test(it.texto));
 // Reiniciar el tablero va en Pausa/Salir; «Reto del día» ya se ve sobre el tablero y «Compartir resultado» está en la ventana de Fin de Partida, y «Comprobar»/«Revelar» son botones del propio juego: ninguno de los tres cuenta como «extra»
 const RE_REINICIO = /^(↺ )?(Reiniciar|Empezar de cero|💰 Poner a cero)|^🏳️ Abandonar/i, RE_REDUNDANTE = /^(📅 Reto del d[ií]a|📤 Compartir resultado|Comprobar$|Revelar (letra|palabra)$)/i;
 const itemsReinicio = () => menuItems.filter(it => RE_REINICIO.test(it.texto));
+const ES_ABANDONAR = /^🏳️ Abandonar/i;
 const itemsExtra = () => menuItems.filter(it => !RE_REGLAS.test(it.texto) && !RE_EN_BARRA.test(it.texto) && !RE_REINICIO.test(it.texto) && !RE_REDUNDANTE.test(it.texto));
 const V1_KEY = 'juegos-reunidos-save';
 
@@ -442,7 +443,10 @@ function crearApi(j, ent, mod, root) {
     const si = el('button', { class: 'btn', onclick: () => { decidido = true; cerrar(); if (defBarra && defBarra.salir) defBarra.salir(); else location.hash = j.categoria ? '#/cat/' + j.categoria : '#/'; } }, 'Sí, salir');
     const extra = itemsExtra();
     const mas = extra.length ? el('button', { class: 'btn', style: 'width:100%', onclick: () => { decidido = true; cerrar(); seguir('salir'); setTimeout(() => abrirMenu(extra), 0); } }, '⋯ Más opciones del juego') : null;
-    const rebs = itemsReinicio().map(rei => el('button', { class: 'btn' + (rei.peligro ? ' danger' : ''), style: 'width:100%', onclick: () => { decidido = true; cerrar(); seguir('salir'); setTimeout(() => rei.accion(), 0); } }, /^(↺|🏳️|💰)/.test(rei.texto) ? rei.texto : '↺ ' + (/tablero$/i.test(rei.texto) ? 'Reiniciar el tablero' : rei.texto)));
+    const propios = itemsReinicio(), aband = propios.filter(it => ES_ABANDONAR.test(it.texto)), rei = propios.find(it => !ES_ABANDONAR.test(it.texto))
+      || (defBarra && defBarra.nueva ? { peligro: true, accion: async () => { if (await confirmar('¿Reiniciar? Se pierde la partida actual y empieza otra desde cero.')) defBarra.nueva(); } } : null);
+    const botonR = (it, texto) => el('button', { class: 'btn' + (it.peligro ? ' danger' : ''), style: 'width:100%', onclick: () => { decidido = true; cerrar(); seguir('salir'); setTimeout(() => it.accion(), 0); } }, texto);
+    const rebs = [...(rei ? [botonR(rei, '↺ Reiniciar')] : []), ...aband.map(it => botonR(it, it.texto))];
     cerrar = hojaStd('⏸️ Partida en pausa', [el('p', {}, '¿Salir de la partida?'), ...rebs, mas], [si, no], () => { if (!decidido) seguir('salir'); }, nombreVista);
   }
   const apiRef = {

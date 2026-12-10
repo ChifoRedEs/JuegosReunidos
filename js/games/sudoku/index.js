@@ -68,7 +68,7 @@ function menuItems() { api.menu([
   { texto: 'Nuevo juego', accion: () => nuevo(S ? S.level : 'medio') },
   { texto: '📅 Reto del día', accion: () => nuevo(NIVEL_RETO, false, true) },
   
-  { texto: 'Reiniciar tablero', accion: reiniciar, peligro: true },
+  { texto: 'Reiniciar', accion: reiniciar, peligro: true },
   { texto: '🎨 Apariencia', accion: () => asp.abrir() },
   { texto: 'Reglas y consejos', accion: reglas },
 ]); }

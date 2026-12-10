@@ -1,3 +1,4 @@
+import { crearAnalizador } from '../../core/analizador.js';
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { mk, mkPon, mkAcc } from '../../core/marcador.js';
@@ -30,6 +31,7 @@ export function resumen(d) {
 }
 
 /* ---------- ciclo de vida ---------- */
+let an = null;
 export async function mount(r, a) {
   api = a; root = r; ocupado = false; pistaPar = null; anim = false;
   asp = api.aspecto([{ ...grupoFondo('#mjTab'), def: 't-n-mahjong-jade' },
@@ -39,9 +41,11 @@ export async function mount(r, a) {
   const g = api.cargar();
   S = g ? { ...g, sel: -1, registrado: g.vivo.every(v => !v) } : null;
   hist = new Pila(200, []);
+  an = crearAnalizador({ api, root, workerUrl: new URL('./solver.worker.js', import.meta.url), getS: () => S, ganada: s => s.vivo.every(v => !v) });
   root.innerHTML = `<div id="mjReto"></div>
     ${mk([{ id: 'mjCrono', l: 'Tiempo', v: '0:00' }, { id: 'mjFic', l: 'Fichas' }, { id: 'mjJug', l: 'Jugadas' }, { id: 'mjPis', l: 'Pistas', v: '0' }])}
     <div class="mj" id="mjTab" role="group" aria-label="Tablero de Mahjong"><div class="mjb" id="mjB"></div></div>
+    ${an.html}
     <div class="msg" id="mjMsg" role="status" aria-live="polite"></div>
     ${mkAcc([{ ac: 'undo', ic: '↶', t: 'Deshacer' }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'mezclar', ic: '🔀', t: 'Mezclar' }], 'mjAcc')}${api.barraHtml()}`;
   zm = ZOOMS.includes(+api.pref('zoom', 1)) ? +api.pref('zoom', 1) : 1;
@@ -57,12 +61,13 @@ export async function mount(r, a) {
   menu();
   crono = new Cronometro(() => { if (S) { S.t = crono.s; $('#mjCrono').textContent = fmtTiempo(crono.s); if (crono.s % 15 === 0) guardar(); } });
   if (!S) await nueva(api.pref('id', 'tortuga'), true);
-  else { reconstruirHist(); construir(); arrancar(); pintar(); }
+  else { reconstruirHist(); construir(); arrancar(); pintar(); an.iniciar(); }
 }
 let zm = 1;
 const RETO = { id: 'tortuga' };
 function menu() { api.menu([{ texto: 'Nueva partida', accion: () => nueva(S.id, false, true) }, { texto: '📅 Reto del día', accion: () => nueva(RETO.id, false, true, true) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]); }
 export function unmount() {
+  if (an) { an.destruir(); an = null; }
   if (S && crono) { S.t = crono.s; guardar(); }
   if (crono) crono.detener();
   document.removeEventListener('keydown', onKey); removeEventListener('resize', onRes);
@@ -85,7 +90,7 @@ async function nueva(id, forzar = false, cerrar = false, reto = false) {
   S = { id, caras: p.caras, vivo: new Array(p.caras.length).fill(true), hist: [], t: 0, pistas: 0, mezclas: 0, sel: -1, done: false, reto: reto ? api.reto.fecha() : null };
   if (!reto) api.setPref('id', id); hist.vaciar(); pistaPar = null; ocupado = false;
   crono = new Cronometro(crono.alTick, 0);
-  construir(); arrancar(); pintar(); guardar();
+  construir(); arrancar(); pintar(); guardar(); an.nueva();
 }
 function guardar() { if (!S) return; const d = { id: S.id, caras: S.caras, vivo: S.vivo, hist: S.hist.slice(-200), t: S.t, pistas: S.pistas, mezclas: S.mezclas, reto: S.reto || null }; const r = resumen(d); api.guardar(d, r.texto, r.fin); }
 function pintarReto() {
@@ -148,16 +153,16 @@ function tocar(i) {
   if (!libre(pos, S.vivo, i)) { api.sonido('error'); const b = el[i]; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 350); return; }
   if (S.sel === i) { S.sel = -1; api.sonido('mover'); return pintar(); }
   if (S.sel >= 0 && casan(S.caras[S.sel], S.caras[i])) {
-    const a = S.sel, b = i; S.sel = -1; S.vivo[a] = S.vivo[b] = false; S.hist.push([a, b]); hist.push([a, b]);
+    const a = S.sel, b = i; an.antes(); S.sel = -1; S.vivo[a] = S.vivo[b] = false; S.hist.push([a, b]); hist.push([a, b]);
     api.sonido('ok'); api.vibrar(15); el[a].classList.add('va'); el[b].classList.add('va'); anim = true;
-    setTimeout(() => { anim = false; if (S) pintar(); guardar(); }, 220);
+    setTimeout(() => { anim = false; if (S) pintar(); guardar(); an.despues(); }, 220);
     return;
   }
   S.sel = i; api.sonido('click'); pintar();
 }
 function deshacer() {
   if (!S || S.done || anim) return; const h = hist.pop(); if (!h) { api.aviso('Nada que deshacer'); return; }
-  S.hist.pop(); S.vivo[h[0]] = S.vivo[h[1]] = true; S.sel = -1; pistaPar = null; pintar(); guardar();
+  S.hist.pop(); S.vivo[h[0]] = S.vivo[h[1]] = true; S.sel = -1; pistaPar = null; pintar(); guardar(); an.deshecho();
 }
 function pista() {
   if (!S || S.done) return; const J = jugadas(pos, S.vivo, S.caras);
@@ -167,7 +172,7 @@ function pista() {
 function barajar() {
   if (!S || S.done) return;
   const m = mezclar(pos, S.vivo, S.caras); if (!m) { api.aviso('No se ha podido mezclar'); return; }
-  S.caras = m; S.mezclas++; S.sel = -1; pistaPar = null; api.sonido('dado'); construir(); pintar(); guardar();
+  S.caras = m; S.mezclas++; S.sel = -1; pistaPar = null; api.sonido('dado'); construir(); pintar(); guardar(); an.deshecho();
   api.aviso('🔀 Fichas mezcladas: la partida sigue teniendo solución');
 }
 function teclado(e) {

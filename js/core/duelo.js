@@ -135,7 +135,7 @@ export function crearDuelo(def) {
       { texto: 'Nueva partida', accion: () => nuevaPartida() },
       { texto: '🎨 Apariencia', accion: () => asp.abrir() },
       ...(def.rendirse ? [{ texto: '🏳️ Abandonar la partida', accion: () => rendirse(), peligro: true }] : []),
-      { texto: 'Reiniciar marcador', accion: reiniciarMarcador, peligro: true },
+      { texto: 'Reiniciar', accion: reiniciarMarcador, peligro: true },
       { texto: 'Reglas', accion: reglas },
     ]);
     if (!S.e) { nuevaPartida(true, true); return; }
@@ -233,8 +233,8 @@ export function crearDuelo(def) {
     S.e = def.rendirse(S.e); terminar(); pintar(); guardar();
   }
   async function reiniciarMarcador() {
-    if (!await api.confirmar('¿Poner el marcador a cero?')) return;
-    S.marcador = { p1: 0, p2: 0, t: 0 }; S.serie = serieVacia(S.serie.n); pintar(); guardar();
+    if (!await api.confirmar('¿Reiniciar? El marcador vuelve a cero y empieza una partida nueva.')) return;
+    S.marcador = { p1: 0, p2: 0, t: 0 }; S.serie = serieVacia(S.serie.n); guardar(); nuevaPartida(true, true);
   }
   function guardar() {
     if (!S) return;

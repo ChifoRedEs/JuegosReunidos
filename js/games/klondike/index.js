@@ -81,7 +81,7 @@ export async function mount(r, a) {
     pausar: () => { if (crono) crono.pausar(); },
     reanudar: () => { if (crono && S && !K.gana(S) && S.mov > 0) crono.iniciar(); },
     config: { valores: () => ({ robar: S.robar, extra: S.extra, gar: api.pref('garantizada', true), vegas: !!S.vegas, autor: autoAuto() }), grupos: v => [{ clave: 'robar', titulo: 'Robar', opciones: [[1, '1 carta'], [3, '3 cartas']] }, { clave: 'extra', titulo: 'Casilla extra', opciones: [[true, 'Con casilla libre'], [false, 'Sin ella']] }, { clave: 'gar', titulo: 'Reparto', opciones: [[true, '✅ Siempre con solución'], [false, '🎲 Al azar']] }, { clave: 'vegas', titulo: 'Puntuación', opciones: [[false, 'Normal'], [true, '💰 Vegas']], nota: v.vegas ? `Vegas: cada partida cuesta tantos $ como cartas tiene la baraja (52 o 40) y cada carta que subes a las bases te da 5 $. Solo puedes pasar el mazo ${K.PASADAS_VEGAS[v.robar] === 1 ? 'una vez' : K.PASADAS_VEGAS[v.robar] + ' veces'}.` : null }, { clave: 'autor', titulo: 'Auto-relleno', opciones: [[true, 'Automático'], [false, 'Solo con botón']], nota: 'Cuando no quedan cartas boca abajo y el resto puede subir solo a las bases, las cartas se colocan solas.' }], aplicar: v => { api.setPref('garantizada', v.gar); api.setPref('autorrelleno', v.autor); nueva(v.robar, v.extra, true, v.vegas); } } });
-  api.menu([{ texto: 'Nueva partida', accion: () => nueva(S.robar, S.extra) }, { texto: '↺ Reiniciar banca Vegas', accion: async () => { if (await api.confirmar('¿Poner la banca de Vegas a 0 $?')) { api.setPref('banca', 0); pintar(); } }, peligro: true }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: 'Nueva partida', accion: () => nueva(S.robar, S.extra) }, { texto: 'Reiniciar', accion: async () => { if (await api.confirmar('¿Reiniciar? La banca de Vegas vuelve a 0 $ y empieza una partida nueva.')) { api.setPref('banca', 0); nueva(S.robar, S.extra, true); } }, peligro: true }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   crono = new Cronometro(() => { if (S) { $('#klCrono').textContent = fmtTiempo(crono.s); if (crono.s % 15 === 0) guardar(); } }, g ? g.t : 0);
   if (S.mov > 0 && !K.gana(S)) crono.iniciar();
   pintar(); analizar(); revisarAuto();
@@ -144,10 +144,11 @@ function pintarProb() {
 }
 function abrirAnalizador() {
   if (popAn) return;
-  popAn = document.createElement('div'); popAn.className = 'modal klpop'; popAn.setAttribute('role', 'dialog'); popAn.setAttribute('aria-modal', 'true');
-  popAn.innerHTML = `<div class="hoja"><h2>🔍 Analizador</h2><div class="klprob calc" role="status" aria-live="polite"></div>
-    <p class="note">Tras cada jugada se analiza si la partida todavía se puede ganar. Verde = hay solución; rojo = ya no se puede (prueba con ↶ Deshacer). «Acierto de tus jugadas» es el porcentaje de jugadas que mantuvieron el camino abierto.</p>
-    <button class="btn on" data-cerrar style="margin-top:12px">Cerrar</button></div>`;
+  popAn = document.createElement('div'); popAn.className = 'modal klpop cfg-modal'; popAn.setAttribute('role', 'dialog'); popAn.setAttribute('aria-modal', 'true');
+  popAn.innerHTML = `<div class="hoja cfg-auto"><div class="cfg-cab"><span class="cfg-eng" aria-hidden="true">🔍</span><div><h2>Analizador</h2></div></div>
+    <div class="cfg-cuerpo"><div class="klprob calc" role="status" aria-live="polite"></div>
+    <p class="note">Tras cada jugada se analiza si la partida todavía se puede ganar. Verde = hay solución; rojo = ya no se puede (prueba con ↶ Deshacer). «Acierto de tus jugadas» es el porcentaje de jugadas que mantuvieron el camino abierto.</p></div>
+    <div class="bar cfg-pie"><button class="btn on" data-cerrar>Cerrar</button></div></div>`;
   popAn.addEventListener('click', e => { if (e.target === popAn || e.target.closest('[data-cerrar]')) cerrarAnalizador(); });
   document.addEventListener('keydown', escAnalizador);
   document.body.append(popAn); pintarProb();
