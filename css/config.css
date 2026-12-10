@@ -100,3 +100,5 @@
 /* Ventanas estándar de contenido corto (Apariencia, Reglas, Pausa/Salir, Más opciones): alto según contenido, nunca pegadas al borde inferior */
 .modal.cfg-modal .hoja.cfg-auto{height:auto;max-height:min(520px,100%)}
 .cfg-cuerpo .item{border-top:0;border:2px solid var(--line);border-radius:12px;padding:13px 12px;background:var(--card)}
+
+.modal.cfg-modal .cfg-pie{flex-wrap:wrap}

@@ -64,7 +64,6 @@ export async function mount(root, a) {
   api.menu([
     { texto: 'Nuevo panel', accion: () => nuevo(N.n, N.diff) },
     { texto: '📅 Reto del día', accion: () => nuevo(RETO.n, RETO.diff, false, 'azar', true) },
-    { texto: 'Borrar casillas', accion: borrar, peligro: true },
     { texto: '🎨 Apariencia', accion: () => asp.abrir() },
     { texto: '📖 Reglas', accion: reglas },
   ]);

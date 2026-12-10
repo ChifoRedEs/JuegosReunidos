@@ -1,5 +1,5 @@
-.mj{position:relative;display:flex;align-items:center;justify-content:center;width:min(100%,460px);aspect-ratio:4/4.6;margin:10px auto;padding:7px;box-sizing:border-box;border-radius:16px;overflow:hidden;touch-action:manipulation}
-.mjb{position:relative;flex:none;margin:auto}
+.mj{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;width:min(100%,460px);aspect-ratio:4/4.6;margin:10px auto;padding:7px;box-sizing:border-box;border-radius:16px;overflow:hidden;touch-action:manipulation}
+.mjb{position:relative;isolation:isolate;flex:none;margin:auto}
 .mj.gr{overflow:auto;justify-content:flex-start;align-items:flex-start;-webkit-overflow-scrolling:touch}
 .mt{position:absolute;display:block;padding:0;border:0;cursor:pointer;background:center/100% 100% no-repeat transparent;
   --w:calc(var(--u) * 2 * 1.18);--h:calc(var(--u) * 2 * var(--alto) * 1.145);

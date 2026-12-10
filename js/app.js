@@ -152,10 +152,11 @@ async function compartir(texto) {
    si aún quedan ventanas se vuelve a poner. Al cerrar con un botón la centinela se retira con un pequeño retraso, así que si se abre otra ventana
    enseguida (Configurar → empezar → tutorial) se reutiliza y el historial no se desincroniza. */
 const pilaModales = []; let saltosHist = 0, idModal = 0, centinela = false, retirando = 0;
-const ponerCentinela = () => { if (centinela) return; try { history.pushState({ jrModal: 1 }, ''); centinela = true; } catch (e) { /* sin historial */ } };
+let hashCentinela = '';
+const ponerCentinela = () => { if (centinela) return; try { history.pushState({ jrModal: 1 }, ''); centinela = true; hashCentinela = location.hash; } catch (e) { /* sin historial */ } };
 function retirarCentinela() {
   clearTimeout(retirando);
-  retirando = setTimeout(() => { if (!pilaModales.length && centinela) { centinela = false; saltosHist++; history.back(); } }, 120);
+  retirando = setTimeout(() => { if (!pilaModales.length && centinela) { centinela = false; if (location.hash !== hashCentinela) return; /* ya se navegó a otra pantalla (p. ej. «Sí, salir»): retroceder aquí devolvería al juego; la entrada sobrante se salta sola */ saltosHist++; history.back(); } }, 120);
 }
 function altaModal(cerrar, ajena = null) { const id = ++idModal; pilaModales.push({ id, cerrar, ajena }); clearTimeout(retirando); ponerCentinela(); return id; }
 function bajaModal(id) { const i = pilaModales.findIndex(x => x.id === id); if (i >= 0) pilaModales.splice(i, 1); if (!pilaModales.length) retirarCentinela(); }
@@ -286,7 +287,8 @@ function crearApi(j, ent, mod, root) {
       const b1 = el('button', { class: 'btn on', style: 'margin:4px', onclick: () => { cerrar(); lanzarTutorial(); } }, '🎓 Sí, enséñame'),
         b2 = el('button', { class: 'btn', style: 'margin:4px', onclick: () => cerrar() }, 'Ahora no'),
         b3 = el('button', { class: 'btn', style: 'margin:4px', onclick: () => { aj.setPref(id, '_tutoOf', 9); cerrar(); } }, 'No preguntar más');
-      cerrar = hoja([el('h2', {}, '🎓 ¿Quieres un tutorial rápido?'), el('p', { class: 'note' }, `Te explico cómo se juega a ${j.nombre} paso a paso, con ejercicios cortos. Lo tendrás siempre en «Reglas».`), el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:center' }, b1, b2, b3)]);
+      b1.style.margin = b2.style.margin = b3.style.margin = '0'; b1.style.flex = '1 1 100%';
+      cerrar = hojaStd('🎓 Tutorial rápido', [el('p', { class: 'note' }, `Te explico cómo se juega a ${j.nombre} paso a paso, con ejercicios cortos. Lo tendrás siempre en «Reglas».`)], [b1, b2, b3], null, j.nombre);
     }, 700);
   }
   const hayConfig = () => !!(defBarra && defBarra.config && defBarra.config.grupos && !defBarra.config.pantalla && defBarra.config.inicio !== false);   // inicio:false → el juego conserva su propia pantalla de inicio
@@ -379,7 +381,7 @@ function crearApi(j, ent, mod, root) {
         let cerrar, eleg = false;
         const b1 = el('button', { class: 'btn on', onclick: () => { eleg = true; cerrar(); } }, '▶️ Continuar'),
           b2 = el('button', { class: 'btn', onclick: () => { eleg = true; cerrar(); setTimeout(() => (hayConfig() ? abrirConfig('inicio') : defBarra && defBarra.nueva && defBarra.nueva()), 0); } }, `🆕 ${etiquetaNueva()}`);
-        cerrar = hoja([el('h2', {}, '⏯️ Partida en curso'), el('p', { class: 'note' }, ent.resumen ? `Tienes una partida a medias: ${ent.resumen}.` : 'Tienes una partida a medias.'), el('div', { class: 'bar cfg-pie' }, b2, b1)], () => { if (!eleg) { /* cerrada con Esc o fuera: sigue la partida */ } volver(); });
+        cerrar = hojaStd('⏯️ Partida en curso', [el('p', { class: 'note' }, ent.resumen ? `Tienes una partida a medias: ${ent.resumen}.` : 'Tienes una partida a medias.')], [b2, b1], () => { if (!eleg) { /* cerrada con Esc o fuera: sigue la partida */ } volver(); }, j.nombre);
       });
       return;
     }
