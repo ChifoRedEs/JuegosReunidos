@@ -47,7 +47,7 @@ export async function mount(r, a) {
   ], alCambiar);
   await api.css(new URL('./bingomobile.css', import.meta.url));
   armar();
-  api.barra({ etiqueta: 'Nueva partida', nueva: () => nuevaPartida(false), salir: () => { parar(); location.hash = '#/cat/tablero'; }, pausar: () => parar(), reanudar: o => { if (o === 'salir') programar(); }, config: {
+  api.barra({ etiqueta: 'Nueva partida', nueva: () => nuevaPartida(false), salir: () => { parar(); location.hash = '#/cat/arcade'; }, pausar: () => parar(), reanudar: o => { if (o === 'salir') programar(); }, config: {
       valores: () => Object.fromEntries(CFG.map(c => [c.k, val(c.k)])),
       grupos: v => CFG.map(c => ({ clave: c.k, titulo: c.t, opciones: c.o, visible: c.k === 'tiempo' ? v.saca === 'auto' : true })),
       aplicar: v => { CFG.forEach(c => { cfg[c.k] = v[c.k]; }); api.setPref('cfg', { ...cfg }); nuevaPartida(true); } } });
