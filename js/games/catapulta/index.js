@@ -70,7 +70,7 @@ export async function mount(r, a) {
   onVis = () => { if (document.hidden) pausar(); }; document.addEventListener('visibilitychange', onVis);
   onRes = () => { if (cv) { ajustar(); dibujar(); dibujarPad(); } }; addEventListener('resize', onRes);
   onKey = teclado; document.addEventListener('keydown', onKey);
-  api.barra({ etiqueta: 'Reintentar', nueva: () => jugar(nivel),
+  api.barra({ podio: () => verPodio(), etiqueta: 'Reintentar', nueva: () => jugar(nivel),
     salir: () => { pausar(); location.hash = '#/cat/arcade'; },
     pausar: () => { eraJugando = ['apuntar', 'vuelo', 'espera'].includes(fase); pausar(); },
     reanudar: o => { if (o === 'salir' && eraJugando) seguir(); },
@@ -80,7 +80,7 @@ export async function mount(r, a) {
           { seccion: 'Partida', clave: 'nivel', titulo: 'Nivel', opciones: NIVELES.map((n, i) => i + 1).filter(k => k >= a && k < a + 10 && k <= max).map(k => [k, String(k)]), nota: `Has desbloqueado hasta el nivel ${max}.` }]; },
       alCambiar: (v, k) => { if (k === 'dif') v.nivel = Math.min(v.dif * 10 + 1, nivelMax()); },
       aplicar: v => { cfg.nivel = v.nivel; api.setPref('cfg', cfg); jugar(cfg.nivel); } } });
-  api.menu([{ texto: 'Nueva partida', accion: () => { pausar(); menu(); } }, { texto: '🏆 Podio (10 mejores)', accion: () => { pausar(); verPodio(); } }, { texto: '⏸️ Pausa', accion: pausar }, { texto: '🎨 Apariencia', accion: () => { pausar(); asp.abrir(); } }, { texto: '📖 Reglas', accion: () => { pausar(); reglas(); } }]);
+  api.menu([{ texto: 'Nueva partida', accion: () => { pausar(); menu(); } }, { texto: '⏸️ Pausa', accion: pausar }, { texto: '🎨 Apariencia', accion: () => { pausar(); asp.abrir(); } }, { texto: '📖 Reglas', accion: () => { pausar(); reglas(); } }]);
   const g = api.cargar();
   if (g && g.nivel <= nivelMax()) jugar(g.nivel); else menu();
 }

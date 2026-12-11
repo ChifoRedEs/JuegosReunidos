@@ -65,7 +65,7 @@ export async function mount(r, a) {
     pausar: () => { pausado = true; },
     reanudar: () => { pausado = false; tPrev = performance.now(); turnoCPU(); },
     config: { valores: () => ({ modo: cfg.modo, rival: cfg.rival, nivel: cfg.nivel, guia: cfg.guia }), grupos: v => [{ clave: 'modo', titulo: 'Juego', opciones: Object.entries(B.MODOS) }, { clave: 'rival', titulo: 'Rival', opciones: [['cpu', '🤖 CPU'], ['dos', '👥 2 jugadores']] }, { clave: 'nivel', titulo: 'Dificultad de la CPU', visible: v.rival === 'cpu', opciones: Object.entries(NIVEL) }, { clave: 'guia', titulo: 'Ayuda', opciones: Object.entries(GUIA) }], aplicar: v => { Object.assign(cfg, v); pausado = false; empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🗂️ Partidas anteriores', accion: () => api.modal('🗂️ Partidas anteriores', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S && S.fase !== 'fin') armar(); else setup();
 }
 export function unmount() {
@@ -101,7 +101,7 @@ function armar() {
     <div class="msg bimsg" id="biMsg" role="status" aria-live="polite"></div>
     <div class="bizona" id="biZona"><canvas id="biCv" aria-label="Mesa de billar: toca o arrastra para apuntar"${modo3d ? ' style="display:none"' : ''}></canvas>${modo3d ? '<div class="e3d bi3d" id="bi3d"></div>' : ''}</div>
     <div class="bicesto" id="biCesto" aria-label="Bolas metidas"></div>
-    <div class="mk mka"><button class="btn" data-ac="panel">📍 Recolocar controles</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="panel">📍 Recolocar controles</button><button class="btn" data-ac="partidas">📊 Partidas</button></div>${api.barraHtml()}`;
   cv = $('#biCv'); ctx = cv.getContext('2d'); dpr = Math.min(window.devicePixelRatio || 1, 3);
   cv.addEventListener('pointerdown', abajo); cv.addEventListener('pointermove', mueve);
   for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => { arrastre = null; });
@@ -456,7 +456,7 @@ function clic(e) {
   if (d.fino) { ang += +d.fino * .006; return; }
   const a = d.ac;
   if (a === 'efcentro') fijarEfecto(0, 0); else if (a === 'start') empezar(); else if (a === 'tirar') { if (humanoJuega()) tirar(); }
-  else if (a === 'aspecto') asp.abrir(); else if (a === 'panel') recolocarPanel(); else if (a === 'reglas') reglas(); else if (a === 'nueva') nuevaSetup();
+  else if (a === 'aspecto') asp.abrir(); else if (a === 'panel') recolocarPanel(); else if (a === 'partidas') api.modal('📊 Partidas anteriores', htmlPartidas(api)); else if (a === 'reglas') reglas(); else if (a === 'nueva') nuevaSetup();
   else if (a === 'opciones') { api.borrar(); S = null; setup(); }
 }
 function reglas() {

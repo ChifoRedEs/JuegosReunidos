@@ -42,9 +42,9 @@ export async function mount(r, a) {
   document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKeyUp);
   onVis = () => { if (document.hidden) pausar(); }; document.addEventListener('visibilitychange', onVis);
   onRes = () => { medir(); dibujar(); }; window.addEventListener('resize', onRes);
-  api.barra({ nueva: () => nueva(false), etiqueta: 'Nueva partida', salir: () => { location.hash = '#/cat/arcade'; }, pausar, reanudar: () => { pausado = false; tPrev = 0; bucle0(); },
+  api.barra({ podio: () => verPodio(), nueva: () => nueva(false), etiqueta: 'Nueva partida', salir: () => { location.hash = '#/cat/arcade'; }, pausar, reanudar: () => { pausado = false; tPrev = 0; bucle0(); },
     config: { valores: () => ({ bolas: S.bolas }), grupos: () => [{ clave: 'bolas', titulo: 'Bolas', opciones: Object.entries(M.BOLAS).map(([k, v]) => [Number(k), v]) }], aplicar: v => { api.setPref('bolas', v.bolas); nueva(true, v.bolas); } } });
-  api.menu([{ texto: 'Nueva partida', accion: () => nueva(false) }, { texto: '🏆 Podio', accion: verPodio }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: 'Nueva partida', accion: () => nueva(false) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   medir(); dibujar(); bucle0();
 }
 export function unmount() {

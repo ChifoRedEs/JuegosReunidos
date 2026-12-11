@@ -43,7 +43,7 @@ export async function mount(r, a) {
   onUp = () => { hold = false; }; addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp); addEventListener('blur', onUp);
   onRes = () => { if (cv && S) { encajar(); ajustarTamano(); dibujar(); } }; addEventListener('resize', onRes);
   onVis = () => { if (document.hidden) { hold = false; pausar(); } }; document.addEventListener('visibilitychange', onVis);
-  api.barra({ nueva: () => empezar(),
+  api.barra({ podio: () => verPodio(), nueva: () => empezar(),
     salir: () => { pausar(); location.hash = '#/cat/arcade'; },
     pausar: () => { eraJugando = !!S && S.fase === 'jugar'; pausar(); },
     reanudar: o => { if (o === 'salir' && eraJugando) jugarYa(); },
@@ -55,7 +55,7 @@ export async function mount(r, a) {
       { clave: 'vel', titulo: 'Velocidad', opciones: Object.entries(M.VEL).map(([k2, x]) => [k2, x.nombre]) },
       { clave: 'ctl', titulo: 'Control', opciones: Object.entries(M.CTL).map(([k2, x]) => [k2, x.nombre]) },
       { clave: 'ext', titulo: 'Peligros', opciones: Object.entries(M.EXT) },], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: () => { pausar(); setup(); } }, { texto: '🏆 Podio (Infinito)', accion: () => { pausar(); verPodio(); } }, { texto: '⏸️ Pausa', accion: pausar }, { texto: '🎨 Apariencia', accion: () => { pausar(); asp.abrir(); } }, { texto: '📖 Reglas', accion: () => { pausar(); reglas(); } }]);
+  api.menu([{ texto: 'Nueva partida', accion: () => { pausar(); setup(); } }, { texto: '⏸️ Pausa', accion: pausar }, { texto: '🎨 Apariencia', accion: () => { pausar(); asp.abrir(); } }, { texto: '📖 Reglas', accion: () => { pausar(); reglas(); } }]);
   if (S && S.fase !== 'fin' && S.fase !== 'meta') { Mu = new M.Mundo(S); armar(); dibujar(); } else setup();
 }
 export function unmount() {

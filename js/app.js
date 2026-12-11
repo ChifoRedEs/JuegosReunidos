@@ -403,12 +403,12 @@ function crearApi(j, ent, mod, root) {
       <div class="ij-cab"><img class="ij-sello" src="img/sellos/${esc(id)}.webp" alt="" onerror="this.style.display='none'"><div><h2>${esc(j.nombre)}</h2><small>${esc(CATEGORIAS[j.categoria] || '')}</small></div><img class="ij-goli" src="img/goli/saludando.webp" alt=""></div>
       <div class="ij-card"><p>${esc(T.t || j.descripcion || '')}</p>${pasos ? `<h3>Cómo se juega</h3><ol class="ij-pasos">${pasos}</ol>` : ''}</div>
       <button class="btn on pm ij-jugar" data-ij="jugar">${imgIc('jugar', 26)} Jugar</button>
-      <div class="bar pie">${medio ? '<button class="btn" data-ij="volver">⬅️ Volver a la partida</button>' : ''}<button class="btn" data-ij="aspecto">${imgIc('apariencia', 22)} Apariencia</button><button class="btn" data-ij="reglas">${imgIc('reglas', 22)} Reglas</button>${TUTORIALES[id] ? '<button class="btn" data-ij="tutorial">🎓 Tutorial</button>' : ''}</div></div>`;
+      <div class="bar pie">${medio ? '<button class="btn" data-ij="volver">⬅️ Volver a la partida</button>' : ''}${defBarra && defBarra.podio ? `<button class="btn" data-ij="podio">${imgIc('podio', 22)} Podio</button>` : ''}<button class="btn" data-ij="aspecto">${imgIc('apariencia', 22)} Apariencia</button><button class="btn" data-ij="reglas">${imgIc('reglas', 22)} Reglas</button>${TUTORIALES[id] ? '<button class="btn" data-ij="tutorial">🎓 Tutorial</button>' : ''}</div></div>`;
     p.addEventListener('click', e => {
       const b = e.target.closest('[data-ij]'); if (!b) return; const a = b.dataset.ij;
       if (a === 'jugar') { if (hayConfig()) abrirConfig('inicio', ap => { if (ap) { quitar(); soltar(false); } }); else { quitar(); soltar(false); if (medio && defBarra && defBarra.nueva) defBarra.nueva(); } }
       else if (a === 'volver') { quitar(); soltar(true); }
-      else if (a === 'aspecto') A.gen('aspecto'); else if (a === 'reglas') A.gen('reglas'); else if (a === 'tutorial') lanzarTutorial();
+      else if (a === 'podio') defBarra.podio(); else if (a === 'aspecto') A.gen('aspecto'); else if (a === 'reglas') A.gen('reglas'); else if (a === 'tutorial') lanzarTutorial();
     });
     root.append(p);
   }

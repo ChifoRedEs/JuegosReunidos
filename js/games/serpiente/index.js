@@ -36,12 +36,12 @@ export async function mount(r, a) {
   root.addEventListener('click', clic); onKey = teclado; document.addEventListener('keydown', onKey);
   onRes = () => { if (cv && S) { ajustarTamano(); dibujar(); } }; addEventListener('resize', onRes);
   onVis = () => { if (document.hidden) pausar(); }; document.addEventListener('visibilitychange', onVis);
-  api.barra({ nueva: () => empezar(),
+  api.barra({ podio: () => verPodio(), nueva: () => empezar(),
     salir: () => { pausar(); location.hash = '#/cat/arcade'; },
     pausar: () => { eraJugando = !!S && S.fase === 'jugar'; pausar(); },
     reanudar: o => { if (o === 'salir' && eraJugando) jugarYa(); },
     config: { valores: () => ({ modo: cfg.modo, vel: cfg.vel, tam: cfg.tam, cruceta: cfg.cruceta }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(M.MODOS) }, { clave: 'vel', titulo: 'Velocidad', opciones: Object.entries(M.VELOCIDADES).map(([k, x]) => [k, x.nombre]) }, { clave: 'tam', titulo: 'Tablero', opciones: Object.entries(M.TAMANOS).map(([k, x]) => [k, x.nombre]) }, { clave: 'cruceta', titulo: 'Cruceta', opciones: [[true, 'Mostrar'], [false, 'Solo deslizar']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: () => { pausar(); setup(); } }, { texto: '🏆 Podio (10 mejores)', accion: () => { pausar(); verPodio(); } }, { texto: '⏸️ Pausa', accion: pausar }, { texto: '🎨 Apariencia', accion: () => { pausar(); asp.abrir(); } }, { texto: '📖 Reglas', accion: () => { pausar(); reglas(); } }]);
+  api.menu([{ texto: 'Nueva partida', accion: () => { pausar(); setup(); } }, { texto: '⏸️ Pausa', accion: pausar }, { texto: '🎨 Apariencia', accion: () => { pausar(); asp.abrir(); } }, { texto: '📖 Reglas', accion: () => { pausar(); reglas(); } }]);
   if (S && S.fase !== 'fin') { armar(); dibujar(); } else setup();
 }
 export function unmount() {

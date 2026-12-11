@@ -77,9 +77,7 @@ export async function mount(r, a) {
     config: { valores: () => ({ jug: [[cfg.nombres[0] || '', 'h'], [cfg.nombres[1] || '', cfg.modo === 'cpu' ? 'c' : 'h']], nivel: cfg.nivel, n: cfg.n, mapa: cfg.mapa, tiempo: cfg.tiempo, cajas: cfg.cajas }), grupos: v => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: ['#E0243A', '#2F6BFF'], ph: i => M.EQUIPOS[i], tipos: i => (i ? [['h', 'Persona'], ['c', 'CPU']] : [['h', 'Persona']]), nota: 'El segundo jugador puede ser otra persona (por turnos en el mismo móvil) o la CPU.' }, { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Dificultad de la CPU', visible: v.jug[1][1] === 'c', opciones: M.NIVELES.map((n, i) => [i, n]) }, { seccion: 'Partida', icono: '🎮', clave: 'n', titulo: 'Gusanos por equipo', opciones: M.TAMANOS.map(n => [n, String(n)]) }, { seccion: 'Partida', clave: 'mapa', titulo: 'Mapa', opciones: [...Object.entries(M.MAPAS), ['azar', '🎲 Al azar']] }, { seccion: 'Reglas', icono: '📏', clave: 'tiempo', titulo: 'Tiempo por turno', opciones: M.TIEMPOS.map(t => [t, t + ' s']) }, { seccion: 'Reglas', clave: 'cajas', titulo: 'Cajas de suministros', opciones: [[true, '📦 Sí'], [false, 'No']] }], aplicar: v => { const { jug, ...r } = v; Object.assign(cfg, r); cfg.modo = jug[1][1] === 'c' ? 'cpu' : 'dos'; cfg.nombres = [jug[0][0], jug[1][0]]; nuevaPartida(); } } });
   api.menu([
     { texto: 'Nueva partida', accion: async () => { if (!S || S.turno.fase === 'fin' || await api.confirmar('¿Dejar la partida actual?')) ajustes(); } },
-    { texto: '🎒 Armas', accion: () => armas() },
     { texto: '⏸️ Pausa', accion: () => poner_pausa(true) },
-    { texto: '⏭️ Terminar turno', accion: () => { if (humano()) M.terminarTurno(S); } },
     { texto: '🎨 Apariencia', accion: () => { poner_pausa(true); asp.abrir(); } },
     { texto: '📖 Reglas', accion: () => { poner_pausa(true); reglas(); } },
   ]);

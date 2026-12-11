@@ -34,12 +34,12 @@ export async function mount(r, a) {
   onKey = teclaAbajo; onKeyUp = teclaArriba; document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKeyUp);
   onVis = () => { if (document.hidden) pausar(); }; document.addEventListener('visibilitychange', onVis);
   onRes = () => { if (cv && S) { ajustar(); dibujar(); } }; addEventListener('resize', onRes);
-  api.barra({ nueva: () => empezar(),
+  api.barra({ podio: () => verPodio(), nueva: () => empezar(),
     salir: () => { pausar(); location.hash = '#/cat/arcade'; },
     pausar: () => { eraJugando = !!S && (S.fase === 'jugar' || S.fase === 'listo'); pausar(); },
     reanudar: o => { if (o === 'salir' && eraJugando) tocar(); },
-    config: { valores: () => ({ modo: cfg.modo, nivel: cfg.nivel }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(L.MODOS) }, { clave: 'nivel', titulo: 'Empezar en el nivel', visible: v.modo === 'campana', opciones: Array.from({ length: nivelMax() }, (_, k) => [k + 1, String(k + 1)]) }], aplicar: v => { Object.assign(cfg, v); if (cfg.modo === 'propio') { api.setPref('cfg', cfg); pausar(); setup(); } else empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: () => { pausar(); setup(); } }, { texto: '🏆 Podio (10 mejores)', accion: () => { pausar(); verPodio(); } }, { texto: '✏️ Editor de niveles', accion: () => { pausar(); editar(-1); } }, { texto: '⏸️ Pausa', accion: pausar }, { texto: '🎨 Apariencia', accion: () => { pausar(); asp.abrir(); } }, { texto: '📖 Reglas', accion: () => { pausar(); reglas(); } }]);
+    config: { valores: () => ({ modo: cfg.modo, nivel: cfg.nivel, editor: 'no' }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(L.MODOS) }, { clave: 'nivel', titulo: 'Empezar en el nivel', visible: v.modo === 'campana', opciones: Array.from({ length: nivelMax() }, (_, k) => [k + 1, String(k + 1)]) }, { clave: 'editor', titulo: 'Editor de niveles', nota: 'Diseña tus propios niveles, que luego juegas en el modo «Propio».', opciones: [['no', 'No'], ['si', '✏️ Crear un nivel']] }], aplicar: ({ editor, ...v }) => { if (editor === 'si') { pausar(); editar(-1); return; } Object.assign(cfg, v); if (cfg.modo === 'propio') { api.setPref('cfg', cfg); pausar(); setup(); } else empezar(); } } });
+  api.menu([{ texto: 'Nueva partida', accion: () => { pausar(); setup(); } }, { texto: '⏸️ Pausa', accion: pausar }, { texto: '🎨 Apariencia', accion: () => { pausar(); asp.abrir(); } }, { texto: '📖 Reglas', accion: () => { pausar(); reglas(); } }]);
   if (S && S.fase !== 'fin') { armar(); dibujar(); if (S.fase === 'listo') arrancar(); } else setup();
 }
 export function unmount() {
