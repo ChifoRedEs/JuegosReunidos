@@ -42,13 +42,13 @@ export async function mount(r, a) {
     <p class="ahtoca" id="ahToca">⌨️ Toca las casillas para escribir</p>
     <div class="ahpista" id="ahPista"></div>
     <div class="msg" id="ahMsg" role="status" aria-live="polite"></div>
-    <div class="mk mka"><button class="btn on" data-ac="nueva">🔄 Otra palabra</button><button class="btn" data-ac="dos">👥 2 jugad.</button><button class="btn" data-ac="letra" id="ahLetra">💡 Letra</button><button class="btn" data-ac="pista" id="ahBtnPista">🔎 Pista</button><button class="btn tkabrir" data-ac="teclado" id="ahTk" aria-label="Abrir teclado">⌨️ Teclado</button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn on" data-ac="nueva">🔄 Otra palabra</button><button class="btn" data-ac="letra" id="ahLetra">💡 Letra</button><button class="btn" data-ac="pista" id="ahBtnPista">🔎 Pista</button><button class="btn tkabrir" data-ac="teclado" id="ahTk" aria-label="Abrir teclado">⌨️ Teclado</button></div>${api.barraHtml()}`;
   tk = crearTeclado({ filas: FILAS, alPulsar: adivinar, titulo: 'El Ahorcado · elige una letra' });
   root.addEventListener('click', clic); root.addEventListener('keydown', teclaPalabra); onKey = teclado; document.addEventListener('keydown', onKey);
   api.barra({ nueva: () => nueva(S.nivel, S.tema),
     salir: () => { location.hash = '#/cat/palabras'; },
-    config: { valores: () => ({ nivel: S.nivel, tema: S.tema }), grupos: v => [{ clave: 'nivel', titulo: 'Dificultad', nota: (NIVELES[v.nivel] || {}).ayuda, opciones: Object.entries(NIVELES).map(([k, n]) => [k, n.nombre]) }, { clave: 'tema', titulo: 'Tema', opciones: temasDe(v.nivel).map(x => [x.id, `${x.icono} ${x.nombre}`]) }], alCambiar: (v, k) => { if (k === 'nivel' && !temasDe(v.nivel).some(x => x.id === v.tema)) v.tema = 'mezcla'; }, aplicar: v => nueva(v.nivel, v.tema, true) } });
-  api.menu([{ texto: 'Otra palabra', accion: () => nueva(S.nivel, S.tema) }, { texto: '👥 2 jugadores: escribe tú la palabra', accion: dosJugadores }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+    config: { valores: () => ({ jug: S.dos ? '2' : '1', nivel: S.nivel, tema: S.tema }), grupos: v => [{ clave: 'jug', titulo: 'Jugadores', nota: v.jug === '2' ? 'Uno escribe la palabra secreta y el otro la adivina. Al pulsar «Empezar» te la pedirá.' : null, opciones: [['1', '👤 1 jugador'], ['2', '👥 2 jugadores']] }, { clave: 'nivel', titulo: 'Dificultad', nota: (NIVELES[v.nivel] || {}).ayuda, opciones: Object.entries(NIVELES).map(([k, n]) => [k, n.nombre]) }, { clave: 'tema', titulo: 'Tema', opciones: temasDe(v.nivel).map(x => [x.id, `${x.icono} ${x.nombre}`]) }], alCambiar: (v, k) => { if (k === 'nivel' && !temasDe(v.nivel).some(x => x.id === v.tema)) v.tema = 'mezcla'; }, aplicar: v => { if (v.jug === '2') { if (S) S.nivel = v.nivel; dosJugadores(); } else nueva(v.nivel, v.tema, true); } } });
+  api.menu([{ texto: 'Otra palabra', accion: () => nueva(S.nivel, S.tema) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (!S) { nueva(api.pref('nivel', 'facil'), 'mezcla', true); } else { faseAnterior = fase(); pintar(false); }
 }
 export function unmount() { document.removeEventListener('keydown', onKey); if (root) { root.removeEventListener('click', clic); root.removeEventListener('keydown', teclaPalabra); } if (tk) { tk.destruir(); tk = null; } S = null; asp = null; }
@@ -141,7 +141,7 @@ function clic(e) {
   const b = e.target.closest('button,[data-ac]'); if (!b || !S) return; const d = b.dataset;
   if (d.ac === 'teclado') { if (!S.fin) tk.abrir(); return; }
   if (d.niv) return nueva(d.niv, 'mezcla'); if (d.tema) return nueva(S.nivel, d.tema);
-  const a = d.ac; if (a === 'dos') return dosJugadores(); if (a === 'nueva') nueva(S.nivel, S.tema, !!S.fin); else if (a === 'letra') ayudaLetra(); else if (a === 'pista') verPista(); else if (a === 'aspecto') asp.abrir();
+  const a = d.ac; if (a === 'nueva') nueva(S.nivel, S.tema, !!S.fin); else if (a === 'letra') ayudaLetra(); else if (a === 'pista') verPista(); else if (a === 'aspecto') asp.abrir();
 }
 function teclaPalabra(e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'ahWord') { e.preventDefault(); if (S && !S.fin) tk.abrir(); } }
 function reglas() {
@@ -151,5 +151,5 @@ function reglas() {
     <li>Las tildes no importan: la A vale para «á». Toca las casillas de la palabra (o ⌨️) para abrir el teclado: puedes arrastrarlo por la pantalla desde su barra y cerrarlo con ✕. Con el teclado del ordenador también puedes escribir las letras.</li>
     <li>En 🎨 Apariencia eliges paleta y dibujo: esqueleto, momia, clásico, robot, globos o flor.</li>
     <li>📚 <b>Diccionario</b>: palabras al azar del diccionario de LibreOffice (unas 47.000). No tienen definición: la pista dice si es verbo o sustantivo/adjetivo y por qué letra empieza. ¡Muchas son raras!</li>
-    <li>👥 <b>2 jugadores</b>: uno escribe la palabra secreta (y, si quiere, una pista) y le pasa el móvil al otro para que la adivine. Los fallos permitidos son los del nivel elegido.</li></ul>`);
+    <li>👥 <b>2 jugadores</b> (en Configurar partida): uno escribe la palabra secreta (y, si quiere, una pista) y le pasa el móvil al otro para que la adivine. Los fallos permitidos son los del nivel elegido.</li></ul>`);
 }

@@ -81,8 +81,7 @@ export async function mount(r, a) {
   api.menu([
     { texto: 'Nueva sopa', accion: () => nueva(S.tema, S.nivel) },
     { texto: '📅 Reto del día', accion: () => nueva(RETO.tema, RETO.nivel, false, true) },
-    { texto: '💡 Pista', accion: pista },
-    { texto: 'Mostrar soluciones', accion: rendirse, peligro: true },
+    { texto: '🏳️ Abandonar y ver soluciones', accion: rendirse, peligro: true },
     { texto: '🎨 Apariencia', accion: () => asp.abrir() },
     { texto: '📖 Reglas', accion: reglas },
   ]);
@@ -145,17 +144,13 @@ function construir() {
   cel = [...gr.children]; $('#spSvg').setAttribute('viewBox', `0 0 ${n} ${n}`);
 }
 const centro = (n, i) => [(i % n) + .5, (i / n | 0) + .5];
-const BANDAS = [['amarilla', '#F2D95C'], ['coral', '#E8735F'], ['lila', '#9B8CB5'], ['roja', '#E0583C'], ['turquesa', '#5FB5AA'], ['verde', '#2A8A7C']];      // subrayadores ilustrados (img/sopa)
-function colorDe(i) { return BANDAS[i % BANDAS.length][1]; }
-function banda(x1, y1, x2, y2, i) {
-  const L = Math.hypot(x2 - x1, y2 - y1) + .95, ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
-  return `<image href="img/sopa/m-${BANDAS[i % BANDAS.length][0]}.webp" x="${(cx - L / 2).toFixed(3)}" y="${(cy - .46).toFixed(3)}" width="${L.toFixed(3)}" height=".92" preserveAspectRatio="none" transform="rotate(${ang.toFixed(2)} ${cx} ${cy})" opacity=".5"/>`;
-}
+const paleta = () => MARCAS[(asp && asp.valores.marca) || 'arcoiris'] || MARCAS.arcoiris;
+function colorDe(i) { const p = paleta(); return p[i % p.length]; }
 function dibujar() {
   const n = S.n; let h = '';
   for (const f of S.halladas) {
     const [x1, y1] = centro(n, f.a), [x2, y2] = centro(n, f.b);
-    h += f.r ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width=".72" style="stroke:var(--mut)" opacity=".45" stroke-dasharray=".25 .3"/>` : banda(x1, y1, x2, y2, f.i);
+    h += f.r ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width=".72" style="stroke:var(--mut)" opacity=".45" stroke-dasharray=".25 .3"/>` : `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width=".72" style="stroke:${colorDe(f.i)}" opacity=".42"/>`;
   }
   if (sel) { const [x1, y1] = centro(n, sel.a), [x2, y2] = centro(n, sel.b); h += `<line class="sel" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width=".78"/>`; }
   if (pistaCel >= 0) { const [x, y] = centro(n, pistaCel); h += `<circle class="hint" cx="${x}" cy="${y}" r=".46"/>`; }
@@ -238,6 +233,6 @@ function reglas() {
     <li>En <b>Fácil</b> van en horizontal y vertical; en <b>Medio</b> también en diagonal; en <b>Difícil</b> en las 8 direcciones, ¡incluso al revés!</li>
     <li><b>Arrastra</b> el dedo de la primera a la última letra, o toca la primera y luego la última.</li>
     <li>📚 <b>Diccionario</b>: palabras al azar entre las ~37.000 base del diccionario de LibreOffice. Muchas son poco corrientes: ¡buen momento para aprender alguna! (La primera vez se descarga la lista, ≈0,5 MB.)</li>
-    <li>💡 <b>Pista</b> señala la primera letra de una palabra pendiente (con pistas no cuenta el récord de tiempo).</li>
+    <li>💡 <b>Pista</b> (botón bajo el tablero) señala la primera letra de una palabra pendiente (con pistas no cuenta el récord de tiempo).</li>
     <li>En 🎨 Apariencia cambias los colores del tablero, el subrayado y el tipo de letra.</li></ul>`);
 }

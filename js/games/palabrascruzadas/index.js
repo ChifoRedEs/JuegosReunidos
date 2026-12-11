@@ -77,7 +77,7 @@ export async function mount(r, a) {
     salir: () => { api.borrar(); S = null; serie++; location.hash = '#/cat/palabras'; },
     etiqueta: 'Nueva partida',
     config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'jug', titulo: 'Jugadores', opciones: [[2, '2'], [3, '3'], [4, '4']] }, { clave: 'rival', titulo: 'Rivales', opciones: [['cpu', '🤖 CPU'], ['personas', '👥 Personas']] }, { clave: 'nivel', titulo: 'Dificultad', visible: v.rival === 'cpu', opciones: Object.entries(M.NIVELES) }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
-  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🗂️ Partidas anteriores', accion: () => api.modal('🗂️ Partidas anteriores', htmlPartidas(api)) }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
+  api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (dicOk === null) pedir('cargar').then(() => { dicOk = true; if (S && root) { pintar(); revisarPrevia(); } }, () => { dicOk = false; if (root) pintar(); });
   if (S && S.fase !== 'fin') armar(); else setup();
 }
@@ -123,7 +123,7 @@ function armar() {
       <div class="sctapa" id="scTapa" hidden></div>
     </div>
     <details class="schist"><summary>📜 Jugadas</summary><ol id="scHist"></ol></details>
-    <div class="mk mka"><button class="btn" data-ac="zoom" id="scZoom"></button></div>${api.barraHtml()}`;
+    <div class="mk mka"><button class="btn" data-ac="zoom" id="scZoom"></button><button class="btn" data-ac="partidas">📊 Partidas</button></div>${api.barraHtml()}`;
   const tab = $('#scTab'), atr = $('#scAtril');
   tab.addEventListener('pointerdown', abajoTablero); atr.addEventListener('pointerdown', abajoAtril);
   tapado = S.fase !== 'fin' && humanos() > 1 && !S.jug[S.turno].cpu;
@@ -393,6 +393,7 @@ function clic(e) {
   const a = d.ac;
   if (a === 'start') empezar(); else if (a === 'opciones') { api.borrar(); S = null; setup(); }
   else if (a === 'aspecto') asp.abrir(); else if (a === 'reglas') reglas(); else if (a === 'nueva') nuevaSetup();
+  else if (a === 'partidas') api.modal('📊 Partidas anteriores', htmlPartidas(api));
   else if (a === 'zoom') { zoom = !zoom; api.setPref('zoom', zoom); pintar(); }
   else if (a === 'destapar') { tapado = false; aviso = ''; pintar(); }
   else if (a === 'jugar') jugar(); else if (a === 'recoger') recoger(); else if (a === 'pasar') pasar(); else if (a === 'pista') pista();

@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // La lista de archivos y VERSION se regeneran con:  python tools/generar_sw.py
-const VERSION = 'jr-5d2c27b523';
+const VERSION = 'jr-60e0c8b819';
 const ARCHIVOS = [
 /*ARCHIVOS-INICIO*/
 './',
@@ -2996,15 +2996,8 @@ const EXTRA = [
 './img/ui/trofeo.webp',
 './img/ui/x.webp',
 './img/victoria/baile.webp',
-'./img/victoria/confeti-1.webp',
-'./img/victoria/confeti-2.webp',
 './img/victoria/confeti-canon.webp',
-'./img/victoria/fuegos-1.webp',
-'./img/victoria/fuegos-2.webp',
-'./img/victoria/globos-1.webp',
-'./img/victoria/globos-2.webp',
 './img/victoria/gorra.webp',
-'./img/victoria/monedas.webp',
 './img/victoria/podio.webp',
 './img/victoria/salto.webp',
 './img/victoria/trofeo.webp',
@@ -3366,7 +3359,7 @@ const DICC_TODO = [
 './data/diccionario/lemas-1f6f9c6b.txt'
 /*DICC-FIN*/
 ];
-const DESCARGA_MB = /*MB*/44/*MB-FIN*/;
+const DESCARGA_MB = /*MB*/42/*MB-FIN*/;
 // Tipografías de Google Fonts (Fraunces, Baloo 2, Chewy y Nunito): se guardan en una caché aparte que NO se borra al actualizar la app,
 // para que sin conexión los textos se vean igual que con internet. Debe ser la MISMA dirección que en index.html.
 const FUENTES = 'jr-fuentes', CARTAS = 'jr-cartas', DICC = 'jr-diccionario';      // cachés que se conservan entre versiones
