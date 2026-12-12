@@ -4,13 +4,9 @@ import { mkRender } from '../../core/marcador.js';
 import * as O from './motor.js';
 import { gruposFichas, estilo } from '../../core/fichas.js';
 import { grupoFigura, figuraTintada, fondoFigura } from '../../core/figuras.js';
-import { grupoFondo, grupoPersonaje, imgPersonaje } from '../../core/aspectos.js';
+import { grupoTableroDN } from '../../core/aspectos.js';
 
 let animJ = -1;
-// Vista 3D (Three.js): opcional, con vuelta automática al tablero HTML si no hay WebGL
-let V3 = null, hay3d = false, modo3d = false, forzar2d = false, tok3 = 0;
-const quiere3D = () => hay3d && !forzar2d && !!asp && (asp.valores.vista || '2d') === '3d';
-function cerrar3D() { tok3++; if (V3) { try { V3.destruir(); } catch { /* nada */ } V3 = null; } }
 import { crearDado3D, grupoDado } from '../../core/dado3d.js';
 let S = null, api = null, asp = null, root = null, timer = null, reg = false, anim = false, vis = {}, dadosVis = null, msgEvento = '', D3 = null, tokD = 0;
 // 🪿 Fichas: color de cada jugador (por su color de partida), tamaño y textura (js/core/fichas.js)
@@ -29,9 +25,8 @@ export function resumen(d) {
 
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
-  api = a; root = r; anim = false; vis = {}; dadosVis = null; msgEvento = ''; forzar2d = false; modo3d = false;
-  hay3d = false;   // sin vista 3D
-  asp = api.aspecto([...grupoDado(), { clave: 'vista', titulo: 'Vista del tablero', icono: '🧊', def: '2d', opciones: [{ id: '3d', nombre: '🧊 3D' }, { id: '2d', nombre: '🔲 2D clásica' }] }, { ...{ ...grupoFondo('#ocTab'), def: 't-n-mesa-juegos-1' }, tt: true }, grupoPersonaje('Personajes (tu ficha)'), grupoFigura({ clave: 'figura', def: 'peon' }), ...gruposFichas({ pocos: true, titulo: 'Fichas', icono: '🪿', lados: ['Rojo', 'Azul', 'Verde', 'Amarillo'], formas: false }), { clave: 'tablero', tt: true, titulo: 'Tablero', def: 'clasico', opciones: [{ id: 'clasico', nombre: 'Clásico', sw: ['#FFF3D6', '#7CC36B'] }, { id: 'alegre', nombre: 'Alegre', sw: ['#FFE3F1', '#8B5CF6'] }, { id: 'noche', nombre: 'Noche', sw: ['#2A3460', '#F2B600'] }] }], () => { if (D3) D3.estilo(asp.valores); if (!S) return; if (modo3d !== quiere3D()) armar(); else if (V3) V3.recolor(); pintar(); });
+  api = a; root = r; anim = false; vis = {}; dadosVis = null; msgEvento = '';
+  asp = api.aspecto([...grupoDado(), grupoTableroDN('Tablero'), grupoFigura({ clave: 'figura', titulo: 'Fichas', def: 'peon' }), ...gruposFichas({ pocos: true, titulo: 'Fichas', icono: '🪿', lados: ['Rojo', 'Azul', 'Verde', 'Amarillo'], formas: false })], () => { if (D3) D3.estilo(asp.valores); if (!S) return; pintar(); });
   await api.css(new URL('../../../css/fichas.css', import.meta.url));
   await api.css(new URL('./juegodelaoca.css', import.meta.url));
   const c0 = api.pref('cfg', null);
@@ -50,12 +45,12 @@ export async function mount(r, a) {
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
-export function unmount() { quitarDado(); cerrar3D(); modo3d = false; clearTimeout(timer); if (root) { root.removeEventListener('click', clic); root.removeEventListener('input', alEscribir); } S = null; asp = null; anim = false; }
+export function unmount() { quitarDado(); clearTimeout(timer); if (root) { root.removeEventListener('click', clic); root.removeEventListener('input', alEscribir); } S = null; asp = null; anim = false; }
 function guardar() { if (!S) return; const d = { s: S, reg }; const r = resumen(d); api.guardar(d, r.texto, r.fin); }
 
 /* ---------- pantalla de inicio ---------- */
 function setup() {
-  S = null; clearTimeout(timer); quitarDado(); cerrar3D(); modo3d = false;
+  S = null; clearTimeout(timer); quitarDado();
   const n = cfg.jug.filter(j => j[1] !== 'n').length;
   root.innerHTML = `<p class="note">El clásico de toda la vida: tira el dado, salta de oca a oca, cruza puentes y evita la posada, el pozo, el laberinto, la cárcel y la muerte. Gana quien llegue <b>justo</b> a la casilla 63.</p>
     ${cfg.jug.map(([nom, t], i) => `<div class="jugfila" style="--c:${colF(i)}"><span class="jf-dot"></span><input class="nom" data-name="${i}" maxlength="14" value="${esc(nom)}" aria-label="Nombre del jugador ${i + 1}"><div class="seg">${[['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']].map(([k, l]) => `<button class="btn ${t === k ? 'on' : ''}" data-tipo="${i},${k}">${l}</button>`).join('')}</div></div>`).join('')}
@@ -64,47 +59,32 @@ function setup() {
     ${pieMenu({ deshabilitado: n < 2 })}
     <p class="note">${n < 2 ? 'Hacen falta al menos 2 jugadores.' : `${n} jugadores. Las personas se pasan el móvil por turnos.`}${cfg.dados === 2 ? ' Con 2 dados, si en la primera tirada sacas 6 y 3 vas a la 26; con 5 y 4, a la 53.' : ''}</p>`;
 }
+// Paredes: un lado de una casilla es pared salvo que al otro lado esté la casilla anterior o la siguiente del camino
+const MAPA = (() => { const m = new Map(); O.ESPIRAL.forEach(([f, c], n) => m.set(f + ',' + c, n)); for (let f = O.JARDIN.fila; f < O.JARDIN.fila + O.JARDIN.filas; f++) for (let c = O.JARDIN.col; c < O.JARDIN.col + O.JARDIN.cols; c++) m.set(f + ',' + c, 99); return m; })();
+function celdaHtml(n) {
+  const [f, c] = O.ESPIRAL[n], pared = (df, dc) => { const m = MAPA.get((f + df) + ',' + (c + dc)); return m == null || Math.abs(m - n) > 1 || m === 99; };
+  const t = pared(-1, 0), d = pared(1, 0), iz = pared(0, -1), de = pared(0, 1), R = 'calc(var(--S) * .5)', rd = (a, b) => (a && b ? R : '0');
+  const k = O.CASILLAS[n], img = O.imgCasilla(n), cls = n === 0 ? 'salida' : k ? k.tipo : '';
+  const nom = n === 0 ? 'Salida' : k ? k.nombre : '';
+  return `<div class="occ ${cls} ${n % 2 ? 'imp' : ''}" ${img ? `data-z="${n}" role="button" tabindex="0"` : ''} style="grid-row:${f + 1};grid-column:${c + 1};border-width:${[t, de, d, iz].map(x => (x ? 'var(--B)' : '0')).join(' ')};border-radius:${rd(t, iz)} ${rd(t, de)} ${rd(d, de)} ${rd(d, iz)}" title="${n === 0 ? 'Salida' : k ? `${n} · ${nom}` : n}">${n === 0 ? '' : `<span class="num">${n}</span>`}${img ? `<img class="ocimg" src="img/oca/${img}.webp" alt="${nom}" draggable="false">` : ''}</div>`;
+}
 function armar() {
-  quitarDado(); cerrar3D(); modo3d = quiere3D();
+  quitarDado();
+  const J = O.JARDIN;
   root.innerHTML = `<div class="ocjug" id="ocJug"></div>
     <div class="ocmsg" id="ocMsg" role="status" aria-live="polite"></div>
-    ${modo3d ? '<div class="e3d" id="ocTab"></div>' : `<div class="octab" id="ocTab">${O.ESPIRAL.map(([f, c], n) => {
-      const k = O.CASILLAS[n]; return `<div class="occ ${n === 0 ? 'salida' : k ? k.tipo : ''} ${n % 2 ? 'imp' : ''}" style="grid-row:${f + 1};grid-column:${c + 1}" title="${n === 0 ? 'Salida' : k ? `${n} · ${k.nombre}` : n}"><span class="num">${n === 0 ? '' : n}</span>${n === 0 ? `<span class="ico">${imgOca('salida')}</span>` : k ? `<span class="ico">${imgOca(k.tipo)}</span>` : ''}</div>`;
-    }).join('')}<div class="ocfichas" id="ocFichas"></div></div>`}
-    <div class="dadozona" id="ocDado"></div>
+    <div class="octab" id="ocTab">${O.ESPIRAL.map((_, n) => celdaHtml(n)).join('')}<div class="ocjardin" style="grid-row:${J.fila + 1} / span ${J.filas};grid-column:${J.col + 1} / span ${J.cols}"><div class="ocdado" id="ocDado"></div></div><div class="ocfichas" id="ocFichas"></div></div>
     <div id="ocFin"></div>
     <ul class="oclog" id="ocLog"></ul>
     ${api.barraHtml()}`;
-  if (modo3d) iniciar3D();
   iniciarDado();
 }
 function quitarDado() { tokD++; if (D3) { D3.destruir(); D3 = null; } }
 async function iniciarDado() {
   const t = ++tokD, host = $('#ocDado'); if (!host || !S) return;
-  const d = await crearDado3D(host, { n: S.dados, etiqueta: 'Dado: toca para tirar', alClic: () => { if (S && !S.jug[S.turno].cpu) tirar(); } });
+  const d = await crearDado3D(host, { n: S.dados, etiqueta: 'Toca el dado para tirar', alClic: () => { if (S && !S.jug[S.turno].cpu) tirar(); } });
   if (t !== tokD || !d) { if (d) d.destruir(); return; }
   D3 = d; D3.estilo(asp.valores); if (S) pintar();
-}
-async function iniciar3D() {
-  const t = ++tok3;
-  try {
-    const b3 = await import('../../core/escena3d.js'), { crearOca3D } = await import('./vista3d.js'); if (t !== tok3 || !root) return;
-    const host = $('#ocTab'); if (!host) return;
-    const v = await crearOca3D(host, { espiral: O.ESPIRAL, casillas: O.CASILLAS });
-    if (t !== tok3 || !root) { v.destruir(); return; }
-    b3.botonesCamara(host, v.E); V3 = v; if (S) pintar();
-  } catch (e) { console.error(e); if (t === tok3 && root && S) { forzar2d = true; armar(); pintar(); } }
-}
-function pintar3D() {
-  if (!V3 || !S) return;
-  V3.fichas(estilo(asp.valores));
-  const porCasilla = {}; S.jug.forEach((_, j) => { const p = posDe(j); (porCasilla[p] = porCasilla[p] || []).push(j); });
-  const emo = imgPersonaje(asp), fig = asp.valores.figura || 'peon';
-  V3.pintar({ fichas: S.jug.map((J, j) => {
-    const p = posDe(j), [f, c] = O.ESPIRAL[p], grupo = porCasilla[p], k = grupo.indexOf(j), m = grupo.length;
-    return { j, color: colF(J.color), f, c, dx: m > 1 ? (k % 2 ? .22 : -.22) : 0, dz: m > 2 ? (k < 2 ? -.2 : .2) : 0, emoji: emo && !J.cpu ? emo : '', img: figuraTintada(fig, colF(J.color), colocarFichas) || '',
-      turno: j === (anim ? animJ : S.turno) && (S.fase === 'tirar' || anim), mueve: vis[j] != null };
-  }) });
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); anim = false; quitarDado(); api.borrar(); setup(); }
 function empezar() {
@@ -117,7 +97,6 @@ function empezar() {
 /* ---------- pintado ---------- */
 const posDe = j => (vis[j] != null ? vis[j] : S.jug[j].pos);
 function colocarFichas() {
-  if (modo3d) return pintar3D();
   const el = $('#ocFichas'); if (!el) return;
   const porCasilla = {}; S.jug.forEach((_, j) => { const p = posDe(j); (porCasilla[p] = porCasilla[p] || []).push(j); });
   if (!el.children.length) el.innerHTML = S.jug.map((J, j) => `<span class="ocf fx" data-f="${j}" style="--c:${colF(J.color)}"></span>`).join('');
@@ -125,8 +104,8 @@ function colocarFichas() {
     const p = posDe(j), [f, c] = O.ESPIRAL[p], grupo = porCasilla[p], k = grupo.indexOf(j), m = grupo.length;
     const dx = m > 1 ? (k % 2 ? .22 : -.22) : 0, dy = m > 2 ? (k < 2 ? -.2 : .2) : m === 2 ? 0 : 0;
     const f0 = el.querySelector(`[data-f="${j}"]`); f0.style.setProperty('--c', colF(J.color));
-    const emo = imgPersonaje(asp), pj = !!emo && !J.cpu; f0.textContent = ''; f0.classList.toggle('pj', pj); if (!pj) fondoFigura(f0, asp.valores.figura || 'peon', colF(J.color), colocarFichas); else { f0.classList.add('fig'); f0.style.backgroundImage = `url(${emo})`; }      // «Personajes»: tu ficha lleva el emoji
-    f0.style.left = `${(c + .5 + dx) * 12.5}%`; f0.style.top = `${(f + .58 + dy) * 12.5}%`;
+    f0.textContent = ''; fondoFigura(f0, asp.valores.figura || 'peon', colF(J.color), colocarFichas);
+    f0.style.left = `${(c + .5 + dx) / O.COLS * 100}%`; f0.style.top = `${(f + .58 + dy) / O.FILAS * 100}%`;
     f0.classList.toggle('turno', j === (anim ? animJ : S.turno) && (S.fase === 'tirar' || anim)); f0.classList.toggle('mueve', vis[j] != null);
   });
 }
@@ -136,7 +115,7 @@ function pintar() {
   mkRender($('#ocJug'), S.jug.map((J, j) => ({ lh: `<span style="color:${colF(J.color)}">●</span> ${esc(J.nombre)}${J.cpu ? ' 🤖' : ''}`, v: J.pozo ? '🕳️' : J.pierde ? `⏸ ${J.pierde}` : (posDe(j) === 0 ? 'Salida' : posDe(j)), on: j === tj && (S.fase === 'tirar' || anim) })));
   colocarFichas();
   const J = S.jug[anim ? animJ : S.turno], humano = !J.cpu;
-  if (D3) { D3.color(colF(J.color)); if (!anim) D3.poner(S.ultima ? S.ultima.dados : null); D3.activar(!anim && S.fase === 'tirar' && humano, `Toca el dado para tirar · ${J.nombre}`); }
+  if (D3) { D3.color(colF(J.color)); if (!anim) D3.poner(S.ultima ? S.ultima.dados : null); D3.activar(!anim && S.fase === 'tirar' && humano, ''); }
   const m = $('#ocMsg');
   if (S.fase === 'fin') m.innerHTML = `🏆 <b>¡${esc(S.jug[S.ganador].nombre)} ${S.jug[S.ganador].nombre === 'Tú' ? 'llegas al jardín de la Oca y ganas' : 'llega al jardín de la Oca y gana'}!</b>`;
   else if (msgEvento) m.innerHTML = msgEvento;
@@ -175,6 +154,10 @@ async function tirar() {
 const CASILLA_ICO = e => imgOca(e.tipo, 'ocri');
 // Casillas especiales: ilustraciones IA (img/oca)
 function imgOca(tipo, cl = 'ocimg') { const f = O.IMG_OCA[tipo]; return f ? `<img class="${cl}" src="img/oca/${f}.webp" alt="" draggable="false">` : ''; }
+function ampliar(n) {
+  const k = n === 0 ? { tipo: 'salida', nombre: 'Salida' } : O.CASILLAS[n], img = O.imgCasilla(n); if (!k || !img) return;
+  api.modal(`${k.nombre}${n ? ` · casilla ${n}` : ''}`, `<div class="oczoom"><img src="img/oca/${img}.webp" alt="${esc(k.nombre)}" draggable="false"><p>${esc(O.REGLA[k.tipo] || '')}</p></div>`);
+}
 function bucle() {
   clearTimeout(timer); if (!S || anim) return;
   if (S.fase === 'fin') return cierre();
@@ -192,6 +175,7 @@ function cierre() {
 /* ---------- entrada ---------- */
 function alEscribir(e) { if (e.target.dataset && e.target.dataset.name != null) cfg.jug[+e.target.dataset.name][0] = e.target.value.slice(0, 14); }
 function clic(e) {
+  const z = e.target.closest('[data-z]'); if (z && !e.target.closest('button')) return ampliar(+z.dataset.z);
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.tipo) { const [i, k] = d.tipo.split(','); cfg.jug[+i][1] = k; return setup(); }
   if (d.dados) { cfg.dados = +d.dados; return setup(); }

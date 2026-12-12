@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // La lista de archivos y VERSION se regeneran con:  python tools/generar_sw.py
-const VERSION = 'jr-cacf8d66f4';
+const VERSION = 'jr-caa0feac1f';
 const ARCHIVOS = [
 /*ARCHIVOS-INICIO*/
 './',
@@ -257,7 +257,6 @@ const ARCHIVOS = [
 './js/games/juegodelaoca/index.js',
 './js/games/juegodelaoca/juegodelaoca.css',
 './js/games/juegodelaoca/motor.js',
-'./js/games/juegodelaoca/vista3d.js',
 './js/games/klondike/index.js',
 './js/games/klondike/klondike.css',
 './js/games/klondike/motor.js',
@@ -2539,21 +2538,21 @@ const EXTRA = [
 './img/objetos/tenis.webp',
 './img/objetos/tienda.webp',
 './img/oca/carcel.webp',
-'./img/oca/dados.webp',
+'./img/oca/centro.webp',
+'./img/oca/dados1.webp',
+'./img/oca/dados2.webp',
 './img/oca/jardin.webp',
-'./img/oca/jardin2.webp',
 './img/oca/laberinto.webp',
-'./img/oca/meta.webp',
-'./img/oca/meta2.webp',
 './img/oca/muerte.webp',
-'./img/oca/oca.webp',
+'./img/oca/oca1.webp',
+'./img/oca/oca2.webp',
+'./img/oca/oca3.webp',
 './img/oca/posada.webp',
 './img/oca/pozo.webp',
-'./img/oca/puente.webp',
+'./img/oca/puente1.webp',
+'./img/oca/puente2.webp',
+'./img/oca/rebote.webp',
 './img/oca/salida.webp',
-'./img/oca/salida2.webp',
-'./img/oca/salto.webp',
-'./img/oca/salto2.webp',
 './img/palabras/atril.webp',
 './img/palabras/base.webp',
 './img/palabras/bloqueada.webp',

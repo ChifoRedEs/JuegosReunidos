@@ -90,17 +90,38 @@ export function validar(d) {
     log: Array.isArray(d.log) ? d.log.filter(x => typeof x === 'string').slice(0, 7).map(x => x.slice(0, 160)) : [] };
 }
 
-// Coordenadas en espiral para dibujar las casillas 0..63 en una cuadrícula 8×8 (de fuera hacia dentro; la 63 queda en el centro)
+// Tablero rectangular 7 columnas × 10 filas. ESPIRAL[casilla] = [fila de pantalla (0 = arriba), columna]. 0 = salida (abajo a la izquierda).
+// Zigzag inicial de 3 filas, vuelta exterior por la derecha, arriba y la izquierda, vuelta interior, y la 63 junto al jardín del centro.
+export const COLS = 7, FILAS = 10;
 export const ESPIRAL = (() => {
-  const n = 8, out = []; let top = 0, bot = n - 1, izq = 0, der = n - 1;
-  while (top <= bot && izq <= der) {
-    for (let c = izq; c <= der; c++) out.push([bot, c]); bot--;
-    for (let f = bot; f >= top; f--) out.push([f, der]); der--;
-    if (top <= bot) { for (let c = der; c >= izq; c--) out.push([top, c]); top++; }
-    if (izq <= der) { for (let f = top; f <= bot; f++) out.push([f, izq]); izq++; }
-  }
-  return out;                                              // out[casilla] = [fila, columna]
+  const r = [];                                            // coordenadas (fila desde abajo, columna)
+  for (let c = 0; c <= 6; c++) r.push([0, c]);             // 0..6
+  for (let c = 6; c >= 0; c--) r.push([1, c]);             // 7..13
+  for (let c = 0; c <= 6; c++) r.push([2, c]);             // 14..20
+  for (let f = 3; f <= 9; f++) r.push([f, 6]);             // 21..27  sube por la derecha
+  for (let c = 5; c >= 0; c--) r.push([9, c]);             // 28..33  cruza por arriba
+  for (let f = 8; f >= 3; f--) r.push([f, 0]);             // 34..39  baja por la izquierda
+  for (let c = 1; c <= 5; c++) r.push([3, c]);             // 40..44
+  for (let f = 4; f <= 8; f++) r.push([f, 5]);             // 45..49
+  for (let c = 4; c >= 1; c--) r.push([8, c]);             // 50..53
+  for (let f = 7; f >= 4; f--) r.push([f, 1]);             // 54..57
+  for (let c = 2; c <= 4; c++) r.push([4, c]);             // 58..60  hacia la derecha
+  r.push([5, 4], [6, 4], [7, 4]);                          // 61, 62, 63  sube junto al jardín
+  return r.map(([f, c]) => [FILAS - 1 - f, c]);
 })();
+// Jardín con el lago (no es casilla): 2 columnas × 3 filas en el centro, a la izquierda de la 62 y la 63
+export const JARDIN = { fila: 2, col: 2, filas: 3, cols: 2 };
 
-// Imagen de cada tipo de casilla (img/oca/<archivo>.webp)
-export const IMG_OCA = { oca: 'oca', puente: 'puente', posada: 'posada', pozo: 'pozo', laberinto: 'laberinto', carcel: 'carcel', dados: 'dados', muerte: 'muerte', fin: 'jardin', salida: 'salida', rebote: 'salto' };
+// Imagen de cada casilla especial (img/oca/<archivo>.webp). Las ocas y los puentes/dados alternan variantes.
+export const IMG_OCA = { oca: 'oca1', puente: 'puente1', posada: 'posada', pozo: 'pozo', laberinto: 'laberinto', carcel: 'carcel', dados: 'dados1', muerte: 'muerte', fin: 'jardin', salida: 'salida', rebote: 'rebote' };
+export function imgCasilla(n) {
+  if (n === 0) return 'salida'; const k = CASILLAS[n]; if (!k) return null;
+  if (k.tipo === 'oca') return 'oca' + (1 + OCAS.indexOf(n) % 3);
+  if (k.tipo === 'puente') return n === 6 ? 'puente1' : 'puente2';
+  if (k.tipo === 'dados') return n === 26 ? 'dados1' : 'dados2';
+  return IMG_OCA[k.tipo];
+}
+export const REGLA = { oca: '«De oca a oca y tiro porque me toca»: saltas a la siguiente oca y vuelves a tirar.', puente: '«De puente a puente y tiro porque me lleva la corriente»: saltas al otro puente (6 ↔ 12) y vuelves a tirar.',
+  dados: '«De dado a dado y tiro porque me ha tocado»: saltas al otro dado (26 ↔ 53) y vuelves a tirar.', posada: 'Te quedas en la posada: pierdes 1 turno.', carcel: '¡A la cárcel! Pierdes 2 turnos.',
+  pozo: 'Caes en el pozo: no sales hasta que otro jugador caiga y te rescate (o pierdes 2 turnos, según la opción elegida).', laberinto: 'Te pierdes en el laberinto: vuelves a la casilla 30.', muerte: '¡La muerte! Vuelves a la casilla 1.',
+  fin: 'La meta. Hay que llegar exactamente a la 63; si te pasas, rebotas hacia atrás lo que sobre.', salida: 'Aquí empieza el viaje: todas las fichas salen de esta casilla.', rebote: 'Si te pasas de la 63, rebotas hacia atrás lo que sobre.' };
