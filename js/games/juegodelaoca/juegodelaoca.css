@@ -9,7 +9,8 @@
 .occ.fin{background:color-mix(in srgb,var(--tb-hi) 70%,var(--tb-cell))}
 .occ.salida{background:var(--tb-soft)}
 .occ .num{position:absolute;left:calc(var(--S) * .13);top:calc(var(--S) * .07);z-index:2;font:900 calc(var(--S) * .22)/1 Nunito,sans-serif;color:var(--tb-ink);text-shadow:0 0 3px var(--tb-cell),0 0 3px var(--tb-cell)}
-.occ .ocimg{width:78%;height:78%;object-fit:contain;display:block;margin-top:12%;pointer-events:none}
+.occ .ocimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0;pointer-events:none}
+.occ[data-z] .num{background:rgba(255,255,255,.88);color:#17214A;text-shadow:none;border-radius:calc(var(--S) * .12);padding:0 calc(var(--S) * .07);line-height:1.15}
 .ocjardin{position:relative;box-sizing:border-box;border:var(--B) solid var(--tb-acc);border-radius:calc(var(--S) * .5);overflow:hidden;background:#7CC36B url(../../../img/oca/centro.webp) center/cover no-repeat}
 .ocdado{position:absolute;inset:0}
 .ocdado .dado3d{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0}
