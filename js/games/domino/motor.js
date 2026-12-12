@@ -3,7 +3,7 @@
 // Modos: robar (con pozo) · bloqueo (sin pozo, se pasa) · cinco (con pozo; puntúa cada jugada si los extremos suman múltiplo de 5) · parejas (4 jugadores, 2 contra 2, sin pozo).
 // Estado: { v:1, modo, n, doble, objetivo, nivel, mano, pts:[por jugador o por equipo], manos:[[ficha…]…], pozo:[…], cadena, turno, pas (pases seguidos),
 //           falta:[[números que cada jugador no tiene (pasó)]…], ultimo (última acción), fin:null|{tipo,ganador,jugador,puntos,pips}, ganador:null|-1|equipo (de la partida) }
-export const MODOS = { robar: 'Clásico (con pozo)', bloqueo: 'Bloqueo (sin pozo)', cinco: 'De a cinco (puntúa)', parejas: 'Por parejas (2 contra 2)' };
+export const MODOS = { robar: 'Clásico (con pozo)', bloqueo: 'Bloqueo (sin pozo)', cinco: 'De a cinco (puntúa)', parejas: 'Dos contra dos' };
 export const NIVELES = { facil: 'Fácil', medio: 'Normal', dificil: 'Difícil' };
 export const DOBLES = { 6: 'Doble 6 (28 fichas)', 9: 'Doble 9 (55 fichas)' };
 export const OBJETIVOS = { 0: 'Una sola mano', 50: 'A 50 puntos', 100: 'A 100 puntos', 200: 'A 200 puntos' };
@@ -28,7 +28,8 @@ export function cfgOk(c) {
   return !!c && Object.hasOwn(MODOS, c.modo) && [2, 3, 4].includes(c.n) && Object.hasOwn(DOBLES, c.doble) && Object.hasOwn(OBJETIVOS, c.objetivo) && Object.hasOwn(NIVELES, c.nivel)
     && (c.modo !== 'parejas' || c.n === 4);
 }
-export const normalizar = c => ({ modo: c.modo, n: c.modo === 'parejas' ? 4 : c.n, doble: +c.doble, objetivo: +c.objetivo, nivel: c.nivel });
+// Doble 9 oculto de momento (código conservado): normalizar fuerza doble 6.
+export const normalizar = c => ({ modo: c.modo, n: c.modo === 'parejas' ? 4 : c.n, doble: 6, objetivo: +c.objetivo, nivel: c.nivel });
 
 export function crear(cfg, semilla) {
   const c = normalizar(cfg), r = mulberry(hash(semilla == null ? Math.random() + ':' + Date.now() : semilla));

@@ -54,7 +54,7 @@ export async function mount(r, a) {
       grupos: v => [
         { clave: 'modo', titulo: 'Modo de juego', opciones: Object.entries(M.MODOS) },
         { clave: 'n', titulo: 'Jugadores', visible: v.modo !== 'parejas', opciones: [[2, '2 jugadores'], [3, '3 jugadores'], [4, '4 jugadores']] },
-        { clave: 'doble', titulo: 'Fichas', opciones: Object.entries(M.DOBLES).map(([k, l]) => [+k, l]) },
+        { clave: 'doble', titulo: 'Fichas', visible: false, opciones: Object.entries(M.DOBLES).map(([k, l]) => [+k, l]) },
         { clave: 'objetivo', titulo: 'La partida termina…', opciones: Object.entries(M.OBJETIVOS).map(([k, l]) => [+k, l]) },
         { clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: Object.entries(M.NIVELES) },
       ],
@@ -97,7 +97,6 @@ function setup() {
   root.innerHTML = `<p class="note">${nota}</p>
     <div class="bar"><span class="lbl">Modo</span>${seg('modo', Object.entries(M.MODOS))}</div>
     ${cfg.modo === 'parejas' ? '' : `<div class="bar"><span class="lbl">Jugadores</span>${seg('n', [[2, '👤 2'], [3, '👥 3'], [4, '👥 4']])}</div>`}
-    <div class="bar"><span class="lbl">Fichas</span>${seg('doble', Object.entries(M.DOBLES).map(([k, l]) => [k, l]))}</div>
     <div class="bar"><span class="lbl">La partida termina…</span>${seg('objetivo', Object.entries(M.OBJETIVOS))}</div>
     <div class="bar"><span class="lbl">Dificultad de la CPU</span>${seg('nivel', Object.entries(M.NIVELES))}</div>
     ${pieMenu({ ac: 'jugar', seguir: S && S.ganador === null ? 'volver' : null })}`;
@@ -224,9 +223,9 @@ async function clic(e) {
 }
 function reglas() {
   api.modal('Dominó', `<ul><li>Cada jugador recibe sus fichas. Sale quien tenga el <b>doble más alto</b> (su ficha se pone sola). Después, por turnos, pon una ficha cuyo número coincida con uno de los <b>dos extremos</b> de la cadena. Si la ficha encaja por los dos lados, elige el extremo.</li>
-    <li><b>Clásico</b>: si no tienes ficha, robas del pozo hasta poder jugar; si el pozo se acaba, pasas. <b>Bloqueo</b> y <b>Por parejas</b>: sin pozo, pasas. <b>De a cinco</b>: como el clásico, y cada jugada que deje los extremos sumando un múltiplo de 5 puntúa esa suma (un doble en un extremo cuenta por las dos mitades).</li>
+    <li><b>Clásico</b>: si no tienes ficha, robas del pozo hasta poder jugar; si el pozo se acaba, pasas. <b>Bloqueo</b> y <b>Dos contra dos</b>: sin pozo, pasas. <b>De a cinco</b>: como el clásico, y cada jugada que deje los extremos sumando un múltiplo de 5 puntúa esa suma (un doble en un extremo cuenta por las dos mitades).</li>
     <li>Gana la mano quien se queda sin fichas y suma los puntos de las fichas de los rivales. Si nadie puede mover, el juego se <b>cierra</b> y gana quien menos puntos tenga en la mano.</li>
-    <li>Partida: a una sola mano o hasta 50, 100 o 200 puntos. <b>Por parejas</b>: tú y la ficha de enfrente (tu pareja) contra los otros dos; los puntos van al equipo.</li>
+    <li>Partida: a una sola mano o hasta 50, 100 o 200 puntos. <b>Dos contra dos</b>: tú y la ficha de enfrente (tu pareja) contra los otros dos; los puntos van al equipo.</li>
     <li>💡 La pista te señala una buena jugada. La máquina tiene 3 niveles; en Difícil recuerda qué números les faltan a los demás.</li>
     <li>🎨 En Apariencia cambias el tapete y las fichas: material (lisas, madera o piedra) y color.</li></ul>`);
 }
