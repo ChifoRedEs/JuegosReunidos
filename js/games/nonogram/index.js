@@ -4,6 +4,7 @@ import { Cronometro } from '../../core/cronometro.js';
 import { mk, mkPon, mkAcc, mkAccPon } from '../../core/marcador.js';
 import { grupoTableroDN } from '../../core/aspectos.js';
 import { variablesTintadas } from '../../core/tinte.js';
+import { gestoScroll } from '../../core/gestoscroll.js';
 import { SIZES, panelDe, pistasMax, runs, colsOf, generarAleatorio } from './solver.js';
 
 const COLORES = [['azul', 'Azul', '#2F6BFF'], ['rojo', 'Rojo', '#E5383B'], ['naranja', 'Naranja', '#FF7A1A'], ['amarillo', 'Amarillo', '#F2B600'], ['verde', 'Verde', '#0FB56A'], ['turquesa', 'Turquesa', '#0FA3B1'], ['violeta', 'Violeta', '#7A4DFF'], ['rosa', 'Rosa', '#FF3FA4'], ['marron', 'Marrón', '#8B5A2B'], ['grafito', 'Grafito', '#4A5568']];
@@ -48,7 +49,7 @@ export async function mount(root, a) {
   hist = new Pila(MAX_DESHACER, g ? g.hist : []);
   root.innerHTML = `<div id="ngReto"></div>
     ${mk([{ id: 'ngCrono', l: 'Tiempo', v: '0:00' }, { id: 'ngTam', l: 'Tamaño' }, { id: 'ngPin', l: 'Pintadas' }, { id: 'ngPis', l: 'Pistas', v: '0' }])}
-    <p class="note">Toca: rellenar → ✕ → limpiar · arrastra para pintar una línea</p>
+    <p class="note">Toca: rellenar → ✕ → limpiar · arrastra para pintar una línea (en vertical, mantén un momento antes de arrastrar) · desliza fuera del tablero o en vertical rápido para hacer scroll</p>
     <div class="ngwrap"><div class="ng" id="ngTab"></div></div>
     <div class="msg" id="ngMsg" role="status" aria-live="polite"></div>
     ${mkAcc([{ ac: 'm', ic: '⬛', t: 'Rellenar', pr: false }, { ac: 'undo', ic: '↶', t: 'Deshacer' }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'comprobar', ic: '✔', t: 'Comprobar' }], 'ngAcc')}${api.barraHtml()}`;
@@ -56,7 +57,8 @@ export async function mount(root, a) {
     if (id === 'm') { modo = modo === 'f' ? 'x' : 'f'; pintar(); } else if (id === 'undo') deshacer(); else if (id === 'pista') pista(); else if (id === 'comprobar') comprobar(); });
   root.addEventListener('click', clic);
   root.addEventListener('pointerdown', pDown); root.addEventListener('pointermove', pMove);
-  root.addEventListener('pointerup', pUp); root.addEventListener('pointercancel', pUp);
+  root.addEventListener('pointerup', pUp); root.addEventListener('pointercancel', pCancel);
+  gs = gestoScroll(root);
   api.barra({ nueva: () => nuevo(N.n, N.diff),
     salir: () => { location.hash = '#/cat/logica'; },
     crono: () => crono,
@@ -73,7 +75,8 @@ export async function mount(root, a) {
 export function unmount() {
   if (N && crono) { N.t = crono.s; guardar(); }
   if (crono) crono.detener();
-  if (rootEl) { rootEl.removeEventListener('click', clic); rootEl.removeEventListener('pointerdown', pDown); rootEl.removeEventListener('pointermove', pMove); rootEl.removeEventListener('pointerup', pUp); rootEl.removeEventListener('pointercancel', pUp); }
+  if (rootEl) { rootEl.removeEventListener('click', clic); rootEl.removeEventListener('pointerdown', pDown); rootEl.removeEventListener('pointermove', pMove); rootEl.removeEventListener('pointerup', pUp); rootEl.removeEventListener('pointercancel', pCancel); }
+  if (gs) { gs.destruir(); gs = null; }
   if (ro) { ro.disconnect(); ro = null; }
   malas = new Set(); N = null; crono = null; cel = []; rcEl = []; ccEl = []; drag = null;
 }
@@ -209,15 +212,18 @@ function activar(i, j) {
   activo = [i, j]; rcEl[i].classList.add('act'); ccEl[j].classList.add('act'); cel[i].forEach(b => b.classList.add('ha')); cel.forEach(r => r[j].classList.add('ha'));
 }
 const celdaEn = (x, y) => { const b = document.elementFromPoint(x, y)?.closest?.('.c'); return b && $('#ngTab').contains(b) ? [+b.dataset.i, +b.dataset.j] : null; };
+let gs = null;
+function pCancel() { if (gs) gs.fin(); drag = null; activar(null); }   // el navegador se queda el gesto (scroll): no se marca nada
 function pDown(e) {
   const b = e.target.closest?.('.c'); if (!b || !N || N.done || e.button > 0) return;
-  e.preventDefault(); try { b.setPointerCapture?.(e.pointerId); } catch { /* ignorar */ }
+  if (gs) gs.inicio(e); try { b.setPointerCapture?.(e.pointerId); } catch { /* ignorar */ }
   const i = +b.dataset.i, j = +b.dataset.j, objetivo = modo === 'f' ? 1 : 2, prev = N.cur[i][j];
   drag = { i0: i, j0: j, prev, val: prev === objetivo ? 0 : objetivo, eje: null, mov: false };
   activar(i, j);
 }
 function pMove(e) {
   if (!drag || !N) return;
+  if (gs) { const dec = gs.decidir(e); if (dec === 'esperar') return; if (dec === 'scroll') return pCancel(); }
   const c = celdaEn(e.clientX, e.clientY); if (!c) return;
   const [i, j] = c;
   if (!drag.eje) {
@@ -230,7 +236,7 @@ function pMove(e) {
 }
 function pUp() {
   if (!drag) return;
-  const d = drag; drag = null; activar(null);
+  const d = drag; drag = null; activar(null); if (gs) gs.fin();
   if (d.mov) { api.sonido('click'); pintarEstado(); return; }
   // un toque: rellena → ✕ → limpia (en modo ✕ alterna ✕ / limpia)
   hist.push(copia(N.cur)); setCelda(d.i0, d.j0, modo === 'f' ? (d.prev + 1) % 3 : (d.prev === 2 ? 0 : 2)); api.sonido('click'); pintarEstado();

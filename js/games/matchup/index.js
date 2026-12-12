@@ -1,4 +1,4 @@
-// Match-Up: encuentra las parejas de imágenes. Un jugador (movimientos y tiempo), 2 jugadores por turnos o contra la máquina (3 niveles de memoria).
+// Match-Up: encuentra las parejas de imágenes. Un jugador (movimientos y tiempo), 2 jugadores por turnos o contra la CPU (3 niveles de memoria).
 // Reglas y lógica en motor.js; los bancos de imágenes (img/matchup/<tema>) se listan en bancos.js (tools/generar_matchup.py).
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
@@ -19,7 +19,7 @@ const PAUSA_FALLO = 1150;
 const DORSOS = [['playa', 'Costa'], ['montana', 'Montaña'], ['lago', 'Lago'], ['desierto', 'Desierto'], ['viajes', 'Viajes'], ['sellos', 'Sellos'], ['olas', 'Olas'], ['estrellas', 'Estrellas']];
 const urlDorso = id => new URL(`../../../img/dorsos-matchup/${id}.webp`, import.meta.url).href;
 // Etiquetas de dos renglones para que todas las opciones tengan el mismo tamaño
-const LMODO = { solo: 'Un\njugador', dos: '2\njugadores', cpu: 'Contra la\nmáquina' };
+const LMODO = { solo: 'Un\njugador', dos: 'Dos\njugadores', cpu: 'Contra la\nCPU' };
 const LTAM = t => `${t.nombre}\n${t.cols}×${t.filas}`;
 
 let S = null, api = null, asp = null, root = null, crono = null, onKey = null, tim = 0, pausado = false, bloqueo = false, vista = false, cargado = false;
@@ -33,7 +33,7 @@ export const validar = M.validar;
 export const migrarV1 = d => d;
 export function resumen(d) {
   const n = d.deck.length / 2, hechas = d.ok.reduce((a, x) => a + x, 0) / 2;
-  const t = d.done ? (d.modo === 'solo' ? `completado en ${d.movs} movimientos` : d.ganador === -1 ? 'empate' : `gana ${d.modo === 'cpu' ? (d.ganador === 0 ? 'el jugador' : 'la máquina') : 'el jugador ' + (d.ganador + 1)}`) : `${hechas} de ${n} parejas`;
+  const t = d.done ? (d.modo === 'solo' ? `completado en ${d.movs} movimientos` : d.ganador === -1 ? 'empate' : `gana ${d.modo === 'cpu' ? (d.ganador === 0 ? 'el jugador' : 'la CPU') : 'el jugador ' + (d.ganador + 1)}`) : `${hechas} de ${n} parejas`;
   return { texto: `${M.MODOS[d.modo]} · ${variante(d)} · ${t}`, fin: d.done };
 }
 
@@ -62,10 +62,10 @@ export async function mount(r, a) {
     config: {
       valores: () => ({ modo: cfg.modo, tema: cfg.tema, tam: cfg.tam, nivel: cfg.nivel }),
       grupos: v => [
-        { clave: 'modo', titulo: 'Modo', opciones: Object.keys(M.MODOS).map(k => [k, LMODO[k]]) },
-        { clave: 'tema', titulo: 'Imágenes', desplegable: true, opciones: Object.entries(M.TEMAS).map(([k, l]) => [k, (BANCOS[k] ? BANCOS[k].icono + ' ' : '🎲 ') + l]) },
-        { clave: 'tam', titulo: 'Tamaño del tablero', opciones: Object.entries(M.TAMANOS).map(([k, t]) => [k, LTAM({ ...t })]) },
-        { clave: 'nivel', titulo: 'Memoria de la máquina', visible: v.modo === 'cpu', opciones: Object.entries(M.NIVELES) },
+        { plano: true, clave: 'modo', titulo: 'Modo', opciones: Object.keys(M.MODOS).map(k => [k, LMODO[k]]) },
+        { plano: true, clave: 'tema', titulo: 'Imágenes', desplegable: true, opciones: Object.entries(M.TEMAS).map(([k, l]) => [k, (BANCOS[k] ? BANCOS[k].icono + ' ' : '🎲 ') + l]) },
+        { plano: true, clave: 'tam', titulo: 'Tamaño del tablero', opciones: Object.entries(M.TAMANOS).map(([k, t]) => [k, LTAM({ ...t })]) },
+        { plano: true, clave: 'nivel', titulo: 'Memoria de la CPU', visible: v.modo === 'cpu', opciones: Object.entries(M.NIVELES) },
       ],
       aplicar: v => { cfg = { modo: v.modo, tema: v.tema, tam: v.tam, nivel: v.nivel }; jugar(); },
     },
@@ -87,13 +87,13 @@ function setup() {
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${String(cfg[k]) === String(v) ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   const mej = api.pref('mejores', {})[`${cfg.tam}:${cfg.tema}`];
   const nota = { solo: 'Destapa las cartas de dos en dos y encuentra todas las <b>parejas</b> con los menos movimientos posibles.', dos: 'Os turnáis para destapar dos cartas. Si son pareja, te las quedas y <b>repites turno</b>. Gana quien reúna más parejas.',
-    cpu: 'Turnos contra la máquina. Cuanto mejor sea su <b>memoria</b>, menos se le escapan las cartas que ya ha visto.' }[cfg.modo];
+    cpu: 'Turnos contra la CPU. Cuanto mejor sea su <b>memoria</b>, menos se le escapan las cartas que ya ha visto.' }[cfg.modo];
   root.innerHTML = `<p class="note">${nota}</p>
     <div class="cfg-g"><span class="lbl">Modo</span>${seg('modo', Object.keys(M.MODOS).map(k => [k, LMODO[k]]))}</div>
     <div class="cfg-g"><span class="lbl">Imágenes</span><select class="desplegable" data-cfgsel="tema" aria-label="Imágenes">${Object.entries(M.TEMAS).map(([k, l]) => `<option value="${k}"${cfg.tema === k ? ' selected' : ''}>${(BANCOS[k] ? BANCOS[k].icono + ' ' : '🎲 ') + l}</option>`).join('')}</select></div>
     <div class="cfg-g"><span class="lbl">Tamaño del tablero</span>${seg('tam', Object.entries(M.TAMANOS).map(([k, t]) => [k, LTAM(t)]))}</div>
     <p class="note">${M.pares(cfg.tam)} parejas · ${M.TAMANOS[cfg.tam].cols * M.TAMANOS[cfg.tam].filas} cartas</p>
-    ${cfg.modo === 'cpu' ? `<div class="cfg-g"><span class="lbl">Memoria de la máquina</span>${seg('nivel', Object.entries(M.NIVELES))}</div>` : ''}
+    ${cfg.modo === 'cpu' ? `<div class="cfg-g"><span class="lbl">Memoria de la CPU</span>${seg('nivel', Object.entries(M.NIVELES))}</div>` : ''}
     ${cfg.modo === 'solo' && mej ? `<p class="note">🏆 Tu mejor marca aquí: <b>${mej.movs}</b> movimientos · ${fmt(mej.t)}</p>` : ''}
     ${pieMenu({ ac: 'jugar', seguir: S && !S.done ? 'volver' : null })}`;
   mejorarSelects(root);
@@ -124,7 +124,7 @@ function aplicarAspecto() {
   if (d) tab.style.setProperty('--dorso', `url("${urlDorso(d[0])}")`); else tab.style.removeProperty('--dorso');
   tab.classList.toggle('con-dorso', !!d);
 }
-const quienJuega = () => (S.modo === 'cpu' ? (S.turno === 0 ? 'Tu turno' : 'Turno de la máquina') : `Turno del jugador ${S.turno + 1}`);
+const quienJuega = () => (S.modo === 'cpu' ? (S.turno === 0 ? 'Tu turno' : 'Turno de la CPU') : `Turno del jugador ${S.turno + 1}`);
 function info() { if (!S) return; mkPon('mrMov', S.movs); mkPon('mrT', fmt(S.t)); }
 function pintar() {
   if (!S) return; info();
@@ -140,7 +140,7 @@ function pintar() {
   const m = $('#mrMsg'); if (!m || vista) return;
   if (S.done) {
     if (S.modo === 'solo') m.innerHTML = `🎉 <b>¡Completado!</b> ${S.movs} movimientos · ${fmt(S.t)} · ${'⭐'.repeat(M.estrellas(S))}`;
-    else m.innerHTML = S.ganador === -1 ? '🤝 <b>¡Empate!</b>' : `🏆 <b>${S.modo === 'cpu' ? (S.ganador === 0 ? '¡Has ganado!' : 'Gana la máquina') : `¡Gana el jugador ${S.ganador + 1}!`}</b> ${S.pts[0]} – ${S.pts[1]}`;
+    else m.innerHTML = S.ganador === -1 ? '🤝 <b>¡Empate!</b>' : `🏆 <b>${S.modo === 'cpu' ? (S.ganador === 0 ? '¡Has ganado!' : 'Gana la CPU') : `¡Gana el jugador ${S.ganador + 1}!`}</b> ${S.pts[0]} – ${S.pts[1]}`;
   } else m.textContent = S.modo === 'solo' ? 'Encuentra las parejas.' : quienJuega() + (S.modo === 'cpu' && S.turno === 1 ? '…' : '');
 }
 
@@ -153,7 +153,7 @@ function destapar(i) {
     api.sonido('ok'); api.vibrar(15); const m = $('#mrMsg'); if (m && !S.done) m.innerHTML = `✅ <b>${esc(M.nombreDe(S.deck[res.a]))}</b>`;
     guardar(); if (S.done) terminar(); else siguiente();
   } else if (res.tipo === 'fallo') { bloqueo = true; pintar(); guardar(); siguiente(); }
-  else { guardar(); siguiente(); }                                                      // 1.ª carta: si juega la máquina, que elija la 2.ª
+  else { guardar(); siguiente(); }                                                      // 1.ª carta: si juega la CPU, que elija la 2.ª
   return true;
 }
 function tocar(i) {
@@ -163,7 +163,7 @@ function tocar(i) {
   destapar(i);
 }
 function ocultar() { tim = 0; bloqueo = false; M.ocultar(S); pintar(); guardar(); siguiente(); }
-// Decide qué toca hacer a continuación (ocultar un fallo, mover la máquina…). Lo reanuda también la pausa.
+// Decide qué toca hacer a continuación (ocultar un fallo, mover la CPU…). Lo reanuda también la pausa.
 function siguiente() {
   clearTimeout(tim); tim = 0; if (!S || S.done || pausado) return;
   if (S.ab.length === 2) { tim = setTimeout(ocultar, PAUSA_FALLO); return; }
@@ -207,7 +207,7 @@ async function clic(e) {
 function reglas() {
   api.modal('Match-Up', `<ul><li>Todas las cartas empiezan <b>boca abajo</b>. En tu turno destapa <b>dos</b>: si tienen la misma imagen son <b>pareja</b> y se quedan a la vista; si no, se vuelven a tapar. Memoriza dónde está cada una.</li>
     <li><b>👤 Un jugador</b>: encuentra todas las parejas con los menos movimientos y el menor tiempo (⭐⭐⭐ si casi no fallas). Hay hasta 3 <b>👁️ vistazos</b> que enseñan todo el tablero un instante (no cuentan para el récord).</li>
-    <li><b>👥 2 jugadores</b> y <b>🤖 contra la máquina</b>: si aciertas una pareja te la quedas y <b>repites turno</b>. Gana quien reúna más. La máquina solo recuerda lo que ha visto, y su memoria depende del nivel.</li>
+    <li><b>👥 Dos jugadores</b> y <b>🤖 contra la CPU</b>: si aciertas una pareja te la quedas y <b>repites turno</b>. Gana quien reúna más. La CPU solo recuerda lo que ha visto, y su memoria depende del nivel.</li>
     <li>Tras un fallo puedes tocar otra carta para no esperar. Teclado: flechas para moverte, Intro o espacio para destapar.</li>
     <li>Imágenes: frutas y verduras, animales, comida, banderas del mundo, transportes y más categorías, o todo mezclado. Tableros de 12 a 48 cartas.</li>
     <li>Con 🎨 Apariencia cambias el color del tablero (día y noche), las cartas (dorso), el color y la forma de las cartas y si se ve el nombre de la imagen.</li></ul>`);

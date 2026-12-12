@@ -134,7 +134,7 @@ function confirmar(txt) {
     const fin = v => { if (hecho) return; hecho = true; cerrar(); res(v); };
     const ok = el('button', { class: 'btn on', type: 'button', onclick: () => fin(true) }, 'Aceptar');
     const no = el('button', { class: 'btn', type: 'button', onclick: () => fin(false) }, 'Cancelar');
-    cerrar = hoja([el('p', { class: 'confirma' }, txt), el('div', { class: 'bar', style: 'margin-top:14px;justify-content:center' }, no, ok)], () => fin(false));
+    cerrar = hojaStd('❓ Confirmar', [el('p', { class: 'confirma' }, txt)], [no, ok], () => fin(false), '', true);
     setTimeout(() => ok.focus(), 60);
   });
 }
@@ -184,9 +184,16 @@ new MutationObserver(ms => ms.forEach(m => {
 const ICONOS_SEC = { Partida: '🎮', Dificultad: '🧠', Tablero: '🧩', Reglas: '📏', Opciones: '⚙️' };
 const SEC_PALABRAS = [['Dificultad', /nivel|dificultad|m[aá]quina|memoria|rival|oponente|cpu|ia\b|ayuda|pistas?|errores|tiempo|velocidad/i], ['Tablero', /tama[nñ]o|tablero|im[aá]genes|tema|ancho|alto|filas|columnas|fichas|cartas|baraja|dorso|mazo|colores|letras|palabras|categor/i], ['Partida', /modo|jugador|equipos?|partida|contra|turno|ronda|duraci|termina|objetivo|apuesta|dinero|puntos?/i]];
 function seccionDe(g) { const t = String(g.titulo || ''); const f = SEC_PALABRAS.find(([, re]) => re.test(t)); return f ? f[0] : 'Reglas'; }
+// Estándar de las casillas de Configurar: «Personalizar/Personal» → «Editar»; «Nombre 9×9» → nombre arriba y tamaño debajo (dos líneas)
+function etiquetaOp(l) {
+  if (typeof l !== 'string' || l.includes('\n')) return l;
+  if (/^Personaliz(ar|ado)$|^Personal$/i.test(l.trim())) return 'Editar';
+  const m = /^(.+?)\s+(\d+\s*[×x]\s*\d+)$/.exec(l.trim());
+  return m ? m[1] + '\n' + m[2] : l;
+}
 function hoja(contenido, alCerrar = null, estandar = false) {
   // estandar: ventana centrada de tamaño fijo bajo el banner y las pestañas (Configurar partida); el resto son hojas desde el borde inferior
-  const m = el('div', { class: 'modal' + (estandar ? ' cfg-modal' : ''), role: 'dialog', 'aria-modal': 'true' }, el('div', { class: 'hoja' }, contenido));
+  const m = el('div', { class: 'modal' + (estandar ? ' cfg-modal' : '') + (estandar === 'abajo' ? ' cfg-abajo' : ''), role: 'dialog', 'aria-modal': 'true' }, el('div', { class: 'hoja' }, contenido));
   const bloq = estandar ? el('div', { class: 'cfg-bloq', 'aria-hidden': 'true' }) : null; if (bloq) document.body.append(bloq);   // deja banner y pestañas visibles pero inactivos
   let cerrada = false, id = 0;
   const cerrar = viaAtras => { if (cerrada) return; cerrada = true; m.remove(); if (bloq) bloq.remove(); document.removeEventListener('keydown', esc_);
@@ -200,12 +207,12 @@ function hoja(contenido, alCerrar = null, estandar = false) {
   return cerrar;
 }
 // Ventana estándar (misma que «Configurar partida»): cabecera fija, cuerpo con scroll y pie fijo; se centra bajo el banner y deja margen abajo
-function hojaStd(titulo, cuerpo, pie, alCerrar = null, sub = '') {
+function hojaStd(titulo, cuerpo, pie, alCerrar = null, sub = '', abajo = false) {
   const ic = /^(\S+)\s+(.*)$/.exec(titulo) && !/^[\w¿¡«]/.test(titulo) ? /^(\S+)\s+(.*)$/.exec(titulo) : null;
   const cab = el('div', { class: 'cfg-cab' }, ic ? el('span', { class: 'cfg-eng', 'aria-hidden': 'true' }, ic[1]) : null, el('div', {}, el('h2', {}, ic ? ic[2] : titulo), sub ? el('small', {}, sub) : null));
   const cu = el('div', { class: 'cfg-cuerpo' }, ...[].concat(cuerpo).filter(Boolean));
   const pi = pie && pie.length ? el('div', { class: 'bar cfg-pie' }, ...pie) : null;
-  const m = hoja([cab, cu, pi].filter(Boolean), alCerrar, true);
+  const m = hoja([cab, cu, pi].filter(Boolean), alCerrar, abajo ? 'abajo' : true);
   [...document.querySelectorAll('.modal.cfg-modal')].pop()?.querySelector('.hoja')?.classList.add('cfg-auto');
   return m;
 }
@@ -326,7 +333,7 @@ function crearApi(j, ent, mod, root) {
       const grupoEl = g => g.niveles ? nivelesEl(g) : g.jugadores ? jugadoresEl(g) : el('div', { class: 'cfg-g' }, el('span', { class: 'lbl' }, g.titulo),
         g.desplegable || (g.opciones.length > 6 && !g.jugadores)
           ? el('select', { class: 'desplegable', 'data-ks': g.clave, 'aria-label': g.titulo }, ...g.opciones.map(([v, l]) => el('option', { value: JSON.stringify(v), selected: String(vals[g.clave]) === String(v) }, l)))
-          : el('div', { class: 'seg', role: 'group', 'data-n': g.opciones.length, 'aria-label': g.titulo }, ...g.opciones.map(([v, l, ic]) => el('button', { type: 'button', class: 'btn' + (String(vals[g.clave]) === String(v) ? ' on' : ''), 'data-k': g.clave, 'data-v': JSON.stringify(v), 'aria-pressed': String(vals[g.clave]) === String(v) }, ic ? el('span', { class: 'cfg-ico', 'aria-hidden': 'true' }, ic) : null, ic ? el('span', {}, l) : l))),
+          : el('div', { class: 'seg', role: 'group', 'data-n': g.opciones.length, 'aria-label': g.titulo }, ...g.opciones.map(([v, l, ic]) => el('button', { type: 'button', class: 'btn' + (String(vals[g.clave]) === String(v) ? ' on' : ''), 'data-k': g.clave, 'data-v': JSON.stringify(v), 'aria-pressed': String(vals[g.clave]) === String(v) }, ic ? el('span', { class: 'cfg-ico', 'aria-hidden': 'true' }, ic) : null, ic ? el('span', {}, etiquetaOp(l)) : etiquetaOp(l)))),
         g.nota ? el('small', { class: 'note' }, g.nota) : null);
       const resumen = gs => gs.map(g => { if (g.jugadores) return (vals[g.clave] || []).map((j, i) => j[1] !== 'n' ? j[0] || (g.ph ? g.ph(i) : '—') : null).filter(Boolean).join(', '); const o = g.opciones.find(([v]) => String(vals[g.clave]) === String(v)); return o ? String(o[1]).split('\n')[0].trim() : ''; }).filter(Boolean).join(' · ');
       const pintar = () => {
@@ -382,7 +389,7 @@ function crearApi(j, ent, mod, root) {
         let cerrar, eleg = false;
         const b1 = el('button', { class: 'btn on', onclick: () => { eleg = true; cerrar(); } }, '▶️ Continuar'),
           b2 = el('button', { class: 'btn', onclick: () => { eleg = true; cerrar(); setTimeout(() => (hayConfig() ? abrirConfig('inicio') : defBarra && defBarra.nueva && defBarra.nueva()), 0); } }, `🆕 ${etiquetaNueva()}`);
-        cerrar = hojaStd('⏯️ Partida en curso', [el('p', { class: 'note' }, ent.resumen ? `Tienes una partida a medias: ${ent.resumen}.` : 'Tienes una partida a medias.')], [b2, b1], () => { if (!eleg) { /* cerrada con Esc o fuera: sigue la partida */ } volver(); }, j.nombre);
+        cerrar = hojaStd('⏯️ Partida en curso', [el('p', { class: 'note' }, ent.resumen ? `Tienes una partida a medias: ${ent.resumen}.` : 'Tienes una partida a medias.')], [b2, b1], () => { if (!eleg) { /* cerrada con Esc o fuera: sigue la partida */ } volver(); }, j.nombre, true);
       });
       return;
     }

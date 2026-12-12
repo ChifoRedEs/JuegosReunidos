@@ -4,7 +4,7 @@
 //           pts:[a,b], vz (vistazos usados), mem:{índice:'tema/id'} (lo que recuerda la CPU), done, ganador (null | -1 empate | 0 | 1) }
 import { BANCOS } from './bancos.js';
 
-export const MODOS = { solo: 'Un jugador', dos: '2 jugadores', cpu: 'Contra la máquina' };
+export const MODOS = { solo: 'Un jugador', dos: 'Dos jugadores', cpu: 'Contra la CPU' };
 export const NIVELES = { facil: 'Fácil', medio: 'Normal', dificil: 'Difícil' };
 // Probabilidad de que la CPU se fije en una carta que se destapa (su «memoria»)
 export const MEMORIA = { facil: .25, medio: .55, dificil: .9 };

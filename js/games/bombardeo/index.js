@@ -4,7 +4,7 @@ import { Cronometro } from '../../core/cronometro.js';
 import { grupoTableroDN, grupoFondo, modoOscuro } from '../../core/aspectos.js';
 import { NIVELES, LIMITES, maxMinas, medidas, nuevo, abrir, acorde, bandera, pista as pistaMotor, banderas, crearCache, crearMinasLogicas } from './motor.js';
 
-const LVL = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil', personal: 'Personalizar' };
+const LVL = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil', personal: 'Editar' };
 const RETO = 'medio';
 const IMG = n => `<img class="em" src="img/bombardeo/${n}.webp" alt="" draggable="false">`;
 const carita = (fin, pulsando) => IMG(fin === 'gana' ? 'ok' : fin === 'pierde' ? 'bombatriste' : 'radar');
@@ -215,7 +215,7 @@ function reglas() {
   api.modal('Bombardeo', `<ul><li>Abre todas las casillas que no tienen mina. Cada número indica cuántas minas hay en las 8 casillas de alrededor.</li>
     <li>Tu <b>primer toque nunca es una mina</b>.</li>
     <li>Con <b>🧠 Sin adivinar</b> (por defecto) cada tablero se puede despejar entero por lógica desde tu primer toque; con <b>🎲 Clásicos</b> a veces toca arriesgar.</li>
-    <li><b>Personalizar</b>: elige ancho, alto y número de minas. <b>Reto del día</b>: el mismo campo para todo el mundo, con un solo intento.</li>
+    <li><b>Editar</b> (tablero propio): elige ancho, alto y número de minas. <b>Reto del día</b>: el mismo campo para todo el mundo, con un solo intento.</li>
     <li><b>Toca</b> para abrir y <b>mantén pulsado</b> para poner o quitar una bandera (o cambia el modo «Al tocar»).</li>
     <li>Toca un número que ya tiene sus banderas puestas para abrir de golpe el resto de casillas de su alrededor.</li>
     <li>💡 <b>Pista</b>: deduce una casilla segura o una mina con lo que ya ves (con pistas no cuenta el récord de tiempo).</li>

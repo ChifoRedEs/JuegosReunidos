@@ -34,11 +34,12 @@ const reducido = () => (typeof matchMedia === 'function' && matchMedia('(prefers
 const BASE = new URL('../../img/victoria/', import.meta.url);
 
 const CSS = `
-.vic{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;padding-top:calc(var(--htop,0px) + 8px);background:rgba(15,10,50,.62);animation:vicIn .25s ease-out}
-.vic-card{position:relative;z-index:2;width:min(92vw,358px);max-height:calc(100vh - var(--htop,0px) - 20px);overflow:auto;background:var(--card,#fff);color:var(--ink,#222);border-radius:26px;padding:18px 16px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:vicPop .5s cubic-bezier(.2,1.4,.4,1)}
+.vic{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;padding:16px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));padding-top:calc(var(--htop,0px) + 8px);background:rgba(15,10,50,.62);animation:vicIn .25s ease-out}
+.vic-card{position:relative;z-index:2;width:min(100%,358px);height:min(100%,620px);display:flex;flex-direction:column;overflow:auto;background:var(--card,#fff);color:var(--ink,#222);border-radius:26px;padding:18px 16px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:vicPop .5s cubic-bezier(.2,1.4,.4,1)}
 .vic-t{font-family:var(--f-titulo,inherit);font-weight:800;font-size:clamp(28px,8.5vw,38px);line-height:1.2;padding:.04em .06em .16em;margin:0 0 -.08em;overflow:visible;background:linear-gradient(90deg,#E4572E,#F2B134,#1B998B);-webkit-background-clip:text;background-clip:text;color:transparent}
 .vic-s{margin:4px 0 12px;font-size:14px;opacity:.75}
-.vic-m{height:min(26vh,190px);border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.vic-card>*{flex:none}
+.vic-card>.vic-m{flex:1 1 0;min-height:90px;height:auto;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .vic-m img{max-width:100%;max-height:100%;object-fit:contain}
 .vic-m b{font-size:96px;line-height:1;animation:vicBota 1.1s ease-in-out infinite alternate}
 .vic-sello{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;text-align:left}

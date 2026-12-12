@@ -6,14 +6,14 @@
 import { conSemilla } from '../../core/semilla.js';
 
 export const MODOS = { ecuaciones: 'Ecuaciones', cuadro: 'Cuadro de sumas' };
-export const TAMANOS = { ecuaciones: [2, 3, 4], cuadro: [3, 4, 5] };
+export const TAMANOS = { ecuaciones: [3, 4, 5, 6], cuadro: [3, 4, 5, 6] };
 export const DIFICULTADES = {
   facil: { nombre: 'Fácil', ayuda: 'Muchas casillas dadas: se resuelve despejando una a una.', frac: 0.4 },
   medio: { nombre: 'Medio', ayuda: 'Hay que cruzar filas, columnas y la regla de no repetir.', frac: 0.55 },
   dificil: { nombre: 'Difícil', ayuda: 'Pocas casillas dadas: exige razonar varias a la vez.', frac: 0.72 },
 };
 // Número máximo que puede aparecer dentro de la rejilla de ecuaciones
-export const MAXIMO = { 2: { facil: 12, medio: 16, dificil: 20 }, 3: { facil: 15, medio: 20, dificil: 30 }, 4: { facil: 25, medio: 35, dificil: 50 } };
+export const MAXIMO = { 3: { facil: 15, medio: 20, dificil: 30 }, 4: { facil: 25, medio: 35, dificil: 50 }, 5: { facil: 40, medio: 48, dificil: 60 }, 6: { facil: 55, medio: 62, dificil: 75 } };
 
 /** Lado de la rejilla jugable (casillas escribibles). */
 export const lado = (modo, n) => (modo === 'ecuaciones' ? n + 1 : n);

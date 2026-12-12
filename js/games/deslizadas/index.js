@@ -1,5 +1,6 @@
 // Deslizadas: puzle de bloques deslizantes («fichas de colores») y puzle de fichas numeradas, con varios tamaños y niveles.
 // Vista 2D (HTML) o 3D (Three.js). Reglas y generación en motor.js.
+import { gestoScroll } from '../../core/gestoscroll.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { mk, mkPon, mkAcc } from '../../core/marcador.js';
@@ -120,6 +121,7 @@ function construir2D() {
   tray.addEventListener('pointermove', mover2D);
   tray.addEventListener('pointerup', soltar2D);
   tray.addEventListener('pointercancel', soltar2D);
+  if (gs) gs.destruir(); gs = gestoScroll(tray);
 }
 function limites(i) {                                          // cuántas casillas puede deslizarse la pieza i en cada dirección
   if (S.modo === 'colores') { const g = K.rejilla(S.p, S.w, S.h); return [0, 1, 2, 3].map(d => K.maxDist(S.p, S.w, S.h, i, d, g)); }
@@ -130,19 +132,23 @@ function arrastre(i, dxc, dyc) {
   const lim = limites(i), horiz = Math.abs(dxc) >= Math.abs(dyc), d = horiz ? (dxc > 0 ? 1 : 3) : (dyc > 0 ? 2 : 0), v = horiz ? Math.abs(dxc) : Math.abs(dyc);
   return { d, amt: Math.min(v, lim[d]) };
 }
-let gesto = null;
+let gesto = null, gs = null;
 function abajo2D(e) {
   const p = e.target.closest('.klp'); if (!p || !S || S.done || ocupado) return;
+  if (gs) gs.inicio(e);
   const tray = $('#klTray'); tray.setPointerCapture(e.pointerId);
   gesto = { i: +p.dataset.i, x: e.clientX, y: e.clientY, cel: tray.getBoundingClientRect().width / S.w, el: p, mov: 0, d: -1, amt: 0 };
 }
 function mover2D(e) {
-  if (!gesto) return; const dx = e.clientX - gesto.x, dy = e.clientY - gesto.y; gesto.mov = Math.max(gesto.mov, Math.abs(dx) + Math.abs(dy));
+  if (!gesto) return;
+  if (gs) { const dec = gs.decidir(e); if (dec === 'esperar') return; if (dec === 'scroll') { gesto.el.classList.remove('arrastra'); gesto.el.style.transform = ''; gesto = null; return; } }
+  const dx = e.clientX - gesto.x, dy = e.clientY - gesto.y; gesto.mov = Math.max(gesto.mov, Math.abs(dx) + Math.abs(dy));
   if (gesto.mov < 6) return;
   const a = arrastre(gesto.i, dx / gesto.cel, dy / gesto.cel); gesto.d = a.d; gesto.amt = a.amt; gesto.el.classList.add('arrastra');
   const [ux, uy] = K.DIR[a.d]; gesto.el.style.transform = `translate(${ux * a.amt * gesto.cel}px,${uy * a.amt * gesto.cel}px)`;
 }
 function soltar2D(e) {
+  if (gs) gs.fin();
   if (!gesto) return; const g = gesto; gesto = null;
   g.el.classList.remove('arrastra'); g.el.style.transform = '';
   if (e.type === 'pointercancel') return;

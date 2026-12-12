@@ -1,3 +1,4 @@
+import { gestoScroll } from '../../core/gestoscroll.js';
 import { $, esperar, fmtTiempo } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
@@ -83,7 +84,8 @@ export async function mount(r, a) {
     <div class="msg" id="hsMsg" role="status" aria-live="polite"></div>
     ${mkAcc([{ ac: 'undo', ic: '↶', t: 'Deshacer' }, { ac: 'redo', ic: '↷', t: 'Rehacer' }, { ac: 'boya', ic: '🛟', t: 'Boyas', pr: false }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'comprobar', ic: '✔', t: 'Comprobar' }], 'hsAcc')}${api.barraHtml()}`;
   const svg = $('#hsSvg');
-  svg.addEventListener('pointerdown', abajo); svg.addEventListener('pointerup', arriba); svg.addEventListener('pointercancel', () => { arr = null; });
+  svg.addEventListener('pointerdown', abajo); svg.addEventListener('pointerup', arriba); svg.addEventListener('pointercancel', () => { arr = null; if (gs) gs.fin(); });
+  gs = gestoScroll(svg);
   root.addEventListener('click', clic);
   onKey = teclado; document.addEventListener('keydown', onKey);
   api.barra({ nueva: () => nueva(S.dif, false, true),
@@ -105,6 +107,7 @@ export function unmount() {
   if (crono) crono.detener();
   clearTimeout(tPista); clearTimeout(tAd);
   document.removeEventListener('keydown', onKey);
+  if (gs) { gs.destruir(); gs = null; }
   if (root) root.removeEventListener('click', clic);
   S = null; crono = null; P = null; par = null; asp = null;
 }
@@ -201,11 +204,14 @@ function alternar(e, forzado = null) {
   api.sonido(sig ? 'click' : 'mover'); pintar(); guardar();
 }
 function destino(ev) { const t = document.elementFromPoint(ev.clientX, ev.clientY); return t ? t.closest('[data-i],[data-e]') : null; }
+let gs = null;
 function abajo(ev) {
   if (!S || S.done || ev.button > 0) return;
+  if (gs) gs.inicio(ev);
   const t = ev.target.closest('[data-i],[data-e]'); arr = t ? (t.dataset.i != null ? { i: +t.dataset.i } : { e: +t.dataset.e }) : null;
 }
 function arriba(ev) {
+  if (gs) gs.fin();
   if (!S || S.done || !arr) return;
   const ini = arr; arr = null; const t = destino(ev); if (!t) return;
   if (ini.e != null) { if (t.dataset.e != null && +t.dataset.e === ini.e) alternar(ini.e); else if (t.dataset.i != null) { /* arrastre desde un puente: nada */ } return; }

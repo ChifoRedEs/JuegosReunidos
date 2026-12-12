@@ -102,3 +102,9 @@
 .cfg-cuerpo .item{border-top:0;border:2px solid var(--line);border-radius:12px;padding:13px 12px;background:var(--card)}
 
 .modal.cfg-modal .cfg-pie{flex-wrap:wrap}
+
+/* Avisos y confirmaciones (Partida en curso, ¿Reiniciar?…): misma ventana estándar, pegada abajo con el mismo margen que los laterales */
+.modal.cfg-modal.cfg-abajo{align-items:flex-end;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+.cfg-cont .cfg-g .seg.seg > .btn::after{content:'✓';font-size:.7rem;line-height:1;visibility:hidden}   /* hueco reservado para el check: todas las casillas miden lo mismo */
+.cfg-cont .cfg-g .seg.seg > .btn.on::after{visibility:visible}
+.cfg-cont .cfg-g .seg.seg > .btn{white-space:pre-line}
