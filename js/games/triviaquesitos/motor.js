@@ -1,8 +1,9 @@
-// Motor del Trivia Quesitos para 2-4 jugadores (sin DOM, probable con Node).
-// Tablero circular de 6 × categorías casillas. Cada 6 casillas: [quesito, normal, normal, tira otra vez, normal, normal].
-// Reglas: sacas un dado, eliges sentido, respondes la pregunta de la casilla; si aciertas sigues tirando; en la casilla de quesito
-// ganas el quesito de esa categoría; con todos los quesitos vas al centro y juegas la ronda final: una pregunta de cada
-// categoría seguidas y sin fallar. Si fallas una, pasa el turno y en tu siguiente turno vuelves a empezar la ronda final.
+// Motor de Pasaporte (antes Trivia Quesitos) para 2-4 jugadores (sin DOM, probable con Node).
+// Tablero ovalado = grafo de 61 nodos: anillo de 36 casillas (0..35; cada 6: [sello, normal, normal, vuelo directo, normal, normal]),
+// 6 radios de 4 casillas (36..59: radio k = 36+4k..39+4k, de fuera hacia dentro) y el centro (60).
+// Reglas: sacas un dado y eliges a cuál de las casillas alcanzables vas (los radios son atajos que cruzan el tablero);
+// respondes la pregunta de la casilla; si aciertas sigues tirando; en la casilla de sello ganas el sello de esa categoría;
+// con los 6 sellos vas al centro y juegas la ronda final: una pregunta de cada categoría seguidas y sin fallar.
 import { BLOQUES, analizar, claveTexto, enmascarar } from '../../core/definiciones.js';
 import { shuffle, rnd } from '../../core/dom.js';
 import { CLASICAS } from './clasicas.js';
@@ -11,19 +12,40 @@ export const BANCOS = { def: 'Definiciones', cla: 'Clásicas', mix: 'Mezcla' };
 
 export const NIVEL = { facil: { nombre: 'Fácil', p: .38 }, medio: { nombre: 'Medio', p: .58 }, dificil: { nombre: 'Difícil', p: .78 } };
 export const COLORES_J = ['#FF4757', '#2F6BFF', '#12B76A', '#FFB400'];
-export const categorias = n => BLOQUES.slice(0, n);
+// 6 categorías de viaje, reutilizando los bancos de preguntas existentes (el orden es el de BLOQUES para no romper partidas guardadas)
+const NOMBRES = { geo: ['Viajes y Destinos', '🧭'], his: ['Cuentos y Monumentos', '🏰'], cie: ['Naturaleza y Cultura', '🌿'], art: ['Relatos y Museos', '🖼️'], esp: ['Folklore y Tradiciones', '🎭'], dep: ['Curiosidades del Mundo', '🎈'] };
+export const CATS = ['geo', 'his', 'cie', 'art', 'esp', 'dep'].map(id => { const b = BLOQUES.find(x => x.id === id); return { ...b, nombre: NOMBRES[id][0], icono: NOMBRES[id][1] }; });
+export const categorias = (n = 6) => CATS.slice(0, n);
+export const ANILLO = 36, CENTRO = 60, NODOS = 61;
+export function vecinos(i) {
+  if (i < ANILLO) return [(i + 35) % 36, (i + 1) % 36, ...(i % 6 === 0 ? [36 + (i / 6) * 4] : [])];
+  if (i === CENTRO) return [0, 1, 2, 3, 4, 5].map(k => 39 + 4 * k);
+  const k = (i - 36) >> 2, j = (i - 36) % 4;
+  return [j === 0 ? k * 6 : i - 1, j === 3 ? CENTRO : i + 1];
+}
+// Casillas a las que puede llegar con un dado de d: caminos de exactamente d pasos sin dar media vuelta; el centro solo se cruza
+export function alcanzables(pos, d) {
+  const res = new Set();
+  const dfs = (n, prev, resto) => {
+    if (resto === 0) { if (n !== CENTRO && n !== pos) res.add(n); return; }
+    for (const v of vecinos(n)) if (v !== prev) dfs(v, n, resto - 1);
+  };
+  dfs(pos, -1, d); return [...res].sort((a, b) => a - b);
+}
 export function casilla(S, i) {
+  if (i === CENTRO) return { tipo: 'centro', cat: -1 };
+  if (i >= ANILLO) { const k = (i - 36) >> 2, j = (i - 36) % 4; return { tipo: 'normal', cat: (k + j + 1) % S.nCat }; }
   const r = i % 6, b = i / 6 | 0;
-  if (r === 0) return { tipo: 'quesito', cat: b % S.nCat };
+  if (r === 0) return { tipo: 'sello', cat: b % S.nCat };
   if (r === 3) return { tipo: 'repite', cat: -1 };
   const k = b * 4 + (r === 1 ? 0 : r === 2 ? 1 : r === 4 ? 2 : 3);
   return { tipo: 'normal', cat: k % S.nCat };
 }
 export function crear(cfg) {
-  const js = cfg.jugadores.slice(0, 4), N = cfg.nCat * 6, paso = Math.floor(N / (6 * js.length)) * 6 || 6;
-  return { nCat: cfg.nCat, modo: cfg.modo, nivel: cfg.nivel, N, banco: BANCOS[cfg.banco] ? cfg.banco : 'def', usadasC: Object.fromEntries(BLOQUES.slice(0, cfg.nCat).map(b => [b.id, []])),
-    jug: js.map((j, k) => ({ nombre: j.nombre, cpu: !!j.cpu, pos: (k * paso + 3) % N, q: Array(cfg.nCat).fill(false), centro: false, final: [], pericia: Array.from({ length: cfg.nCat }, () => Math.max(.08, Math.min(.95, NIVEL[cfg.nivel].p + (Math.random() - .5) * .3))) })),
-    turno: 0, fase: 'tirar', dado: 0, destinos: [], pregunta: null, usadas: Object.fromEntries(BLOQUES.slice(0, cfg.nCat).map(b => [b.id, []])), ganador: -1, ronda: 1, log: ['¡Empieza la partida!'], aciertos: js.map(() => 0), fallos: js.map(() => 0) };
+  const js = cfg.jugadores.slice(0, 4), N = NODOS, SALIDAS = { 2: [3, 21], 3: [3, 15, 27], 4: [3, 15, 21, 33] }[js.length] || [3, 21];
+  return { nCat: cfg.nCat, modo: cfg.modo, nivel: cfg.nivel, N, banco: BANCOS[cfg.banco] ? cfg.banco : 'def', usadasC: Object.fromEntries(CATS.map(b => [b.id, []])),
+    jug: js.map((j, k) => ({ nombre: j.nombre, cpu: !!j.cpu, pos: SALIDAS[k], q: Array(cfg.nCat).fill(false), centro: false, final: [], pericia: Array.from({ length: cfg.nCat }, () => Math.max(.08, Math.min(.95, NIVEL[cfg.nivel].p + (Math.random() - .5) * .3))) })),
+    turno: 0, fase: 'tirar', dado: 0, destinos: [], pregunta: null, usadas: Object.fromEntries(CATS.map(b => [b.id, []])), ganador: -1, ronda: 1, log: ['¡Empieza la partida!'], aciertos: js.map(() => 0), fallos: js.map(() => 0) };
 }
 const log = (S, t) => { S.log.unshift(t); if (S.log.length > 6) S.log.length = 6; };
 export const jugador = S => S.jug[S.turno];
@@ -32,13 +54,13 @@ export function tirar(S, v = 1 + rnd(6)) {
   if (S.fase !== 'tirar') return false;
   const p = jugador(S);
   if (p.centro) { p.final = []; log(S, `${p.nombre} empieza la ronda final en el centro.`); preguntar(S, siguienteFinal(S, p), true); return true; }
-  S.dado = v; S.destinos = [(p.pos + v) % S.N, (p.pos - v + S.N * 6) % S.N]; S.fase = 'mover'; log(S, `${p.nombre} saca un ${v}.`); return true;
+  S.dado = v; S.destinos = alcanzables(p.pos, v); S.fase = 'mover'; log(S, `${p.nombre} saca un ${v}.`); return true;
 }
-export function mover(S, sentido) {                       // 'h' (horario) o 'a' (antihorario)
-  if (S.fase !== 'mover') return false;
-  const p = jugador(S); p.pos = S.destinos[sentido === 'h' ? 0 : 1]; S.destinos = [];
+export function mover(S, nodo) {                          // nodo: una de las casillas de S.destinos
+  if (S.fase !== 'mover' || !S.destinos.includes(nodo)) return false;
+  const p = jugador(S); p.pos = nodo; S.destinos = [];
   const c = casilla(S, p.pos);
-  if (c.tipo === 'repite') { S.fase = 'tirar'; log(S, `${p.nombre} cae en «tira otra vez».`); return true; }
+  if (c.tipo === 'repite') { S.fase = 'tirar'; log(S, `${p.nombre} cae en «vuelo directo»: tira otra vez.`); return true; }
   preguntar(S, c.cat, false); return true;
 }
 // Ronda final: categorías que aún le faltan por acertar en este intento (en orden aleatorio)
@@ -46,20 +68,20 @@ export const faltanFinal = (S, p = jugador(S)) => Array.from({ length: S.nCat },
 function siguienteFinal(S, p) { const f = faltanFinal(S, p); return f[rnd(f.length)]; }
 // Pregunta clásica: el texto es la pregunta y las opciones vienen del banco (la correcta es la primera)
 function preguntaClasica(S, cat, final) {
-  const bl = BLOQUES[cat], lista = CLASICAS[bl.id] || [], usadas = S.usadasC[bl.id] || (S.usadasC[bl.id] = []);
+  const bl = CATS[cat], lista = CLASICAS[bl.id] || [], usadas = S.usadasC[bl.id] || (S.usadasC[bl.id] = []);
   let libres = lista.map((_, i) => i).filter(i => !usadas.includes(i)); if (!libres.length) { usadas.length = 0; libres = lista.map((_, i) => i); }
   const idx = libres[rnd(libres.length)]; usadas.push(idx);
   S.pregunta = construirClasica(S.modo, cat, idx, final); S.fase = 'pregunta';
 }
 export function construirClasica(modo, cat, idx, final, opciones = null) {
-  const [preg, ok, ...mal] = CLASICAS[BLOQUES[cat].id][idx];
+  const [preg, ok, ...mal] = CLASICAS[CATS[cat].id][idx];
   const opc = modo === 'opciones' ? (opciones || shuffle([ok, ...mal])) : null;
   return { fuente: 'c', cat, idx, tema: 'Pregunta', def: preg, resp: ok, principal: ok, opciones: opc, correcta: opc ? opc.indexOf(ok) : -1, final: !!final, respuesta: null, acierto: null };
 }
 export function preguntar(S, cat, final) {
-  const hayC = (CLASICAS[BLOQUES[cat].id] || []).length > 0;
+  const hayC = (CLASICAS[CATS[cat].id] || []).length > 0;
   if (hayC && (S.banco === 'cla' || (S.banco === 'mix' && Math.random() < .5))) return preguntaClasica(S, cat, final);
-  const bl = BLOQUES[cat], usadas = S.usadas[bl.id];
+  const bl = CATS[cat], usadas = S.usadas[bl.id];
   let libres = bl.fichas.map((_, i) => i).filter(i => !usadas.includes(i)); if (!libres.length) { usadas.length = 0; libres = bl.fichas.map((_, i) => i); }
   const idx = libres[rnd(libres.length)]; usadas.push(idx);
   const [tema, def, resp] = bl.fichas[idx], { principal } = analizar(resp);
@@ -97,7 +119,7 @@ export function continuar(S) {
       preguntar(S, siguienteFinal(S, p), true); return true;          // sigue sin tirar el dado: la siguiente categoría
     }
     const c = casilla(S, p.pos);
-    if (c.tipo === 'quesito' && !p.q[c.cat]) { p.q[c.cat] = true; log(S, `${p.nombre} gana el quesito de ${BLOQUES[c.cat].nombre}.`); if (p.q.every(Boolean)) { p.centro = true; log(S, `${p.nombre} tiene todos los quesitos: ¡va al centro!`); } }
+    if (c.tipo === 'sello' && !p.q[c.cat]) { p.q[c.cat] = true; log(S, `${p.nombre} sella el pasaporte en ${CATS[c.cat].nombre}.`); if (p.q.every(Boolean)) { p.centro = true; log(S, `${p.nombre} tiene los 6 sellos: ¡va al centro!`); } }
     S.fase = 'tirar'; S.pregunta = null;
   } else {
     if (q.final) { p.final = []; log(S, `${p.nombre} falla en la ronda final: lo intentará de nuevo en su próximo turno.`); }
@@ -106,10 +128,10 @@ export function continuar(S) {
   return true;
 }
 /* ---------- CPU ---------- */
-export function cpuSentido(S) {
+export function cpuDestino(S) {
   const p = jugador(S);
-  const val = pos => { const c = casilla(S, pos); return c.tipo === 'quesito' ? (p.q[c.cat] ? 1 + p.pericia[c.cat] : 5 + p.pericia[c.cat]) : c.tipo === 'repite' ? 2.4 : 1 + p.pericia[c.cat]; };
-  const a = val(S.destinos[0]) + Math.random() * .4, b = val(S.destinos[1]) + Math.random() * .4; return a >= b ? 'h' : 'a';
+  const val = pos => { const c = casilla(S, pos); return c.tipo === 'sello' ? (p.q[c.cat] ? 1 + p.pericia[c.cat] : 5 + p.pericia[c.cat]) : c.tipo === 'repite' ? 2.4 : 1 + p.pericia[c.cat]; };
+  let mejor = S.destinos[0], mv = -1; for (const d of S.destinos) { const v = val(d) + Math.random() * .4; if (v > mv) { mv = v; mejor = d; } } return mejor;
 }
 export function cpuRespuesta(S) {
   const p = jugador(S), q = S.pregunta, sabe = Math.random() < p.pericia[q.cat];
@@ -118,8 +140,8 @@ export function cpuRespuesta(S) {
 }
 /* ---------- validación del estado guardado ---------- */
 export function validar(d) {
-  if (!d || typeof d !== 'object' || ![6, 9].includes(d.nCat) || !['opciones', 'escribir'].includes(d.modo) || !NIVEL[d.nivel] || !Array.isArray(d.jug) || d.jug.length < 2 || d.jug.length > 4) return null;
-  const ent = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, N = d.nCat * 6;
+  if (!d || typeof d !== 'object' || d.nCat !== 6 || !['opciones', 'escribir'].includes(d.modo) || !NIVEL[d.nivel] || !Array.isArray(d.jug) || d.jug.length < 2 || d.jug.length > 4) return null;
+  const ent = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, N = NODOS;
   const jug = []; for (const p of d.jug) {
     if (!p || typeof p.nombre !== 'string' || !ent(p.pos, 0, N - 1) || !Array.isArray(p.q) || p.q.length !== d.nCat || !Array.isArray(p.pericia) || p.pericia.length !== d.nCat || !p.pericia.every(v => Number.isFinite(v) && v >= 0 && v <= 1)) return null;
     const fin = Array.isArray(p.final) ? [...new Set(p.final.filter(v => ent(v, 0, d.nCat - 1)))].slice(0, d.nCat - 1) : [];
@@ -127,7 +149,7 @@ export function validar(d) {
   }
   if (!['tirar', 'mover', 'pregunta', 'resultado', 'fin'].includes(d.fase) || !ent(d.turno, 0, jug.length - 1) || !ent(d.dado, 0, 6) || !ent(d.ganador, -1, jug.length - 1)) return null;
   const destinos = Array.isArray(d.destinos) && d.destinos.every(v => ent(v, 0, N - 1)) ? d.destinos.slice() : [];
-  if (d.fase === 'mover' && destinos.length !== 2) return null;
+  if (d.fase === 'mover' && (!destinos.length || destinos.length > 40)) return null;
   let pregunta = null;
   if (d.fase === 'pregunta' || d.fase === 'resultado') {
     const q = d.pregunta; if (!q || !ent(q.cat, 0, d.nCat - 1) || !ent(q.idx, 0, 199)) return null;
@@ -135,18 +157,18 @@ export function validar(d) {
     if (d.modo === 'opciones' && (!opc || !ent(q.correcta, 0, 3))) return null;
     const resp = q.respuesta == null || ent(q.respuesta, 0, 3) || typeof q.respuesta === 'string' ? (typeof q.respuesta === 'string' ? q.respuesta.slice(0, 60) : q.respuesta) : null;
     if (q.fuente === 'c') {
-      const lista = CLASICAS[BLOQUES[q.cat].id] || []; if (!lista[q.idx]) return null;
+      const lista = CLASICAS[CATS[q.cat].id] || []; if (!lista[q.idx]) return null;
       const ok = lista[q.idx][1]; if (opc && !(opc.includes(ok) && opc.every(o => lista[q.idx].slice(1).includes(o)))) return null;
       pregunta = { ...construirClasica(d.modo, q.cat, q.idx, q.final, opc), respuesta: resp, acierto: q.acierto == null ? null : !!q.acierto };
     }
   }
   if ((d.fase === 'pregunta' || d.fase === 'resultado') && !pregunta) {
     const q = d.pregunta; if (!ent(q.idx, 0, 49)) return null;
-    const f = BLOQUES[q.cat].fichas[q.idx]; if (!f) return null;
+    const f = CATS[q.cat].fichas[q.idx]; if (!f) return null;
     const opc = Array.isArray(q.opciones) && q.opciones.length === 4 && q.opciones.every(x => typeof x === 'string' && x.length < 80) ? q.opciones.slice() : null;
     pregunta = { fuente: 'd', cat: q.cat, idx: q.idx, tema: f[0], def: enmascarar(f[1], f[2]), resp: f[2], principal: analizar(f[2]).principal, opciones: opc, correcta: opc ? q.correcta : -1, final: !!q.final, respuesta: q.respuesta == null || ent(q.respuesta, 0, 3) || typeof q.respuesta === 'string' ? (typeof q.respuesta === 'string' ? q.respuesta.slice(0, 60) : q.respuesta) : null, acierto: q.acierto == null ? null : !!q.acierto };
   }
-  const usadas = {}, usadasC = {}; for (const b of BLOQUES.slice(0, d.nCat)) { usadas[b.id] = d.usadas && Array.isArray(d.usadas[b.id]) ? d.usadas[b.id].filter(v => ent(v, 0, 49)) : []; usadasC[b.id] = d.usadasC && Array.isArray(d.usadasC[b.id]) ? d.usadasC[b.id].filter(v => ent(v, 0, 199)) : []; }
+  const usadas = {}, usadasC = {}; for (const b of CATS) { usadas[b.id] = d.usadas && Array.isArray(d.usadas[b.id]) ? d.usadas[b.id].filter(v => ent(v, 0, 49)) : []; usadasC[b.id] = d.usadasC && Array.isArray(d.usadasC[b.id]) ? d.usadasC[b.id].filter(v => ent(v, 0, 199)) : []; }
   const nums = a => (Array.isArray(a) && a.length === jug.length ? a.map(v => (ent(v, 0, 9999) ? v : 0)) : jug.map(() => 0));
   return { nCat: d.nCat, modo: d.modo, nivel: d.nivel, N, banco: BANCOS[d.banco] ? d.banco : 'def', usadasC, jug, turno: d.turno, fase: d.fase, dado: d.dado, destinos, pregunta, usadas, ganador: d.ganador, ronda: ent(d.ronda, 1, 9999) ? d.ronda : 1, log: Array.isArray(d.log) ? d.log.filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 160)) : [], aciertos: nums(d.aciertos), fallos: nums(d.fallos) };
 }

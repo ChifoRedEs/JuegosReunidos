@@ -176,10 +176,10 @@ DEMOS.palabrascruzadas = { h: '<p>Un turno:</p>', marcos: [
   [R('Cruzas', '<span class="grande">↓ SOL cruza la S</span>'), 'En los turnos siguientes cruzas palabras con las ya puestas. Con las 7 fichas de golpe, +50.'],
 ] };
 DEMOS.triviaquesitos = { h: '<p>Un turno:</p>', marcos: [
-  [R('Tiras', '<span class="grande">🎲 → 4 casillas</span>'), 'Tiras y mueves.'],
-  [R('Categoría', '<span class="grande">🟣 Ciencia</span>'), 'El color de la casilla marca la <b>categoría</b>.'],
-  [R('Pregunta', '<span class="grande">«Gas que respiramos…»<br>A) Oxígeno B) …</span>'), 'Te dan una definición: eliges el término correcto.'],
-  [R('Acierto', '<span class="grande">✅ Vuelves a tirar · 🧀 quesito</span>'), 'Acertar: vuelves a tirar y, en casilla de quesito, ganas ese <b>quesito</b>. Con todos, ¡ronda final!'],
+  [R('Tiras', '<span class="grande">🎲 → 4 casillas</span>'), 'Tiras y eliges a qué casilla viajar (los radios son atajos).'],
+  [R('Categoría', '<span class="grande">🟢 Naturaleza y Cultura</span>'), 'El color de la casilla marca la <b>categoría</b>.'],
+  [R('Pregunta', '<span class="grande">«Gas que respiramos…»<br>A) Oxígeno B) …</span>'), 'Te dan una pregunta: eliges la respuesta correcta.'],
+  [R('Acierto', '<span class="grande">✅ Vuelves a tirar · 🛂 sello</span>'), 'Acertar: vuelves a tirar y, en casilla de sello, lo estampas en tu <b>pasaporte</b>. Con los 6, ¡ronda final!'],
 ] };
 DEMOS.partxis = { h: '<p>Una jugada:</p>', marcos: [
   [R('Casa', '<span class="grande">🏠 🔴🔴🔴🔴</span>'), 'Las 4 fichas empiezan en casa.'],

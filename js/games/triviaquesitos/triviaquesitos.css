@@ -6,17 +6,10 @@
 .tvp .qs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:4px}
 .tvp .qs b{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(0,0,0,.25);background:transparent}
 .tvp .qs b.on{background:var(--qc);border-color:rgba(0,0,0,.4)}
-.tvb{width:min(100%,430px);margin:6px auto;display:block;filter:drop-shadow(0 8px 14px color-mix(in srgb,var(--tb-acc) 30%,transparent))}
-.tvb .sq{stroke:var(--card);stroke-width:1.2}
-.tvb .dest{fill:rgba(255,255,255,.35);stroke:#fff;stroke-width:2.2;stroke-dasharray:3 2;cursor:pointer;animation:tvd .8s ease-in-out infinite alternate}
-@keyframes tvd{to{fill:rgba(255,255,255,.7)}}
 .tvb .tok{stroke:#fff;stroke-width:2}
 .tvb .toc{fill:#fff;font:800 8px Nunito,sans-serif;text-anchor:middle;pointer-events:none}
 .tvb .act{animation:tvp 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes tvp{50%{transform:scale(1.25)}}
-.tvb .hub{fill:var(--card);stroke:var(--tb-line);stroke-width:2}
-.tvb .hn{fill:var(--ink);font:800 15px 'Baloo 2',sans-serif;text-anchor:middle}
-.tvb .hs{fill:var(--mut);font:800 9px Nunito,sans-serif;text-anchor:middle}
 .tvpanel{margin:8px 0}
 .tvdado{font:800 40px 'Baloo 2',sans-serif;text-align:center}
 .tvq{background:var(--card);border:3px solid var(--c);border-radius:20px;overflow:hidden;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 30%,transparent)}
@@ -46,3 +39,14 @@
 .tvfin b.mal{background:var(--red);border-color:var(--red);opacity:1}
 .tvfin0{background:var(--card);border:2px dashed var(--yel);border-radius:14px;padding:10px 12px;font-size:14px;text-align:center;margin:6px 0}
 .qq{width:1.5em;height:1.5em;object-fit:contain;vertical-align:middle;margin:-.25em}
+/* Pasaporte: tablero ovalado 7:10 con la paleta «Tablero» (--tb-*) */
+.tvb{width:min(100%,460px);margin:6px auto;display:block;touch-action:manipulation}
+.tvb .tbg{fill:var(--tb-soft);stroke:var(--tb-acc);stroke-width:6}
+.tvb .tvia{stroke:var(--tb-cell);stroke-linecap:round;opacity:.9}
+.tvb .sq{stroke:var(--tb-acc);stroke-width:3}
+.tvb .chk{fill:#fff;font:900 15px Nunito,sans-serif;text-anchor:middle;pointer-events:none}
+.tvb .hub{fill:var(--tb-cell);stroke:var(--tb-acc);stroke-width:5}
+.tvb .hn{fill:var(--tb-ink);font:800 24px 'Baloo 2',sans-serif;text-anchor:middle}
+.tvb .hs{fill:var(--tb-ink);opacity:.75;font:800 17px Nunito,sans-serif;text-anchor:middle}
+.tvb .dest{fill:rgba(255,255,255,.35);stroke:var(--tb-ink);stroke-width:5;stroke-dasharray:9 6;cursor:pointer;animation:tvd .8s ease-in-out infinite alternate}
+@keyframes tvd{to{fill:rgba(255,255,255,.75)}}
