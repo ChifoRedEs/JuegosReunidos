@@ -1,6 +1,6 @@
 /* Juego de la Oca · tablero rectangular 7×10 (casilla 0 = salida, abajo a la izquierda). Colores: paleta «Tablero» de Apariencia (--tb-*) */
 .juego-juegodelaoca{--S:min(calc((100vw - 28px) / 7),calc((100dvh - 270px) / 10),62px);--B:max(2px,calc(var(--S) * .055))}
-.octab{position:relative;display:grid;grid-template-columns:repeat(7,var(--S));grid-template-rows:repeat(10,var(--S));width:calc(var(--S) * 7);height:calc(var(--S) * 10);margin:6px auto;background:var(--tb-line);border-radius:calc(var(--S) * .5);box-shadow:0 10px 24px rgba(20,25,70,.25)}
+.octab{position:relative;display:grid;grid-template-columns:repeat(7,var(--S));grid-template-rows:repeat(10,var(--S));width:calc(var(--S) * 7);height:calc(var(--S) * 10);margin:6px auto;background:var(--tb-line);border-radius:6px;box-shadow:0 10px 24px rgba(20,25,70,.25)}
 .occ{position:relative;box-sizing:border-box;min-width:0;min-height:0;background:var(--tb-cell);border:0 solid var(--tb-acc);color:var(--tb-ink);overflow:hidden;display:flex;align-items:center;justify-content:center}
 .occ.imp{background:var(--tb-alt)}
 .occ[data-z]{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -11,7 +11,7 @@
 .occ .num{position:absolute;left:calc(var(--S) * .13);top:calc(var(--S) * .07);z-index:2;font:900 calc(var(--S) * .22)/1 Nunito,sans-serif;color:var(--tb-ink);text-shadow:0 0 3px var(--tb-cell),0 0 3px var(--tb-cell)}
 .occ .ocimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0;pointer-events:none}
 .occ[data-z] .num{background:rgba(255,255,255,.88);color:#17214A;text-shadow:none;border-radius:calc(var(--S) * .12);padding:0 calc(var(--S) * .07);line-height:1.15}
-.ocjardin{position:relative;box-sizing:border-box;border:var(--B) solid var(--tb-acc);border-radius:calc(var(--S) * .5);overflow:hidden;background:#7CC36B url(../../../img/oca/centro.webp) center/cover no-repeat}
+.ocjardin{position:relative;box-sizing:border-box;border:var(--B) solid var(--tb-acc);overflow:hidden;background:#7CC36B url(../../../img/oca/centro.webp) center/cover no-repeat}
 .ocdado{position:absolute;inset:0}
 .ocdado .dado3d{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0}
 .ocdado .dado3d-aviso{display:none}

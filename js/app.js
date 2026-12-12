@@ -216,10 +216,12 @@ function hojaStd(titulo, cuerpo, pie, alCerrar = null, sub = '', abajo = false) 
   [...document.querySelectorAll('.modal.cfg-modal')].pop()?.querySelector('.hoja')?.classList.add('cfg-auto');
   return m;
 }
-function modal(titulo, html) {
+// opts (opcional): { boton: 'Aceptar' (texto del botón), x: true (añade ✕ arriba a la derecha), alCerrar: fn }
+function modal(titulo, html, opts = {}) {
   const cuerpo = el('div', { class: 'cuerpo' }); cuerpo.innerHTML = html;
-  const b = el('button', { class: 'btn on' }, 'Cerrar');
-  const cerrar = hojaStd(titulo, [cuerpo], [b]); b.addEventListener('click', cerrar);
+  const b = el('button', { class: 'btn on' }, opts.boton || 'Cerrar');
+  const cerrar = hojaStd(titulo, [cuerpo], [b], opts.alCerrar || null); b.addEventListener('click', cerrar);
+  if (opts.x) { const cab = cuerpo.parentNode && cuerpo.parentNode.previousSibling; if (cab) { cab.style.position = 'relative'; cab.append(el('button', { class: 'cfg-x', 'aria-label': 'Cerrar', style: 'position:absolute;right:0;top:0;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font:900 16px/1 inherit;cursor:pointer', onclick: () => cerrar() }, '✕')); } }
   return { cuerpo, cerrar };
 }
 function abrirMenu(lista) {

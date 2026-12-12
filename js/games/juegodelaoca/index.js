@@ -63,10 +63,10 @@ function setup() {
 const MAPA = (() => { const m = new Map(); O.ESPIRAL.forEach(([f, c], n) => m.set(f + ',' + c, n)); for (let f = O.JARDIN.fila; f < O.JARDIN.fila + O.JARDIN.filas; f++) for (let c = O.JARDIN.col; c < O.JARDIN.col + O.JARDIN.cols; c++) m.set(f + ',' + c, 99); return m; })();
 function celdaHtml(n) {
   const [f, c] = O.ESPIRAL[n], pared = (df, dc) => { const m = MAPA.get((f + df) + ',' + (c + dc)); return m == null || Math.abs(m - n) > 1 || m === 99; };
-  const t = pared(-1, 0), d = pared(1, 0), iz = pared(0, -1), de = pared(0, 1), R = 'calc(var(--S) * .5)', rd = (a, b) => (a && b ? R : '0');
+  const t = pared(-1, 0), d = pared(1, 0), iz = pared(0, -1), de = pared(0, 1);
   const k = O.CASILLAS[n], img = O.imgCasilla(n), cls = n === 0 ? 'salida' : k ? k.tipo : '';
   const nom = n === 0 ? 'Salida' : k ? k.nombre : '';
-  return `<div class="occ ${cls} ${n % 2 ? 'imp' : ''}" ${img ? `data-z="${n}" role="button" tabindex="0"` : ''} style="grid-row:${f + 1};grid-column:${c + 1};border-width:${[t, de, d, iz].map(x => (x ? 'var(--B)' : '0')).join(' ')};border-radius:${rd(t, iz)} ${rd(t, de)} ${rd(d, de)} ${rd(d, iz)}" title="${n === 0 ? 'Salida' : k ? `${n} · ${nom}` : n}">${n === 0 ? '' : `<span class="num">${n}</span>`}${img ? `<img class="ocimg" src="img/oca/${img}.webp" alt="${nom}" draggable="false">` : ''}</div>`;
+  return `<div class="occ ${cls} ${n % 2 ? 'imp' : ''}" ${img ? `data-z="${n}" role="button" tabindex="0"` : ''} style="grid-row:${f + 1};grid-column:${c + 1};border-width:${[t, de, d, iz].map(x => (x ? 'var(--B)' : '0')).join(' ')};" title="${n === 0 ? 'Salida' : k ? `${n} · ${nom}` : n}">${n === 0 ? '' : `<span class="num">${n}</span>`}${img ? `<img class="ocimg" src="img/oca/${img}.webp" alt="${nom}" draggable="false">` : ''}</div>`;
 }
 function armar() {
   quitarDado();
@@ -85,6 +85,12 @@ async function iniciarDado() {
   const d = await crearDado3D(host, { n: S.dados, etiqueta: 'Toca el dado para tirar', alClic: () => { if (S && !S.jug[S.turno].cpu) tirar(); } });
   if (t !== tokD || !d) { if (d) d.destruir(); return; }
   D3 = d; D3.estilo(asp.valores); if (S) pintar();
+}
+// Ventana al caer en una casilla: imagen grande + texto, con «Aceptar» y ✕. Devuelve una promesa que se resuelve al cerrarla.
+function aviso(tipo, n, texto) {
+  const k = tipo === 'rebote' ? { nombre: 'Rebote' } : tipo === 'fin' ? { nombre: 'Jardín de la Oca' } : O.CASILLAS[n]; const img = tipo === 'rebote' ? 'rebote' : O.imgCasilla(n);
+  if (!k || !img) return Promise.resolve();
+  return new Promise(res => api.modal(`${k.nombre}${tipo === 'rebote' ? '' : ` · casilla ${n}`}`, `<div class="oczoom"><img src="img/oca/${img}.webp" alt="${esc(k.nombre)}" draggable="false"><p>${esc(texto || O.REGLA[tipo] || '')}</p></div>`, { boton: 'Aceptar', x: true, alCerrar: res }));
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); anim = false; quitarDado(); api.borrar(); setup(); }
 function empezar() {
@@ -143,9 +149,11 @@ async function tirar() {
     msgEvento = `<span class="ocrima">${CASILLA_ICO(e)} ${esc(e.texto)}</span>`; pintar();
     api.sonido(['muerte', 'carcel', 'pozo', 'laberinto', 'posada'].includes(e.tipo) ? 'error' : e.tipo === 'rebote' ? 'click' : 'ok');
     if (['oca', 'puente', 'dados'].includes(e.tipo)) api.vibrar(30);
-    await esperar(lento ? 200 : 650); if (!S) return;
+    await esperar(lento ? 100 : 350); if (!S) return;
+    await aviso(e.tipo, e.de, e.texto); if (!S) return;
     if (e.a !== e.de && e.tipo !== 'rebote') { vis[j] = e.a; colocarFichas(); await esperar(lento ? 150 : 500); if (!S) return; }
   }
+  if (r.fin) { await aviso('fin', 63, `¡${J.nombre} ${J.nombre === 'Tú' ? 'llegas' : 'llega'} al jardín de la Oca y ${J.nombre === 'Tú' ? 'ganas' : 'gana'}!`); if (!S) return; }
   vis = {}; anim = false;
   if (!r.eventos.length) msgEvento = '';
   if (r.otra) msgEvento = `${msgEvento ? msgEvento + '<br>' : ''}<b>¡${esc(J.nombre)} ${J.nombre === 'Tú' ? 'vuelves' : 'vuelve'} a tirar!</b>`;
