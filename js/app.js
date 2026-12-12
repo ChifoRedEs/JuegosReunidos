@@ -710,7 +710,7 @@ function crearApi(j, ent, mod, root) {
         const secciones_ = secciones; if (secciones.length === 1) secciones[0].open = true;
         const wrap = el('div', { class: 'ap-acordeon' }, ...secciones);
         let cerrar;
-        const rest = el('button', { class: 'btn', onclick: () => { defs.forEach(g => { elec[g.clave] = g.def; delete vals[g.clave]; }); resolver(true); poner(); guardar(); if (alCambiar) alCambiar({ ...vals }); cerrar(); } }, 'Restablecer');
+        const rest = el('button', { class: 'btn', onclick: () => { defs.forEach(g => { if (g.defModo) { delete elec[g.clave + '@claro']; delete elec[g.clave + '@oscuro']; const dm = g.defModo[modoOscuro() ? 'oscuro' : 'claro']; elec[g.clave] = dm; elec[g.clave + '@' + (modoOscuro() ? 'oscuro' : 'claro')] = dm; } else elec[g.clave] = g.def; delete vals[g.clave]; }); resolver(true); poner(); guardar(); if (alCambiar) alCambiar({ ...vals }); cerrar(); } }, 'Restablecer');
         const ok = el('button', { class: 'btn on', onclick: () => cerrar() }, 'Listo');
         cerrar = hojaStd('🎨 Apariencia', [wrap], [rest, ok], typeof alCerrarV === 'function' ? alCerrarV : null, nombreVista);
       };

@@ -82,7 +82,7 @@ function aplicarAspecto() {
 function medir() {
   const mesa = $('#dmMesa'); if (!mesa) return;
   const W = Math.max(240, mesa.clientWidth - 16);
-  const ts = Math.max(12, Math.min(26, Math.floor(W / 15))); mesa.style.setProperty('--ts', ts + 'px');
+  const ts = Math.max(14, Math.min(31, Math.floor(W / 12.7))); mesa.style.setProperty('--ts', ts + 'px');
   cap = Math.max(3, Math.floor(W / (2 * ts + 9)));
 }
 

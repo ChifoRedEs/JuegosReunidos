@@ -17,7 +17,7 @@
 .dmvac{margin:auto;align-self:center;color:#fff;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.6);padding:34px 0}
 .dmlados{display:flex;gap:8px;justify-content:center;align-items:center;margin:8px 0 0;color:#fff;font-weight:800}
 .dmmano{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;padding-top:10px;border-top:2px dashed rgba(255,255,255,.3)}
-.dmx{--s:clamp(24px,9vw,38px);border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:12px;transition:transform .15s}
+.dmx{--s:clamp(28px,10.5vw,44px);border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:12px;transition:transform .15s}
 .dmx.ok{transform:translateY(-6px)}.dmx.no{opacity:.55}.dmx.sel{transform:translateY(-12px);filter:drop-shadow(0 0 6px #FFD166)}
 .dmx.pista{animation:dmpista 1s ease-in-out infinite}
 .dmx:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
