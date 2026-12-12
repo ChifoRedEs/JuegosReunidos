@@ -336,9 +336,18 @@ function crearApi(j, ent, mod, root) {
           : el('div', { class: 'seg', role: 'group', 'data-n': g.opciones.length, 'aria-label': g.titulo }, ...g.opciones.map(([v, l, ic]) => el('button', { type: 'button', class: 'btn' + (String(vals[g.clave]) === String(v) ? ' on' : ''), 'data-k': g.clave, 'data-v': JSON.stringify(v), 'aria-pressed': String(vals[g.clave]) === String(v) }, ic ? el('span', { class: 'cfg-ico', 'aria-hidden': 'true' }, ic) : null, ic ? el('span', {}, etiquetaOp(l)) : etiquetaOp(l)))),
         g.nota ? el('small', { class: 'note' }, g.nota) : null);
       const resumen = gs => gs.map(g => { if (g.jugadores) return (vals[g.clave] || []).map((j, i) => j[1] !== 'n' ? j[0] || (g.ph ? g.ph(i) : '—') : null).filter(Boolean).join(', '); const o = g.opciones.find(([v]) => String(vals[g.clave]) === String(v)); return o ? String(o[1]).split('\n')[0].trim() : ''; }).filter(Boolean).join(' · ');
+      // ¿Elegir alguna opción hace aparecer o desaparecer ajustes? Se prueba con cada opción de cada ajuste (sin tocar los valores reales)
+      let cambia = null;
+      const estructuraCambia = () => {
+        if (cambia !== null) return cambia;
+        const claves = v => { try { return c.grupos(v).filter(g => g.visible !== false).map(g => g.clave).join(','); } catch { return ''; } };
+        const base = claves(vals); cambia = false;
+        try { for (const g of c.grupos(vals)) { if (g.jugadores || !g.opciones) continue; for (const [o] of g.opciones) { const v = JSON.parse(JSON.stringify(vals)); v[g.clave] = o; if (c.alCambiar) c.alCambiar(v, g.clave); if (claves(v) !== base) { cambia = true; return cambia; } } } } catch { /* sin sondeo */ }
+        return cambia;
+      };
       const pintar = () => {
         const vis = c.grupos(vals).filter(g => g.visible !== false), nodos = [], secs = [];
-        const auto = vis.filter(g => !g.plano).length >= 4 && !vis.some(g => g.seccion);          // con 4 o más ajustes se ordenan solos en secciones por tema
+        const auto = !estructuraCambia() && vis.filter(g => !g.plano).length >= 4 && !vis.some(g => g.seccion);          // con 4 o más ajustes se ordenan solos en secciones por tema; nunca si al elegir una opción aparecen o desaparecen ajustes (las cajas no deben aparecer solo con ciertas opciones)
         const sec = g => g.plano ? null : g.seccion || (auto ? seccionDe(g) : null);
         vis.forEach(g => {
           const t = sec(g);
