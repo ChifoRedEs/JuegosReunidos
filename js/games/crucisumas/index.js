@@ -40,7 +40,7 @@ function resuelto(d) {
 }
 export function resumen(d) {
   const ok = resuelto(d), L = lado(d.modo, d.n), libres = d.fijas.filter(b => !b).length, lle = d.cur.filter((v, i) => !d.fijas[i] && v).length;
-  const pre = d.reto ? '📅 Reto · ' : '', etq = `${MODOS[d.modo]} ${d.n}×${d.n} · ${DIFICULTADES[d.dif].nombre}`;
+  const pre = d.reto ? '📅 Reto · ' : '', etq = `${MODOS[d.modo]} ${d.n + 1}×${d.n + 1} · ${DIFICULTADES[d.dif].nombre}`;
   void L; return { texto: pre + (ok ? `${etq} · resuelto` : `${etq} · ${lle}/${libres}`), fin: ok };
 }
 
@@ -64,7 +64,7 @@ export async function mount(r, a) {
     salir: () => { location.hash = '#/cat/logica'; },
     crono: () => crono,
     config: { valores: () => ({ modo: S.modo, n: S.n, dif: S.dif , errores: api.pref('errores', false) ? 'si' : 'no' }),
-      grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(MODOS) }, { clave: 'n', titulo: 'Tamaño', opciones: TAMANOS[v.modo].map(t => [t, `${t}×${t}`]) }, { clave: 'dif', titulo: 'Dificultad', nota: (DIFICULTADES[v.dif] || {}).ayuda, opciones: Object.entries(DIFICULTADES).map(([k, x]) => [k, x.nombre]) }, { clave: 'errores', titulo: 'Marcar errores al instante', nota: 'Pinta en rojo al momento lo que no encaja.', opciones: [['no', 'No'], ['si', 'Sí']] }],
+      grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(MODOS) }, { clave: 'n', titulo: 'Tamaño', opciones: TAMANOS[v.modo].map(t => [t, `${t + 1}×${t + 1}`]) }, { clave: 'dif', titulo: 'Dificultad', nota: (DIFICULTADES[v.dif] || {}).ayuda, opciones: Object.entries(DIFICULTADES).map(([k, x]) => [k, x.nombre]) }, { clave: 'errores', titulo: 'Marcar errores al instante', nota: 'Pinta en rojo al momento lo que no encaja.', opciones: [['no', 'No'], ['si', 'Sí']] }],
       alCambiar: (v, c) => { if (c === 'modo' && !TAMANOS[v.modo].includes(v.n)) v.n = v.modo === 'cuadro' ? 4 : 3; },
       aplicar: v => { api.setPref('errores', v.errores === 'si'); return nueva(v.modo, v.n, v.dif, true, true) } } });
   menu();
@@ -107,7 +107,7 @@ function pintarReto() {
   const hoy = api.reto.fecha(), hecho = api.reto.hecho(), jugando = S.reto === hoy, k = `${hoy}|${hecho}|${jugando}`;
   if (r.dataset.k === k) return; r.dataset.k = k;
   const R = retoHoy();
-  r.innerHTML = `<div class="reto ${hecho ? 'hecho' : ''}"><span>${hecho ? '✅' : '📅'}</span><div><b>Reto del día · ${api.reto.texto(hoy)}</b>${hecho ? 'Completado. Vuelve mañana para otro.' : jugando ? 'Estás jugando el reto: el mismo panel para todo el mundo.' : `${MODOS[R.modo]} ${R.n}×${R.n} de nivel ${DIFICULTADES[R.dif].nombre.toLowerCase()}, el mismo para todos hoy.`}</div>${hecho || jugando ? '' : '<button class="btn on" data-ac="reto">Jugar</button>'}</div>`;
+  r.innerHTML = `<div class="reto ${hecho ? 'hecho' : ''}"><span>${hecho ? '✅' : '📅'}</span><div><b>Reto del día · ${api.reto.texto(hoy)}</b>${hecho ? 'Completado. Vuelve mañana para otro.' : jugando ? 'Estás jugando el reto: el mismo panel para todo el mundo.' : `${MODOS[R.modo]} ${R.n + 1}×${R.n + 1} de nivel ${DIFICULTADES[R.dif].nombre.toLowerCase()}, el mismo para todos hoy.`}</div>${hecho || jugando ? '' : '<button class="btn on" data-ac="reto">Jugar</button>'}</div>`;
 }
 const push = () => hist.push(S.cur.slice());
 
@@ -160,7 +160,7 @@ function pintar() {
   if (!S) return;
   pintarReto();
   const { modo, n } = S, L = lado(modo, n), N = L * L, auto = api.pref('errores', false), esCuad = modo === 'cuadro';
-  if (!S.done && resuelto(S)) { S.done = true; crono.detener(); S.t = crono.s; api.registrar({ res: 'victoria', tiempo: S.t, variante: S.reto ? 'Reto del día' : `${MODOS[modo]} ${n}×${n} ${DIFICULTADES[S.dif].nombre}`, limpio: S.pistas === 0 }); if (S.reto && api.reto.completar(S.reto)) setTimeout(() => api.aviso('📅 ¡Reto del día completado!'), 300); api.sonido('ganar'); api.vibrar([60, 40, 60]); guardar(); }
+  if (!S.done && resuelto(S)) { S.done = true; crono.detener(); S.t = crono.s; api.registrar({ res: 'victoria', tiempo: S.t, variante: S.reto ? 'Reto del día' : `${MODOS[modo]} ${n + 1}×${n + 1} ${DIFICULTADES[S.dif].nombre}`, limpio: S.pistas === 0 }); if (S.reto && api.reto.completar(S.reto)) setTimeout(() => api.aviso('📅 ¡Reto del día completado!'), 300); api.sonido('ganar'); api.vibrar([60, 40, 60]); guardar(); }
   // repetidos: dentro de la rejilla de valores, ningún número puede aparecer dos veces
   const dup = new Set(), vistos = new Map();
   for (let i = 0; i < N; i++) { if (!esCuad && ((i / L | 0) === n || i % L === n)) continue; const v = S.cur[i]; if (!v) continue; if (vistos.has(v)) { dup.add(i); dup.add(vistos.get(v)); } else vistos.set(v, i); }
