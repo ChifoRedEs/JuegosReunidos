@@ -8,8 +8,6 @@ import * as H from './motor.js';
 
 const NIVEL = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
 let S = null, api = null, asp = null, root = null, timer = null, prevTab = 0, cfg = { bots: 3, nivel: 'medio', modo: 'torneo', ciegas: 'baja' }, consejo = true, subir = 0, abierto = false, tipClave = '', tipHtml = '', ocupado = false;
-let V3 = null, hay3d = false, modo3d = false, forzar2d = false, tok3 = 0;
-const quiere3D = () => hay3d && !forzar2d && !!asp && (asp.valores.vista || '2d') === '3d';
 // Estadísticas de tus manos (acumuladas en las preferencias): VPIP = manos en las que pusiste fichas voluntariamente antes del flop
 const EST0 = { manos: 0, vpip: 0, pfr: 0, ganadas: 0, showdowns: 0, showGanados: 0, mayorBote: 0, mejor: 0, mejorTxt: '' };
 const est = () => ({ ...EST0, ...(api.pref('estad', {}) || {}) });
@@ -53,10 +51,9 @@ export function resumen(d) {
 
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
-  api = a; root = r; ocupado = false; forzar2d = false; modo3d = false;
-  hay3d = false;   // sin vista 3D
-  asp = api.aspecto([...(hay3d ? [{ clave: 'vista', titulo: 'Vista de la mesa', icono: '🧊', def: '2d', opciones: [{ id: '3d', nombre: '🧊 3D' }, { id: '2d', nombre: '🔲 2D clásica' }] }] : []), grupoMesa(), grupoDorso(), grupoBarajaFr()],
-    () => { if (S && $('#hMsg')) { if (modo3d !== quiere3D()) { armar(); pintar(); } else if (V3) { V3.recolor(); pintar(); } } });
+  api = a; root = r; ocupado = false;
+  asp = api.aspecto([grupoMesa(), grupoDorso(), grupoBarajaFr()],
+    () => { if (S && $('#hMsg')) pintar(); });
   await api.css(new URL('../../../css/cartas.css', import.meta.url)); await api.css(new URL('./holdem.css', import.meta.url));
   const g = api.cargar(); S = g; consejo = api.pref('consejo', true);
   const c0 = api.pref('cfg', null); if (c0 && c0.bots >= 2 && c0.bots <= 5 && NIVEL[c0.nivel]) cfg = { bots: c0.bots, nivel: c0.nivel, modo: c0.modo === 'libre' ? 'libre' : 'torneo', ciegas: H.CIEGAS_LIBRE[c0.ciegas] ? c0.ciegas : 'baja' };
@@ -69,7 +66,7 @@ export async function mount(r, a) {
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { prevTab = S.tablero.length; armar(); pintar(); bucle(); } else setup();
 }
-export function unmount() { cerrar3D(); modo3d = false; clearTimeout(timer); if (root) { root.removeEventListener('click', clic); } S = null; asp = null; }
+export function unmount() { clearTimeout(timer); if (root) { root.removeEventListener('click', clic); } S = null; asp = null; }
 function guardar() { if (!S) return; const r = resumen(S); api.guardar(S, r.texto, r.fin); }
 
 /* ---------- pantallas ---------- */
@@ -85,12 +82,10 @@ function setup() {
 }
 function armar() {
   const nb = S.jug.length - 1;
-  cerrar3D(); modo3d = quiere3D();
-  root.innerHTML = `${mk([{ id: 'hMa', l: 'Mano', v: '1' }, { id: 'hFi', l: 'Fichas', v: '0' }, { id: 'hBo', l: 'Bote', v: '0' }, { id: 'hBl', l: 'Ciegas', v: '–' }, ...(S.modo === 'libre' ? [{ id: 'hBal', l: 'Balance', v: '0' }] : [])])}<div class="mk-txt" id="hTxt"></div>${modo3d ? '<div class="e3d pk3" id="hVista"></div><div class="hcentro hc3"><div class="hbote" id="hBote" hidden></div><div class="hmsg" id="hMsg" role="status" aria-live="polite"></div></div>' : `<div class="mesa hm"><div class="hbots" id="hBots" style="--nb:${Math.min(nb, 3)}"></div>
+  root.innerHTML = `${mk([{ id: 'hMa', l: 'Mano', v: '1' }, { id: 'hFi', l: 'Fichas', v: '0' }, { id: 'hBo', l: 'Bote', v: '0' }, { id: 'hBl', l: 'Ciegas', v: '–' }, ...(S.modo === 'libre' ? [{ id: 'hBal', l: 'Balance', v: '0' }] : [])])}<div class="mk-txt" id="hTxt"></div><div class="mesa hm"><div class="hbots" id="hBots" style="--nb:${Math.min(nb, 3)}"></div>
     <div class="hcentro"><div class="hbote" id="hBote" hidden></div><div class="hboard" id="hBoard"></div><div class="hmsg" id="hMsg" role="status" aria-live="polite"></div></div>
-    <div class="yo" id="hYo"></div></div>`}<div class="hpanel" id="hPanel"></div><div class="hbajo"><ul class="hlog" id="hLog"></ul><div class="hbtns"><button class="btn" data-ac="estad">📊 Estadísticas</button><button class="btn" data-ac="rank">🃏 Ranking</button></div></div>${api.barraHtml()}`;
+    <div class="yo" id="hYo"></div></div><div class="hpanel" id="hPanel"></div><div class="hbajo"><ul class="hlog" id="hLog"></ul><div class="hbtns"><button class="btn" data-ac="estad">📊 Estadísticas</button><button class="btn" data-ac="rank">🃏 Ranking</button></div></div>${api.barraHtml()}`;
   espejo('#hMsg', '#hTxt');
-  if (modo3d) iniciar3D();
 }
 async function nuevaSetup() { if (S && S.modo === 'libre' && S.fase !== 'terminado') return levantarse(); if (S && S.fase !== 'terminado' && !await api.confirmar('¿Abandonar el torneo actual?')) return; api.borrar(); setup(); }
 // Partida libre: al levantarse se anota el balance (ganada si terminas con más fichas de las que compraste)
@@ -114,8 +109,7 @@ const mostrarCartas = (i) => { const p = S.jug[i]; if (!p.cartas.length) return 
 function pintar() {
   if (!S || !$('#hMsg')) return;
   const bots = S.jug.map((p, i) => i).slice(1), ocupados = S.fase === 'fin' || S.fase === 'terminado';
-  if (!modo3d) pintar2D(bots);
-  else if (V3) pintar3D(bots);
+  pintar2D(bots);
   mkPon('hMa', S.mano); mkPon('hFi', S.jug[0].stack); mkPon('hBo', H.bote(S)); mkPon('hBl', `${S.sb}/${S.bb}`); if (S.modo === 'libre') mkPon('hBal', `${H.neto(S) >= 0 ? '+' : ''}${H.neto(S)}`);
   pie();
 }
@@ -130,11 +124,6 @@ function pintar2D(bots) {
   $('#hYo').className = 'yo' + (S.turno === 0 ? ' turno' : '') + (yo.fold ? ' fold' : '');
   $('#hYo').innerHTML = `${S.boton === 0 ? '<span class="bt">D</span>' : ''}<div class="nom">${esc(yo.nombre)} · 🪙 ${yo.stack} ${yo.apuesta ? `<span class="ap" style="background:#FFC21A;color:#3A2800;padding:1px 8px;border-radius:99px;font-size:12px">${yo.apuesta}</span>` : ''}</div><div class="cs">${yo.cartas.map(c => cartaHTML(c)).join('')}</div><div class="txt" style="font-size:12px;font-weight:800;min-height:16px">${esc(yo.txt)}</div>`;
 }
-function pintar3D(bots) {
-  const mostrar = i => mostrarCartas(i), dat = (i, esYo) => { const p = S.jug[i]; return { nombre: p.nombre, stack: p.stack, txt: p.fuera ? '' : p.txt, fold: p.fold, fuera: p.fuera, turno: S.turno === i, apuesta: p.apuesta, boton: S.boton === i, cartas: p.cartas, ver: esYo || mostrar(i), gana: !!(S.resultado && S.resultado.ganadores.some(g => g.i === i)) }; };
-  V3.pintar({ bote: H.bote(S), tablero: S.tablero, nCartas: 2, mostrarTablero: true, bots: bots.map(i => dat(i, false)), yo: dat(0, true) });
-  prevTab = S.tablero.length;
-}
 function pie() {
   const yo = S.jug[0], m = $('#hMsg');
   if (S.fase === 'terminado' || (S.fase === 'fin' && H.evaluarFin(S))) m.textContent = S.modo === 'libre' ? 'Te has levantado de la mesa' : yo.stack > 0 ? '🏆 ¡Has ganado el torneo!' : 'Has sido eliminado';
@@ -143,15 +132,6 @@ function pie() {
   else m.textContent = S.turno >= 0 ? `Juega ${S.jug[S.turno].nombre}…` : '';
   $('#hLog').innerHTML = S.log.map(l => `<li>${esc(l)}</li>`).join('');
   panel();
-}
-function cerrar3D() { tok3++; if (V3) { V3.destruir(); V3 = null; } }
-async function iniciar3D() {
-  const t = ++tok3, host = $('#hVista'); if (!host) return;
-  try {
-    const b3 = await import('../../core/escena3d.js'), { crearMesaCartas3D } = await import('../../core/mesacartas3d.js'); if (t !== tok3 || !root) return;
-    const v = crearMesaCartas3D(host, { etiqueta: "Mesa de Texas Hold'em en 3D" }); b3.botonesCamara(host, v.E); const g = host.querySelector('[data-cam="girar"]'); if (g) g.remove();
-    V3 = v; v.recolor(); if (S) pintar();
-  } catch (e) { console.error(e); if (t === tok3 && root && S) { forzar2d = true; armar(); pintar(); } }
 }
 function panel() {
   const p = $('#hPanel'), fin = S.fase === 'fin' || S.fase === 'terminado';

@@ -89,7 +89,6 @@
 .axlista [data-k]{cursor:pointer;border-radius:6px;padding:0 3px}
 .axlista [data-k]:hover{background:var(--sel)}
 
-.axw .e3d{width:100%;margin:0}
 .axtab[hidden]{display:none}
 /* 🎨 Piezas · Tamaño y textura (el glifo se rellena con la textura recortada al texto) */
 .axtab .pz,.axghost .pz{scale:var(--fx-esc,1)}

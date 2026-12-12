@@ -8,8 +8,6 @@ import { grupoMesa } from '../../core/aspectos.js';
 import { variablesTintadas } from '../../core/tinte.js';
 
 let S = null, api = null, asp = null, root = null, timer = null, reg = false, arr = null;
-let V3 = null, hay3d = false, modo3d = false, forzar2d = false, tok3 = 0;
-const quiere3D = () => hay3d && !forzar2d && !!asp && (asp.valores.vista || '2d') === '3d';
 let W = null, recientes = new Set(), marcador = { g: 0, p: 0 };
 let cfg = { rivales: 1, nivel: 'medio' }, ord = { modo: 'color', ids: [] };
 const MODOS = ['color', 'numero', 'libre'];
@@ -30,15 +28,13 @@ export function resumen(d) {
 
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
-  api = a; root = r; W = null; recientes = new Set(); arr = null; forzar2d = false; modo3d = false;
-  hay3d = false;   // sin vista 3D
+  api = a; root = r; W = null; recientes = new Set(); arr = null;
   asp = api.aspecto([
-    ...(hay3d ? [{ clave: 'vista', titulo: 'Vista de la mesa', icono: '🧊', def: '2d', opciones: [{ id: '3d', nombre: '🧊 3D' }, { id: '2d', nombre: '🔲 2D clásica' }] }] : []),
     { ...grupoMesa(), tt: true },
     { clave: 'tablero', tt: true, titulo: 'Tablero', def: 'verde', opciones: [{ id: 'verde', nombre: 'Verde', sw: ['#12A05C', '#0A6B3C'] }, { id: 'azul', nombre: 'Azul', sw: ['#2F6BFF', '#17409E'] }, { id: 'burdeos', nombre: 'Burdeos', sw: ['#B5304A', '#6E1328'] }, { id: 'violeta', nombre: 'Violeta', sw: ['#7A5BC7', '#47308A'] }, { id: 'madera', nombre: 'Madera', sw: ['#B57A43', '#6E4524'] }, { id: 'noche', nombre: 'Noche', sw: ['#3A4678', '#1A2150'] }] },
     { clave: 'rmdis', titulo: 'Diseño de las fichas', icono: '🀫', ventana: true, forma: 'figura', def: 'marco', opciones: [['marco', 'Marco'], ['bisel', 'Biselada'], ['piedra', 'Piedra']].map(([id, nombre]) => ({ id, nombre, img: `img/rummy/f-${id}.webp` })) },
     ...gruposFichas({ pocos: true, titulo: 'Fichas', icono: '🀫', nombresColor: ['Color de Fichas'], formas: false, tamano: ['pequeno', 'normal'] }),
-  ], () => { aplicarFichas(); if (S && $('#rmMesa')) { if (modo3d !== quiere3D()) { armar(); pintar(); } else { if (V3) V3.recolor(); pintar(); } } });
+  ], () => { aplicarFichas(); if (S && $('#rmMesa')) pintar(); });
   await api.css(new URL('../../../css/fichas.css', import.meta.url));
   await api.css(new URL('./rummy.css', import.meta.url));
   const c0 = api.pref('cfg', null); if (c0 && [1, 2, 3].includes(c0.rivales) && R.NIVEL[c0.nivel]) cfg = { ...c0 };
@@ -54,7 +50,7 @@ export async function mount(r, a) {
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); empezarTurno(); pintar(); bucle(); } else setup();
 }
-export function unmount() { cerrar3D(); modo3d = false; clearTimeout(timer); if (arr) { arr.destruir(); arr = null; } if (root) root.removeEventListener('click', clic); S = null; asp = null; W = null; }
+export function unmount() { clearTimeout(timer); if (arr) { arr.destruir(); arr = null; } if (root) root.removeEventListener('click', clic); S = null; asp = null; W = null; }
 function guardar() { if (!S) return; const d = { s: S, marcador, reg, ord }; const r = resumen(d); api.guardar(d, r.texto, r.fin); }
 
 /* ---------- pantallas ---------- */
@@ -68,10 +64,9 @@ function setup() {
     ${pieMenu({})}`;
 }
 function armar() {
-  cerrar3D(); modo3d = quiere3D();
   root.innerHTML = `<div class="rmrivales" id="rmRiv"></div>
     <div class="rmmsg" id="rmMsg" role="status" aria-live="polite"></div>
-    ${modo3d ? '<div class="e3d rm3" id="rmMesa"></div>' : '<div class="rmmesa" id="rmMesa"></div>'}
+    <div class="rmmesa" id="rmMesa"></div>
     <div class="mk mka rmdest" id="rmDest"></div>
     <div class="rmatril">
       <div class="rmatcab"><b>Tu atril</b><span id="rmCuenta"></span><span class="ordbar rmord" id="rmOrd"><button type="button" data-ord="color">Color</button><button type="button" data-ord="numero">Número</button></span></div>
@@ -82,7 +77,6 @@ function armar() {
     <div class="rmlogs"><div class="rmlogc"><b>Tus jugadas</b><ul class="rmlog" id="rmLog"></ul></div><div class="rmlogc"><b>CPUs</b><ul class="rmlog" id="rmLogCpu"></ul></div></div>${api.barraHtml()}`;
   if (arr) arr.destruir();
   arr = hacerOrdenable($('#rmAtril'), { sel: '.rmf', clave: el => +el.dataset.id, alSoltar: ids => { ord = { modo: 'libre', ids }; pintar(); guardar(); } });
-  if (modo3d) iniciar3D();
 }
 // 🀫 Fichas: color del cuerpo (--fz/--fz2/--fb; si es oscuro se aclaran los números), tamaño y textura (js/core/fichas.js)
 function aplicarFichas() {
@@ -93,16 +87,6 @@ function aplicarFichas() {
     ['--k0', '--k1', '--k2', '--k3'].forEach((n, i) => K ? r.style.setProperty(n, K[i]) : r.style.removeProperty(n));
   }
   r.style.setProperty('--fx-esc', e.esc);
-}
-function cerrar3D() { tok3++; if (V3) { V3.destruir(); V3 = null; } }
-async function iniciar3D() {
-  const t = ++tok3, host = $('#rmMesa'); if (!host) return;
-  try {
-    const b3 = await import('../../core/escena3d.js'), { crearRummy3D } = await import('./vista3d.js'); if (t !== tok3 || !root) return;
-    const v = crearRummy3D(host); b3.botonesCamara(host, v.E); const g = host.querySelector('[data-cam="girar"]'); if (g) g.remove();
-    v.alFicha = id => { if (S && S.fase === 'jugar' && S.turno === 0) elegir(id); }; v.alJugada = k => { if (W && W.sel.size) mover(k); };
-    V3 = v; v.recolor(); if (S) pintar();
-  } catch (e) { console.error(e); if (t === tok3 && root && S) { forzar2d = true; armar(); pintar(); } }
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); api.borrar(); setup(); }
 function empezar() {
@@ -126,9 +110,8 @@ function pintar() {
   mkRender($('#rmRiv'), [...S.jug.map((j, k) => k === 0 ? null : { l: `${j.nombre}${j.bajado ? ' ✓' : ''}`, v: j.fichas.length, on: S.turno === k && S.fase === 'jugar' }).filter(Boolean), { l: 'Bolsa', v: S.bolsa.length }]);
   // mesa
   const editable = id => miTurno && (yo.bajado || W.inicio.has(id));
-  aplicarFichas(); if (modo3d && V3) V3.fichas(estilo(asp.valores));
-  if (modo3d) { if (V3) V3.pintar({ mesa, validas: mesa.map(R.valida), sel, recientes, mias: W ? W.inicio : new Set(), editable, conMas: !!(miTurno && sel.size) }); }
-  else $('#rmMesa').innerHTML = mesa.length ? mesa.map((s, k) => {
+  aplicarFichas();
+  $('#rmMesa').innerHTML = mesa.length ? mesa.map((s, k) => {
     const ok = R.valida(s);
     return `<div class="rmset ${ok ? '' : 'mal'}">${s.map(id => fichaHTML(id, `${sel.has(id) ? 'sel' : ''} ${recientes.has(id) ? 'nueva' : ''} ${W && W.inicio.has(id) ? 'mia' : ''} ${editable(id) ? '' : 'fija'}`)).join('')}${miTurno && sel.size ? `<button type="button" class="rmmas" data-dest="${k}" aria-label="Añadir a esta jugada">＋</button>` : ''}</div>`;
   }).join('') : '<p class="rmvacia">La mesa está vacía. La primera bajada de cada jugador debe sumar 30 puntos.</p>';

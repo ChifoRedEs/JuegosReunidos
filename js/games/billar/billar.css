@@ -70,4 +70,3 @@
 .biesf.off{opacity:.5;pointer-events:none}
 .biefl{font:800 11px Nunito,system-ui,sans-serif;color:var(--mut);background:none;border:0;padding:2px 4px;cursor:pointer;min-height:0;white-space:nowrap}
 /* vista 3D: el contenedor ocupa la misma zona que el canvas 2D (el alto lo fija ajustar()) */
-.bizona .bi3d{width:100%;aspect-ratio:auto;margin:0;border-radius:18px;background:transparent;box-shadow:none}

@@ -5,22 +5,8 @@ import { enSegundoPlano } from '../../core/ia/remoto.js';
 import { grupoTableroDN, coloresCasillas, grupoPersonaje, imgPersonaje } from '../../core/aspectos.js';
 import { gruposFichas, estilo, claro, oscuro, luz } from '../../core/fichas.js';
 import { gruposColorEstandar, hexFicha, variablesTexturas, variablesTintadas, hexDe, matDe, MATERIALES } from '../../core/tinte.js';
-// Vista 3D (Three.js, opcional en 🎨 Apariencia): solo dibuja; los toques vuelven a `tocar`
-let m3 = null, tok3 = 0, forma3 = '', tn3 = 0;
 const FICHAS_COL = { clasico: ['#FFFDF6', '#C21F2A'], oceano: ['#52C7F0', '#E26A00'], bosque: ['#56C94A', '#6B2FD1'], oro: ['#E0A800', '#161B33'] };
 const oscurecer = (hex, f) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
-function cerrar3D() { tok3++; if (m3) { m3.destruir(); m3 = null; } }
-async function activar3D() {
-  const t = ++tok3; if (!rootEl || !asp || (asp.valores.vista || '2d') !== '3d') return;
-  try {
-    const base = await import('../../core/escena3d.js'); if (!base.hayWebGL()) return;
-    const { crearMesa3D } = await import('../../core/mesa3d.js'); if (t !== tok3 || !rootEl || !C) return;
-    const host = $('#dm3d'); if (!host) return; host.hidden = false; forma3 = (asp.valores.fichas || 'ilustrada') === 'ilustrada' ? 'disco' : asp.valores.fichas; tn3 = R().n;
-    const m = await crearMesa3D(host, { n: tn3, juego: 'damas', forma: forma3, alTocar: (r, c) => tocar(r, c) });
-    if (t !== tok3 || !rootEl) { m.destruir(); return; }
-    base.botonesCamara(host, m.E); m3 = m; $('#dmTab').hidden = true; pintar();
-  } catch (e) { console.error(e); const h = $('#dm3d'); if (h) { h.hidden = true; h.innerHTML = ''; } const tb = $('#dmTab'); if (tb) tb.hidden = false; }
-}
 const IA_URL = new URL('./ia.js', import.meta.url).href;
 
 const NIVEL = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
@@ -55,12 +41,12 @@ export function resumen(d) {
 let marc = { w: 0, b: 0, t: 0 };
 export async function mount(root, a) {
   api = a; rootEl = root; pensando = false; anim = null;
-  asp = api.aspecto([{ clave: 'vista', titulo: 'Vista del tablero', icono: '🧊', def: '2d', opciones: [{ id: '3d', nombre: '🧊 3D' }, { id: '2d', nombre: '🔲 2D clásica' }] },
+  asp = api.aspecto([
     grupoTableroDN('Tablero'),
     { clave: 'casilla', titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: [['piedra', 'Piedra'], ['cuero', 'Cuero'], ['madera', 'Madera'], ['marmol', 'Mármol'], ['terrazo', 'Terrazo'], ['veta', 'Veta']].map(([id, nombre]) => ({ id, nombre, img: `img/casillas/${id}-c.webp` })) },
     ...gruposColorEstandar({ clave: 'dm', lados: ['Blancas', 'Rojas'], defs: ['auto', 'auto'], titulo: 'Fichas' }),
     { clave: 'dmmat', titulo: 'Material de las fichas', def: 'liso', opciones: MATERIALES },
-  ], () => { for (const k of sq.keys()) sq[k].dataset.k = ''; if (rootEl && (!m3 !== ((asp.valores.vista || '2d') !== '3d') || (m3 && forma3 !== ((asp.valores.fichas || 'ilustrada') === 'ilustrada' ? 'disco' : asp.valores.fichas)))) { cerrar3D(); const h = $('#dm3d'); if (h) { h.innerHTML = ''; h.hidden = true; } const tb = $('#dmTab'); if (tb) tb.hidden = false; activar3D(); } pintar(); });
+  ], () => { for (const k of sq.keys()) sq[k].dataset.k = ''; pintar(); });
   await api.css(new URL('../../../css/fichas.css', import.meta.url)); await api.css(new URL('./damas.css', import.meta.url));
   const g = api.cargar();
   api.barra({
@@ -78,7 +64,6 @@ export async function mount(root, a) {
   root.innerHTML = `
     <div class="duM" id="dmMarc"></div>
     <div class="mk-txt" id="dmMsg" role="status" aria-live="polite"></div>
-    <div class="e3d" id="dm3d" hidden></div>
     <div class="ck" id="dmTab" role="group" aria-label="Tablero de damas"></div>
     <div class="cnt" id="dmCnt"></div>
     <div class="mk mka"><button class="btn" data-ac="undo">↶ Deshacer</button></div>
@@ -92,8 +77,8 @@ export async function mount(root, a) {
     { texto: 'Reglamento', accion: reglamento },
   ]);
   if (g) { C = { ...g, ruta: null }; construirTablero(); C.jug = jugadas(C.b, C.turn, R()); if (!C.over) comprobarFin(); }
-  else { C = null; nueva(api.pref('regla', 'espanola'), api.pref('nivel', 'medio'), true); activar3D(); return; }
-  pintar(); activar3D();
+  else { C = null; nueva(api.pref('regla', 'espanola'), api.pref('nivel', 'medio'), true); return; }
+  pintar();
   if (!C.over && C.turn === 'b') programarCPU();
 }
 // Casillas del tablero (8×8 o 10×10). Se reutilizan entre jugadas para no perder el foco.
@@ -104,7 +89,7 @@ function construirTablero() {
   sq = [...tab.children];
 }
 export function unmount() {
-  cerrar3D(); clearTimeout(timer); timer = null; pensando = false; turnoIA++;
+  clearTimeout(timer); timer = null; pensando = false; turnoIA++;
   if (rootEl) rootEl.removeEventListener('click', clic);
   C = null; sq = []; anim = null; pausado = false;
 }
@@ -115,7 +100,7 @@ async function nueva(regla, nivel, forzar = false) {
   if (!forzar && hayProgreso() && !await api.confirmar('¿Empezar una partida nueva? Perderás la actual.')) return;
   clearTimeout(timer); pensando = false; anim = null; turnoIA++;
   C = { b: tableroInicial(REGLAS[regla]), turn: 'w', regla, nivel, over: false, res: null, ultimo: null, sp: 0, reps: {}, hist: [], ruta: null, reg: false };
-  construirTablero(); if (m3 && tn3 !== R().n) { cerrar3D(); const h = $('#dm3d'); if (h) { h.innerHTML = ''; h.hidden = true; } const tb = $('#dmTab'); if (tb) tb.hidden = false; activar3D(); } C.reps[clavePos(C.b, 'w')] = 1; C.jug = jugadas(C.b, 'w', R());
+  construirTablero(); C.reps[clavePos(C.b, 'w')] = 1; C.jug = jugadas(C.b, 'w', R());
   api.setPref('regla', regla); api.setPref('nivel', nivel);
   pintar(); guardar();
 }
@@ -246,13 +231,6 @@ function pintar() {
     const d = sq[anim.de[0] * n + anim.de[1]].getBoundingClientRect(), a = sq[anim.a[0] * n + anim.a[1]], pc = a.firstElementChild;
     if (pc && pc.animate) { const ar = a.getBoundingClientRect(); pc.animate([{ transform: `translate(${d.left - ar.left}px,${d.top - ar.top}px)` }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); }
     anim = null;
-  }
-  if (m3) {
-    const piezas = [];
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const p = C.b[r][c]; if (p) piezas.push({ r, c, t: esRey(p) ? 'rey' : 'man', col: dueno(p) === 'w' ? 0 : 1, emoji: emo && dueno(p) === 'w' ? emo : '' }); }
-    const tb = coloresCasillas(asp.valores.tablero), ef = estilo(asp.valores);
-    m3.fichas(ef); m3.colores({ oscuro: tb.d, claro: tb.l, marco: tb.bd, p0: hexFicha(asp.valores.dmcolor, tb, 'w'), p1: hexFicha(asp.valores.dmcolor2, tb, 'b') });
-    m3.pintar({ piezas, ult: C.ultimo ? C.ultimo.path : [], sel: C.ruta ? [C.ruta[0]] : [], ruta: C.ruta ? C.ruta.slice(1) : [], dest: [...sig].map(k => k.split(',').map(Number)), marcas: true });
   }
   const cn = contar(C.b), ini = fichasIniciales(R());
   $('#dmMarc').innerHTML = `<div class="${!C.over && C.turn === 'w' ? 'turno' : ''}"><b>${marc.w}</b><small><i class="pdot w"></i> Tú</small></div><div><b>${marc.t}</b><small>Tablas</small></div><div class="${!C.over && C.turn === 'b' ? 'turno' : ''}"><b>${marc.b}</b><small><i class="pdot b"></i> CPU</small></div>`;

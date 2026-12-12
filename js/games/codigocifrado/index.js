@@ -1,5 +1,5 @@
 // Código Cifrado: descubre el código de colores con las pistas (negras y blancas), o pon tú el código y mira cómo lo descifra la máquina.
-// Vista 2D (HTML) o 3D (Three.js). Reglas y lógica en motor.js.
+// Vista 2D (HTML). Reglas y lógica en motor.js.
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { mk, mkPon, mkAcc, mkAccPon } from '../../core/marcador.js';
@@ -8,7 +8,7 @@ import { grupoTableroDN } from '../../core/aspectos.js';
 import * as M from './motor.js';
 
 const SIMB = ['●', '▲', '■', '◆', '★', '♥', '☘', '☾'];
-let roPanel = null, S = null, api = null, asp = null, root = null, crono = null, serie = 0, sel = -1, onKey = null, V3 = null, hay3d = false, modo3d = false, forzar2d = false, tok3 = 0, tIA = 0, pop = -1;
+let roPanel = null, S = null, api = null, asp = null, root = null, crono = null, serie = 0, sel = -1, onKey = null, tIA = 0, pop = -1;
 let panel = null, posPanel = null, arrP = null, onRes = null;
 let cfg = { modo: 'adivinar', rival: 'uno', n1: '', n2: '', preset: 'medio', ...M.PRESETS.medio };
 // Etiquetas de dos renglones (todas las opciones del mismo tamaño)
@@ -17,7 +17,6 @@ const MODOS2 = { adivinar: ['Duelo\npor turnos', 'La máquina esconde un código
 const nomJ = i => (S && S.nom ? S.nom[i] : `Jugador ${i + 1}`);
 const corto = t => (t.length > 5 ? t.slice(0, 5) : t);
 const R = () => M.roles(S);
-const quiere3D = () => hay3d && !forzar2d && !!asp && (asp.valores.vista || '2d') === '3d';
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const nombreVar = d => { const p = Object.values(M.PRESETS).find(x => x.pos === d.pos && x.col === d.col && x.max === d.max); return `${p ? p.nombre : 'Personalizado'} · ${d.pos} bolas, ${d.col} colores${d.rep ? '' : ', sin repetir'}`; };
 const claveRec = d => `${d.pos}-${d.col}-${d.rep ? 1 : 0}-${d.max}`;
@@ -34,12 +33,10 @@ export function resumen(d) {
 
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
-  api = a; root = r; forzar2d = false; modo3d = false; sel = -1; pop = -1; serie++;
-  hay3d = false;   // sin vista 3D
+  api = a; root = r; sel = -1; pop = -1; serie++;
   asp = api.aspecto([
-    ...(hay3d ? [{ clave: 'vista', titulo: 'Vista del tablero', icono: '🧊', def: '2d', opciones: [{ id: '3d', nombre: '🧊 3D' }, { id: '2d', nombre: '🔲 2D clásica' }] }] : []),
-    grupoTableroDN(),
-  ], () => { if (S && $('#mmTab')) { if (modo3d !== quiere3D()) armar(); else if (V3) { V3.recolor(); pintar(); } else pintar(); } });
+        grupoTableroDN(),
+  ], () => { if (S && $('#mmTab')) pintar(); });
   await api.css(new URL('./codigocifrado.css', import.meta.url));
   const c0 = api.pref('cfg', null); if (c0 && M.cfgOk(c0) && (c0.modo === 'adivinar' || c0.modo === 'codigo') && c0.rival !== 'cpu') cfg = { modo: c0.rival === 'dos' && c0.modo === 'codigo' ? 'codigo' : 'adivinar', rival: Object.hasOwn(M.RIVALES, c0.rival) ? c0.rival : 'uno', n1: typeof c0.n1 === 'string' ? c0.n1.slice(0, 14) : '', n2: typeof c0.n2 === 'string' ? c0.n2.slice(0, 14) : '', preset: typeof c0.preset === 'string' ? ({ clasico: 'medio', super: 'dificil' }[c0.preset] || c0.preset) : 'personal', pos: c0.pos, col: c0.col, rep: c0.rep, max: c0.max };
   if (M.PRESETS[cfg.preset]) cfg.rep = M.PRESETS[cfg.preset].rep;                      // «Repetir colores» vuelve a «No» por defecto en todos los niveles
@@ -56,7 +53,7 @@ export async function mount(r, a) {
   if (S && !S.done) armar(); else setup();
 }
 export function unmount() {
-  cerrar3D(); modo3d = false; serie++; parar(); quitarPanel(); if (onRes) removeEventListener('resize', onRes); onRes = null; if (onKey) document.removeEventListener('keydown', onKey); onKey = null;
+  serie++; parar(); quitarPanel(); if (onRes) removeEventListener('resize', onRes); onRes = null; if (onKey) document.removeEventListener('keydown', onKey); onKey = null;
   if (root) root.removeEventListener('click', clic); S = null; asp = null;
 }
 function parar() { if (crono) { crono.detener(); crono = null; } }
@@ -64,7 +61,7 @@ function guardar() { if (!S) return; const r = resumen(S); api.guardar(S, r.text
 
 /* ---------- pantalla de inicio ---------- */
 function setup() {
-  cerrar3D(); modo3d = false; sel = -1; parar(); quitarPanel();
+  sel = -1; parar(); quitarPanel();
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${String(cfg[k]) === String(v) ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   const rec = api.pref('mejores', {})[claveRec(cfg)], solo = cfg.rival === 'uno';
   const nota = solo ? 'La máquina esconde un <b>código de colores</b>. Prueba combinaciones: cada <b>clavija negra</b> es un color bien colocado y cada <b>blanca</b>, un color que está pero en otro sitio.'
@@ -104,13 +101,12 @@ async function jugar() {
 
 /* ---------- tablero ---------- */
 function armar() {
-  cerrar3D(); modo3d = quiere3D(); parar();
+  parar();
   root.innerHTML = `${mk([{ id: 'mmModo', l: 'Partida', v: S.rival === 'dos' ? (S.modo === 'adivinar' ? 'Duelo' : '2 rondas') : 'Solo' }, ...(M.rondas(S) > 1 ? [{ id: 'mmRon', l: 'Ronda' }] : []), { id: 'mmInt', l: 'Intento' }, { id: 'mmT', l: 'Tiempo', v: '–' }])}
-    <div id="mmTab" ${modo3d ? 'class="e3d mm3"' : 'class="mmtab"'} style="--p:${S.pos}" role="application" aria-label="Tablero de Código Cifrado"></div>
+    <div id="mmTab" class="mmtab" style="--p:${S.pos}" role="application" aria-label="Tablero de Código Cifrado"></div>
     <p class="mmmsg" id="mmMsg" role="status" aria-live="polite"></p>
 ${api.barraHtml()}<div id="mmEsp" aria-hidden="true"></div>`;   // #mmEsp: hueco al final de la página del alto del panel flotante, para que al hacer scroll no tape el menú
   crearPanel();
-  if (modo3d) iniciar3D();
   if (S.modo === 'adivinar' && S.rival === 'uno' && !S.done) { crono = new Cronometro(s => { S.t = s; info(); }, S.t); crono.iniciar(); }
   pintar();
 }
@@ -139,7 +135,7 @@ function pintar2D() {
 }
 function pintar() {
   if (!S) return; info();
-  if (modo3d) { if (V3) V3.pintar({ S, sel }); } else pintar2D();
+  pintar2D();
   document.querySelectorAll('#mmPal .mmb').forEach(b => b.classList.toggle('usado', !S.rep && S.cur.includes(+b.dataset.col)));
   const ok = document.querySelector('#mmAcc [data-ac="comprobar"]'), pbtn = document.querySelector('#mmAcc [data-ac="pista"]');
   const ac = M.actor(S), humano = ac === 'oculta' || ac === 'adivina';
@@ -168,16 +164,6 @@ function mensaje(ac) {
   return n ? 'Toca los colores de abajo para rellenar la fila. ⚫ color y sitio · ⚪ color en otro sitio.' : 'Toca los colores de abajo para formar tu primer intento.';
 }
 
-/* ----- vista 3D ----- */
-function cerrar3D() { tok3++; if (V3) { V3.destruir(); V3 = null; } }
-async function iniciar3D() {
-  const t = ++tok3, host = $('#mmTab'); if (!host || !S) return;
-  try {
-    const b3 = await import('../../core/escena3d.js'), { crearMastermind3D } = await import('./vista3d.js'); if (t !== tok3 || !root) return;
-    const v = crearMastermind3D(host, { pos: S.pos, col: S.col, max: S.max }); b3.botonesCamara(host, v.E);
-    v.alColor = poner; v.alSlot = tocarSlot; V3 = v; v.recolor(); pintar();
-  } catch (e) { console.error(e); if (t === tok3 && root && S) { forzar2d = true; armar(); } }
-}
 
 /* ---------- jugadas ---------- */
 const editando = () => { if (!S) return false; const a = M.actor(S); return a === 'oculta' || a === 'adivina'; };

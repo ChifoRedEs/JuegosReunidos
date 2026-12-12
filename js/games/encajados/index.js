@@ -30,8 +30,6 @@ const ficha = () => ({ sec: 'propios' });
 // Cada personaje tiene un sprite por dirección
 const urlJug = () => `img/encajados/${asp.valores.ficha}-${SUF[dirV] || 'abajo'}.webp`;
 let S = null, L = null, api = null, asp = null, root = null, cfg = { modo: 'campana', tam: 'mediano' };
-let V3 = null, hay3d = false, modo3d = false, forzar2d = false, tok3 = 0;
-const quiere3D = () => hay3d && !forzar2d && !!asp && (asp.valores.vista || '2d') === '3d';
 let onKey = null, gesto = null, andando = null, ocupado = false, serie = 0, mira = 'izquierda';
 
 /* ---------- validación / resumen ---------- */
@@ -55,15 +53,14 @@ export function resumen(d) { return { texto: `${titulo(d)} · ${d.done ? `resuel
 
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
-  api = a; root = r; ocupado = false; andando = null; forzar2d = false; modo3d = false;
-  hay3d = false;   // sin vista 3D
-  asp = api.aspecto([{ clave: 'vista', titulo: 'Vista del almacén', icono: '🧊', def: '2d', opciones: [{ id: '3d', nombre: '🧊 3D' }, { id: '2d', nombre: '🔲 2D clásica' }] },
+  api = a; root = r; ocupado = false; andando = null;
+  asp = api.aspecto([
     { clave: 'tema', titulo: 'Tablero', icono: '🏭', def: 'almacen', defModo: { claro: 'almacen', oscuro: 'almacen-n' }, opciones: Object.entries(TEMAS).map(([id, t]) => ({ id, nombre: t.nombre, sw: t.sw, modo: t.modo, sec: t.modo === 'claro' ? 'Día' : 'Noche' })) },
     { clave: 'estilo', titulo: 'Escenario', icono: '🧱', def: 'ladrillo', opciones: Object.entries(ESTILOS).map(([id, nombre]) => ({ id, nombre })) },
     { clave: 'marca', titulo: 'Marca de meta', icono: '🚧', ventana: true, forma: 'figura', def: 'cinta', opciones: Object.entries(MARCAS).map(([id, nombre]) => ({ id, nombre, img: `img/encajados/marca/${id}.webp` })) },
     { clave: 'cajas', titulo: 'Cajas', icono: '📦', ventana: true, forma: 'figura', def: 'caja', opciones: Object.entries(CAJAS).map(([id, nombre]) => ({ id, nombre, img: `img/encajados/caja${id === 'caja' ? '' : '-' + id}.webp` })) },
     { clave: 'ficha', titulo: 'Personaje', icono: '🧑', ventana: true, forma: 'figura', def: 'h1', opciones: PROPIOS.map(([id, nombre]) => ({ id, nombre, sec: id[0] === 'h' ? 'Hombres' : 'Mujeres', img: `img/encajados/${id}-abajo.webp` })) }],
-  () => { if (S && $('#skTab')) { if (modo3d !== quiere3D()) armar(); else { construir(); pintar(); } } });
+  () => { if (S && $('#skTab')) { construir(); pintar(); } });
   await api.css(new URL('../../../css/fichas.css', import.meta.url)); await api.css(new URL('./encajados.css', import.meta.url));
   const c0 = api.pref('cfg', null); if (c0 && MODOS[c0.modo] && K.TAMANOS[c0.tam]) cfg = { ...c0 };
   S = api.cargar(); L = S ? K.leer(S.mapa) : null;
@@ -81,7 +78,7 @@ export async function mount(r, a) {
     { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) armar(); else elegirModo(cfg.modo);
 }
-export function unmount() { cerrar3D(); modo3d = false; serie++; clearTimeout(andando); andando = null; document.removeEventListener('keydown', onKey); if (root) root.removeEventListener('click', clic); S = null; L = null; asp = null; }
+export function unmount() { serie++; clearTimeout(andando); andando = null; document.removeEventListener('keydown', onKey); if (root) root.removeEventListener('click', clic); S = null; L = null; asp = null; }
 function guardar() { if (!S) return; const r = resumen(S); api.guardar(S, r.texto, r.fin); }
 const TRAMOS = { facil: { nombre: 'Fácil', icono: '🟢', desc: '2-3 cajas' }, medio: { nombre: 'Medio', icono: '🟡', desc: '3-4 cajas' }, dificil: { nombre: 'Difícil', icono: '🔴', desc: '4-5 cajas' } };
 const superados = () => { const s = api.pref('superados', []); return Array.isArray(s) ? s.filter(i => ent(i, 0, NIVELES.length - 1)) : []; };
@@ -127,17 +124,6 @@ function reto() {
   generado('mediano', `${api.reto.fecha()}:sokoban`);
 }
 
-/* ---------- vista 3D ---------- */
-function cerrar3D() { tok3++; if (V3) { V3.destruir(); V3 = null; } }
-async function iniciar3D() {
-  const t = ++tok3, host = $('#skTab'); if (!host || !L) return; host.dataset.iniciando = '1';
-  try {
-    const b3 = await import('../../core/escena3d.js'), { crearEncajados3D } = await import('./vista3d.js'); if (t !== tok3 || !root) return;
-    const v = await crearEncajados3D(host, L, { cajas: asp.valores.cajas }); if (t !== tok3 || !root) { v.destruir(); return; }
-    b3.botonesCamara(host, v.E); const g = host.querySelector('[data-cam="girar"]'); if (g) g.remove();       // girar cambiaría el sentido de los gestos
-    v.alDeslizar = d => paso(d); v.alCasilla = i => irA(i); V3 = v; delete host.dataset.iniciando; v.recolor({ cajas: asp.valores.cajas, est: estilo(asp.valores) }); pintar(); V3.pintar({ cajas: S.cajas, jugador: S.jugador, emoji: urlJug(), volteo: false, nuevo: true });
-  } catch (e) { console.error(e); if (t === tok3 && root && S) { forzar2d = true; armar(); } }
-}
 
 /* ---------- tablero ---------- */
 function armar() {
@@ -147,19 +133,16 @@ function armar() {
     <div class="skctl"><div class="skdpad"><button class="btn" data-dir="izquierda" aria-label="Izquierda">◀</button><button class="btn" data-dir="arriba" aria-label="Arriba">▲</button><button class="btn" data-dir="abajo" aria-label="Abajo">▼</button><button class="btn" data-dir="derecha" aria-label="Derecha">▶</button></div>
       ${mkAcc([{ ac: 'deshacer', ic: '↶', t: 'Deshacer' }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'reiniciar', ic: '⟲', t: 'Reiniciar' }], 'skAcc')}</div>
     ${api.barraHtml()}`;
-  cerrar3D(); modo3d = quiere3D();
   const tab = $('#skTab');
-  if (!modo3d) {
   tab.addEventListener('pointerdown', e => { gesto = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   tab.addEventListener('pointerup', e => {
     if (!gesto) return; const dx = e.clientX - gesto.x, dy = e.clientY - gesto.y; gesto = null;
     if (Math.hypot(dx, dy) > 24) return paso(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'derecha' : 'izquierda') : (dy > 0 ? 'abajo' : 'arriba'));
     const c = e.target.closest('[data-c]'); if (c) irA(+c.dataset.c);
   });
-  }
   construir(); pintar();
 }
-// 🎨 Cajas: color (variables --caja / --caja2 que leen el CSS 2D y la vista 3D), tamaño y textura/forma (css/fichas.css)
+// 🎨 Cajas: color (variables --caja / --caja2 que lee el CSS), tamaño y textura/forma (css/fichas.css)
 function aplicarCajas(tab) {
   const e = estilo(asp.valores); aplicarVars(tab, e);
   if (e.hex) { tab.style.setProperty('--caja', e.hex); tab.style.setProperty('--caja2', oscuro(e.hex)); } else { tab.style.removeProperty('--caja'); tab.style.removeProperty('--caja2'); }
@@ -167,11 +150,6 @@ function aplicarCajas(tab) {
 }
 function construir() {
   const tab = $('#skTab'); if (!tab || !L) return;
-  if (modo3d) {
-    tab.className = `e3d sk3 tema-${asp.valores.tema} cajas-${asp.valores.cajas}`; const e3 = aplicarCajas(tab);
-    if (V3) V3.recolor({ cajas: asp.valores.cajas, est: e3 }); else if (!tab.dataset.iniciando) iniciar3D();
-    return;
-  }
   tab.className = `sktab tema-${asp.valores.tema} cajas-${asp.valores.cajas} est-${asp.valores.estilo} marca-${asp.valores.marca}${String(asp.valores.tema).endsWith('-n') ? ' noche' : ''}`; aplicarCajas(tab);
   tab.style.setProperty('--w', L.w); tab.style.setProperty('--h', L.h);
   let html = '';
@@ -182,9 +160,8 @@ function construir() {
 const pos = i => `--x:${i % L.w};--y:${(i / L.w) | 0}`;
 function pintar() {
   if (!S || !$('#skTab')) return;
-  if (modo3d) { if (V3) V3.pintar({ cajas: S.cajas, jugador: S.jugador, emoji: urlJug(), volteo: false }); }
-  else S.cajas.forEach((c, k) => { const el = $(`#skTab [data-k="${k}"]`); el.setAttribute('style', pos(c)); el.classList.toggle('en', !!L.meta[c]); });
-  const j = modo3d ? null : $('#skTab .skjug'); if (j) { j.setAttribute('style', pos(S.jugador));
+  S.cajas.forEach((c, k) => { const el = $(`#skTab [data-k="${k}"]`); el.setAttribute('style', pos(c)); el.classList.toggle('en', !!L.meta[c]); });
+  const j = $('#skTab .skjug'); if (j) { j.setAttribute('style', pos(S.jugador));
   j.classList.toggle('cuerpo', CUERPO.test(asp.valores.ficha)); const im = j.querySelector('img'); if (im && im.getAttribute('src') !== urlJug()) im.src = urlJug(); }  
   const enMeta = S.cajas.filter(c => L.meta[c]).length, M = S.modo === 'campana' ? mejores()[S.nivel] : null;
   mkPon('skNiv', S.modo === 'campana' ? S.nivel + 1 : S.modo === 'reto' ? '📅' : K.TAMANOS[S.tam].nombre); mkPon('skCaj', `${enMeta}/${S.cajas.length}`); mkPon('skPas', S.movs); mkPon('skEmp', S.empujes); mkPon('skRec', M ? M[0] : '–');
@@ -233,7 +210,7 @@ function ganar() {
   else if (S.modo === 'reto') { S.ventana = true; api.registrar({ res: 'victoria', variante: 'Reto del día', limpio: !S.pistas, silencio: true }); }
   else { const n = (Number(api.pref('gen10', 0)) || 0) + 1; S.gen = n; if (n >= 10) { api.setPref('gen10', 0); S.ventana = true; api.registrar({ res: 'victoria', variante: 'Generados', limpio: !S.pistas, silencio: true }); } else api.setPref('gen10', n); }
   if (S.reto && api.reto.completar(S.reto)) setTimeout(() => api.aviso('📅 ¡Reto del día completado!'), 400);
-  api.sonido('ganar'); api.vibrar([60, 40, 60]); if (V3) V3.celebrar();
+  api.sonido('ganar'); api.vibrar([60, 40, 60]);
   // Ventana estándar de Fin de Partida en cada nivel resuelto
   const sig = S.modo === 'campana' && S.nivel < NIVELES.length - 1, nv = S.nivel, res = [{ v: S.movs, t: 'movimientos' }, { v: S.empujes, t: 'empujes' }];
   if (S.gen && !S.ventana) res.push({ v: S.gen + '/10', t: 'para el sello' });

@@ -1,5 +1,5 @@
 // Deslizadas: puzle de bloques deslizantes («fichas de colores») y puzle de fichas numeradas, con varios tamaños y niveles.
-// Vista 2D (HTML) o 3D (Three.js). Reglas y generación en motor.js.
+// Vista 2D (HTML). Reglas y generación en motor.js.
 import { gestoScroll } from '../../core/gestoscroll.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
@@ -22,8 +22,7 @@ const ESTILOS = {
 };
 const FLECHAS = ['⬆️', '➡️', '⬇️', '⬅️'], NOMBRE_DIR = ['arriba', 'a la derecha', 'abajo', 'a la izquierda'];
 let S = null, api = null, asp = null, root = null, cfg = { modo: 'colores', tam: '4x5', nivel: 'medio' }, crono = null, ocupado = false, serie = 0;
-let sel = -1, pistaMov = null, onKey = null, V3 = null, hay3d = false, modo3d = false, forzar2d = false, tok3 = 0, arr = null, nuevo = true;
-const quiere3D = () => hay3d && !forzar2d && !!asp && (asp.valores.vista || '2d') === '3d';
+let sel = -1, pistaMov = null, onKey = null, arr = null, nuevo = true;
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /* ---------- validación / resumen ---------- */
@@ -33,15 +32,13 @@ export function resumen(d) { return { texto: `${K.MODOS[d.modo]} ${d.tam.replace
 
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
-  api = a; root = r; ocupado = false; forzar2d = false; modo3d = false; sel = -1; pistaMov = null; nuevo = true;
-  hay3d = false;   // sin vista 3D
+  api = a; root = r; ocupado = false; sel = -1; pistaMov = null; nuevo = true;
   asp = api.aspecto([
-    ...(hay3d ? [{ clave: 'vista', titulo: 'Vista del tablero', icono: '🧊', def: '2d', opciones: [{ id: '3d', nombre: '🧊 3D' }, { id: '2d', nombre: '🔲 2D clásica' }] }] : []),
-    grupoTableroDN(),
+        grupoTableroDN(),
     { clave: 'paleta', titulo: 'Colores de las fichas', icono: '🎨', def: 'vivo', opciones: Object.entries(PALETAS).map(([id, t]) => ({ id, nombre: t.nombre, sw: t.sw })) },
     { clave: 'estilo', titulo: 'Estilo de las fichas', icono: '🧩', def: 'clasico', opciones: Object.entries(ESTILOS).map(([id, t]) => ({ id, nombre: t.nombre, sw: t.sw })) },
     ...gruposFichas({ titulo: 'Fichas', icono: '🟦', color: false, tamano: ['pequeno', 'normal'] }),
-  ], () => { if (S && $('#klTab')) { if (modo3d !== quiere3D()) armar(); else if (V3) { V3.recolor(aplicarFichas()); pintar(); } else aplicarFichas(); } });
+  ], () => { if (S && $('#klTab')) aplicarFichas(); });
   await api.css(new URL('../../../css/fichas.css', import.meta.url)); await api.css(new URL('./deslizadas.css', import.meta.url));
   const c0 = api.pref('cfg', null); if (c0 && K.dims(c0.modo, c0.tam) && K.NIVELES[c0.nivel]) cfg = { modo: c0.modo, tam: c0.tam, nivel: c0.nivel };
   S = api.cargar();
@@ -56,7 +53,7 @@ export async function mount(r, a) {
   if (S && !S.done) armar(); else setup();
 }
 export function unmount() {
-  cerrar3D(); modo3d = false; serie++; parar(); if (onKey) document.removeEventListener('keydown', onKey); onKey = null;
+  serie++; parar(); if (onKey) document.removeEventListener('keydown', onKey); onKey = null;
   if (root) root.removeEventListener('click', clic); S = null; asp = null; arr = null;
 }
 function parar() { if (crono) { crono.detener(); crono = null; } }
@@ -64,7 +61,7 @@ function guardar() { if (!S) return; const r = resumen(S); api.guardar(S, r.text
 
 /* ---------- pantalla de inicio ---------- */
 function setup() {
-  cerrar3D(); modo3d = false; sel = -1; pistaMov = null;
+  sel = -1; pistaMov = null;
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${cfg[k] === v ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   const mej = api.pref('mejores', {})[`${cfg.modo}:${cfg.tam}:${cfg.nivel}`];
   root.innerHTML = `<p class="note">${cfg.modo === 'colores'
@@ -89,18 +86,18 @@ async function jugar() {
 
 /* ---------- tablero ---------- */
 function armar() {
-  cerrar3D(); modo3d = quiere3D(); sel = -1; pistaMov = null; parar();
+  sel = -1; pistaMov = null; parar();
   const T = K.dims(S.modo, S.tam);
   root.innerHTML = `${mk([{ id: 'klTab2', l: 'Tablero', v: T.nombre }, { id: 'klMov', l: 'Movimientos', v: String(S.movs) }, { id: 'klT', l: 'Tiempo', v: fmt(S.t) }])}
-    <div id="klTab" ${modo3d ? 'class="e3d kl3"' : 'class="kltab"'} style="--w:${S.w};--h:${S.h}" role="application" aria-label="Tablero de Deslizadas: toca o arrastra las fichas"></div>
+    <div id="klTab" class="kltab" style="--w:${S.w};--h:${S.h}" role="application" aria-label="Tablero de Deslizadas: toca o arrastra las fichas"></div>
     <p class="klmsg" id="klMsg" role="status" aria-live="polite"></p>
     ${mkAcc([{ ac: 'deshacer', ic: '↶', t: 'Deshacer' }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'reiniciar', ic: '↺', t: 'Reiniciar' }], 'klAcc')}${api.barraHtml()}`;
   aplicarFichas();
-  if (modo3d) iniciar3D(); else construir2D();
+  construir2D();
   if (!S.done) { crono = new Cronometro(s => { S.t = s; info(); }, S.t); crono.iniciar(); }
   pintar();
 }
-// 🎨 Fichas: un solo color (se reparte en 6 tonos para distinguir las piezas), tamaño; textura y forma van por css/fichas.css (2D) y vista3d.js (3D)
+// 🎨 Fichas: un solo color (se reparte en 6 tonos para distinguir las piezas), tamaño; textura y forma van por css/fichas.css
 function aplicarFichas() {
   const tab = $('#klTab'), e = estilo(asp.valores), N = ['--k0', '--k1', '--k2', '--k3', '--k4', '--k5', '--kg', '--kt']; if (!tab) return e;
   aplicarVars(tab, e);
@@ -156,16 +153,6 @@ function soltar2D(e) {
   const dist = Math.round(g.amt); if (g.d >= 0 && dist >= 1) mover(g.i, g.d, dist); else if (g.d >= 0) api.sonido('error');
 }
 
-/* ----- vista 3D ----- */
-function cerrar3D() { tok3++; if (V3) { V3.destruir(); V3 = null; } }
-async function iniciar3D() {
-  const t = ++tok3, host = $('#klTab'); if (!host || !S) return;
-  try {
-    const b3 = await import('../../core/escena3d.js'), { crearDeslizadas3D } = await import('./vista3d.js'); if (t !== tok3 || !root) return;
-    const v = crearDeslizadas3D(host, { w: S.w, h: S.h, modo: S.modo }); b3.botonesCamara(host, v.E);
-    v.limites = limites; v.alMover = mover; v.alToque = tocarPieza; v.alCelda = tocarCelda; V3 = v; v.recolor(aplicarFichas()); pintar();
-  } catch (e) { console.error(e); if (t === tok3 && root && S) { forzar2d = true; armar(); } }
-}
 
 /* ---------- pintado ---------- */
 function destinos() {
@@ -176,8 +163,7 @@ function destinos() {
 function pintar() {
   if (!S) return; info();
   const dest = destinos();
-  if (modo3d) { if (V3) V3.pintar({ p: S.p, modo: S.modo, sel, destinos: dest, pista: pistaMov, nuevo }); nuevo = false; }
-  else if ($('#klTray')) {
+  if ($('#klTray')) {
     const tray = $('#klTray'); tray.classList.toggle('hecho', S.done);
     tray.querySelectorAll('.klp').forEach(el => {
       const i = +el.dataset.i, q = S.p[i]; el.style.setProperty('--x', q[0]); el.style.setProperty('--y', q[1]);
@@ -229,7 +215,6 @@ function ganar() {
   if (!M[k] || S.movs < M[k].movs) { M[k] = { movs: S.movs, t: S.t }; api.setPref('mejores', M); record = true; }
   api.registrar({ res: 'victoria', variante: `${K.MODOS[S.modo]} ${S.tam.replace('x', '×')} · ${K.NIVELES[S.nivel]}`, tiempo: S.t, limpio: !S.pistas });
   api.sonido('ganar'); api.vibrar([60, 40, 60]); pintar(); guardar();
-  if (V3) V3.celebrar && V3.celebrar();
   setTimeout(() => { if (S && S.done) { const est = S.opt ? (S.movs <= S.opt * 1.15 ? '⭐⭐⭐' : S.movs <= S.opt * 1.6 ? '⭐⭐' : '⭐') : ''; api.aviso(`🎉 ¡Resuelto en ${S.movs} movimientos! ${est}${record ? ' · 🏆 ¡Nuevo récord!' : ''}`); } }, 350);
 }
 
@@ -263,5 +248,5 @@ function reglas() {
     <li>Un bloque se desliza en línea recta, tantas casillas como quieras, y eso cuenta como <b>1 movimiento</b>. Toca un bloque para ver adónde puede ir (si solo tiene un movimiento posible, se hace solo) o arrástralo.</li>
     <li><b>Fichas con números</b>: ordénalas de 1 a n dejando el hueco en la esquina inferior derecha. Toca una ficha y se desplazan todas las de su fila o columna hasta el hueco (1 movimiento).</li>
     <li>Varios tableros (4×4 a 5×6 en colores; 3×3 a 5×5 en números) y 4 niveles. En colores, al terminar verás el <b>mínimo de movimientos</b> posible y ganas ⭐ por acercarte.</li>
-    <li>↶ Deshacer sin límite, ↺ Reiniciar el puzle, 💡 Pista (calcula la mejor jugada) y 🎨 Apariencia: tablero, colores y estilo de las fichas, fondo y vista 2D/3D. Con teclado: flechas.</li></ul>`);
+    <li>↶ Deshacer sin límite, ↺ Reiniciar el puzle, 💡 Pista (calcula la mejor jugada) y 🎨 Apariencia: tablero, colores y estilo de las fichas, fondo. Con teclado: flechas.</li></ul>`);
 }

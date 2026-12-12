@@ -5,11 +5,6 @@ import { gruposFichas, estilo, oscuro } from '../../core/fichas.js';
 import { grupoFondo } from '../../core/aspectos.js';
 
 let S = null, api = null, asp = null, root = null, timer = null, reg = false, onKey = null;
-// Vista 3D (Three.js) del tablero grande; el contenedor se conserva entre pintados y se recoloca en el DOM
-let V3 = null, hostEl = null, hay3d = false, forzar2d = false, tok3 = 0;
-const quiere3D = () => hay3d && !forzar2d && !!asp && (asp.valores.vista || '2d') === '3d';
-const usa3D = () => !!V3 && quiere3D();
-function cerrar3D() { tok3++; if (V3) { try { V3.destruir(); } catch { /* nada */ } V3 = null; } if (hostEl) { hostEl.remove(); hostEl = null; } }
 let sel = 0, vertical = false, pista = -1, efecto = null, marcador = { g: 0, p: 0 };
 let cfg = { modo: 'cpu', nivel: 'medio', flota: 'espanola', tocar: false, repetir: true };
 
@@ -29,11 +24,10 @@ export function resumen(d) {
 
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
-  api = a; root = r; sel = 0; vertical = false; pista = -1; efecto = null; forzar2d = false;
-  hay3d = false;   // sin vista 3D
-  asp = api.aspecto([{ clave: 'vista', titulo: 'Vista del tablero', icono: '🧊', def: '2d', opciones: [{ id: '3d', nombre: '🧊 3D' }, { id: '2d', nombre: '🔲 2D clásica' }] }, { ...grupoFondo('#flCuerpo'), tt: true }, 
+  api = a; root = r; sel = 0; vertical = false; pista = -1; efecto = null;
+  asp = api.aspecto([{ ...grupoFondo('#flCuerpo'), tt: true }, 
     { clave: 'mar', tt: true, etiqueta: 'Mar', titulo: 'Mar', def: 'dia', opciones: [{ id: 'dia', nombre: 'Día en calma', sw: ['#2E918C'] }, { id: 'olas', nombre: 'Día con olas', sw: ['#4AA39A'] }, { id: 'noche', nombre: 'Noche en calma', sw: ['#1C2640'] }, { id: 'noche2', nombre: 'Noche con olas', sw: ['#223156'] }] },
-  ], () => { aplicarFichas(); if (!S) return; if (quiere3D() && !V3) iniciar3D(); else if (V3 && !quiere3D()) cerrar3D(); else if (V3) V3.recolor(); pintar(); });
+  ], () => { aplicarFichas(); if (!S) return; pintar(); });
   await api.css(new URL('../../../css/fichas.css', import.meta.url));
   await api.css(new URL('./batallanaval.css', import.meta.url));
   const c0 = api.pref('cfg', null);
@@ -49,12 +43,12 @@ export async function mount(r, a) {
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
-export function unmount() { cerrar3D(); clearTimeout(timer); document.removeEventListener('keydown', onKey); if (root) root.removeEventListener('click', clic); S = null; asp = null; }
+export function unmount() { clearTimeout(timer); document.removeEventListener('keydown', onKey); if (root) root.removeEventListener('click', clic); S = null; asp = null; }
 function guardar() { if (!S) return; const d = { s: S, marcador, reg }; const r = resumen(d); api.guardar(d, r.texto, r.fin); }
 
 /* ---------- pantalla de inicio ---------- */
 function setup() {
-  S = null; clearTimeout(timer); cerrar3D();
+  S = null; clearTimeout(timer);
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${cfg[k] === v ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   root.innerHTML = `<p class="note">Coloca tu flota en secreto y dispara por coordenadas al mar enemigo. Gana quien hunda antes todos los barcos del rival.</p>
     <div class="bar"><span class="lbl">Modo</span>${seg('modo', [['cpu', 'Contra CPU'], ['dos', '2 jugadores']])}</div>
@@ -67,31 +61,9 @@ function setup() {
     ${pieMenu({})}`;
 }
 function armar() {
-  cerrar3D(); if (quiere3D()) iniciar3D();
   root.innerHTML = `<div class="flmsg" id="flMsg" role="status" aria-live="polite"></div>
     <div id="flCuerpo"></div><ul class="fllog" id="flLog"></ul>
     ${api.barraHtml()}`;
-}
-async function iniciar3D() {
-  const t = ++tok3;
-  try {
-    const b3 = await import('../../core/escena3d.js'), { crearFlota3D } = await import('./vista3d.js'); if (t !== tok3 || !root) return;
-    const h = document.createElement('div'); h.className = 'e3d'; h.id = 'flHost'; const ph = $('#fl3dph'); if (ph) ph.replaceWith(h);
-    const v = await crearFlota3D(h, { alCelda: i => { if (!S) return; if (S.fase === 'colocar') tocarPropio(i); else if (S.fase === 'jugar') disparar(i); } });
-    if (t !== tok3 || !root) { v.destruir(); h.remove(); return; }
-    b3.botonesCamara(h, v.E); hostEl = h; V3 = v; pintar();
-  } catch (e) { console.error(e); if (t === tok3) { forzar2d = true; if (hostEl) { hostEl.remove(); hostEl = null; } if (S && root) pintar(); } }
-}
-function datos3D(tipo, p, opts = {}) {
-  const n = S.n, rival = 1 - p, owner = tipo === 'propio' ? p : rival;
-  const lista = tipo === 'propio' ? S.barcos[p] : S.barcos[rival].filter(b => b.celdas && (opts.revelar || F.hundido(S, rival, b)));
-  const barcos = lista.filter(b => b.celdas).map(b => ({ k: S.barcos[owner].indexOf(b), celdas: b.celdas, len: b.len, v: b.len > 1 && b.celdas[1] - b.celdas[0] === n, hundido: S.fase !== 'colocar' && F.hundido(S, owner, b), marcado: opts.marcado === S.barcos[owner].indexOf(b) }));
-  const ult = S.ultimo && (tipo === 'propio' ? S.ultimo.p === rival : S.ultimo.p === p) ? S.ultimo.i : -1;
-  return { n, barcos, tiros: tipo === 'propio' ? S.tiros[rival] : S.tiros[p], ult, pista: tipo === 'rival' ? pista : -1 };
-}
-function adoptar3D(tipo, p, opts) {
-  const ph = $('#fl3dph'); if (!ph || !hostEl) return;
-  ph.replaceWith(hostEl); V3.recolor(); V3.fichas(estilo(asp.valores)); V3.pintar(datos3D(tipo, p, opts)); V3.E.redimensionar(); V3.E.marcar();
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); api.borrar(); setup(); }
 function empezar() {
@@ -129,7 +101,7 @@ function tablero(id, p, tipo, opts = {}) {
 const listaBarcos = (p, de) => `<div class="flrest">${S.barcos[de].map(b => { const hund = S.fase === 'colocar' ? false : F.hundido(S, de, b); return `<span class="${hund ? 'hund' : ''}" title="${b.nombre}">${'<i></i>'.repeat(b.len)}</span>`; }).join('')}</div>`;
 
 /* ---------- pintado ---------- */
-// 🚢 Barcos: color del casco (--bc/--bc2, también en 3D), tamaño y textura (js/core/fichas.js)
+// 🚢 Barcos: color del casco (--bc/--bc2), tamaño y textura (js/core/fichas.js)
 function aplicarFichas() {
   const r = root; if (!r || !asp) return; const e = estilo(asp.valores);
   if (e.hex) { r.style.setProperty('--bc', e.hex); r.style.setProperty('--bc2', oscuro(e.hex, .3)); } else { r.style.removeProperty('--bc'); r.style.removeProperty('--bc2'); }
@@ -143,7 +115,7 @@ function pintar() {
     const p = S.colocando, B = S.barcos[p];
     if (B[sel] && B[sel].celdas && B.some(b => !b.celdas)) sel = B.findIndex(b => !b.celdas);
     msg.innerHTML = `<b>${S.modo === 'dos' ? esc(nom[p]) + ': c' : 'C'}oloca tu flota.</b> Elige un barco y toca la casilla de su proa. Toca un barco ya colocado para moverlo.`;
-    cuerpo.innerHTML = `${usa3D() ? '<div id="fl3dph"></div>' : tablero('flPropio', p, 'propio', { clase: 'grande colocando', marcado: sel })}
+    cuerpo.innerHTML = `${tablero('flPropio', p, 'propio', { clase: 'grande colocando', marcado: sel })}
       <div class="flpaleta">${B.map((b, k) => `<button type="button" class="flb ${k === sel ? 'sel' : ''} ${b.celdas ? 'puesto' : ''}" data-barco="${k}" aria-label="${b.nombre} de ${b.len}${b.celdas ? ', colocado' : ''}"><span>${'<i></i>'.repeat(b.len)}</span><small>${b.nombre}</small></button>`).join('')}</div>
       <div class="mk mka"><button class="btn" data-ac="girar">${vertical ? '↕️ Vertical' : '↔️ Horizontal'}</button><button class="btn" data-ac="azar">🎲 Al azar</button><button class="btn" data-ac="limpiar">🧹 Quitar</button><button class="btn on" data-ac="listo" ${F.completa(S, p) ? '' : 'disabled'}>✔ ¡Listo!</button></div>`;
   } else if (S.fase === 'pasar') {
@@ -159,13 +131,12 @@ function pintar() {
     else if (!miTurno) msg.innerHTML = '🎯 La CPU está apuntando…';
     else msg.innerHTML = `${S.modo === 'dos' ? `<b>${esc(nom[yo])}</b>: toca` : 'Toca'} una casilla del <b>mar enemigo</b> para disparar.`;
     cuerpo.innerHTML = `<div class="flcab"><b>🎯 Mar enemigo</b><span>Disparos ${c.t} · aciertos ${pct} %</span></div>
-      ${usa3D() ? '<div id="fl3dph"></div>' : tablero('flRival', yo, 'rival', { clase: `grande ${miTurno ? 'activo' : ''}`, revelar: fin })}
+      ${tablero('flRival', yo, 'rival', { clase: `grande ${miTurno ? 'activo' : ''}`, revelar: fin })}
       <div class="flcab"><span>Barcos de ${S.modo === 'cpu' ? 'la CPU' : esc(nom[rival])}:</span>${listaBarcos(yo, rival)}</div>
       ${fin ? '' : `<div class="mk mka"><button class="btn" data-ac="pista" ${miTurno ? '' : 'disabled'}>💡 Pista</button></div>`}
       <div class="flcab"><b>⚓ ${S.modo === 'cpu' ? 'Tu flota' : `Flota de ${esc(nom[yo])}`}</b>${listaBarcos(rival, yo)}</div>
       ${tablero('flPropio', yo, 'propio', { clase: 'peque' })}`;
   }
-  if (usa3D()) { if (S.fase === 'colocar') adoptar3D('propio', S.colocando, { marcado: sel }); else if (S.fase !== 'pasar') adoptar3D('rival', S.modo === 'cpu' ? 0 : S.turno, { revelar: S.fase === 'fin' }); }
   $('#flLog').innerHTML = S.log.map(l => `<li>${esc(l)}</li>`).join('');
   efecto = null;
 }

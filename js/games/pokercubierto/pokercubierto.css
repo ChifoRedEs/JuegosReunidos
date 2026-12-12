@@ -48,8 +48,6 @@
 @media(prefers-reduced-motion:reduce){.pcyo .pcc{animation:none!important;transition:none}}
 
 /* mesa 3D */
-.juego-pokercubierto .e3d.pk3{aspect-ratio:10/7.4;width:min(calc(100vw - 28px),760px)}
-.juego-pokercubierto .hc3{margin:2px 0 4px}
 
 /* Bajo los botones de apuesta: texto a la izquierda; Estadísticas y Ranking apilados a la derecha */
 .pcbajo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;margin:6px 0}
