@@ -50,3 +50,9 @@
 .tvb .hs{fill:var(--tb-ink);opacity:.75;font:800 17px Nunito,sans-serif;text-anchor:middle}
 .tvb .dest{fill:rgba(255,255,255,.35);stroke:var(--tb-ink);stroke-width:5;stroke-dasharray:9 6;cursor:pointer;animation:tvd .8s ease-in-out infinite alternate}
 @keyframes tvd{to{fill:rgba(255,255,255,.75)}}
+/* Ventana emergente de cada pregunta (debajo de la barra superior de la app) */
+.tvov{position:fixed;left:0;right:0;bottom:0;top:var(--htop,0px);z-index:40;background:rgba(15,10,50,.58);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:14px max(12px,env(safe-area-inset-left,0px));overflow-y:auto}
+.tvov[hidden]{display:none}
+.tvov-in{width:min(100%,460px);max-height:100%;overflow-y:auto;margin:auto}
+.tvov .tvq{box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.tvsello{margin-top:10px;background:var(--card);border:3px solid var(--ok);border-radius:14px;padding:10px 12px;text-align:center;font-weight:800;color:var(--ok)}

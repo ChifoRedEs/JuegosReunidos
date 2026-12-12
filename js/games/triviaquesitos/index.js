@@ -47,7 +47,7 @@ function setup() {
     <p class="note">Viajes y Destinos, Folklore y Tradiciones, Cuentos y Monumentos, Relatos y Museos, Naturaleza y Cultura y Curiosidades del Mundo.</p>`;
 }
 function armar() {
-  root.innerHTML = `<div class="mk" id="tvJ"></div><svg class="tvb" id="tvB" viewBox="0 0 700 1000" role="img" aria-label="Tablero ovalado de Pasaporte"></svg><div class="tvpanel" id="tvP"></div><ul class="tvlog" id="tvL"></ul>
+  root.innerHTML = `<div class="mk" id="tvJ"></div><svg class="tvb" id="tvB" viewBox="0 0 700 1000" role="img" aria-label="Tablero ovalado de Pasaporte"></svg><div class="tvpanel" id="tvP"></div><div class="tvov" id="tvQ" hidden></div><ul class="tvlog" id="tvL"></ul>
     ${api.barraHtml()}`;
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); api.borrar(); setup(); }
@@ -110,7 +110,8 @@ function pintar() {
   panel();
 }
 function panel() {
-  const p = $('#tvP'), yo = S.jug[S.turno], cats = T.categorias(6), cpu = yo.cpu;
+  const p = $('#tvP'), ov = $('#tvQ'), yo = S.jug[S.turno], cats = T.categorias(), cpu = yo.cpu;
+  if (ov && S.fase !== 'pregunta' && S.fase !== 'resultado') { ov.hidden = true; ov.innerHTML = ''; }
   if (S.fase === 'fin') {
     const ganador = S.jug[S.ganador];
     p.innerHTML = `<div class="tvres"><h3>🏆 ¡Gana ${esc(ganador.nombre)}!</h3><table>${S.jug.map((j, k) => `<tr><td>${esc(j.nombre)}</td><td>${j.q.filter(Boolean).length} sellos · ${S.aciertos[k]} aciertos · ${S.fallos[k]} fallos</td></tr>`).join('')}</table></div>`; return;
@@ -127,7 +128,10 @@ function panel() {
     else cuerpo = resuelta ? '' : (cpu ? '' : `<div class="esc"><input id="tvTxt" type="text" autocomplete="off" autocapitalize="sentences" placeholder="${q.fuente === 'c' ? 'Escribe la respuesta…' : 'Escribe el término…'}" aria-label="Tu respuesta"><div class="tvdir"><button class="btn" data-ac="nosé">No lo sé</button><button class="btn on" data-ac="resp">Responder</button></div></div>`);
     const extraFin = !q.final || !resuelta ? '' : q.acierto ? (yo.final.length + 1 >= 6 ? ' · ¡Ronda final completada!' : ` · ¡Vas ${yo.final.length + 1}/${6}! Siguiente categoría…`) : ' · Ronda final fallida: lo intentarás de nuevo en tu próximo turno';
     const fb = resuelta ? `<div class="fb ${q.acierto ? 'ok' : 'mal'}">${q.acierto ? '✔ ¡Correcto!' : '✘ Incorrecto'}${extraFin} · ${S.modo === 'escribir' || !q.acierto ? `Respuesta: ${esc(q.resp)}` : esc(q.resp)}${S.modo === 'escribir' && q.respuesta ? `<br><small style="color:var(--mut)">Tu respuesta: ${esc(String(q.respuesta))}</small>` : ''}</div>` : '';
-    p.innerHTML = `<div class="tvq" style="--c:${cat.color}"><div class="cab"><span>${cat.icono} ${cat.nombre}${q.final ? ` · FINAL ${yo.final.length + 1}/${6}` : ''}</span><small>${q.fuente === 'c' ? '❓ Pregunta' : '📖 ' + esc(q.tema)}</small></div>${q.final ? progresoFinal(yo, cats, q, resuelta) : ''}<div class="def">${esc(q.def)}</div>${cuerpo}${fb}</div>${resuelta && !cpu ? `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="seguir">${q.final && q.acierto && yo.final.length + 1 < 6 ? 'Siguiente pregunta final' : 'Continuar'}</button></div>` : ''}${cpu && !resuelta ? `<div class="msg" style="text-align:center">${esc(yo.nombre)} piensa…</div>` : ''}`;
+    const html = `<div class="tvq" style="--c:${cat.color}"><div class="cab"><span>${cat.icono} ${cat.nombre}${q.final ? ` · FINAL ${yo.final.length + 1}/${6}` : ''}</span><small>${q.fuente === 'c' ? '❓ Pregunta' : '📖 ' + esc(q.tema)}</small></div>${q.final ? progresoFinal(yo, cats, q, resuelta) : ''}<div class="def">${esc(q.def)}</div>${cuerpo}${fb}</div>${resuelta && !cpu ? `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="seguir">${q.final && q.acierto && yo.final.length + 1 < 6 ? 'Siguiente pregunta final' : 'Continuar'}</button></div>` : ''}${cpu && !resuelta ? `<div class="msg" style="text-align:center">${esc(yo.nombre)} piensa…</div>` : ''}`;
+    const gana = resuelta && q.acierto && !q.final && (() => { const c = T.casilla(S, yo.pos); return c.tipo === 'sello' && !yo.q[c.cat] ? cats[c.cat].nombre : ''; })();
+    p.innerHTML = '';
+    ov.innerHTML = `<div class="tvov-in">${html}${gana ? `<div class="tvsello">🛂 ¡Sello de ${esc(gana)} conseguido!</div>` : ''}</div>`; ov.hidden = false;
     if (!resuelta && !cpu && S.modo === 'escribir') setTimeout(() => { const i = $('#tvTxt'); if (i) i.focus({ preventScroll: true }); }, 50);
   }
 }
