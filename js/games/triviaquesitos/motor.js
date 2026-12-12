@@ -72,11 +72,11 @@ function siguienteFinal(S, p) { const f = faltanFinal(S, p); return f[rnd(f.leng
 function preguntaClasica(S, cat, final) {
   const bl = CATS[cat], lista = CLASICAS[bl.id] || [], usadas = S.usadasC[bl.id] || (S.usadasC[bl.id] = []);
   let libres = lista.map((_, i) => i).filter(i => !usadas.includes(i)); if (!libres.length) { usadas.length = 0; libres = lista.map((_, i) => i); }
-  const idx = libres[rnd(libres.length)]; usadas.push(idx);
+  const idx = elegirNivel(lista, libres, S.nivel); usadas.push(idx);
   S.pregunta = construirClasica(S.modo, cat, idx, final, null, S.nivel); S.fase = 'pregunta';
 }
 // «Forma» de una pregunta clásica: respuestas del mismo tipo (número / texto) y misma pregunta inicial («¿Quién…», «¿Cuántos…»)
-const forma = q => (/^[\d.,\s]+[^a-záéíóúñ]{0,6}$/i.test(q[1]) ? 'n' : 't') + '|' + q[0].split(' ').slice(0, 3).join(' ').toLowerCase();
+const forma = q => (/^[\d.,\s]+[^a-záéíóúñ]{0,6}$/i.test(q[1]) ? 'n' : 't') + '|' + q[0].split(' ').slice(0, 5).join(' ').toLowerCase();
 const normC = t => String(t).toLowerCase();
 // Distractores: fácil = los 3 del banco; medio = 2 del banco + 1 de otra pregunta parecida; difícil = 1 del banco + 2 de otras parecidas
 function distractoresClasica(lista, idx, ok, mal, nivel) {
@@ -86,8 +86,16 @@ function distractoresClasica(lista, idx, ok, mal, nivel) {
   const nuevos = cand.slice(0, extra); if (!nuevos.length) return mal;
   return [...shuffle(mal).slice(0, 3 - nuevos.length), ...nuevos];
 }
+// Nivel de dificultad de cada pregunta clásica (6.º elemento; por defecto 1) y reparto según el nivel de la partida
+const nivelQ = q => q[5] || 1;
+const REPARTO = { facil: [.7, .3, 0], medio: [.25, .5, .25], dificil: [0, .3, .7] };
+function elegirNivel(lista, libres, nivel) {
+  const r = Math.random(), w = REPARTO[nivel] || REPARTO.medio, n = r < w[0] ? 1 : r < w[0] + w[1] ? 2 : 3;
+  for (const k of [n, 2, 3, 1]) { const c = libres.filter(i => nivelQ(lista[i]) === k); if (c.length) return c[rnd(c.length)]; }
+  return libres[rnd(libres.length)];
+}
 export function construirClasica(modo, cat, idx, final, opciones = null, nivel = 'medio') {
-  const lista = CLASICAS[CATS[cat].id], [preg, ok, ...mal] = lista[idx];
+  const lista = CLASICAS[CATS[cat].id], [preg, ok, ...resto] = lista[idx], mal = resto.slice(0, 3);
   const opc = modo === 'opciones' ? (opciones || shuffle([ok, ...distractoresClasica(lista, idx, ok, mal, nivel)])) : null;
   return { fuente: 'c', cat, idx, tema: 'Pregunta', def: preg, resp: ok, principal: ok, opciones: opc, correcta: opc ? opc.indexOf(ok) : -1, final: !!final, respuesta: null, acierto: null };
 }
@@ -174,7 +182,7 @@ export function validar(d) {
     const resp = q.respuesta == null || ent(q.respuesta, 0, 3) || typeof q.respuesta === 'string' ? (typeof q.respuesta === 'string' ? q.respuesta.slice(0, 60) : q.respuesta) : null;
     if (q.fuente === 'c') {
       const lista = CLASICAS[CATS[q.cat].id] || []; if (!lista[q.idx]) return null;
-      const ok = lista[q.idx][1]; const todas = new Set(lista.flatMap(x => x.slice(1))); if (opc && !(opc.includes(ok) && opc.every(o => todas.has(o)))) return null;
+      const ok = lista[q.idx][1]; const todas = new Set(lista.flatMap(x => x.slice(1, 5))); if (opc && !(opc.includes(ok) && opc.every(o => todas.has(o)))) return null;
       pregunta = { ...construirClasica(d.modo, q.cat, q.idx, q.final, opc, d.nivel), respuesta: resp, acierto: q.acierto == null ? null : !!q.acierto };
     }
   }

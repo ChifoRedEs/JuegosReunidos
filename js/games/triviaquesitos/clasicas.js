@@ -1,5 +1,5 @@
 // Preguntas clásicas de tipo test (además de las definiciones de core/definiciones.js).
-// Una lista por categoría, en el mismo orden que BLOQUES: [pregunta, respuesta correcta, incorrecta, incorrecta, incorrecta].
+// Una lista por categoría, en el mismo orden que BLOQUES: [pregunta, respuesta correcta, incorrecta, incorrecta, incorrecta, nivel], con nivel opcional: 1 fácil (por defecto), 2 medio, 3 difícil.
 // Para ampliar, añade líneas a la categoría que corresponda (la respuesta correcta siempre en segundo lugar).
 export const CLASICAS = {
   geo: [
@@ -18,6 +18,31 @@ export const CLASICAS = {
     ['¿Cuál es la capital de Marruecos?', 'Rabat', 'Casablanca', 'Marrakech', 'Fez'],
     ['¿En qué cordillera está el Everest?', 'Himalaya', 'Andes', 'Alpes', 'Montes Urales'],
     ['¿Cuántas provincias tiene España?', '50', '52', '17', '48'],
+    // — Ampliación verificada en fuentes (nivel 2 = medio, 3 = difícil; sin nivel = 1, fácil) —
+    ['¿Qué río atraviesa la ciudad de Budapest?', 'Danubio', 'Vístula', 'Elba', 'Moldava', 2],
+    ['¿Cuál es la capital de Turquía?', 'Ankara', 'Estambul', 'Esmirna', 'Antalya', 2],
+    ['¿En qué país está la ciudad nabatea de Petra?', 'Jordania', 'Egipto', 'Siria', 'Israel', 2],
+    ['¿Cuál es el lago más profundo del mundo?', 'Baikal', 'Tanganica', 'Victoria', 'Superior', 2],
+    ['¿Cuál es la capital de Nueva Zelanda?', 'Wellington', 'Auckland', 'Christchurch', 'Canberra', 2],
+    ['¿Cuál es la isla más grande del mundo (sin contar Australia)?', 'Groenlandia', 'Nueva Guinea', 'Borneo', 'Madagascar', 2],
+    ['¿Cuál es la sede del gobierno federal de Suiza?', 'Berna', 'Zúrich', 'Ginebra', 'Basilea', 2],
+    ['¿Cuál es la capital de Islandia?', 'Reikiavik', 'Akureyri', 'Oslo', 'Tórshavn', 2],
+    ['¿En qué país está el Salar de Uyuni, la mayor llanura de sal del mundo?', 'Bolivia', 'Chile', 'Argentina', 'Perú', 2],
+    ['¿Cuál es la capital de Nepal?', 'Katmandú', 'Daca', 'Timbu', 'Nueva Delhi', 2],
+    ['¿Cuál es la capital de Burkina Faso?', 'Uagadugú', 'Bamako', 'Niamey', 'Acra', 3],
+    ['¿Cuál es la capital de Kazajistán?', 'Astaná', 'Almaty', 'Taskent', 'Biskek', 3],
+    ['¿Cuál es la montaña más alta de África?', 'Kilimanjaro', 'Monte Kenia', 'Monte Stanley', 'Toubkal', 3],
+    ['¿Cuál es el río más largo de Europa?', 'Volga', 'Danubio', 'Rin', 'Dniéper', 3],
+    ['¿Qué estrecho separa Rusia (Asia) de Alaska (América)?', 'Estrecho de Bering', 'Estrecho de Magallanes', 'Estrecho de Gibraltar', 'Estrecho de Ormuz', 3],
+    ['¿Cuál es la capital de Etiopía?', 'Adís Abeba', 'Nairobi', 'Jartum', 'Asmara', 3],
+    ['¿De qué país es capital Liubliana?', 'Eslovenia', 'Eslovaquia', 'Croacia', 'Serbia', 3],
+    ['¿Cuál es el país más pequeño del mundo por superficie?', 'Ciudad del Vaticano', 'Mónaco', 'San Marino', 'Liechtenstein', 3],
+    ['¿Qué cordillera se considera el límite convencional entre Europa y Asia?', 'Montes Urales', 'Alpes', 'Cárpatos', 'Pirineos', 3],
+    ['¿Cuál es la ciudad más poblada de Brasil?', 'São Paulo', 'Río de Janeiro', 'Brasilia', 'Salvador', 3],
+    ['¿Qué dos países comparten el lago Titicaca?', 'Perú y Bolivia', 'Perú y Chile', 'Bolivia y Argentina', 'Ecuador y Perú', 3],
+    ['¿Cuál es el río más largo de Asia?', 'Yangtsé', 'Río Amarillo', 'Ganges', 'Mekong', 3],
+    ['¿Cuál es la capital de Mongolia?', 'Ulán Bator', 'Astaná', 'Pekín', 'Biskek', 3],
+    ['¿Entre qué dos países están las cataratas Victoria?', 'Zambia y Zimbabue', 'Tanzania y Kenia', 'Angola y Namibia', 'Botsuana y Sudáfrica', 3],
   ],
   his: [
     ['¿En qué año llegó Colón a América?', '1492', '1498', '1512', '1453'],
