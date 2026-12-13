@@ -65,3 +65,11 @@
 .tvgan{display:block;width:min(100%,300px);margin:0 auto 8px;border-radius:14px}
 .tvb .hn,.tvb .hs{paint-order:stroke;stroke:var(--tb-cell);stroke-width:5px;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.tvest{animation:none}}
+
+/* Dado en el centro del tablero y mensajes en las esquinas */
+.tvb .dn{text-anchor:middle;font-family:'Baloo 2',sans-serif;fill:var(--tb-ink);pointer-events:none}
+.tvb .esq{fill:var(--tb-ink);font-family:Nunito,'Baloo 2',sans-serif;pointer-events:none}
+.tvb .dhit{fill:transparent;cursor:pointer;outline:none}
+.tvb .tvdp{animation:tvdp .9s ease-in-out infinite alternate}
+@keyframes tvdp{to{stroke-width:9;stroke:#F59E0B}}
+@media (prefers-reduced-motion:reduce){.tvb .tvdp{animation:none;stroke-width:7;stroke:#F59E0B}}

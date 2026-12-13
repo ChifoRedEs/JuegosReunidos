@@ -6,7 +6,7 @@ import { grupoFigura, figuraTintada } from '../../core/figuras.js';
 import * as T from './motor.js';
 
 const FORMAS = ['circulo', 'estrella', 'diamante', 'cuadrado'];
-let S = null, api = null, asp = null, root = null, timer = null, rodando = false, cfg = { modo: 'opciones', nivel: 'medio', banco: 'mix', jug: [['Tú', 'h'], ['CPU 1', 'c'], ['CPU 2', 'c'], ['CPU 3', 'c']] }, reg = false;
+let S = null, api = null, asp = null, root = null, timer = null, rodando = false, rodVal = 1, cfg = { modo: 'opciones', nivel: 'medio', banco: 'mix', jug: [['Tú', 'h'], ['CPU 1', 'c'], ['CPU 2', 'c'], ['CPU 3', 'c']] }, reg = false;
 
 /* ---------- validación / resumen ---------- */
 export function validar(d) { const s = d && T.validar(d.s); return s ? { s, reg: !!d.reg } : null; }
@@ -77,20 +77,12 @@ function ficha(forma, x, y, col, ini, activa) {
   return f + `<text class="toc" x="${x}" y="${y + 3}">${esc(ini)}</text>`;
 }
 const IMG = 'img/pasaporte/', CK = ['viajes', 'cuentos', 'naturaleza', 'relatos', 'folklore', 'curiosidades'];
-const DECO = ['avion', 'globo-aerostatico', 'tren', 'barco', 'piramides', 'torre', 'taj', 'reloj', 'rosa-vientos'];
 const DEFS = '<defs><clipPath id="tvcc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".47"/></clipPath><clipPath id="tvcr" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx=".16"/></clipPath><clipPath id="tvct"><rect width="700" height="1000" rx="10"/></clipPath></defs>';
-const DECOS = (() => {                                                 // 9 adornos en los huecos entre radios: uno por hueco (cerca del anillo) y tres más pequeños hacia el centro
-  const ang = k => Math.atan2(GEO[k * 6].y - CY, GEO[k * 6].x - CX), r = [];
-  for (let k = 0; k < 6; k++) { let a0 = ang(k), a1 = ang((k + 1) % 6); while (a1 < a0) a1 += 2 * Math.PI; const m = (a0 + a1) / 2, d = Math.hypot(RX * Math.cos(m), RY * Math.sin(m)); r.push({ x: CX + Math.cos(m) * d * .6, y: CY + Math.sin(m) * d * .6, w: 92 }); }
-  [0, 2, 4].forEach(k => { const b = r[k]; r.push({ x: CX + (b.x - CX) * 1.3, y: CY + (b.y - CY) * 1.3, w: 52 }); });
-  return r;
-})();
 const sector = (r1, r2, a0, a1) => { const P = (r, a) => [CX + r * Math.cos(a), CY + r * Math.sin(a)], [x0, y0] = P(r2, a0), [x1, y1] = P(r2, a1), [x2, y2] = P(r1, a1), [x3, y3] = P(r1, a0); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r2} ${r2} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}A${r1} ${r1} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z`; };
 function tablero() {
   const cats = T.categorias(), yo = S.jug[S.turno], humano = !yo.cpu && S.fase === 'mover';
   let h = `${DEFS}<rect class="tbg" width="${VW}" height="${VH}" rx="10"/><image href="${IMG}fondo-mapa.webp" width="${VW}" height="${VH}" preserveAspectRatio="xMidYMid slice" opacity=".4" clip-path="url(#tvct)" style="pointer-events:none"/><ellipse class="tvia" cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke-width="64"/>`;
   for (let k = 0; k < 6; k++) { const H = GEO[k * 6], E = GEO[36 + k * 4 + 3]; h += `<line class="tvia" x1="${H.x.toFixed(1)}" y1="${H.y.toFixed(1)}" x2="${CX}" y2="${CY}" stroke-width="14"/>`; }
-  DECOS.forEach((d, k) => { h += `<image href="${IMG}deco-${DECO[k]}.webp" x="${(d.x - d.w / 2).toFixed(1)}" y="${(d.y - d.w / 2).toFixed(1)}" width="${d.w}" height="${d.w}" clip-path="url(#tvcc)" opacity=".92" style="pointer-events:none"/>`; });
   for (let i = 0; i < T.NODOS - 1; i++) {
     const c = T.casilla(S, i), g = GEO[i], x = g.x.toFixed(1), y = g.y.toFixed(1), rot = (g.ang * 180 / Math.PI).toFixed(1);
     if (c.tipo === 'sello') { const col = cats[c.cat].color, tiene = yo.q[c.cat]; h += `<circle cx="${x}" cy="${y}" r="35" fill="${col}" class="sq"/><image href="${IMG}sello-${CK[c.cat]}.webp" x="${(g.x - 36).toFixed(1)}" y="${(g.y - 36).toFixed(1)}" width="72" height="72" clip-path="url(#tvcc)"/>${tiene ? `<circle cx="${(g.x + 24).toFixed(1)}" cy="${(g.y - 24).toFixed(1)}" r="11" fill="#12B76A" stroke="#fff" stroke-width="3"/><text x="${(g.x + 24).toFixed(1)}" y="${(g.y - 19).toFixed(1)}" class="chk">✓</text>` : ''}`; continue; }
@@ -102,7 +94,15 @@ function tablero() {
   h += `<circle class="hub" cx="${CX}" cy="${CY}" r="${R0}"/><image href="${IMG}centro-mundo.webp" x="${CX - 46}" y="${CY - 46}" width="92" height="92" clip-path="url(#tvcc)" opacity=".38" style="pointer-events:none"/>`;
   const dc = 2 * Math.PI / 6, enFinal = yo.centro && (S.fase === 'pregunta' || S.fase === 'resultado') && S.pregunta && S.pregunta.final;
   cats.forEach((cat, k) => { const tiene = enFinal ? yo.final.includes(k) : yo.q[k]; h += `<path d="${sector(46, 74, -Math.PI / 2 + k * dc + .04, -Math.PI / 2 + (k + 1) * dc - .04)}" fill="${tiene ? cat.color : 'none'}" stroke="${cat.color}" stroke-width="3" opacity="${tiene ? 1 : .45}"/>`; });
-  h += `<text class="hn" x="${CX}" y="${CY + 2}">${esc(yo.nombre)}</text><text class="hs" x="${CX}" y="${CY + 20}">${yo.centro ? `final ${yo.final.length}/6` : `${yo.q.filter(Boolean).length}/6 sellos`}</text>`;
+  const dadoV = rodando ? rodVal : (S.fase === 'tirar' ? null : S.dado), puedo = !yo.cpu && S.fase === 'tirar' && !rodando, ac = yo.centro ? 'centro' : 'tirar';
+  h += `<circle cx="${CX}" cy="${CY}" r="41" fill="#fff" stroke="var(--tb-acc)" stroke-width="3" class="${puedo ? 'tvdp' : ''}"/><text id="tvDN" class="dn" x="${CX}" y="${CY + (dadoV == null ? 16 : 20)}" font-size="${dadoV == null ? 50 : 56}">${dadoV != null ? dadoV : yo.centro ? '🏆' : '🎲'}</text>`;
+  if (puedo) h += `<circle class="dhit" data-ac="${ac}" cx="${CX}" cy="${CY}" r="${R0}" role="button" tabindex="0" aria-label="${yo.centro ? 'Empezar la ronda final' : 'Tirar el dado'}"/>`;
+  // esquinas libres del óvalo: turno, ayuda, ronda y sellos
+  const L = (x, y, t, anc, col, tam = 24, w = 800) => `<text x="${x}" y="${y}" text-anchor="${anc}" class="esq" font-size="${tam}" font-weight="${w}"${col ? ` fill="${col}"` : ''}>${esc(t)}</text>`;
+  const ayuda = S.fase === 'fin' ? ['¡Fin de', 'la partida!'] : S.fase === 'tirar' ? (rodando ? ['Tirando…'] : yo.centro ? (yo.cpu ? ['Ronda final', 'en el centro'] : ['Toca el 🏆', 'del centro']) : yo.cpu ? ['Tira el dado…'] : ['Toca el dado', 'del centro']) : S.fase === 'mover' ? (yo.cpu ? ['Elige su', 'destino…'] : ['Toca una casilla', 'que parpadee']) : ['Responde en', 'la ventana'];
+  h += L(22, 42, 'Turno de', 'start', '', 20, 700) + L(22, 74, yo.nombre.length > 11 ? yo.nombre.slice(0, 10) + '…' : yo.nombre, 'start', T.COLORES_J[S.turno], 28, 900);
+  h += ayuda.map((t, k) => L(678, 42 + k * 30, t, 'end', '', 21, 800)).join('');
+  h += L(22, 960, `Ronda ${S.ronda}`, 'start', '', 22, 800) + L(678, 960, `${yo.q.filter(Boolean).length}/6 sellos`, 'end', '', 22, 800);
   // fichas (se dibujan a doble tamaño porque el tablero es más grande que antes)
   const porCasilla = {}; S.jug.forEach((p, j) => { (porCasilla[p.pos] = porCasilla[p.pos] || []).push(j); });
   S.jug.forEach((p, j) => { const grupo = porCasilla[p.pos], k = grupo.indexOf(j), g = GEO[p.pos], dx = grupo.length > 1 ? (k - (grupo.length - 1) / 2) * 24 : 0; h += `<g transform="translate(${(g.x + dx).toFixed(1)} ${g.y.toFixed(1)}) scale(2.1)">${ficha(asp.valores.ficha, 0, 0, T.COLORES_J[j], p.nombre.trim()[0] ? p.nombre.trim()[0].toUpperCase() : '?', j === S.turno && S.fase !== 'fin')}</g>`; });
@@ -126,11 +126,8 @@ function panel() {
     const ganador = S.jug[S.ganador];
     p.innerHTML = `<div class="tvres"><img class="tvgan" src="${IMG}ganador.webp" alt="" draggable="false"><h3>🏆 ¡Gana ${esc(ganador.nombre)}!</h3><table>${S.jug.map((j, k) => `<tr><td>${esc(j.nombre)}</td><td>${j.q.filter(Boolean).length} sellos · ${S.aciertos[k]} aciertos · ${S.fallos[k]} fallos</td></tr>`).join('')}</table></div>`; return;
   }
-  if (S.fase === 'tirar') {
-    p.innerHTML = rodando ? '<div class="tvdado">🎲 …</div>' : yo.centro ? (cpu ? `<div class="msg">${esc(yo.nombre)} juega la ronda final en el centro…</div>` : `<div class="tvfin0">🏆 Ronda final: acierta <b>${6} preguntas seguidas</b>, una de cada categoría. Si fallas una, lo intentas de nuevo en tu próximo turno.</div><div class="bar" style="justify-content:center"><button class="btn on" data-ac="centro">🏆 Empezar la ronda final</button></div>`)
-      : cpu ? `<div class="msg">${esc(yo.nombre)} tira el dado…</div>` : '<div class="mk mka"><button class="btn on" data-ac="tirar">🎲 Tirar el dado</button></div>';
-  } else if (S.fase === 'mover') {
-    p.innerHTML = `<div class="tvdado">🎲 ${S.dado}</div>` + (cpu ? `<div class="msg" style="text-align:center">${esc(yo.nombre)} elige su destino…</div>` : `<div class="msg" style="text-align:center">Toca una de las casillas que parpadean en el tablero (los radios cruzan hasta el otro lado)</div>`);
+  if (S.fase === 'tirar' || S.fase === 'mover') {
+    p.innerHTML = S.fase === 'tirar' && yo.centro && !cpu && !rodando ? `<div class="tvfin0">🏆 Ronda final: acierta <b>${6} preguntas seguidas</b>, una de cada categoría. Si fallas una, lo intentas de nuevo en tu próximo turno.</div>` : '';
   } else {
     const q = S.pregunta, cat = cats[q.cat], resuelta = S.fase === 'resultado';
     let cuerpo = '';
@@ -164,7 +161,7 @@ function bucle() {
 async function tirarDado() {
   if (!S || S.fase !== 'tirar' || rodando) return;
   clearTimeout(timer); rodando = true; api.sonido('dado'); pintar();
-  const d = $('#tvP'); for (let k = 0; k < 5; k++) { if (!S) return; if (d) d.innerHTML = `<div class="tvdado">🎲 ${1 + Math.floor(Math.random() * 6)}</div>`; await esperar(90); }
+  for (let k = 0; k < 6; k++) { if (!S) return; rodVal = 1 + Math.floor(Math.random() * 6); const t = $('#tvDN'); if (t) { t.textContent = rodVal; t.setAttribute('font-size', 56); t.setAttribute('y', CY + 20); } await esperar(90); }
   rodando = false; if (!S) return; T.tirar(S); pintar(); guardar(); bucle();
 }
 function seguir() { if (!S || S.fase !== 'resultado') return; T.continuar(S); pintar(); guardar(); bucle(); }
@@ -180,7 +177,7 @@ function responder(r) { if (!S || S.fase !== 'pregunta' || S.jug[S.turno].cpu) r
 function alEscribir(e) { if (e.target.dataset && e.target.dataset.name != null) { cfg.jug[+e.target.dataset.name][0] = e.target.value.slice(0, 14); } }
 function alTecla(e) { if (e.key === 'Enter' && e.target.id === 'tvTxt') { e.preventDefault(); responder(e.target.value.trim() || null); } }
 function clic(e) {
-  const b = e.target.closest('button,[data-nodo]'); if (!b) return; const d = b.dataset;
+  const b = e.target.closest('button,[data-nodo],[data-ac]'); if (!b) return; const d = b.dataset;
   if (d.tipo) { const [i, k] = d.tipo.split(','); cfg.jug[+i][1] = k; return setup(); }
   if (d.modo) { cfg.modo = d.modo; return setup(); } if (d.banco) { cfg.banco = d.banco; return setup(); } if (d.niv) { cfg.nivel = d.niv; return setup(); }
   if (d.nodo != null && S && S.fase === 'mover' && !S.jug[S.turno].cpu) { if (T.mover(S, +d.nodo)) { api.sonido('mover'); pintar(); guardar(); bucle(); } return; }
