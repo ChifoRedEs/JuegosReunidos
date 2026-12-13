@@ -82,10 +82,10 @@ const GEO = (() => {                                                   // posici
   for (let i = 0; i < T.ANILLO; i++) { const d = i * L / T.ANILLO; let k = 0; while (acum[k + 1] < d) k++; const f = (d - acum[k]) / (acum[k + 1] - acum[k]), x = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, y = pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f; n.push({ x, y, ang: Math.atan2(pts[k + 1][1] - pts[k][1], pts[k + 1][0] - pts[k][0]) }); }
   for (let k = 0; k < 6; k++) {                                        // radios: de cada nudo hacia el centro (j = 0 junto al nudo)
     const H = n[k * 6], dx = CX - H.x, dy = CY - H.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, ex = CX - ux * R0, ey = CY - uy * R0, ang = Math.atan2(dy, dx);
-    const Ls = Math.hypot(ex - H.x, ey - H.y), ext = z => z / 2 * (Math.abs(ux) + Math.abs(uy)); let z = 38;    // tamaño de las casillas del radio: el mayor (≤38) que no toca ni al nudo, ni a las vecinas, ni al centro
-    for (; z > 24; z--) { const a = 34 + 5 + ext(z), b = Ls - 5 - ext(z); if ((b - a) / 3 >= 2 * ext(z) + 5) break; }
+    const Ls = Math.hypot(ex - H.x, ey - H.y), m = T.RAMAS[k], ext = z => z / 2 * (Math.abs(ux) + Math.abs(uy)); let z = 38;    // tamaño de las casillas del radio: el mayor (≤38) que no toca ni al nudo, ni a las vecinas, ni al centro
+    for (; z > 24; z--) { const a = 34 + 5 + ext(z), b = Ls - 5 - ext(z); if ((b - a) / (m - 1) >= 2 * ext(z) + 5) break; }
     const a0 = 34 + 5 + ext(z), a1 = Ls - 5 - ext(z);
-    for (let j = 0; j < 4; j++) { const d = a0 + (a1 - a0) * j / 3, f = d / Ls; n[36 + k * 4 + j] = { x: H.x + (ex - H.x) * f, y: H.y + (ey - H.y) * f, ang, z }; }
+    for (let j = 0; j < m; j++) { const d = a0 + (a1 - a0) * j / (m - 1), f = d / Ls; n[T.INI[k] + j] = { x: H.x + (ex - H.x) * f, y: H.y + (ey - H.y) * f, ang, z }; }
   }
   n[T.CENTRO] = { x: CX, y: CY, ang: 0 }; return n;
 })();
@@ -103,7 +103,7 @@ const sector = (r1, r2, a0, a1) => { const P = (r, a) => [CX + r * Math.cos(a), 
 function tablero() {
   const cats = T.categorias(), yo = S.jug[S.turno], humano = !yo.cpu && S.fase === 'mover', dst = new Set(humano ? S.destinos : []);
   let h = `${DEFS}<rect class="tbg" width="${VW}" height="${VH}" rx="10"/><image href="${IMG}fondo-mapa.webp" width="${VW}" height="${VH}" preserveAspectRatio="xMidYMid slice" opacity=".4" clip-path="url(#tvct)" style="pointer-events:none"/><ellipse class="tvia" cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke-width="64"/>`;
-  for (let k = 0; k < 6; k++) { const H = GEO[k * 6], E = GEO[36 + k * 4 + 3]; h += `<line class="tvia" x1="${H.x.toFixed(1)}" y1="${H.y.toFixed(1)}" x2="${CX}" y2="${CY}" stroke-width="14"/>`; }
+  for (let k = 0; k < 6; k++) { const H = GEO[k * 6]; h += `<line class="tvia" x1="${H.x.toFixed(1)}" y1="${H.y.toFixed(1)}" x2="${CX}" y2="${CY}" stroke-width="14"/>`; }
   for (let i = 0; i < T.NODOS - 1; i++) {
     const c = T.casilla(S, i), g = GEO[i], x = g.x.toFixed(1), y = g.y.toFixed(1), rot = (g.ang * 180 / Math.PI).toFixed(1);
     if (c.tipo === 'sello') { const col = cats[c.cat].color, tiene = yo.q[c.cat]; h += `<circle cx="${x}" cy="${y}" r="34" fill="${col}" class="sq"/><image class="${dst.has(i) ? 'bl' : ''}" href="${IMG}sello-${CK[c.cat]}.webp" x="${(g.x - 34).toFixed(1)}" y="${(g.y - 34).toFixed(1)}" width="68" height="68"/>${tiene ? `<circle cx="${(g.x + 24).toFixed(1)}" cy="${(g.y - 24).toFixed(1)}" r="11" fill="#12B76A" stroke="#fff" stroke-width="3"/><text x="${(g.x + 24).toFixed(1)}" y="${(g.y - 19).toFixed(1)}" class="chk">✓</text>` : ''}`; continue; }
@@ -166,7 +166,7 @@ function panel() {
     const html = `<div class="tvq" style="--c:${cat.color}"><img class="tvban" src="${IMG}banner-${CK[q.cat]}.webp" alt="" draggable="false"><div class="cab"><span>${cat.icono} ${cat.nombre}${q.final ? ` · FINAL ${yo.final.length + 1}/${6}` : ''}</span><small>${q.fuente === 'c' ? '❓ Pregunta' : '📖 ' + esc(q.tema)}</small></div>${q.final ? progresoFinal(yo, cats, q, resuelta) : ''}<div class="def">${esc(q.def)}</div>${cuerpo}${fb}</div>${resuelta && !cpu ? `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="seguir">${q.final && q.acierto && yo.final.length + 1 < 6 ? 'Siguiente pregunta final' : 'Continuar'}</button></div>` : ''}${cpu && !resuelta ? `<div class="msg" style="text-align:center">${esc(yo.nombre)} piensa…</div>` : ''}`;
     const gana = resuelta && q.acierto && !q.final && (() => { const c = T.casilla(S, yo.pos); return c.tipo === 'sello' && !yo.q[c.cat] ? cats[c.cat].nombre : ''; })();
     p.innerHTML = '';
-    ov.innerHTML = `<div class="tvov-in">${html}${gana ? `<div class="tvsello"><img class="tvest" src="${IMG}sello-estampado.webp" alt="">🛂 ¡Sello de ${esc(gana)} conseguido!</div>` : ''}</div>`; ov.hidden = false;
+    ov.innerHTML = `<div class="tvov-in">${html}${gana ? `<div class="tvsello"><img class="tvest" src="${IMG}sello-estampado.webp" alt="">¡Sello de ${esc(gana)} conseguido!</div>` : ''}</div>`; ov.hidden = false;
     if (!resuelta && !cpu && S.modo === 'escribir') setTimeout(() => { const i = $('#tvTxt'); if (i) i.focus({ preventScroll: true }); }, 50);
   }
 }

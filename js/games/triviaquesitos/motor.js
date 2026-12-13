@@ -1,6 +1,6 @@
 // Motor de Pasaporte (antes Trivia Quesitos) para 2-4 jugadores (sin DOM, probable con Node).
 // Tablero ovalado = grafo de 61 nodos: anillo de 36 casillas (0..35; cada 6: [sello, normal, normal, vuelo directo, normal, normal]),
-// 6 radios de 4 casillas (36..59: radio k = 36+4k..39+4k, de fuera hacia dentro) y el centro (60).
+// 6 radios (36..59, de fuera hacia dentro): los dos verticales (k=0 y 3) de 6 casillas y los cuatro oblicuos de 3; y el centro (60).
 // Reglas: sacas un dado y eliges a cuál de las casillas alcanzables vas (los radios son atajos que cruzan el tablero);
 // respondes la pregunta de la casilla; si aciertas sigues tirando; en la casilla de sello ganas el sello de esa categoría;
 // con los 6 sellos vas al centro y juegas la ronda final: una pregunta de cada categoría seguidas y sin fallar.
@@ -19,11 +19,13 @@ const NOMBRES = { geo: ['Viajes y Destinos', '🧭'], his: ['Cuentos y Monumento
 export const CATS = ['geo', 'his', 'cie', 'art', 'esp', 'dep'].map(id => { const b = BLOQUES.find(x => x.id === id); return { ...b, nombre: NOMBRES[id][0], icono: NOMBRES[id][1] }; });
 export const categorias = (n = 6) => CATS.slice(0, n);
 export const ANILLO = 36, CENTRO = 60, NODOS = 61;
+export const RAMAS = [6, 3, 3, 6, 3, 3], INI = [36, 42, 45, 48, 54, 57];   // casillas de cada radio y primer nodo de cada uno
+export const ramaDe = i => { let k = 5; while (INI[k] > i) k--; return { k, j: i - INI[k], m: RAMAS[k] }; };
 export function vecinos(i) {
-  if (i < ANILLO) return [(i + 35) % 36, (i + 1) % 36, ...(i % 6 === 0 ? [36 + (i / 6) * 4] : [])];
-  if (i === CENTRO) return [0, 1, 2, 3, 4, 5].map(k => 39 + 4 * k);
-  const k = (i - 36) >> 2, j = (i - 36) % 4;
-  return [j === 0 ? k * 6 : i - 1, j === 3 ? CENTRO : i + 1];
+  if (i < ANILLO) return [(i + 35) % 36, (i + 1) % 36, ...(i % 6 === 0 ? [INI[i / 6]] : [])];
+  if (i === CENTRO) return [0, 1, 2, 3, 4, 5].map(k => INI[k] + RAMAS[k] - 1);
+  const { k, j, m } = ramaDe(i);
+  return [j === 0 ? k * 6 : i - 1, j === m - 1 ? CENTRO : i + 1];
 }
 // Casillas a las que puede llegar con un dado de d: caminos de exactamente d pasos sin dar media vuelta; el centro solo se cruza
 export function alcanzables(pos, d) {
@@ -36,7 +38,7 @@ export function alcanzables(pos, d) {
 }
 export function casilla(S, i) {
   if (i === CENTRO) return { tipo: 'centro', cat: -1 };
-  if (i >= ANILLO) { const k = (i - 36) >> 2, j = (i - 36) % 4; return { tipo: 'normal', cat: (k + j + 1) % S.nCat }; }
+  if (i >= ANILLO) { const { k, j } = ramaDe(i); return { tipo: 'normal', cat: (k + j + 1) % S.nCat }; }
   const r = i % 6, b = i / 6 | 0;
   if (r === 0) return { tipo: 'sello', cat: b % S.nCat };
   if (r === 3) return { tipo: 'repite', cat: -1 };
@@ -45,7 +47,7 @@ export function casilla(S, i) {
 }
 export function crear(cfg) {
   const js = cfg.jugadores.slice(0, 4), N = NODOS, SALIDAS = { 2: [3, 21], 3: [3, 15, 27], 4: [3, 15, 21, 33] }[js.length] || [3, 21];
-  return { nCat: cfg.nCat, modo: cfg.modo, nivel: cfg.nivel, N, banco: BANCOS[cfg.banco] ? cfg.banco : 'def', usadasC: Object.fromEntries(CATS.map(b => [b.id, []])),
+  return { v: 2, nCat: cfg.nCat, modo: cfg.modo, nivel: cfg.nivel, N, banco: BANCOS[cfg.banco] ? cfg.banco : 'def', usadasC: Object.fromEntries(CATS.map(b => [b.id, []])),
     jug: js.map((j, k) => ({ nombre: j.nombre, cpu: !!j.cpu, pos: SALIDAS[k], q: Array(cfg.nCat).fill(false), centro: false, final: [], pericia: Array.from({ length: cfg.nCat }, () => Math.max(.08, Math.min(.95, NIVEL[cfg.nivel].p + (Math.random() - .5) * .3))) })),
     turno: 0, fase: 'tirar', dado: 0, destinos: [], pregunta: null, usadas: Object.fromEntries(CATS.map(b => [b.id, []])), ganador: -1, ronda: 1, log: ['¡Empieza la partida!'], aciertos: js.map(() => 0), fallos: js.map(() => 0) };
 }
@@ -164,7 +166,7 @@ export function cpuRespuesta(S) {
 }
 /* ---------- validación del estado guardado ---------- */
 export function validar(d) {
-  if (!d || typeof d !== 'object' || d.nCat !== 6 || !['opciones', 'escribir'].includes(d.modo) || !NIVEL[d.nivel] || !Array.isArray(d.jug) || d.jug.length < 2 || d.jug.length > 4) return null;
+  if (!d || typeof d !== 'object' || d.v !== 2 || d.nCat !== 6 || !['opciones', 'escribir'].includes(d.modo) || !NIVEL[d.nivel] || !Array.isArray(d.jug) || d.jug.length < 2 || d.jug.length > 4) return null;
   const ent = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, N = NODOS;
   const jug = []; for (const p of d.jug) {
     if (!p || typeof p.nombre !== 'string' || !ent(p.pos, 0, N - 1) || !Array.isArray(p.q) || p.q.length !== d.nCat || !Array.isArray(p.pericia) || p.pericia.length !== d.nCat || !p.pericia.every(v => Number.isFinite(v) && v >= 0 && v <= 1)) return null;
@@ -194,5 +196,5 @@ export function validar(d) {
   }
   const usadas = {}, usadasC = {}; for (const b of CATS) { usadas[b.id] = d.usadas && Array.isArray(d.usadas[b.id]) ? d.usadas[b.id].filter(v => ent(v, 0, 49)) : []; usadasC[b.id] = d.usadasC && Array.isArray(d.usadasC[b.id]) ? d.usadasC[b.id].filter(v => ent(v, 0, 199)) : []; }
   const nums = a => (Array.isArray(a) && a.length === jug.length ? a.map(v => (ent(v, 0, 9999) ? v : 0)) : jug.map(() => 0));
-  return { nCat: d.nCat, modo: d.modo, nivel: d.nivel, N, banco: BANCOS[d.banco] ? d.banco : 'def', usadasC, jug, turno: d.turno, fase: d.fase, dado: d.dado, destinos, pregunta, usadas, ganador: d.ganador, ronda: ent(d.ronda, 1, 9999) ? d.ronda : 1, log: Array.isArray(d.log) ? d.log.filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 160)) : [], aciertos: nums(d.aciertos), fallos: nums(d.fallos) };
+  return { v: 2, nCat: d.nCat, modo: d.modo, nivel: d.nivel, N, banco: BANCOS[d.banco] ? d.banco : 'def', usadasC, jug, turno: d.turno, fase: d.fase, dado: d.dado, destinos, pregunta, usadas, ganador: d.ganador, ronda: ent(d.ronda, 1, 9999) ? d.ronda : 1, log: Array.isArray(d.log) ? d.log.filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 160)) : [], aciertos: nums(d.aciertos), fallos: nums(d.fallos) };
 }
