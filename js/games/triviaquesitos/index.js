@@ -76,20 +76,30 @@ function ficha(forma, x, y, col, ini, activa) {
   const f = forma === 'estrella' ? `<polygon class="${cl}" points="${estrella(x, y, R + 2)}" fill="${col}" stroke-linejoin="round"/>` : forma === 'diamante' ? `<polygon class="${cl}" points="${x},${y - R - 1.5} ${x + R + 1},${y} ${x},${y + R + 1.5} ${x - R - 1},${y}" fill="${col}" stroke-linejoin="round"/>` : forma === 'cuadrado' ? `<rect class="${cl}" x="${x - R + .5}" y="${y - R + .5}" width="${(R - .5) * 2}" height="${(R - .5) * 2}" rx="3" fill="${col}"/>` : `<circle class="${cl}" cx="${x}" cy="${y}" r="${R}" fill="${col}"/>`;
   return f + `<text class="toc" x="${x}" y="${y + 3}">${esc(ini)}</text>`;
 }
+const IMG = 'img/pasaporte/', CK = ['viajes', 'cuentos', 'naturaleza', 'relatos', 'folklore', 'curiosidades'];
+const DECO = ['avion', 'globo-aerostatico', 'tren', 'barco', 'piramides', 'torre', 'taj', 'reloj', 'rosa-vientos'];
+const DEFS = '<defs><clipPath id="tvcc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".47"/></clipPath><clipPath id="tvcr" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx=".16"/></clipPath><clipPath id="tvct"><rect width="700" height="1000" rx="10"/></clipPath></defs>';
+const DECOS = (() => {                                                 // 9 adornos en los huecos entre radios: uno por hueco (cerca del anillo) y tres más pequeños hacia el centro
+  const ang = k => Math.atan2(GEO[k * 6].y - CY, GEO[k * 6].x - CX), r = [];
+  for (let k = 0; k < 6; k++) { let a0 = ang(k), a1 = ang((k + 1) % 6); while (a1 < a0) a1 += 2 * Math.PI; const m = (a0 + a1) / 2, d = Math.hypot(RX * Math.cos(m), RY * Math.sin(m)); r.push({ x: CX + Math.cos(m) * d * .6, y: CY + Math.sin(m) * d * .6, w: 92 }); }
+  [0, 2, 4].forEach(k => { const b = r[k]; r.push({ x: CX + (b.x - CX) * 1.3, y: CY + (b.y - CY) * 1.3, w: 52 }); });
+  return r;
+})();
 const sector = (r1, r2, a0, a1) => { const P = (r, a) => [CX + r * Math.cos(a), CY + r * Math.sin(a)], [x0, y0] = P(r2, a0), [x1, y1] = P(r2, a1), [x2, y2] = P(r1, a1), [x3, y3] = P(r1, a0); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r2} ${r2} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}A${r1} ${r1} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z`; };
 function tablero() {
   const cats = T.categorias(), yo = S.jug[S.turno], humano = !yo.cpu && S.fase === 'mover';
-  let h = `<rect class="tbg" width="${VW}" height="${VH}" rx="10"/><ellipse class="tvia" cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke-width="64"/>`;
+  let h = `${DEFS}<rect class="tbg" width="${VW}" height="${VH}" rx="10"/><image href="${IMG}fondo-mapa.webp" width="${VW}" height="${VH}" preserveAspectRatio="xMidYMid slice" opacity=".4" clip-path="url(#tvct)" style="pointer-events:none"/><ellipse class="tvia" cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke-width="64"/>`;
   for (let k = 0; k < 6; k++) { const H = GEO[k * 6], E = GEO[36 + k * 4 + 3]; h += `<line class="tvia" x1="${H.x.toFixed(1)}" y1="${H.y.toFixed(1)}" x2="${CX}" y2="${CY}" stroke-width="14"/>`; }
+  DECOS.forEach((d, k) => { h += `<image href="${IMG}deco-${DECO[k]}.webp" x="${(d.x - d.w / 2).toFixed(1)}" y="${(d.y - d.w / 2).toFixed(1)}" width="${d.w}" height="${d.w}" clip-path="url(#tvcc)" opacity=".92" style="pointer-events:none"/>`; });
   for (let i = 0; i < T.NODOS - 1; i++) {
     const c = T.casilla(S, i), g = GEO[i], x = g.x.toFixed(1), y = g.y.toFixed(1), rot = (g.ang * 180 / Math.PI).toFixed(1);
-    if (c.tipo === 'sello') { const col = cats[c.cat].color, tiene = yo.q[c.cat]; h += `<circle cx="${x}" cy="${y}" r="33" fill="${col}" class="sq"/><circle cx="${x}" cy="${y}" r="22" fill="#fff"/><text x="${x}" y="${(g.y + 9).toFixed(1)}" text-anchor="middle" font-size="26">${cats[c.cat].icono}</text>${tiene ? `<circle cx="${(g.x + 24).toFixed(1)}" cy="${(g.y - 24).toFixed(1)}" r="11" fill="#12B76A" stroke="#fff" stroke-width="3"/><text x="${(g.x + 24).toFixed(1)}" y="${(g.y - 19).toFixed(1)}" class="chk">✓</text>` : ''}`; continue; }
+    if (c.tipo === 'sello') { const col = cats[c.cat].color, tiene = yo.q[c.cat]; h += `<circle cx="${x}" cy="${y}" r="35" fill="${col}" class="sq"/><image href="${IMG}sello-${CK[c.cat]}.webp" x="${(g.x - 36).toFixed(1)}" y="${(g.y - 36).toFixed(1)}" width="72" height="72" clip-path="url(#tvcc)"/>${tiene ? `<circle cx="${(g.x + 24).toFixed(1)}" cy="${(g.y - 24).toFixed(1)}" r="11" fill="#12B76A" stroke="#fff" stroke-width="3"/><text x="${(g.x + 24).toFixed(1)}" y="${(g.y - 19).toFixed(1)}" class="chk">✓</text>` : ''}`; continue; }
     const s = i >= T.ANILLO ? 38 : 48, col = c.tipo === 'repite' ? 'var(--tb-alt)' : cats[c.cat].color;
-    h += `<rect class="sq" x="${(-s / 2)}" y="${(-s / 2)}" width="${s}" height="${s}" rx="5" fill="${col}" transform="translate(${x} ${y}) rotate(${rot})"/>`;
-    if (c.tipo === 'repite') h += `<text x="${x}" y="${(g.y + 9).toFixed(1)}" text-anchor="middle" font-size="26">✈️</text>`;
+    if (c.tipo === 'repite') { h += `<circle class="sq" cx="${x}" cy="${y}" r="${s / 2}" fill="${col}"/><image href="${IMG}vuelo-directo.webp" x="${(g.x - s / 2 - 1).toFixed(1)}" y="${(g.y - s / 2 - 1).toFixed(1)}" width="${s + 2}" height="${s + 2}" clip-path="url(#tvcc)"/>`; continue; }
+    h += `<rect class="sq" x="${(g.x - s / 2).toFixed(1)}" y="${(g.y - s / 2).toFixed(1)}" width="${s}" height="${s}" rx="${s * .16}" fill="${col}"/><image href="${IMG}casilla-${CK[c.cat]}-${i % 2 + 1}.webp" x="${(g.x - s / 2).toFixed(1)}" y="${(g.y - s / 2).toFixed(1)}" width="${s}" height="${s}" clip-path="url(#tvcr)"/>`;
   }
   // centro: sellos del jugador en turno
-  h += `<circle class="hub" cx="${CX}" cy="${CY}" r="${R0}"/>`;
+  h += `<circle class="hub" cx="${CX}" cy="${CY}" r="${R0}"/><image href="${IMG}centro-mundo.webp" x="${CX - 46}" y="${CY - 46}" width="92" height="92" clip-path="url(#tvcc)" opacity=".38" style="pointer-events:none"/>`;
   const dc = 2 * Math.PI / 6, enFinal = yo.centro && (S.fase === 'pregunta' || S.fase === 'resultado') && S.pregunta && S.pregunta.final;
   cats.forEach((cat, k) => { const tiene = enFinal ? yo.final.includes(k) : yo.q[k]; h += `<path d="${sector(46, 74, -Math.PI / 2 + k * dc + .04, -Math.PI / 2 + (k + 1) * dc - .04)}" fill="${tiene ? cat.color : 'none'}" stroke="${cat.color}" stroke-width="3" opacity="${tiene ? 1 : .45}"/>`; });
   h += `<text class="hn" x="${CX}" y="${CY + 2}">${esc(yo.nombre)}</text><text class="hs" x="${CX}" y="${CY + 20}">${yo.centro ? `final ${yo.final.length}/6` : `${yo.q.filter(Boolean).length}/6 sellos`}</text>`;
@@ -114,7 +124,7 @@ function panel() {
   if (ov && S.fase !== 'pregunta' && S.fase !== 'resultado') { ov.hidden = true; ov.innerHTML = ''; }
   if (S.fase === 'fin') {
     const ganador = S.jug[S.ganador];
-    p.innerHTML = `<div class="tvres"><h3>🏆 ¡Gana ${esc(ganador.nombre)}!</h3><table>${S.jug.map((j, k) => `<tr><td>${esc(j.nombre)}</td><td>${j.q.filter(Boolean).length} sellos · ${S.aciertos[k]} aciertos · ${S.fallos[k]} fallos</td></tr>`).join('')}</table></div>`; return;
+    p.innerHTML = `<div class="tvres"><img class="tvgan" src="${IMG}ganador.webp" alt="" draggable="false"><h3>🏆 ¡Gana ${esc(ganador.nombre)}!</h3><table>${S.jug.map((j, k) => `<tr><td>${esc(j.nombre)}</td><td>${j.q.filter(Boolean).length} sellos · ${S.aciertos[k]} aciertos · ${S.fallos[k]} fallos</td></tr>`).join('')}</table></div>`; return;
   }
   if (S.fase === 'tirar') {
     p.innerHTML = rodando ? '<div class="tvdado">🎲 …</div>' : yo.centro ? (cpu ? `<div class="msg">${esc(yo.nombre)} juega la ronda final en el centro…</div>` : `<div class="tvfin0">🏆 Ronda final: acierta <b>${6} preguntas seguidas</b>, una de cada categoría. Si fallas una, lo intentas de nuevo en tu próximo turno.</div><div class="bar" style="justify-content:center"><button class="btn on" data-ac="centro">🏆 Empezar la ronda final</button></div>`)
@@ -128,10 +138,10 @@ function panel() {
     else cuerpo = resuelta ? '' : (cpu ? '' : `<div class="esc"><input id="tvTxt" type="text" autocomplete="off" autocapitalize="sentences" placeholder="${q.fuente === 'c' ? 'Escribe la respuesta…' : 'Escribe el término…'}" aria-label="Tu respuesta"><div class="tvdir"><button class="btn" data-ac="nosé">No lo sé</button><button class="btn on" data-ac="resp">Responder</button></div></div>`);
     const extraFin = !q.final || !resuelta ? '' : q.acierto ? (yo.final.length + 1 >= 6 ? ' · ¡Ronda final completada!' : ` · ¡Vas ${yo.final.length + 1}/${6}! Siguiente categoría…`) : ' · Ronda final fallida: lo intentarás de nuevo en tu próximo turno';
     const fb = resuelta ? `<div class="fb ${q.acierto ? 'ok' : 'mal'}">${q.acierto ? '✔ ¡Correcto!' : '✘ Incorrecto'}${extraFin} · ${S.modo === 'escribir' || !q.acierto ? `Respuesta: ${esc(q.resp)}` : esc(q.resp)}${S.modo === 'escribir' && q.respuesta ? `<br><small style="color:var(--mut)">Tu respuesta: ${esc(String(q.respuesta))}</small>` : ''}</div>` : '';
-    const html = `<div class="tvq" style="--c:${cat.color}"><div class="cab"><span>${cat.icono} ${cat.nombre}${q.final ? ` · FINAL ${yo.final.length + 1}/${6}` : ''}</span><small>${q.fuente === 'c' ? '❓ Pregunta' : '📖 ' + esc(q.tema)}</small></div>${q.final ? progresoFinal(yo, cats, q, resuelta) : ''}<div class="def">${esc(q.def)}</div>${cuerpo}${fb}</div>${resuelta && !cpu ? `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="seguir">${q.final && q.acierto && yo.final.length + 1 < 6 ? 'Siguiente pregunta final' : 'Continuar'}</button></div>` : ''}${cpu && !resuelta ? `<div class="msg" style="text-align:center">${esc(yo.nombre)} piensa…</div>` : ''}`;
+    const html = `<div class="tvq" style="--c:${cat.color}"><img class="tvban" src="${IMG}banner-${CK[q.cat]}.webp" alt="" draggable="false"><div class="cab"><span>${cat.icono} ${cat.nombre}${q.final ? ` · FINAL ${yo.final.length + 1}/${6}` : ''}</span><small>${q.fuente === 'c' ? '❓ Pregunta' : '📖 ' + esc(q.tema)}</small></div>${q.final ? progresoFinal(yo, cats, q, resuelta) : ''}<div class="def">${esc(q.def)}</div>${cuerpo}${fb}</div>${resuelta && !cpu ? `<div class="bar" style="justify-content:center"><button class="btn on" data-ac="seguir">${q.final && q.acierto && yo.final.length + 1 < 6 ? 'Siguiente pregunta final' : 'Continuar'}</button></div>` : ''}${cpu && !resuelta ? `<div class="msg" style="text-align:center">${esc(yo.nombre)} piensa…</div>` : ''}`;
     const gana = resuelta && q.acierto && !q.final && (() => { const c = T.casilla(S, yo.pos); return c.tipo === 'sello' && !yo.q[c.cat] ? cats[c.cat].nombre : ''; })();
     p.innerHTML = '';
-    ov.innerHTML = `<div class="tvov-in">${html}${gana ? `<div class="tvsello">🛂 ¡Sello de ${esc(gana)} conseguido!</div>` : ''}</div>`; ov.hidden = false;
+    ov.innerHTML = `<div class="tvov-in">${html}${gana ? `<div class="tvsello"><img class="tvest" src="${IMG}sello-estampado.webp" alt="">🛂 ¡Sello de ${esc(gana)} conseguido!</div>` : ''}</div>`; ov.hidden = false;
     if (!resuelta && !cpu && S.modo === 'escribir') setTimeout(() => { const i = $('#tvTxt'); if (i) i.focus({ preventScroll: true }); }, 50);
   }
 }

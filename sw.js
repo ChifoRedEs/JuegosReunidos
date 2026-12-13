@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // La lista de archivos y VERSION se regeneran con:  python tools/generar_sw.py
-const VERSION = 'jr-6a39c270a1';
+const VERSION = 'jr-b12d1bc88d';
 const ARCHIVOS = [
 /*ARCHIVOS-INICIO*/
 './',
@@ -2577,6 +2577,45 @@ const EXTRA = [
 './img/partxis/pasillo.webp',
 './img/partxis/salida.webp',
 './img/partxis/seguro.webp',
+'./img/pasaporte/banner-cuentos.webp',
+'./img/pasaporte/banner-curiosidades.webp',
+'./img/pasaporte/banner-folklore.webp',
+'./img/pasaporte/banner-naturaleza.webp',
+'./img/pasaporte/banner-relatos.webp',
+'./img/pasaporte/banner-viajes.webp',
+'./img/pasaporte/casilla-cuentos-1.webp',
+'./img/pasaporte/casilla-cuentos-2.webp',
+'./img/pasaporte/casilla-curiosidades-1.webp',
+'./img/pasaporte/casilla-curiosidades-2.webp',
+'./img/pasaporte/casilla-folklore-1.webp',
+'./img/pasaporte/casilla-folklore-2.webp',
+'./img/pasaporte/casilla-naturaleza-1.webp',
+'./img/pasaporte/casilla-naturaleza-2.webp',
+'./img/pasaporte/casilla-relatos-1.webp',
+'./img/pasaporte/casilla-relatos-2.webp',
+'./img/pasaporte/casilla-viajes-1.webp',
+'./img/pasaporte/casilla-viajes-2.webp',
+'./img/pasaporte/centro-mundo.webp',
+'./img/pasaporte/deco-avion.webp',
+'./img/pasaporte/deco-barco.webp',
+'./img/pasaporte/deco-globo-aerostatico.webp',
+'./img/pasaporte/deco-piramides.webp',
+'./img/pasaporte/deco-reloj.webp',
+'./img/pasaporte/deco-rosa-vientos.webp',
+'./img/pasaporte/deco-taj.webp',
+'./img/pasaporte/deco-torre.webp',
+'./img/pasaporte/deco-tren.webp',
+'./img/pasaporte/fondo-mapa.webp',
+'./img/pasaporte/ganador.webp',
+'./img/pasaporte/portada.webp',
+'./img/pasaporte/sello-cuentos.webp',
+'./img/pasaporte/sello-curiosidades.webp',
+'./img/pasaporte/sello-estampado.webp',
+'./img/pasaporte/sello-folklore.webp',
+'./img/pasaporte/sello-naturaleza.webp',
+'./img/pasaporte/sello-relatos.webp',
+'./img/pasaporte/sello-viajes.webp',
+'./img/pasaporte/vuelo-directo.webp',
 './img/pinball/aleta.webp',
 './img/pinball/bola.webp',
 './img/pinball/bolaoro.webp',
@@ -3359,7 +3398,7 @@ const DICC_TODO = [
 './data/diccionario/lemas-1f6f9c6b.txt'
 /*DICC-FIN*/
 ];
-const DESCARGA_MB = /*MB*/43/*MB-FIN*/;
+const DESCARGA_MB = /*MB*/44/*MB-FIN*/;
 // Tipografías de Google Fonts (Fraunces, Baloo 2, Chewy y Nunito): se guardan en una caché aparte que NO se borra al actualizar la app,
 // para que sin conexión los textos se vean igual que con internet. Debe ser la MISMA dirección que en index.html.
 const FUENTES = 'jr-fuentes', CARTAS = 'jr-cartas', DICC = 'jr-diccionario';      // cachés que se conservan entre versiones

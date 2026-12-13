@@ -56,3 +56,12 @@
 .tvov-in{width:min(100%,460px);max-height:100%;overflow-y:auto;margin:auto}
 .tvov .tvq{box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .tvsello{margin-top:10px;background:var(--card);border:3px solid var(--ok);border-radius:14px;padding:10px 12px;text-align:center;font-weight:800;color:var(--ok)}
+
+/* Ilustraciones de Pasaporte */
+.tvban{display:block;width:100%;height:78px;object-fit:cover}
+.tvsello{display:flex;align-items:center;justify-content:center;gap:10px}
+.tvest{width:54px;height:54px;object-fit:contain;animation:tvest .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes tvest{from{transform:scale(2.2) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+.tvgan{display:block;width:min(100%,300px);margin:0 auto 8px;border-radius:14px}
+.tvb .hn,.tvb .hs{paint-order:stroke;stroke:var(--tb-cell);stroke-width:5px;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.tvest{animation:none}}
