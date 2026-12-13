@@ -48,8 +48,6 @@
 .tvb .hub{fill:var(--tb-cell);stroke:var(--tb-acc);stroke-width:5}
 .tvb .hn{fill:var(--tb-ink);font:800 24px 'Baloo 2',sans-serif;text-anchor:middle}
 .tvb .hs{fill:var(--tb-ink);opacity:.75;font:800 17px Nunito,sans-serif;text-anchor:middle}
-.tvb .dest{fill:rgba(255,255,255,.35);stroke:var(--tb-ink);stroke-width:5;stroke-dasharray:9 6;cursor:pointer;animation:tvd .8s ease-in-out infinite alternate}
-@keyframes tvd{to{fill:rgba(255,255,255,.75)}}
 /* Ventana emergente de cada pregunta (debajo de la barra superior de la app) */
 .tvov{position:fixed;left:0;right:0;bottom:0;top:var(--htop,0px);z-index:40;background:rgba(15,10,50,.58);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:14px max(12px,env(safe-area-inset-left,0px));overflow-y:auto}
 .tvov[hidden]{display:none}
@@ -73,3 +71,22 @@
 .tvb .tvdp{animation:tvdp .9s ease-in-out infinite alternate}
 @keyframes tvdp{to{stroke-width:9;stroke:#F59E0B}}
 @media (prefers-reduced-motion:reduce){.tvb .tvdp{animation:none;stroke-width:7;stroke:#F59E0B}}
+
+/* dado 3D en el centro del tablero */
+.tvbw{position:relative;width:min(100%,460px);margin:6px auto}
+.tvbw .tvb{width:100%;margin:0}
+.tvdc{position:absolute;left:50%;top:50%;width:25%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.tvdc .dado3d{width:100%;height:100%;margin:0;border-radius:50%}
+/* destinos: contorno neón del color del tema + imagen parpadeando */
+.tvb .neon{fill:none;stroke:var(--tb-acc);stroke-width:4;pointer-events:none;filter:drop-shadow(0 0 3px var(--tb-acc)) drop-shadow(0 0 8px var(--tb-acc));animation:tvneon .8s ease-in-out infinite alternate}
+.tvb .bl{animation:tvbl .8s ease-in-out infinite alternate}
+.tvb .dhit[data-nodo]{cursor:pointer}
+@keyframes tvbl{to{opacity:.3}}
+@keyframes tvneon{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.tvb .bl,.tvb .neon{animation:none}}
+/* ventana «Vuelo directo» */
+.tvvuelo{text-align:center;padding:18px 16px 20px;background:var(--card,#fff);border-radius:18px}
+.tvvim{width:140px;height:140px;display:block;margin:0 auto 6px;animation:tvvu .9s ease-in-out infinite alternate}
+.tvvuelo h3{margin:4px 0;font:900 26px 'Baloo 2',sans-serif}
+.tvvuelo p{margin:0 0 12px;font-weight:800}
+@keyframes tvvu{to{transform:translateY(-6px) rotate(-4deg)}}

@@ -3,10 +3,11 @@ import { pieMenu } from '../../core/pie.js';
 import { $, esc, esperar } from '../../core/dom.js';
 import { grupoTableroDN } from '../../core/aspectos.js';
 import { grupoFigura, figuraTintada } from '../../core/figuras.js';
+import { crearDado3D, grupoDado } from '../../core/dado3d.js';
 import * as T from './motor.js';
 
 const FORMAS = ['circulo', 'estrella', 'diamante', 'cuadrado'];
-let S = null, api = null, asp = null, root = null, timer = null, rodando = false, rodVal = 1, cfg = { modo: 'opciones', nivel: 'medio', banco: 'mix', jug: [['Tú', 'h'], ['CPU 1', 'c'], ['CPU 2', 'c'], ['CPU 3', 'c']] }, reg = false;
+let S = null, api = null, asp = null, root = null, timer = null, rodando = false, vuelo = false, D3 = null, tokD = 0, cfg = { modo: 'opciones', nivel: 'medio', banco: 'mix', jug: [['Tú', 'h'], ['CPU 1', 'c'], ['CPU 2', 'c'], ['CPU 3', 'c']] }, reg = false;
 
 /* ---------- validación / resumen ---------- */
 export function validar(d) { const s = d && T.validar(d.s); return s ? { s, reg: !!d.reg } : null; }
@@ -18,8 +19,8 @@ export function resumen(d) {
 
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
-  api = a; root = r; rodando = false;
-  asp = api.aspecto([grupoTableroDN('Tablero'), grupoFigura({ clave: 'ficha', titulo: 'Fichas de los jugadores', def: 'canica' })], () => { if (S) pintar(); });
+  api = a; root = r; rodando = false; vuelo = false;
+  asp = api.aspecto([grupoTableroDN('Tablero'), ...grupoDado(), grupoFigura({ clave: 'ficha', titulo: 'Fichas de los jugadores', def: 'canica' })], () => { if (D3) D3.estilo(asp.valores); if (S) pintar(); });
   await api.css(new URL('./triviaquesitos.css', import.meta.url));
   const c0 = api.pref('cfg', null); if (c0 && ['opciones', 'escribir'].includes(c0.modo) && T.NIVEL[c0.nivel] && Array.isArray(c0.jug) && c0.jug.length === 4) cfg = { ...c0, banco: T.BANCOS[c0.banco] ? c0.banco : 'mix', jug: c0.jug.map(([n, t]) => [String(n).slice(0, 14), ['h', 'c', 'n'].includes(t) ? t : 'c']) };
   const g = api.cargar(); S = g ? g.s : null; reg = g ? g.reg : false;
@@ -32,12 +33,12 @@ export async function mount(r, a) {
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
-export function unmount() { clearTimeout(timer); if (root) { root.removeEventListener('click', clic); root.removeEventListener('input', alEscribir); root.removeEventListener('keydown', alTecla); } S = null; asp = null; }
+export function unmount() { clearTimeout(timer); quitarDado(); if (root) { root.removeEventListener('click', clic); root.removeEventListener('input', alEscribir); root.removeEventListener('keydown', alTecla); } S = null; asp = null; }
 function guardar() { if (!S) return; const d = { s: S, reg }; const r = resumen(d); api.guardar(d, r.texto, r.fin); }
 
 /* ---------- pantallas ---------- */
 function setup() {
-  S = null; clearTimeout(timer); const n = cfg.jug.filter(j => j[1] !== 'n').length;
+  S = null; vuelo = false; quitarDado(); clearTimeout(timer); const n = cfg.jug.filter(j => j[1] !== 'n').length;
   root.innerHTML = `<p class="note">¡Prepara la maleta! Recorre el mundo respondiendo preguntas de cultura general (tipo test o definiciones) y reúne los 6 sellos de tu pasaporte. Después, vuela al centro del mundo para la pregunta final.</p>
     ${cfg.jug.map(([nom, t], i) => `<div class="jugfila" style="--c:${T.COLORES_J[i]}"><span class="jf-dot"></span><input class="nom" data-name="${i}" maxlength="14" value="${esc(nom)}" aria-label="Nombre del jugador ${i + 1}"><div class="seg">${[['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']].map(([k, l]) => `<button class="btn ${t === k ? 'on' : ''}" data-tipo="${i},${k}">${l}</button>`).join('')}</div></div>`).join('')}
     <div class="bar"><span class="lbl">Preguntas</span><div class="seg">${Object.entries(T.BANCOS).map(([k, l]) => `<button class="btn ${cfg.banco === k ? 'on' : ''}" data-banco="${k}">${l}</button>`).join('')}</div></div>
@@ -47,8 +48,25 @@ function setup() {
     <p class="note">Viajes y Destinos, Folklore y Tradiciones, Cuentos y Monumentos, Relatos y Museos, Naturaleza y Cultura y Curiosidades del Mundo.</p>`;
 }
 function armar() {
-  root.innerHTML = `<div class="mk" id="tvJ"></div><svg class="tvb" id="tvB" viewBox="0 0 700 1000" role="img" aria-label="Tablero ovalado de Pasaporte"></svg><div class="tvpanel" id="tvP"></div><div class="tvov" id="tvQ" hidden></div><ul class="tvlog" id="tvL"></ul>
+  quitarDado(); vuelo = false;
+  root.innerHTML = `<div class="mk" id="tvJ"></div><div class="tvbw" id="tvW"><svg class="tvb" id="tvB" viewBox="0 0 700 1000" role="img" aria-label="Tablero ovalado de Pasaporte"></svg><div class="tvdc" id="tvDC"></div></div><div class="tvpanel" id="tvP"></div><div class="tvov" id="tvQ" hidden></div><ul class="tvlog" id="tvL"></ul>
     ${api.barraHtml()}`;
+  iniciarDado();
+}
+function quitarDado() { tokD++; if (D3) { D3.destruir(); D3 = null; } }
+async function iniciarDado() {
+  const t = ++tokD, host = $('#tvDC'); if (!host || !S) return;
+  const d = await crearDado3D(host, { n: 1, zoom: 1.0, etiqueta: 'Dado: toca para tirar', alClic: () => { if (S && S.fase === 'tirar' && !S.jug[S.turno].cpu && !vuelo) tirarDado(); } });
+  if (t !== tokD || !d) { if (d) d.destruir(); return; }
+  D3 = d; D3.estilo(asp.valores); if (S) pintar();
+}
+function pintarDado() {
+  const wrap = $('#tvDC'); if (!D3 || !wrap || !S) return;
+  const yo = S.jug[S.turno], trofeo = yo.centro && S.fase === 'tirar';
+  wrap.style.visibility = trofeo || S.fase === 'fin' ? 'hidden' : 'visible'; wrap.style.pointerEvents = trofeo ? 'none' : 'auto';
+  D3.color(T.COLORES_J[S.turno]);
+  if (!rodando) D3.poner([S.fase === 'tirar' ? null : S.dado]);
+  D3.activar(!yo.cpu && S.fase === 'tirar' && !rodando && !vuelo && !trofeo);
 }
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); api.borrar(); setup(); }
 function empezar() {
@@ -64,7 +82,10 @@ const GEO = (() => {                                                   // posici
   for (let i = 0; i < T.ANILLO; i++) { const d = i * L / T.ANILLO; let k = 0; while (acum[k + 1] < d) k++; const f = (d - acum[k]) / (acum[k + 1] - acum[k]), x = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, y = pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f; n.push({ x, y, ang: Math.atan2(pts[k + 1][1] - pts[k][1], pts[k + 1][0] - pts[k][0]) }); }
   for (let k = 0; k < 6; k++) {                                        // radios: de cada nudo hacia el centro (j = 0 junto al nudo)
     const H = n[k * 6], dx = CX - H.x, dy = CY - H.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, ex = CX - ux * R0, ey = CY - uy * R0, ang = Math.atan2(dy, dx);
-    for (let j = 0; j < 4; j++) { const f = (j + 1) / 4.7; n[36 + k * 4 + j] = { x: H.x + (ex - H.x) * f, y: H.y + (ey - H.y) * f, ang }; }
+    const Ls = Math.hypot(ex - H.x, ey - H.y), ext = z => z / 2 * (Math.abs(ux) + Math.abs(uy)); let z = 38;    // tamaño de las casillas del radio: el mayor (≤38) que no toca ni al nudo, ni a las vecinas, ni al centro
+    for (; z > 24; z--) { const a = 34 + 5 + ext(z), b = Ls - 5 - ext(z); if ((b - a) / 3 >= 2 * ext(z) + 5) break; }
+    const a0 = 34 + 5 + ext(z), a1 = Ls - 5 - ext(z);
+    for (let j = 0; j < 4; j++) { const d = a0 + (a1 - a0) * j / 3, f = d / Ls; n[36 + k * 4 + j] = { x: H.x + (ex - H.x) * f, y: H.y + (ey - H.y) * f, ang, z }; }
   }
   n[T.CENTRO] = { x: CX, y: CY, ang: 0 }; return n;
 })();
@@ -80,23 +101,23 @@ const IMG = 'img/pasaporte/', CK = ['viajes', 'cuentos', 'naturaleza', 'relatos'
 const DEFS = '<defs><clipPath id="tvcc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".47"/></clipPath><clipPath id="tvcr" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx=".16"/></clipPath><clipPath id="tvct"><rect width="700" height="1000" rx="10"/></clipPath></defs>';
 const sector = (r1, r2, a0, a1) => { const P = (r, a) => [CX + r * Math.cos(a), CY + r * Math.sin(a)], [x0, y0] = P(r2, a0), [x1, y1] = P(r2, a1), [x2, y2] = P(r1, a1), [x3, y3] = P(r1, a0); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r2} ${r2} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}A${r1} ${r1} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z`; };
 function tablero() {
-  const cats = T.categorias(), yo = S.jug[S.turno], humano = !yo.cpu && S.fase === 'mover';
+  const cats = T.categorias(), yo = S.jug[S.turno], humano = !yo.cpu && S.fase === 'mover', dst = new Set(humano ? S.destinos : []);
   let h = `${DEFS}<rect class="tbg" width="${VW}" height="${VH}" rx="10"/><image href="${IMG}fondo-mapa.webp" width="${VW}" height="${VH}" preserveAspectRatio="xMidYMid slice" opacity=".4" clip-path="url(#tvct)" style="pointer-events:none"/><ellipse class="tvia" cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke-width="64"/>`;
   for (let k = 0; k < 6; k++) { const H = GEO[k * 6], E = GEO[36 + k * 4 + 3]; h += `<line class="tvia" x1="${H.x.toFixed(1)}" y1="${H.y.toFixed(1)}" x2="${CX}" y2="${CY}" stroke-width="14"/>`; }
   for (let i = 0; i < T.NODOS - 1; i++) {
     const c = T.casilla(S, i), g = GEO[i], x = g.x.toFixed(1), y = g.y.toFixed(1), rot = (g.ang * 180 / Math.PI).toFixed(1);
-    if (c.tipo === 'sello') { const col = cats[c.cat].color, tiene = yo.q[c.cat]; h += `<circle cx="${x}" cy="${y}" r="35" fill="${col}" class="sq"/><image href="${IMG}sello-${CK[c.cat]}.webp" x="${(g.x - 36).toFixed(1)}" y="${(g.y - 36).toFixed(1)}" width="72" height="72" clip-path="url(#tvcc)"/>${tiene ? `<circle cx="${(g.x + 24).toFixed(1)}" cy="${(g.y - 24).toFixed(1)}" r="11" fill="#12B76A" stroke="#fff" stroke-width="3"/><text x="${(g.x + 24).toFixed(1)}" y="${(g.y - 19).toFixed(1)}" class="chk">✓</text>` : ''}`; continue; }
-    const s = i >= T.ANILLO ? 38 : 48, col = c.tipo === 'repite' ? 'var(--tb-alt)' : cats[c.cat].color;
-    if (c.tipo === 'repite') { h += `<circle class="sq" cx="${x}" cy="${y}" r="${s / 2}" fill="${col}"/><image href="${IMG}vuelo-directo.webp" x="${(g.x - s / 2 - 1).toFixed(1)}" y="${(g.y - s / 2 - 1).toFixed(1)}" width="${s + 2}" height="${s + 2}" clip-path="url(#tvcc)"/>`; continue; }
-    h += `<rect class="sq" x="${(g.x - s / 2).toFixed(1)}" y="${(g.y - s / 2).toFixed(1)}" width="${s}" height="${s}" rx="${s * .16}" fill="${col}"/><image href="${IMG}casilla-${CK[c.cat]}-${i % 2 + 1}.webp" x="${(g.x - s / 2).toFixed(1)}" y="${(g.y - s / 2).toFixed(1)}" width="${s}" height="${s}" clip-path="url(#tvcr)"/>`;
+    if (c.tipo === 'sello') { const col = cats[c.cat].color, tiene = yo.q[c.cat]; h += `<circle cx="${x}" cy="${y}" r="34" fill="${col}" class="sq"/><image class="${dst.has(i) ? 'bl' : ''}" href="${IMG}sello-${CK[c.cat]}.webp" x="${(g.x - 34).toFixed(1)}" y="${(g.y - 34).toFixed(1)}" width="68" height="68"/>${tiene ? `<circle cx="${(g.x + 24).toFixed(1)}" cy="${(g.y - 24).toFixed(1)}" r="11" fill="#12B76A" stroke="#fff" stroke-width="3"/><text x="${(g.x + 24).toFixed(1)}" y="${(g.y - 19).toFixed(1)}" class="chk">✓</text>` : ''}`; continue; }
+    const s = i >= T.ANILLO ? g.z : 48, col = c.tipo === 'repite' ? 'var(--tb-alt)' : cats[c.cat].color;
+    if (c.tipo === 'repite') { const r = i >= T.ANILLO ? s / 2 : 31; h += `<circle class="sq" cx="${x}" cy="${y}" r="${r}" fill="${col}"/><image class="${dst.has(i) ? 'bl' : ''}" href="${IMG}vuelo-directo.webp" x="${(g.x - r).toFixed(1)}" y="${(g.y - r).toFixed(1)}" width="${2 * r}" height="${2 * r}"/>`; continue; }
+    h += `<rect class="sq" x="${(g.x - s / 2).toFixed(1)}" y="${(g.y - s / 2).toFixed(1)}" width="${s}" height="${s}" rx="${s * .16}" fill="${col}"/><image class="${dst.has(i) ? 'bl' : ''}" href="${IMG}casilla-${CK[c.cat]}-${i % 2 + 1}.webp" x="${(g.x - s / 2).toFixed(1)}" y="${(g.y - s / 2).toFixed(1)}" width="${s}" height="${s}" clip-path="url(#tvcr)"/>`;
   }
   // centro: sellos del jugador en turno
-  h += `<circle class="hub" cx="${CX}" cy="${CY}" r="${R0}"/><image href="${IMG}centro-mundo.webp" x="${CX - 46}" y="${CY - 46}" width="92" height="92" clip-path="url(#tvcc)" opacity=".38" style="pointer-events:none"/>`;
+  h += `<circle class="hub" cx="${CX}" cy="${CY}" r="${R0}"/><image href="${IMG}centro-mundo.webp" x="${CX - 46}" y="${CY - 46}" width="92" height="92" clip-path="url(#tvcc)" opacity=".22" style="pointer-events:none"/>`;
   const dc = 2 * Math.PI / 6, enFinal = yo.centro && (S.fase === 'pregunta' || S.fase === 'resultado') && S.pregunta && S.pregunta.final;
   cats.forEach((cat, k) => { const tiene = enFinal ? yo.final.includes(k) : yo.q[k]; h += `<path d="${sector(46, 74, -Math.PI / 2 + k * dc + .04, -Math.PI / 2 + (k + 1) * dc - .04)}" fill="${tiene ? cat.color : 'none'}" stroke="${cat.color}" stroke-width="3" opacity="${tiene ? 1 : .45}"/>`; });
-  const dadoV = rodando ? rodVal : (S.fase === 'tirar' ? null : S.dado), puedo = !yo.cpu && S.fase === 'tirar' && !rodando, ac = yo.centro ? 'centro' : 'tirar';
-  h += `<circle cx="${CX}" cy="${CY}" r="41" fill="#fff" stroke="var(--tb-acc)" stroke-width="3" class="${puedo ? 'tvdp' : ''}"/><text id="tvDN" class="dn" x="${CX}" y="${CY + (dadoV == null ? 16 : 20)}" font-size="${dadoV == null ? 50 : 56}">${dadoV != null ? dadoV : yo.centro ? '🏆' : '🎲'}</text>`;
-  if (puedo) h += `<circle class="dhit" data-ac="${ac}" cx="${CX}" cy="${CY}" r="${R0}" role="button" tabindex="0" aria-label="${yo.centro ? 'Empezar la ronda final' : 'Tirar el dado'}"/>`;
+  const trofeo = yo.centro && S.fase === 'tirar', puedo = !yo.cpu && S.fase === 'tirar' && !rodando && !vuelo;
+  if (trofeo) h += `<circle cx="${CX}" cy="${CY}" r="41" fill="#fff" stroke="var(--tb-acc)" stroke-width="3" class="${puedo ? 'tvdp' : ''}"/><text class="dn" x="${CX}" y="${CY + 16}" font-size="50">🏆</text>`;
+  if (trofeo && puedo) h += `<circle class="dhit" data-ac="centro" cx="${CX}" cy="${CY}" r="${R0}" role="button" tabindex="0" aria-label="Empezar la ronda final"/>`;
   // esquinas libres del óvalo: turno, ayuda, ronda y sellos
   const L = (x, y, t, anc, col, tam = 24, w = 800) => `<text x="${x}" y="${y}" text-anchor="${anc}" class="esq" font-size="${tam}" font-weight="${w}"${col ? ` fill="${col}"` : ''}>${esc(t)}</text>`;
   const ayuda = S.fase === 'fin' ? ['¡Fin de', 'la partida!'] : S.fase === 'tirar' ? (rodando ? ['Tirando…'] : yo.centro ? (yo.cpu ? ['Ronda final', 'en el centro'] : ['Toca el 🏆', 'del centro']) : yo.cpu ? ['Tira el dado…'] : ['Toca el dado', 'del centro']) : S.fase === 'mover' ? (yo.cpu ? ['Elige su', 'destino…'] : ['Toca una casilla', 'que parpadee']) : ['Responde en', 'la ventana'];
@@ -106,7 +127,11 @@ function tablero() {
   // fichas (se dibujan a doble tamaño porque el tablero es más grande que antes)
   const porCasilla = {}; S.jug.forEach((p, j) => { (porCasilla[p.pos] = porCasilla[p.pos] || []).push(j); });
   S.jug.forEach((p, j) => { const grupo = porCasilla[p.pos], k = grupo.indexOf(j), g = GEO[p.pos], dx = grupo.length > 1 ? (k - (grupo.length - 1) / 2) * 24 : 0; h += `<g transform="translate(${(g.x + dx).toFixed(1)} ${g.y.toFixed(1)}) scale(2.1)">${ficha(asp.valores.ficha, 0, 0, T.COLORES_J[j], p.nombre.trim()[0] ? p.nombre.trim()[0].toUpperCase() : '?', j === S.turno && S.fase !== 'fin')}</g>`; });
-  if (humano) S.destinos.forEach(d => { const g = GEO[d]; h += `<circle class="dest" data-nodo="${d}" cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" r="38"><title>Ir aquí</title></circle>`; });
+  if (humano) S.destinos.forEach(d => {
+    const g = GEO[d], c = T.casilla(S, d), x = g.x.toFixed(1), y = g.y.toFixed(1), z = d >= T.ANILLO ? g.z : 48, circ = c.tipo === 'sello' || c.tipo === 'repite', r = c.tipo === 'sello' ? 34 : c.tipo === 'repite' ? (d >= T.ANILLO ? z / 2 : 31) : z / 2;
+    h += circ ? `<circle class="neon" cx="${x}" cy="${y}" r="${r + 3}"/>` : `<rect class="neon" x="${(g.x - r - 3).toFixed(1)}" y="${(g.y - r - 3).toFixed(1)}" width="${2 * r + 6}" height="${2 * r + 6}" rx="${(z * .16 + 3).toFixed(1)}"/>`;
+    h += `<circle class="dhit" data-nodo="${d}" cx="${x}" cy="${y}" r="${Math.max(r + 6, 30)}"><title>Ir aquí</title></circle>`;
+  });
   $('#tvB').innerHTML = h;
 }
 
@@ -115,12 +140,15 @@ function pintar() {
   if (!S || !$('#tvB')) return;
   const cats = T.categorias(), yo = S.jug[S.turno];
   mkRender($('#tvJ'), S.jug.map((p, j) => ({ l: p.nombre + (p.centro ? ' 🏆' : ''), v: `${p.q.filter(Boolean).length}/6`, on: j === S.turno && S.fase !== 'fin', st: `border-color:${T.COLORES_J[j]}` })));
-  tablero();
+  tablero(); pintarDado();
   $('#tvL').innerHTML = S.log.map(l => `<li>${esc(l)}</li>`).join('');
   panel();
 }
 function panel() {
   const p = $('#tvP'), ov = $('#tvQ'), yo = S.jug[S.turno], cats = T.categorias(), cpu = yo.cpu;
+  if (vuelo && S.fase === 'tirar') {
+    p.innerHTML = ''; ov.innerHTML = `<div class="tvov-in"><div class="tvq tvvuelo"><img class="tvvim" src="${IMG}vuelo-directo.webp" alt="" draggable="false"><h3>¡Vuelo directo!</h3><p>${cpu ? esc(yo.nombre) + ' tira' : 'Tiras'} otra vez</p>${cpu ? '' : '<button class="btn on" data-ac="vuelo">¡A tirar!</button>'}</div></div>`; ov.hidden = false; return;
+  }
   if (ov && S.fase !== 'pregunta' && S.fase !== 'resultado') { ov.hidden = true; ov.innerHTML = ''; }
   if (S.fase === 'fin') {
     const ganador = S.jug[S.ganador];
@@ -153,16 +181,19 @@ function bucle() {
   clearTimeout(timer); if (!S) return;
   if (S.fase === 'fin') return cierre();
   const yo = S.jug[S.turno];
+  if (vuelo) { if (yo.cpu) timer = setTimeout(() => { vuelo = false; pintar(); bucle(); }, 1800); return; }
   if (S.fase === 'tirar' && yo.cpu) timer = setTimeout(tirarDado, 800);
-  else if (S.fase === 'mover' && yo.cpu) timer = setTimeout(() => { T.mover(S, T.cpuDestino(S)); api.sonido('mover'); pintar(); guardar(); bucle(); }, 1100);
+  else if (S.fase === 'mover' && yo.cpu) timer = setTimeout(() => { T.mover(S, T.cpuDestino(S)); api.sonido('mover'); trasMover(); pintar(); guardar(); bucle(); }, 1100);
   else if (S.fase === 'pregunta' && yo.cpu) timer = setTimeout(() => { T.responder(S, T.cpuRespuesta(S)); api.sonido(S.pregunta.acierto ? 'ok' : 'error'); pintar(); guardar(); bucle(); }, 1700);
   else if (S.fase === 'resultado' && yo.cpu) timer = setTimeout(seguir, 2300);
 }
+function trasMover() { vuelo = S.fase === 'tirar' && T.casilla(S, S.jug[S.turno].pos).tipo === 'repite'; }
 async function tirarDado() {
-  if (!S || S.fase !== 'tirar' || rodando) return;
+  if (!S || S.fase !== 'tirar' || rodando || vuelo) return;
   clearTimeout(timer); rodando = true; api.sonido('dado'); pintar();
-  for (let k = 0; k < 6; k++) { if (!S) return; rodVal = 1 + Math.floor(Math.random() * 6); const t = $('#tvDN'); if (t) { t.textContent = rodVal; t.setAttribute('font-size', 56); t.setAttribute('y', CY + 20); } await esperar(90); }
-  rodando = false; if (!S) return; T.tirar(S); pintar(); guardar(); bucle();
+  const s0 = S; T.tirar(S); const v = S.dado;
+  if (D3) { D3.color(T.COLORES_J[S.turno]); await D3.tirar([v], 900); } else await esperar(500);
+  rodando = false; if (S !== s0) return; pintar(); guardar(); bucle();
 }
 function seguir() { if (!S || S.fase !== 'resultado') return; T.continuar(S); pintar(); guardar(); bucle(); }
 function cierre() {
@@ -180,11 +211,11 @@ function clic(e) {
   const b = e.target.closest('button,[data-nodo],[data-ac]'); if (!b) return; const d = b.dataset;
   if (d.tipo) { const [i, k] = d.tipo.split(','); cfg.jug[+i][1] = k; return setup(); }
   if (d.modo) { cfg.modo = d.modo; return setup(); } if (d.banco) { cfg.banco = d.banco; return setup(); } if (d.niv) { cfg.nivel = d.niv; return setup(); }
-  if (d.nodo != null && S && S.fase === 'mover' && !S.jug[S.turno].cpu) { if (T.mover(S, +d.nodo)) { api.sonido('mover'); pintar(); guardar(); bucle(); } return; }
+  if (d.nodo != null && S && S.fase === 'mover' && !S.jug[S.turno].cpu) { if (T.mover(S, +d.nodo)) { api.sonido('mover'); trasMover(); pintar(); guardar(); bucle(); } return; }
   if (d.op != null) return responder(+d.op);
   const a = d.ac;
   if (a === 'start') empezar(); else if (a === 'aspecto') asp.abrir(); else if (a === 'reglas') reglas(); else if (a === 'nueva') nuevaSetup(); else if (a === 'setup') { api.borrar(); setup(); }
-  else if (a === 'tirar' || a === 'centro') tirarDado(); else if (a === 'seguir') seguir();
+  else if (a === 'tirar' || a === 'centro') tirarDado(); else if (a === 'seguir') seguir(); else if (a === 'vuelo') { vuelo = false; pintar(); bucle(); }
   else if (a === 'resp') responder(($('#tvTxt') && $('#tvTxt').value.trim()) || null); else if (a === 'nosé') responder(null);
 }
 function reglas() {
