@@ -71,7 +71,7 @@
 .msg{font-family:var(--f-texto)}
 
 /* ---------- ventanas emergentes ---------- */
-.hoja{border-radius:var(--r-xl) var(--r-xl) 0 0;box-shadow:0 -10px 40px rgba(20,10,80,.3)}
+.hoja{border-radius:var(--r-xl);box-shadow:0 10px 40px rgba(20,10,80,.3)}
 .hoja h2{font-family:var(--f-titulo)}
 
 /* ventana «elige a qué jugar» de las fichas de grupo (Partxis y Oca, Ajedrez y Damas…) */

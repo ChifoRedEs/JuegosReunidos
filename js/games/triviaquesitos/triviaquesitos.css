@@ -91,8 +91,3 @@
 .tvvuelo p{margin:0 0 12px;font-weight:800}
 @keyframes tvvu{to{transform:translateY(-6px) rotate(-4deg)}}
 
-/* selector de color de la ficha */
-.tvcols{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
-.tvcb{aspect-ratio:1;border-radius:50%;border:3px solid var(--line,#ccc);cursor:pointer;padding:0;color:#fff;font-size:16px;line-height:1}
-.tvcb.on{border-color:var(--ink,#222);box-shadow:0 0 0 3px var(--ink,#222)}
-.jugfila [data-ficha]{flex:none;padding:6px 8px;font-size:13px}

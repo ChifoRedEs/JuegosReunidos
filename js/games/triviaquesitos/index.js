@@ -2,9 +2,9 @@ import { mkRender } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc, esperar } from '../../core/dom.js';
 import { grupoTableroDN } from '../../core/aspectos.js';
-import { grupoFigura, figuraTintada } from '../../core/figuras.js';
+import { figuraTintada } from '../../core/figuras.js';
 import { crearDado3D } from '../../core/dado3d.js';
-import { COLORES, IDS_POCOS } from '../../core/fichas.js';
+import { resolver, elegirFicha as elegirFichaComun, DEF_COL, marcaHtml, pintarMarcas } from '../../core/fichasJug.js';
 import * as T from './motor.js';
 
 const FORMAS = ['circulo', 'estrella', 'diamante', 'cuadrado'];
@@ -21,17 +21,17 @@ export function resumen(d) {
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
   api = a; root = r; rodando = false; vuelo = false;
-  asp = api.aspecto([grupoTableroDN('Tablero'), grupoFigura({ clave: 'ficha', titulo: 'Fichas de los jugadores', def: 'canica' })], () => { if (S) pintar(); });
+  asp = api.aspecto([grupoTableroDN('Tablero')], () => { if (S) pintar(); });
   await api.css(new URL('./triviaquesitos.css', import.meta.url));
-  const c0 = api.pref('cfg', null); if (c0 && ['opciones', 'escribir'].includes(c0.modo) && T.NIVEL[c0.nivel] && Array.isArray(c0.jug) && c0.jug.length === 4) cfg = { ...c0, col: Array.isArray(c0.col) ? c0.col.slice(0, 4) : null, banco: T.BANCOS[c0.banco] ? c0.banco : 'mix', jug: c0.jug.map(([n, t]) => [String(n).slice(0, 14), ['h', 'c', 'n'].includes(t) ? t : 'c']) };
-  PAL = paleta();
+  const c0 = api.pref('cfg', null); if (c0 && ['opciones', 'escribir'].includes(c0.modo) && T.NIVEL[c0.nivel] && Array.isArray(c0.jug) && c0.jug.length === 4) cfg = { ...c0, fich: Array.isArray(c0.fich) ? c0.fich.slice(0, 4) : null, banco: T.BANCOS[c0.banco] ? c0.banco : 'mix', jug: c0.jug.map(([n, t]) => [String(n).slice(0, 14), ['h', 'c', 'n'].includes(t) ? t : 'c']) };
+  paleta();
   const g = api.cargar(); S = g ? g.s : null; reg = g ? g.reg : false;
   root.addEventListener('click', clic); root.addEventListener('input', alEscribir); root.addEventListener('keydown', alTecla);
   api.barra({ nueva: async () => { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); empezar(); },
     salir: () => { clearTimeout(timer); api.borrar(); location.hash = '#/cat/palabras'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
-    config: { valores: () => ({ jug: cfg.jug.map(j => [j[0], j[1]]), banco: cfg.banco, modo: cfg.modo, nivel: cfg.nivel }), grupos: v => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: [0, 1, 2, 3].map(colJ), minimo: 2, boton: { texto: '🎨 Fichas', accion: (i, v) => { cfg.jug = v.jug.map(([n, t]) => [n, t]); return elegirColor(i); } } }, { seccion: 'Partida', icono: '🎮', clave: 'banco', titulo: 'Preguntas', opciones: Object.entries(T.BANCOS) }, { seccion: 'Partida', clave: 'modo', titulo: 'Respuestas', opciones: [['opciones', '4 opciones'], ['escribir', 'Escribir']] }, { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: Object.entries(T.NIVEL).map(([k, x]) => [k, x.nombre]) }], aplicar: v => { cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.banco = v.banco; cfg.modo = v.modo; cfg.nivel = v.nivel; empezar(); } } });
+    config: { valores: () => ({ jug: cfg.jug.map(j => [j[0], j[1]]), banco: cfg.banco, modo: cfg.modo, nivel: cfg.nivel }), grupos: v => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: [0, 1, 2, 3].map(colJ), minimo: 2, marca: i => marcaHtml(figJ(i), colJ(i)), pintar: n => pintarMarcas(n), boton: { texto: '🎨 Fichas', accion: async (i, v) => { cfg.jug = v.jug.map(([n, t]) => [n, t]); await elegirColor(i); } } }, { seccion: 'Partida', icono: '🎮', clave: 'banco', titulo: 'Preguntas', opciones: Object.entries(T.BANCOS) }, { seccion: 'Partida', clave: 'modo', titulo: 'Respuestas', opciones: [['opciones', '4 opciones'], ['escribir', 'Escribir']] }, { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: Object.entries(T.NIVEL).map(([k, x]) => [k, x.nombre]) }], aplicar: v => { cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.banco = v.banco; cfg.modo = v.modo; cfg.nivel = v.nivel; empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
@@ -42,7 +42,7 @@ function guardar() { if (!S) return; const d = { s: S, reg }; const r = resumen(
 function setup() {
   S = null; vuelo = false; quitarDado(); clearTimeout(timer); const n = cfg.jug.filter(j => j[1] !== 'n').length;
   root.innerHTML = `<p class="note">¡Prepara la maleta! Recorre el mundo respondiendo preguntas de cultura general (tipo test o definiciones) y reúne los 6 sellos de tu pasaporte. Después, vuela al centro del mundo para la pregunta final.</p>
-    ${cfg.jug.map(([nom, t], i) => `<div class="jugfila" style="--c:${colJ(i)}"><span class="jf-dot"></span><input class="nom" data-name="${i}" maxlength="14" value="${esc(nom)}" aria-label="Nombre del jugador ${i + 1}"><button class="btn" data-ficha="${i}" aria-label="Color de la ficha">🎨 Fichas</button><div class="seg">${[['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']].map(([k, l]) => `<button class="btn ${t === k ? 'on' : ''}" data-tipo="${i},${k}">${l}</button>`).join('')}</div></div>`).join('')}
+    ${cfg.jug.map(([nom, t], i) => `<div class="jugfila" style="--c:${colJ(i)}"><span class="jf-dot">${marcaHtml(figJ(i), colJ(i))}</span><input class="nom" data-name="${i}" maxlength="14" value="${esc(nom)}" aria-label="Nombre del jugador ${i + 1}"><button class="btn" data-ficha="${i}" aria-label="Color de la ficha">🎨 Fichas</button><div class="seg">${[['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']].map(([k, l]) => `<button class="btn ${t === k ? 'on' : ''}" data-tipo="${i},${k}">${l}</button>`).join('')}</div></div>`).join('')}
     <div class="bar"><span class="lbl">Preguntas</span><div class="seg">${Object.entries(T.BANCOS).map(([k, l]) => `<button class="btn ${cfg.banco === k ? 'on' : ''}" data-banco="${k}">${l}</button>`).join('')}</div></div>
     <div class="bar"><span class="lbl">Respuestas</span><div class="seg"><button class="btn ${cfg.modo === 'opciones' ? 'on' : ''}" data-modo="opciones">4 opciones</button><button class="btn ${cfg.modo === 'escribir' ? 'on' : ''}" data-modo="escribir">Escribir</button></div></div>
     <div class="bar"><span class="lbl">Dificultad de la CPU</span><div class="seg">${Object.entries(T.NIVEL).map(([k, v]) => `<button class="btn ${cfg.nivel === k ? 'on' : ''}" data-niv="${k}">${v.nombre}</button>`).join('')}</div></div>
@@ -76,22 +76,17 @@ function empezar() {
   api.setPref('cfg', cfg); S = T.crear({ nCat: 6, modo: cfg.modo, nivel: cfg.nivel, banco: cfg.banco, jugadores }); reg = false; armar(); pintar(); guardar(); bucle();
 }
 
-/* ---------- color de la ficha de cada jugador (botón «Fichas»): cada uno el suyo, sin repetirse ---------- */
-const COL_OPC = COLORES.filter(c => IDS_POCOS.includes(c.id) && !['blanco', 'plata', 'gris'].includes(c.id));
-const hexCol = id => (COLORES.find(c => c.id === id) || {}).hex;
-const paleta = () => { const usados = new Set(), out = [];
-  for (let k = 0; k < 4; k++) { const v = cfg.col && cfg.col[k]; let h = COL_OPC.some(c => c.id === v) ? hexCol(v) : T.COLORES_J[k];
-    if (usados.has(h)) h = [...T.COLORES_J, ...COL_OPC.map(c => c.hex)].find(x => !usados.has(x)); usados.add(h); out.push(h); }
-  return out; };
-let PAL = T.COLORES_J.slice();
-const colJ = k => PAL[k] || T.COLORES_J[k % 4];
-const colP = j => colJ(cfg.jug.map((_, i) => i).filter(i => cfg.jug[i][1] !== 'n')[j] ?? j);    // color del jugador j de la partida (según su asiento)
-function elegirColor(k) {
-  PAL = paleta(); const actual = PAL[k], otros = new Set(PAL.filter((_, i) => i !== k && cfg.jug[i][1] !== 'n'));
-  return new Promise(res => {
-    const m = api.modal(`🎨 Ficha de ${esc(cfg.jug[k][0] || 'Jugador ' + (k + 1))}`, `<p class="note">Elige el color de tu ficha, del dado y de tu marcador.</p><div class="tvcols">${COL_OPC.map(x => `<button type="button" class="tvcb ${x.hex === actual ? 'on' : ''}" data-k="${x.id}" aria-label="${esc(x.nombre)}" title="${esc(x.nombre)}${otros.has(x.hex) ? ' (en uso)' : ''}" style="background:${x.hex}">${otros.has(x.hex) ? '<small>•</small>' : ''}</button>`).join('')}</div>`, { boton: 'Cancelar', alCerrar: () => res() });
-    m.cuerpo.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; cfg.col = cfg.col || [null, null, null, null]; cfg.col[k] = b.dataset.k; PAL = paleta(); api.setPref('cfg', cfg); m.cerrar(); });
-  });
+/* ---------- ficha de cada jugador (botón «Fichas»): figura y color propios, sin repetir color ---------- */
+const DEF_FIG = ['leon', 'gato', 'perro', 'tigre'];
+let RES = resolver(null, DEF_FIG);
+const paleta = () => { RES = resolver(cfg.fich, DEF_FIG); };
+const colJ = k => RES[k].hex, figJ = k => RES[k].fig;
+const asientos = () => cfg.jug.map((_, i) => i).filter(i => cfg.jug[i][1] !== 'n');
+const colP = j => colJ(asientos()[j] ?? j), figP = j => figJ(asientos()[j] ?? j);    // color y figura del jugador j de la partida (según su asiento)
+async function elegirColor(k) {
+  const r = await elegirFichaComun({ api, titulo: `Ficha de ${esc(cfg.jug[k][0] || 'Jugador ' + (k + 1))}`, fig: figJ(k), col: RES[k].id, usados: [0, 1, 2, 3].filter(i => i !== k && cfg.jug[i][1] !== 'n').map(i => RES[i].id) });
+  if (!r) return;
+  cfg.fich = cfg.fich || DEF_FIG.map((f, i) => [f, DEF_COL[i]]); cfg.fich[k] = [r.fig, r.col]; paleta(); api.setPref('cfg', cfg);
 }
 /* ---------- tablero SVG (ovalado 7:10: anillo de 36 casillas + 6 radios + centro) ---------- */
 const VW = 700, VH = 1000, CX = 350, CY = 500, RX = 292, RY = 442, R0 = 80;
@@ -145,7 +140,7 @@ function tablero() {
   h += L(22, 960, `Ronda ${S.ronda}`, 'start', '', 22, 800) + L(678, 960, `${yo.q.filter(Boolean).length}/6 sellos`, 'end', '', 22, 800);
   // fichas (se dibujan a doble tamaño porque el tablero es más grande que antes)
   const porCasilla = {}; S.jug.forEach((p, j) => { (porCasilla[p.pos] = porCasilla[p.pos] || []).push(j); });
-  S.jug.forEach((p, j) => { const grupo = porCasilla[p.pos], k = grupo.indexOf(j), g = GEO[p.pos], dx = grupo.length > 1 ? (k - (grupo.length - 1) / 2) * 24 : 0; h += `<g transform="translate(${(g.x + dx).toFixed(1)} ${g.y.toFixed(1)}) scale(2.1)">${ficha(asp.valores.ficha, 0, 0, colP(j), p.nombre.trim()[0] ? p.nombre.trim()[0].toUpperCase() : '?', j === S.turno && S.fase !== 'fin')}</g>`; });
+  S.jug.forEach((p, j) => { const grupo = porCasilla[p.pos], k = grupo.indexOf(j), g = GEO[p.pos], dx = grupo.length > 1 ? (k - (grupo.length - 1) / 2) * 24 : 0; h += `<g transform="translate(${(g.x + dx).toFixed(1)} ${g.y.toFixed(1)}) scale(2.1)">${ficha(figP(j), 0, 0, colP(j), p.nombre.trim()[0] ? p.nombre.trim()[0].toUpperCase() : '?', j === S.turno && S.fase !== 'fin')}</g>`; });
   if (humano) S.destinos.forEach(d => {
     const g = GEO[d], c = T.casilla(S, d), x = g.x.toFixed(1), y = g.y.toFixed(1), z = d >= T.ANILLO ? g.z : 48, circ = c.tipo === 'sello' || c.tipo === 'repite', r = c.tipo === 'sello' ? 34 : c.tipo === 'repite' ? (d >= T.ANILLO ? z / 2 : 31) : z / 2;
     h += circ ? `<circle class="neon" cx="${x}" cy="${y}" r="${r + 3}"/>` : `<rect class="neon" x="${(g.x - r - 3).toFixed(1)}" y="${(g.y - r - 3).toFixed(1)}" width="${2 * r + 6}" height="${2 * r + 6}" rx="${(z * .16 + 3).toFixed(1)}"/>`;

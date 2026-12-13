@@ -70,7 +70,7 @@ h1,h2,h3{font-family:var(--f-titulo);font-weight:800;letter-spacing:-.01em}
 .panel,.chk,.ops,.jugfila,.catd,.ap-det{border-color:var(--borde);box-shadow:var(--sombra-m)}
 .stats-tab{border-color:var(--borde);box-shadow:0 2px 0 rgba(20,33,61,.25)}
 .stats-tab.on{background:var(--grad-marca);box-shadow:var(--duro)}
-.hoja{border-top:3px solid var(--borde);box-shadow:0 -6px 0 rgba(0,0,0,.12)}
+.hoja{border:3px solid var(--borde);box-shadow:0 6px 0 rgba(0,0,0,.12)}
 .barra-gen button{border-color:var(--borde);box-shadow:0 2px 0 rgba(20,33,61,.25);font-family:Nunito,system-ui,sans-serif}
 .barra-gen button[data-gen="nueva"]{border-color:var(--sello);box-shadow:0 2px 0 var(--sello)}
 .cat::before{background:linear-gradient(var(--sello),var(--blue))}

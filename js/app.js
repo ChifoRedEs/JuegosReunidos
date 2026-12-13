@@ -514,6 +514,7 @@ function crearApi(j, ent, mod, root) {
     pensando: goli.pensando,   // la CPU piensa: Goli «Pensando…» (api.pensando() al programar su turno)
     confirmar: txt => confirmar(txt),
     aviso, modal, pedirTexto,
+    ventana: (titulo, cuerpo, pie, alCerrar) => hojaStd(titulo, cuerpo, pie, alCerrar),   // ventana estándar centrada con pie de botones (devuelve cerrar)
     compartir: texto => compartir(texto),
     titulo: t => { nombreVista = t; },
     // El menú de cada juego lleva al final «Compartir resultado» (texto del resumen de la partida guardada).

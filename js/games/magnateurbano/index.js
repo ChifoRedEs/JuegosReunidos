@@ -3,7 +3,8 @@ import { pieMenu } from '../../core/pie.js';
 import { $, esc, esperar } from '../../core/dom.js';
 import { grupoTableroDN, coloresTablero } from '../../core/aspectos.js';
 import { FIGURAS, fondoFigura, urlFigura } from '../../core/figuras.js';
-import { COLORES, IDS_POCOS } from '../../core/fichas.js';
+import { COLORES } from '../../core/fichas.js';
+import { elegirFicha as elegirFichaComun, COL_OPC } from '../../core/fichasJug.js';
 import { crearDado3D } from '../../core/dado3d.js';
 import { ZONAS, TIPOS, NIVELES, MULT, SALARIO, FIANZA, MEJORAS, JETS, TERMINAL, SERVICIO, CASILLAS, MAZOS, MAZO_NOMBRE, LIBRE, IMG, TOTAL, PREMIO_UNOS } from './datos.js';
 import { Partida, REGLAS, validar as validarPartida } from './motor.js';
@@ -17,7 +18,6 @@ let cfg = { fich: null, jug: [['Tú', 'h'], ['CPU 1', 'c'], ['CPU 2', 'c'], ['CP
 /* ---------- fichas de los jugadores: figura con peana y color, cada uno la suya (botón «Fichas» de la pantalla de inicio) ---------- */
 const FIGS = FIGURAS.filter(f => f.dir !== 'p');                 // solo animales y vehículos (tienen peana)
 const DEF_FIG = ['leon', 'gato', 'perro', 'tigre'], DEF_COL = ['rojo-m', 'azul-m', 'verde-m', 'amarillo-m'];
-const COL_OPC = COLORES.filter(c => IDS_POCOS.includes(c.id) && !['blanco', 'plata', 'gris'].includes(c.id));
 const hexId = id => (COLORES.find(c => c.id === id) || COLORES[0]).hex;
 const figDe = k => { const v = cfg.fich && cfg.fich[k] && cfg.fich[k][0]; return FIGS.some(f => f.id === v) ? v : DEF_FIG[k]; };
 function paleta() {                                                // color efectivo de cada asiento (nunca dos iguales)
@@ -41,21 +41,11 @@ function repintarFig(raiz = document) {      // cada figura se pide una sola vez
 }
 const sinTexto = html => String(html).replace(/<[^>]*>/g, '');
 const colorDe = k => { const v = cfg.fich && cfg.fich[k] && cfg.fich[k][1]; return COL_OPC.some(c => c.id === v) ? v : DEF_COL[k]; };
-// Ventana «Fichas» de un jugador: figura (animales y vehículos) y color; solo cambia la suya.
+// Ventana «Fichas» de un jugador (común a todos los juegos de 3-4 jugadores): figura (animales y vehículos) y color; solo cambia la suya.
 async function elegirFicha(k) {
-  const cuerpo = document.createElement('div'); let f = figDe(k), c = colorDe(k);
-  const otros = new Set([0, 1, 2, 3].filter(i => i !== k && cfg.jug[i][1] !== 'n').map(i => colorDe(i)));
-  const dibujar = () => {
-    cuerpo.innerHTML = `<div class="mtfichab grande" style="--c:${hexId(c)}"><i class="figp mtfg" data-fig="${f}" data-c="${hexId(c)}"></i></div>
-      <p class="mtsub">Figura</p><div class="mtfigs">${FIGS.map(x => `<button type="button" class="mtfb ${x.id === f ? 'on' : ''}" data-f="${x.id}" aria-label="${esc(x.nombre)}" title="${esc(x.nombre)}"><i class="figp" style="background-image:url('${urlFigura(x.id)}')"></i></button>`).join('')}</div>
-      <p class="mtsub">Color</p><div class="mtcols">${COL_OPC.map(x => `<button type="button" class="mtcb ${x.id === c ? 'on' : ''}" data-k="${x.id}" aria-label="${esc(x.nombre)}" title="${esc(x.nombre)}${otros.has(x.id) ? ' (en uso)' : ''}" style="background:${x.hex}">${otros.has(x.id) ? '<small>•</small>' : ''}</button>`).join('')}</div>`;
-    repintarFig(cuerpo);
-  };
-  cuerpo.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) f = b.dataset.f; else if (b.dataset.k) c = b.dataset.k; else return; dibujar(); });
-  dibujar();
-  const r = await dialogo(`Ficha de ${esc(cfg.jug[k][0] || 'Jugador ' + (k + 1))}`, cuerpo, ['Guardar', 'Cancelar'], { cancelable: true });
-  if (r !== 'Guardar') return;
-  cfg.fich = cfg.fich || DEF_FIG.map((x, i) => [x, DEF_COL[i]]); cfg.fich[k] = [f, c];
+  const r = await elegirFichaComun({ api, titulo: `Ficha de ${esc(cfg.jug[k][0] || 'Jugador ' + (k + 1))}`, figs: FIGS, fig: figDe(k), col: colorDe(k), usados: [0, 1, 2, 3].filter(i => i !== k && cfg.jug[i][1] !== 'n').map(i => colorDe(i)) });
+  if (!r) return;
+  cfg.fich = cfg.fich || DEF_FIG.map((x, i) => [x, DEF_COL[i]]); cfg.fich[k] = [r.fig, r.col];
   api.setPref('cfg', cfg); PAL = paleta(); setup();
 }
 

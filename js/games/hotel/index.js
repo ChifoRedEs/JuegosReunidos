@@ -2,7 +2,8 @@
 // abre accesos en la Oficina de Montaña y cobra las noches de los rivales. Gana el último jugador en pie. Tablero SVG 7×13 con lago helado (dados) en el centro.
 import { pieMenu } from '../../core/pie.js';
 import { $, esc, esperar } from '../../core/dom.js';
-import { COLORES, IDS_POCOS } from '../../core/fichas.js';
+import { COLORES } from '../../core/fichas.js';
+import { elegirFicha as elegirFichaComun, COL_OPC } from '../../core/fichasJug.js';
 import { FIGURAS_CUMBRE, fondoFigura, figuraTintada, urlFigura } from '../../core/figuras.js';
 import { DADO_PERMISO, HOTELES, IDS_HOTEL, nEdif, tarifa, COLORES_JUGADOR, FICHAS_DEF, IMG, DINERO_INICIAL, SALARIO, MAX_ENTRADAS, CASILLAS_DE, NOMBRE_CASILLA, INFO_TIPO, EXTRA_LEYENDA, TIPO, LADOS } from './datos.js';
 import * as M from './motor.js';
@@ -24,7 +25,6 @@ const estrellas = h => { const e = S.hot[h].etapa; return e ? '★'.repeat(Math.
 
 /* ---------- fichas de los jugadores: figura de nieve en gris teñida con el color elegido (botón «Fichas» de cada jugador) ---------- */
 const FIGS = FIGURAS_CUMBRE, DEF_COL = ['rojo-m', 'azul-m', 'verde-m', 'amarillo-m'];
-const COL_OPC = COLORES.filter(c => IDS_POCOS.includes(c.id) && !['blanco', 'plata', 'gris'].includes(c.id));
 const hexId = id => (COLORES.find(c => c.id === id) || COLORES[0]).hex;
 const figDe = k => { const v = cfg.fich && cfg.fich[k] && cfg.fich[k][0]; return FIGS.some(f => f.id === v) ? v : FICHAS_DEF[k]; };
 const colorDe = k => { const v = cfg.fich && cfg.fich[k] && cfg.fich[k][1]; return COL_OPC.some(c => c.id === v) ? v : DEF_COL[k]; };
@@ -48,21 +48,11 @@ function repintarFig(raiz = document) {                         // cada figura s
     if (!fondoFigura(e, e.dataset.fig, e.dataset.c, () => { if (e.dataset.k === k) fondoFigura(e, e.dataset.fig, e.dataset.c); })) e.style.backgroundImage = `url("${urlFigura(e.dataset.fig)}")`;
   });
 }
-// Ventana «Fichas» de un jugador: una de las 20 figuras y un color; solo cambia la suya.
+// Ventana «Fichas» de un jugador (común a todos los juegos de 3-4 jugadores): una de las 20 figuras y un color; solo cambia la suya.
 async function elegirFicha(k) {
-  const cuerpo = document.createElement('div'); let f = figDe(k), c = colorDe(k);
-  const otros = new Set([0, 1, 2, 3].filter(i => i !== k && cfg.jug[i][1] !== 'n').map(i => colorDe(i)));
-  const dibujar = () => {
-    cuerpo.innerHTML = `<div class="htfichab grande" style="--c:${hexId(c)}"><i class="figp htfg" data-fig="${f}" data-c="${hexId(c)}"></i></div>
-      <p class="htsub">Figura</p><div class="htfigs">${FIGS.map(x => `<button type="button" class="htfb ${x.id === f ? 'on' : ''}" data-f="${x.id}" aria-label="${esc(x.nombre)}" title="${esc(x.nombre)}"><i class="figp" style="background-image:url('${urlFigura(x.id)}')"></i></button>`).join('')}</div>
-      <p class="htsub">Color</p><div class="htcols">${COL_OPC.map(x => `<button type="button" class="htcb ${x.id === c ? 'on' : ''}" data-k="${x.id}" aria-label="${esc(x.nombre)}" title="${esc(x.nombre)}${otros.has(x.id) ? ' (en uso)' : ''}" style="background:${x.hex}">${otros.has(x.id) ? '<small>•</small>' : ''}</button>`).join('')}</div>`;
-    repintarFig(cuerpo);
-  };
-  cuerpo.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) f = b.dataset.f; else if (b.dataset.k) c = b.dataset.k; else return; dibujar(); });
-  dibujar();
-  const r = await dialogo(`Ficha de ${esc(cfg.jug[k][0] || 'Jugador ' + (k + 1))}`, cuerpo, ['Guardar', 'Cancelar']);
-  if (r !== 'Guardar') return;
-  cfg.fich = cfg.fich || FICHAS_DEF.map((x, i) => [x, DEF_COL[i]]); cfg.fich[k] = [f, c];
+  const r = await elegirFichaComun({ api, titulo: `Ficha de ${esc(cfg.jug[k][0] || 'Jugador ' + (k + 1))}`, figs: FIGS, fig: figDe(k), col: colorDe(k), usados: [0, 1, 2, 3].filter(i => i !== k && cfg.jug[i][1] !== 'n').map(i => colorDe(i)) });
+  if (!r) return;
+  cfg.fich = cfg.fich || FICHAS_DEF.map((x, i) => [x, DEF_COL[i]]); cfg.fich[k] = [r.fig, r.col];
   api.setPref('cfg', cfg); PAL = paleta(); if (S) { pintar(); } else setup();
 }
 function dialogo(titulo, cuerpo, botones) {

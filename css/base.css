@@ -81,8 +81,8 @@ details li{margin:3px 0}
 .tabla td{padding:3px 0}.tabla td:last-child{text-align:right;font-weight:800}
 
 /* hoja modal y menú */
-.modal{position:fixed;inset:0;z-index:50;background:rgba(15,10,50,.58);display:flex;align-items:flex-end;justify-content:center}
-.hoja{width:min(100%,520px);max-height:88vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(15,10,50,.58);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}   /* ninguna ventana va pegada al borde: margen de 16 px por todos los lados */
+.hoja{width:min(100%,520px);max-height:min(88vh,100%);overflow:auto;background:var(--card);border-radius:24px;padding:16px}
 .hoja h2{font-size:23px;margin-bottom:8px}
 .hoja .cuerpo{font-size:14px;color:var(--ink)}
 .hoja .cuerpo li{margin:4px 0}
@@ -304,7 +304,7 @@ body.fondo .panel{background:linear-gradient(135deg,var(--pan1),var(--pan2))}
 .st-ficha small{font-size:10.5px;font-weight:700;opacity:.92}
 
 /* Ventana de estadísticas de un juego: fondo-ventana con el mismo velo (blanco / azul oscuro) que las pantallas */
-.hoja.hoja-img{--hw:min(100vw,520px);width:var(--hw);height:calc(var(--hw)*.4942 + 40px);max-height:88vh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(var(--velo),var(--velo)),var(--fondo-tile),var(--card)}
+.hoja.hoja-img{--hw:min(100vw - 32px,520px);width:var(--hw);height:calc(var(--hw)*.4942 + 40px);max-height:88vh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(var(--velo),var(--velo)),var(--fondo-tile),var(--card)}
 
 .hoja.hoja-img h2{flex:none;margin-bottom:6px}
 .hoja.hoja-img .cuerpo{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -357,7 +357,7 @@ body.fondo main::before{top:var(--htop,0px);background:linear-gradient(var(--vel
 .panel{border:3px solid color-mix(in srgb,var(--purple) 55%,var(--card));box-shadow:inset 0 5px 10px rgba(30,20,100,.18),inset 3px 0 6px rgba(30,20,100,.08),0 3px 0 color-mix(in srgb,var(--purple) 65%,#1a0f66),0 8px 14px rgba(60,40,200,.16)}
 /* Cristal: ventanas emergentes brillantes */
 .modal{backdrop-filter:blur(3px)}
-.hoja{border:1px solid rgba(255,255,255,.55);border-bottom:0;box-shadow:0 -10px 40px rgba(20,10,80,.3),inset 0 2px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.18)}
+.hoja{border:1px solid rgba(255,255,255,.55);box-shadow:0 10px 40px rgba(20,10,80,.3),inset 0 2px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.18)}
 /* Fichas con aro en relieve */
 .ficha,body.fijo .cat-seccion .ficha{box-shadow:inset 0 0 0 3px rgba(255,255,255,.30),inset 0 3px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(0,0,0,.20),0 6px 16px color-mix(in srgb,var(--c) var(--ficha-sombra,40%),transparent)}
 .ficha:active{transform:translateY(3px)}

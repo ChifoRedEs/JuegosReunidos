@@ -2,15 +2,19 @@ import { pieMenu } from '../../core/pie.js';
 import { $, esc, esperar } from '../../core/dom.js';
 import { mkRender } from '../../core/marcador.js';
 import * as O from './motor.js';
-import { gruposFichas, estilo } from '../../core/fichas.js';
-import { grupoFigura, figuraTintada, fondoFigura } from '../../core/figuras.js';
+import { gruposFichas } from '../../core/fichas.js';
+import { resolver, elegirFicha as elegirFichaComun, DEF_COL, marcaHtml, pintarMarcas } from '../../core/fichasJug.js';
+import { FIGURAS as FIGS_OCA, figuraTintada, fondoFigura } from '../../core/figuras.js';
 import { grupoTableroDN } from '../../core/aspectos.js';
 
 let animJ = -1;
 import { crearDado3D, grupoDado } from '../../core/dado3d.js';
 let S = null, api = null, asp = null, root = null, timer = null, reg = false, anim = false, vis = {}, dadosVis = null, msgEvento = '', D3 = null, tokD = 0;
 // 🪿 Fichas: color de cada jugador (por su color de partida), tamaño y textura (js/core/fichas.js)
-const colF = k => [estilo(asp.valores).hex, estilo(asp.valores).hex2, estilo(asp.valores).hex3, estilo(asp.valores).hex4][k] || O.COLORES[k];
+const DEF_FIG = ['peon', 'peon', 'peon', 'peon'];
+let RES = resolver(null, DEF_FIG, DEF_COL, FIGS_OCA);
+const paleta = () => { RES = resolver(cfg.fich, DEF_FIG, DEF_COL, FIGS_OCA); };
+const colF = k => RES[k].hex, figF = k => RES[k].fig;
 let cfg = { jug: [['Tú', 'h'], ['CPU 1', 'c'], ['CPU 2', 'n'], ['CPU 3', 'n']], dados: 1, pozo: 'rescate' };
 
 /* ---------- validación / resumen ---------- */
@@ -26,11 +30,12 @@ export function resumen(d) {
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
   api = a; root = r; anim = false; vis = {}; dadosVis = null; msgEvento = '';
-  asp = api.aspecto([...grupoDado(), grupoTableroDN('Tablero'), grupoFigura({ clave: 'figura', titulo: 'Fichas', def: 'peon' }), ...gruposFichas({ pocos: true, titulo: 'Fichas', icono: '🪿', lados: ['Rojo', 'Azul', 'Verde', 'Amarillo'], formas: false })], () => { if (D3) D3.estilo(asp.valores); if (!S) return; pintar(); });
+  asp = api.aspecto([...grupoDado(), grupoTableroDN('Tablero'), ...gruposFichas({ titulo: 'Fichas', icono: '🪿', color: false, formas: false })], () => { if (D3) D3.estilo(asp.valores); if (!S) return; pintar(); });
   await api.css(new URL('../../../css/fichas.css', import.meta.url));
   await api.css(new URL('./juegodelaoca.css', import.meta.url));
   const c0 = api.pref('cfg', null);
-  if (c0 && Array.isArray(c0.jug) && c0.jug.length === 4 && [1, 2].includes(c0.dados)) cfg = { ...cfg, ...c0, jug: c0.jug.map(([n, t]) => [String(n).slice(0, 14), ['h', 'c', 'n'].includes(t) ? t : 'n']) };
+  if (c0 && Array.isArray(c0.jug) && c0.jug.length === 4 && [1, 2].includes(c0.dados)) cfg = { ...cfg, ...c0, fich: Array.isArray(c0.fich) ? c0.fich.slice(0, 4) : null, jug: c0.jug.map(([n, t]) => [String(n).slice(0, 14), ['h', 'c', 'n'].includes(t) ? t : 'n']) };
+  paleta();
   const g = api.cargar(); S = g ? g.s : null; reg = g ? g.reg : false;
   root.addEventListener('click', clic); root.addEventListener('input', alEscribir);
   api.barra({ nueva: async () => { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); anim = false; empezar(); },
@@ -38,7 +43,7 @@ export async function mount(r, a) {
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
     config: { valores: () => ({ jug: cfg.jug.map(j => [j[0], j[1]]), dados: cfg.dados, pozo: cfg.pozo }),
-      grupos: () => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: [0, 1, 2, 3].map(colF), minimo: 2, nota: 'Las personas se pasan el móvil por turnos.' },
+      grupos: () => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: [0, 1, 2, 3].map(i => colF(i)), minimo: 2, marca: i => marcaHtml(figF(i), colF(i)), pintar: n => pintarMarcas(n), boton: { texto: '🎨 Fichas', accion: async (i, v) => { cfg.jug = v.jug.map(([n, t]) => [n, t]); await elegirFichaOca(i); } }, nota: 'Las personas se pasan el móvil por turnos.' },
         { seccion: 'Reglas', icono: '📏', clave: 'dados', titulo: 'Dados', opciones: [[1, '1 dado'], [2, '2 dados']], nota: 'Con 2 dados, si en la primera tirada sacas 6 y 3 vas a la 26; con 5 y 4, a la 53.' },
         { seccion: 'Reglas', clave: 'pozo', titulo: 'Pozo', opciones: [['rescate', 'Hasta que te rescaten'], ['turnos', '2 turnos']] }],
       aplicar: v => { cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.dados = v.dados; cfg.pozo = v.pozo; clearTimeout(timer); anim = false; quitarDado(); api.borrar(); empezar(); } } });
@@ -53,7 +58,7 @@ function setup() {
   S = null; clearTimeout(timer); quitarDado();
   const n = cfg.jug.filter(j => j[1] !== 'n').length;
   root.innerHTML = `<p class="note">El clásico de toda la vida: tira el dado, salta de oca a oca, cruza puentes y evita la posada, el pozo, el laberinto, la cárcel y la muerte. Gana quien llegue <b>justo</b> a la casilla 63.</p>
-    ${cfg.jug.map(([nom, t], i) => `<div class="jugfila" style="--c:${colF(i)}"><span class="jf-dot"></span><input class="nom" data-name="${i}" maxlength="14" value="${esc(nom)}" aria-label="Nombre del jugador ${i + 1}"><div class="seg">${[['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']].map(([k, l]) => `<button class="btn ${t === k ? 'on' : ''}" data-tipo="${i},${k}">${l}</button>`).join('')}</div></div>`).join('')}
+    ${cfg.jug.map(([nom, t], i) => `<div class="jugfila" style="--c:${colF(i)}"><span class="jf-dot">${marcaHtml(figF(i), colF(i))}</span><input class="nom" data-name="${i}" maxlength="14" value="${esc(nom)}" aria-label="Nombre del jugador ${i + 1}"><button class="btn" data-ficha="${i}" aria-label="Ficha del jugador">🎨 Fichas</button><div class="seg">${[['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']].map(([k, l]) => `<button class="btn ${t === k ? 'on' : ''}" data-tipo="${i},${k}">${l}</button>`).join('')}</div></div>`).join('')}
     <div class="bar"><span class="lbl">Dados</span><div class="seg"><button class="btn ${cfg.dados === 1 ? 'on' : ''}" data-dados="1">1 dado</button><button class="btn ${cfg.dados === 2 ? 'on' : ''}" data-dados="2">2 dados</button></div></div>
     <div class="bar"><span class="lbl">Pozo</span><div class="seg"><button class="btn ${cfg.pozo === 'rescate' ? 'on' : ''}" data-pozo="rescate">Hasta que te rescaten</button><button class="btn ${cfg.pozo === 'turnos' ? 'on' : ''}" data-pozo="turnos">2 turnos</button></div></div>
     ${pieMenu({ deshabilitado: n < 2 })}
@@ -110,7 +115,7 @@ function colocarFichas() {
     const p = posDe(j), [f, c] = O.ESPIRAL[p], grupo = porCasilla[p], k = grupo.indexOf(j), m = grupo.length;
     const dx = m > 1 ? (k % 2 ? .22 : -.22) : 0, dy = m > 2 ? (k < 2 ? -.2 : .2) : m === 2 ? 0 : 0;
     const f0 = el.querySelector(`[data-f="${j}"]`); f0.style.setProperty('--c', colF(J.color));
-    f0.textContent = ''; fondoFigura(f0, asp.valores.figura || 'peon', colF(J.color), colocarFichas);
+    f0.textContent = ''; fondoFigura(f0, figF(J.color), colF(J.color), colocarFichas);
     f0.style.left = `${(c + .5 + dx) / O.COLS * 100}%`; f0.style.top = `${(f + .58 + dy) / O.FILAS * 100}%`;
     f0.classList.toggle('turno', j === (anim ? animJ : S.turno) && (S.fase === 'tirar' || anim)); f0.classList.toggle('mueve', vis[j] != null);
   });
@@ -182,9 +187,15 @@ function cierre() {
 
 /* ---------- entrada ---------- */
 function alEscribir(e) { if (e.target.dataset && e.target.dataset.name != null) cfg.jug[+e.target.dataset.name][0] = e.target.value.slice(0, 14); }
+async function elegirFichaOca(k) {
+  const r = await elegirFichaComun({ api, titulo: `Ficha de ${esc(cfg.jug[k][0] || 'Jugador ' + (k + 1))}`, figs: FIGS_OCA, fig: figF(k), col: RES[k].id, usados: [0, 1, 2, 3].filter(i => i !== k && cfg.jug[i][1] !== 'n').map(i => RES[i].id) });
+  if (!r) return;
+  cfg.fich = cfg.fich || DEF_FIG.map((f, i) => [f, DEF_COL[i]]); cfg.fich[k] = [r.fig, r.col]; paleta(); api.setPref('cfg', cfg);
+}
 function clic(e) {
   const z = e.target.closest('[data-z]'); if (z && !e.target.closest('button')) return ampliar(+z.dataset.z);
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.ficha != null) { elegirFichaOca(+d.ficha).then(() => { if (!S) setup(); }); return; }
   if (d.tipo) { const [i, k] = d.tipo.split(','); cfg.jug[+i][1] = k; return setup(); }
   if (d.dados) { cfg.dados = +d.dados; return setup(); }
   if (d.pozo) { cfg.pozo = d.pozo; return setup(); }

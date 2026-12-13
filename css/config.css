@@ -108,3 +108,21 @@
 .cfg-cont .cfg-g .seg.seg > .btn::after{content:'✓';font-size:.7rem;line-height:1;visibility:hidden}   /* hueco reservado para el check: todas las casillas miden lo mismo */
 .cfg-cont .cfg-g .seg.seg > .btn.on::after{visibility:visible}
 .cfg-cont .cfg-g .seg.seg > .btn{white-space:pre-line}
+
+/* Ventana «Fichas» común (js/core/fichasJug.js) */
+.fj-prev{width:84px;height:84px;margin:0 auto 4px;border-radius:50%;border:4px solid var(--c);background:var(--card);display:grid;place-items:center}
+.fj-fig{display:block;width:68px;height:68px;background:center/contain no-repeat}
+.fj-sub{margin:8px 0 4px;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#666)}
+.fj-figs{display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:5px}
+.fj-fb{aspect-ratio:1;display:grid;place-items:center;padding:2px;border-radius:10px;border:2px solid var(--line,#ddd);background:var(--card);cursor:pointer}
+.fj-fb i{display:block;width:100%;height:100%;background:center/contain no-repeat}
+.fj-fb.on{border-color:var(--ink,#222);box-shadow:0 0 0 2px var(--ink,#222)}
+.fj-cols{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.fj-cb{aspect-ratio:1;border-radius:50%;border:3px solid var(--line,#ddd);cursor:pointer;padding:0}
+.fj-cb.on{border-color:var(--ink,#222);box-shadow:0 0 0 3px var(--ink,#222)}
+.fj-cb:disabled{opacity:.28;cursor:not-allowed}
+.fj-m{display:block;width:28px;height:28px;background:center/contain no-repeat}
+.jugfila [data-ficha]{flex:none;padding:6px 10px;font-size:13px}
+.fj-m.mini{display:inline-block;width:20px;height:20px;vertical-align:-5px}
+.modal.cfg-modal .hoja.fj-hoja{height:100%;max-height:100%}
+.modal.cfg-modal .hoja.fj-hoja .cfg-pie{padding-top:8px;padding-bottom:10px}
