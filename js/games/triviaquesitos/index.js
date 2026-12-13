@@ -2,7 +2,7 @@ import { mkRender } from '../../core/marcador.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc, esperar } from '../../core/dom.js';
 import { grupoTableroDN } from '../../core/aspectos.js';
-import { figuraTintada } from '../../core/figuras.js';
+import { FIGURAS, figuraTintada } from '../../core/figuras.js';
 import { crearDado3D } from '../../core/dado3d.js';
 import { resolver, elegirFicha as elegirFichaComun, DEF_COL, marcaHtml, pintarMarcas } from '../../core/fichasJug.js';
 import * as T from './motor.js';
@@ -78,13 +78,13 @@ function empezar() {
 
 /* ---------- ficha de cada jugador (botón «Fichas»): figura y color propios, sin repetir color ---------- */
 const DEF_FIG = ['leon', 'gato', 'perro', 'tigre'];
-let RES = resolver(null, DEF_FIG);
-const paleta = () => { RES = resolver(cfg.fich, DEF_FIG); };
+let RES = resolver(null, DEF_FIG, DEF_COL, FIGURAS);
+const paleta = () => { RES = resolver(cfg.fich, DEF_FIG, DEF_COL, FIGURAS); };
 const colJ = k => RES[k].hex, figJ = k => RES[k].fig;
 const asientos = () => cfg.jug.map((_, i) => i).filter(i => cfg.jug[i][1] !== 'n');
 const colP = j => colJ(asientos()[j] ?? j), figP = j => figJ(asientos()[j] ?? j);    // color y figura del jugador j de la partida (según su asiento)
 async function elegirColor(k) {
-  const r = await elegirFichaComun({ api, titulo: `Ficha de ${esc(cfg.jug[k][0] || 'Jugador ' + (k + 1))}`, fig: figJ(k), col: RES[k].id, usados: [0, 1, 2, 3].filter(i => i !== k && cfg.jug[i][1] !== 'n').map(i => RES[i].id) });
+  const r = await elegirFichaComun({ api, titulo: `Ficha de ${esc(cfg.jug[k][0] || 'Jugador ' + (k + 1))}`, figs: FIGURAS, fig: figJ(k), col: RES[k].id, usados: [0, 1, 2, 3].filter(i => i !== k && cfg.jug[i][1] !== 'n').map(i => RES[i].id) });
   if (!r) return;
   cfg.fich = cfg.fich || DEF_FIG.map((f, i) => [f, DEF_COL[i]]); cfg.fich[k] = [r.fig, r.col]; paleta(); api.setPref('cfg', cfg);
 }

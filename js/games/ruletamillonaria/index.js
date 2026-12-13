@@ -4,7 +4,6 @@ import { $, esc } from '../../core/dom.js';
 import { grupoTablero, grupoFondo } from '../../core/aspectos.js';
 import { crearTeclado } from '../../core/teclado.js';
 import { CATEGORIAS } from './paneles.js';
-import { resolver, elegirFicha as elegirFichaComun, DEF_COL, marcaHtml, pintarMarcas } from '../../core/fichasJug.js';
 import * as R from './motor.js';
 
 const FILAS = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
@@ -30,8 +29,7 @@ export async function mount(r, a) {
   asp = api.aspecto([{ ...grupoFondo('#rlJuego'), def: 't-n-plato-concurso' }, grupoTablero('Colores del panel'), { clave: 'ruleta', titulo: 'Colores de la ruleta', def: 'clasica', opciones: Object.entries(RUEDAS).map(([id, x]) => ({ id, nombre: x.nombre, sw: x.c.slice(0, 4) })) }], () => { if (S) { dibujar(); pintar(); } });
   await api.css(new URL('./ruletamillonaria.css', import.meta.url));
   const c0 = api.pref('cfg', null);
-  if (c0 && R.RONDAS.includes(c0.rondas) && R.NIVEL[c0.nivel] && Array.isArray(c0.jug) && c0.jug.length === 3) cfg = { ...c0, fich: Array.isArray(c0.fich) ? c0.fich.slice(0, 4) : null, jug: c0.jug.map(([n, t]) => [String(n).slice(0, 14), ['h', 'c', 'n'].includes(t) ? t : 'c']) };
-  paleta();
+  if (c0 && R.RONDAS.includes(c0.rondas) && R.NIVEL[c0.nivel] && Array.isArray(c0.jug) && c0.jug.length === 3) cfg = { ...c0, jug: c0.jug.map(([n, t]) => [String(n).slice(0, 14), ['h', 'c', 'n'].includes(t) ? t : 'c']) };
   const g = api.cargar(); S = g ? g.s : null; reg = g ? g.reg : false;
   tk = crearTeclado({ filas: FILAS, borrar: true, alPulsar: tecla, titulo: 'Ruleta Millonaria' });
   root.addEventListener('click', clic); root.addEventListener('input', alEscribir); root.addEventListener('keydown', teclaPanel);
@@ -40,7 +38,7 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); api.borrar(); location.hash = '#/cat/palabras'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin' && !girando) bucle(); },
-    config: { valores: () => ({ jug: cfg.jug.map(j => [j[0], j[1]]), rondas: cfg.rondas, nivel: cfg.nivel }), grupos: v => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: [0, 1, 2].map(i => colJ(i)), minimo: 1, marca: i => marcaHtml(figJ(i), colJ(i)), pintar: n => pintarMarcas(n), boton: { texto: '🎨 Fichas', accion: async (i, v) => { cfg.jug = v.jug.map(([n, t]) => [n, t]); await elegirFichaRl(i); } } }, { seccion: 'Partida', icono: '🎮', clave: 'rondas', titulo: 'Rondas', opciones: R.RONDAS.map(k => [k, String(k)]) }, { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: Object.entries(R.NIVEL).map(([k, x]) => [k, x.nombre]) }], aplicar: v => { cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.rondas = v.rondas; cfg.nivel = v.nivel; empezar(); } } });
+    config: { valores: () => ({ jug: cfg.jug.map(j => [j[0], j[1]]), rondas: cfg.rondas, nivel: cfg.nivel }), grupos: v => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: COL, minimo: 1 }, { seccion: 'Partida', icono: '🎮', clave: 'rondas', titulo: 'Rondas', opciones: R.RONDAS.map(k => [k, String(k)]) }, { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: Object.entries(R.NIVEL).map(([k, x]) => [k, x.nombre]) }], aplicar: v => { cfg.jug = v.jug.map(([n, t]) => [n, t]); cfg.rondas = v.rondas; cfg.nivel = v.nivel; empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
@@ -58,24 +56,13 @@ function setup() {
   S = null; res = null; clearTimeout(timer); if (tk) tk.cerrar(); cv = null;
   const n = cfg.jug.filter(j => j[1] !== 'n').length;
   root.innerHTML = `<p class="note">Gira la ruleta, di consonantes para ganar dinero, compra vocales y resuelve el panel antes que nadie. Gana quien más dinero acumule al final de las rondas.</p>
-    ${cfg.jug.map(([nom, t], i) => `<div class="jugfila" style="--c:${colJ(i)}"><span class="jf-dot">${marcaHtml(figJ(i), colJ(i))}</span><input class="nom" data-name="${i}" maxlength="14" value="${esc(nom)}" aria-label="Nombre del jugador ${i + 1}"><button class="btn" data-ficha="${i}" aria-label="Ficha del jugador">🎨 Fichas</button><div class="seg">${[['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']].map(([k, l]) => `<button class="btn ${t === k ? 'on' : ''}" data-tipo="${i},${k}">${l}</button>`).join('')}</div></div>`).join('')}
+    ${cfg.jug.map(([nom, t], i) => `<div class="jugfila" style="--c:${COL[i]}"><span class="jf-dot"></span><input class="nom" data-name="${i}" maxlength="14" value="${esc(nom)}" aria-label="Nombre del jugador ${i + 1}"><div class="seg">${[['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']].map(([k, l]) => `<button class="btn ${t === k ? 'on' : ''}" data-tipo="${i},${k}">${l}</button>`).join('')}</div></div>`).join('')}
     <div class="bar"><span class="lbl">Rondas</span><div class="seg">${R.RONDAS.map(k => `<button class="btn ${cfg.rondas === k ? 'on' : ''}" data-rondas="${k}">${k}</button>`).join('')}</div></div>
     <div class="bar"><span class="lbl">Dificultad de la CPU</span><div class="seg">${Object.entries(R.NIVEL).map(([k, v]) => `<button class="btn ${cfg.nivel === k ? 'on' : ''}" data-niv="${k}">${v.nombre}</button>`).join('')}</div></div>
     ${pieMenu({ deshabilitado: n < 1 })}
     <p class="note">${n < 1 ? 'Elige al menos un jugador.' : n === 1 ? 'Un solo jugador: juegas para hacer tu mejor marca.' : `${n} jugadores por turnos en este dispositivo.`}</p>`;
 }
-/* ---------- ficha de cada concursante (botón «Fichas»): figura y color propios, sin repetir color ---------- */
-const DEF_FIG = ['leon', 'gato', 'perro', 'tigre'];
-let RES = resolver(null, DEF_FIG);
-const paleta = () => { RES = resolver(cfg.fich, DEF_FIG); };
-const colJ = k => RES[k].hex, figJ = k => RES[k].fig;
-const asientos = () => cfg.jug.map((_, i) => i).filter(i => cfg.jug[i][1] !== 'n');
-const colP = j => colJ(asientos()[j] ?? j), figP = j => figJ(asientos()[j] ?? j);
-async function elegirFichaRl(k) {
-  const r = await elegirFichaComun({ api, titulo: `Ficha de ${esc(cfg.jug[k][0] || 'Jugador ' + (k + 1))}`, fig: figJ(k), col: RES[k].id, usados: [0, 1, 2].filter(i => i !== k && cfg.jug[i][1] !== 'n').map(i => RES[i].id) });
-  if (!r) return;
-  cfg.fich = cfg.fich || DEF_FIG.map((f, i) => [f, DEF_COL[i]]); cfg.fich[k] = [r.fig, r.col]; paleta(); api.setPref('cfg', cfg);
-}
+const COL = ['#FF4757', '#2F6BFF', '#12B76A'];
 async function nuevaSetup() { if (S && S.fase !== 'fin' && !await api.confirmar('¿Abandonar la partida actual?')) return; clearTimeout(timer); api.borrar(); setup(); }
 function empezar() {
   const jugadores = cfg.jug.filter(j => j[1] !== 'n').map(([nombre, t]) => ({ nombre: nombre.trim() || 'Jugador', cpu: t === 'c' }));
@@ -212,8 +199,7 @@ function comprobarRes() {
 function pintar() {
   if (!S || !$('#rlBoard')) return;
   const yo = R.jugador(S), fin = S.fase === 'fin', finRonda = S.fase === 'ronda' || fin, cons = R.quedan(S, false).length, voc = R.quedan(S, true).length;
-  mkRender($('#rlJ'), S.jug.map((p, j) => ({ lh: `${marcaHtml(figP(j), colP(j), 'mini')} ${esc(p.nombre)}${p.cpu ? ' 🤖' : ''} · ${p.total}`, v: R.dinero(p.banco), on: j === S.turno && !finRonda, st: `border-color:${colP(j)}` })));
-  pintarMarcas($('#rlJ'));
+  mkRender($('#rlJ'), S.jug.map((p, j) => ({ l: `${p.nombre}${p.cpu ? ' 🤖' : ''} · ${p.total}`, v: R.dinero(p.banco), on: j === S.turno && !finRonda, st: `border-color:${COL[j]}` })));
   // panel de letras
   const t = R.panel(S).t;
   $('#rlBoard').style.setProperty('--n', Math.max(8, ...t.split(' ').map(w => w.length)));
@@ -257,7 +243,7 @@ function pintar() {
   const f = $('#rlFin'); f.hidden = !finRonda;
   if (finRonda) {
     const orden = S.jug.map((j, k) => ({ ...j, k })).sort((a, b) => b.total - a.total);
-    f.innerHTML = `<h3>${fin ? '🏆 Clasificación final' : `Fin de la ronda ${S.ronda} de ${S.rondas}`}</h3><table>${orden.map(j => `<tr><td>${marcaHtml(figP(j.k), colP(j.k), 'mini')}${esc(j.nombre)}</td><td>${R.dinero(j.total)}</td></tr>`).join('')}</table>
+    f.innerHTML = `<h3>${fin ? '🏆 Clasificación final' : `Fin de la ronda ${S.ronda} de ${S.rondas}`}</h3><table>${orden.map(j => `<tr><td><i style="background:${COL[j.k]}"></i>${esc(j.nombre)}</td><td>${R.dinero(j.total)}</td></tr>`).join('')}</table>
       <div class="mk mka">${fin ? '' : '<button class="btn on" data-ac="ronda">Siguiente ronda</button>'}</div>`;
   }
   $('#rlLog').innerHTML = S.log.map(l => `<li>${esc(l)}</li>`).join('');
@@ -321,7 +307,6 @@ function teclaPanel(e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.id
 function abrirTeclado() { if (S && humano() && !girando && (res || S.fase === 'consonante' || S.fase === 'vocal')) tk.abrir(); else if (S && humano() && S.fase === 'girar' && !girando) api.aviso('Primero gira la ruleta, compra una vocal o pulsa Resolver.'); }
 function alEscribir(e) { if (e.target.dataset && e.target.dataset.name != null) cfg.jug[+e.target.dataset.name][0] = e.target.value.slice(0, 14); }
 function clic(e) {
-  if (e.target.closest('[data-ficha]')) { elegirFichaRl(+e.target.closest('[data-ficha]').dataset.ficha).then(() => { if (!S) setup(); }); return; }
   const t = e.target.closest('[data-i]');
   if (t && res) { res.cur = +t.dataset.i; tk.abrir(); pintar(); return; }
   const b = e.target.closest('button,[data-ac]'); if (!b) return; const d = b.dataset;

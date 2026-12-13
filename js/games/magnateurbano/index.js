@@ -16,7 +16,7 @@ let G = null, api = null, asp = null, root = null, vivo = false, jugando = false
 let cfg = { fich: null, jug: [['Tú', 'h'], ['CPU 1', 'c'], ['CPU 2', 'c'], ['CPU 3', 'n']], bote: true, subasta: true, dinero: 1600, rondas: 0, vel: 'normal', dobleEmbarque: false, unosPremio: false, mejoraLibre: false };
 
 /* ---------- fichas de los jugadores: figura con peana y color, cada uno la suya (botón «Fichas» de la pantalla de inicio) ---------- */
-const FIGS = FIGURAS.filter(f => f.dir !== 'p');                 // solo animales y vehículos (tienen peana)
+const FIGS = FIGURAS;                                            // las 36 fichas (como en el Juego de la Oca)
 const DEF_FIG = ['leon', 'gato', 'perro', 'tigre'], DEF_COL = ['rojo-m', 'azul-m', 'verde-m', 'amarillo-m'];
 const hexId = id => (COLORES.find(c => c.id === id) || COLORES[0]).hex;
 const figDe = k => { const v = cfg.fich && cfg.fich[k] && cfg.fich[k][0]; return FIGS.some(f => f.id === v) ? v : DEF_FIG[k]; };
