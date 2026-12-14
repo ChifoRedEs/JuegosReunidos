@@ -241,6 +241,7 @@ function sincronizarPanel() { if (!panel || !root) for (const k of Object.keys(p
 // Hueco al final de la página: lo justo para que, con el scroll abajo del todo, el panel flotante no tape el menú (solo lo que el panel ocupa por encima del borde inferior, menos el margen que la página ya deja)
 function espacioFinal() {
   const esp = $('#mmEsp'); if (!esp) return;
+  esp.style.height = '0px'; return;   // sin hueco bajo la barra inferior (el panel flotante se puede arrastrar para destapar el menú)
   if (!panel || panel.hidden) { esp.style.height = '0px'; return; }
   // Alto fijo = alto del panel + un respiro, menos lo que la página ya deja debajo (relleno y márgenes de los contenedores): no depende de dónde esté el panel
   let margen = 0; for (let n = esp.parentElement; n && n !== document.documentElement; n = n.parentElement) { const c = getComputedStyle(n); margen += (parseFloat(c.paddingBottom) || 0) + (parseFloat(c.marginBottom) || 0) + (parseFloat(c.borderBottomWidth) || 0); }
