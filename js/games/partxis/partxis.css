@@ -32,3 +32,19 @@
 
 .chk{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.35}
 .chk input{width:24px;height:24px;margin-top:1px;accent-color:var(--purple);flex:none}
+
+/* casillas de piedra más claras y blancas */
+.pzs .veil{fill:#fff;fill-opacity:.55}
+.pzs .celb{stroke:var(--pz-line)}
+/* modo noche: toques de neón (casillas resaltadas, bordes, dado, fichas, pastillas) */
+.juego-partxis[data-noche] .pzs .veil{fill-opacity:.42}
+.juego-partxis[data-noche] .pzv{border-color:var(--pz-star);box-shadow:0 0 6px var(--pz-star),0 0 18px color-mix(in srgb,var(--pz-star) 55%,transparent),inset 0 0 14px color-mix(in srgb,var(--pz-star) 35%,transparent)}
+.juego-partxis[data-noche] .pzs .celb{stroke:var(--pz-star);stroke-width:.6;filter:drop-shadow(0 0 .7px var(--pz-star))}
+.juego-partxis[data-noche] .pzs .fch{filter:drop-shadow(0 0 1.1px var(--g)) drop-shadow(0 0 2.4px var(--g))}
+.juego-partxis[data-noche] .pzs .mv{stroke:#fff;stroke-width:1.3;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 2.6px var(--pz-star))}
+.juego-partxis[data-noche] .pzs .dst{stroke-width:1.3;fill-opacity:.32;filter:drop-shadow(0 0 1.4px currentColor) drop-shadow(0 0 3px var(--pz-star))}
+.juego-partxis[data-noche] .pzs .turn{filter:drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor)}
+.juego-partxis[data-noche] .pcard{border-color:var(--pz-t,var(--pz-star));box-shadow:0 0 8px color-mix(in srgb,var(--pz-t,var(--pz-star)) 60%,transparent),inset 0 0 10px color-mix(in srgb,var(--pz-t,var(--pz-star)) 22%,transparent)}
+.juego-partxis[data-noche] .pwho{text-shadow:0 0 8px var(--pz-t)}
+.juego-partxis[data-noche] .pzrow .dado3d{filter:drop-shadow(0 0 7px var(--pz-t,var(--pz-star))) drop-shadow(0 0 16px var(--pz-t,var(--pz-star)))}
+.juego-partxis[data-noche] .pzs path[fill-opacity]{filter:drop-shadow(0 0 1.2px currentColor)}

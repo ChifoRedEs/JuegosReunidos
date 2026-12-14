@@ -228,7 +228,7 @@ function pintarJuego() {
   const sub = over || rodando ? '' : P.phase === 'move' ? (P.kind === 'libre' ? (P.step ? `Salida libre: con el ${P.step} sacas una ficha de casa.` : 'Segunda salida: saca otra ficha de casa.') : P.kind === 'bonus' ? `Premio: cuenta ${P.step}.` : P.step === 7 ? 'El 6 cuenta 7: no quedan fichas en casa.' : `Mueve ${P.step}.`) : '';
   if (!rodando) pintarDado(P.die, c, false);
   const acc = msg.startsWith(who) ? msg.slice(who.length).replace(/^[:\s]+/, '') : msg;
-  $('#pzWhoT').textContent = who; $('#pzDot').style.background = `var(--pz-${c})`;
+  $('#pzWhoT').textContent = who; $('#pzDot').style.background = `var(--pz-${c})`; $('.pzrow').style.setProperty('--pz-t', `var(--pz-${c})`);
   const m = $('#pzMsg'); m.textContent = msg.startsWith(who) ? acc.charAt(0).toUpperCase() + acc.slice(1) : msg; m.className = 'msg pact' + (over ? ' win' : '');
   $('#pzSub').textContent = sub;
   if (D3) D3.activar(humano && P.phase === 'roll' && !rodando && !P.anim, 'Toca el dado para tirar');
@@ -253,6 +253,7 @@ function aplicarTablero() {
     : { bg, cell: mezcla(bg, '#ffffff', .7), line: mezcla(acc, bg, .45), star: mezcla(acc, bg, .2), ink: mezcla(acc, '#000000', .6) };
   for (const k in v) r.style.setProperty('--pz-' + k, v[k]);
   PC.forEach(c => r.style.setProperty('--pz-' + c, HEX[c]));
+  if (p.modo === 'oscuro') r.dataset.noche = '1'; else delete r.dataset.noche;   // modo noche: toques de neón (CSS)
 }
 async function elegirFigura(i) {
   const c = PC[i], r = await elegirFichaComun({ api, titulo: `Ficha de ${esc(nombres[c] || PNAME[c])}`, figs: FIGURAS, fig: figDe(c), col: null, hexFijo: HEX[c] });
@@ -263,7 +264,7 @@ let refTimer = 0;
 const refrescar = () => { clearTimeout(refTimer); refTimer = setTimeout(() => { if (!rootEl) return; if (P) pintarJuego(); else { const t = rootEl.querySelector('.pzb'); if (t) t.innerHTML = pBoard(true); } }, 30); };
 function ficha(_f, c, x, y, r) {
   const url = figuraTintada(figDe(c), hexDe(c), refrescar);
-  if (url) { const w = r * 2.5; return `<ellipse cx="${x}" cy="${y + r * .95}" rx="${r * .8}" ry="${r * .22}" fill="#000" opacity=".22"/><image href="${url}" x="${(x - w / 2).toFixed(2)}" y="${(y - w * .62).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>`; }
+  if (url) { const w = r * 2.5; return `<ellipse cx="${x}" cy="${y + r * .95}" rx="${r * .8}" ry="${r * .22}" fill="#000" opacity=".22"/><image href="${url}" x="${(x - w / 2).toFixed(2)}" y="${(y - w * .62).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" preserveAspectRatio="xMidYMid meet" class="fch" style="pointer-events:none;--g:var(--pz-${c})"/>`; }
   return `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--pz-${c})" stroke="rgba(0,0,0,.55)" stroke-width=".8" stroke-linejoin="round"/>`;      // mientras se tiñe la figura
 }
 // Pastilla con el nombre del jugador, pegada al borde de su casa (arriba las de arriba, abajo las de abajo)
@@ -292,7 +293,7 @@ function pBoard(preview) {
     const nom = { am: 'amarillo', az: 'azul', ro: 'rojo', ve: 'verde' };
     const ENT = { 68: 'amarillo', 17: 'azul', 34: 'rojo', 51: 'verde' };
     const img = st ? 'salida-color-' + nom[st] : ENT[n] ? 'segura-pasillo-' + ENT[n] : PSAFE.has(n) ? 'casilla-segura-turquesa' : 'casilla-piedra-' + (1 + (n % 2));
-    s += `<g transform="translate(${x + .6} ${y + .6})"><g clip-path="url(#cl${U})"><image href="img/partxis/${img}.webp" width="8.8" height="8.8"/>${st || PSAFE.has(n) ? '' : '<rect width="8.8" height="8.8" style="fill:var(--pz-line)" fill-opacity=".22"/>'}</g><rect width="8.8" height="8.8" rx="2.2" fill="none" stroke-width=".5" style="stroke:var(--pz-line)"/></g>`;
+    s += `<g transform="translate(${x + .6} ${y + .6})"><g clip-path="url(#cl${U})"><image href="img/partxis/${img}.webp" width="8.8" height="8.8"/>${st || PSAFE.has(n) ? '' : '<rect class="veil" width="8.8" height="8.8"/>'}</g><rect class="celb" width="8.8" height="8.8" rx="2.2" fill="none" stroke-width=".5"/></g>`;
   }
   for (const c of PC) for (let k = 1; k <= 7; k++) { const [r, cc] = PCORR(c, k); s += `<g transform="translate(${cc * 10 + .6} ${r * 10 + .6})" clip-path="url(#cl${U})"><image href="img/partxis/pasillo-${{am:'amarillo',az:'azul',ro:'rojo',ve:'verde'}[c]}.webp" width="8.8" height="8.8"/></g>`; }
   s += `<image href="img/partxis/centro-meta.webp" x="80" y="80" width="30" height="30"/>`;
