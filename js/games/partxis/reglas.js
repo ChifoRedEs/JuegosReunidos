@@ -4,7 +4,7 @@ import { PC, PNAME, PSTART, PSAFE, absOf, pKey } from './tablero.js';
 export const nombre = (P, c) => (P.names && P.names[c]) || PNAME[c];
 export const actual = P => P.order[P.turn];
 export const esCPU = (P, c) => P.cfg[c] === 'c';
-export function log(P, t) { P.log.unshift(t); if (P.log.length > 5) P.log.length = 5; }
+export function log(P, t) { P.log.unshift(t); if (P.log.length > 8) P.log.length = 8; }
 // ---------- Por parejas: Amarillo + Rojo contra Azul + Verde (colores enfrentados) ----------
 export const COMPANERO = { am: 'ro', ro: 'am', az: 've', ve: 'az' };
 export const equipo = c => (c === 'am' || c === 'ro' ? 0 : 1);
