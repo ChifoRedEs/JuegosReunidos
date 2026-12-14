@@ -198,8 +198,10 @@ function rJuego() {
   quitarDado();
   rootEl.innerHTML = `
     <div class="pzv" id="pzView"><div class="pzb" id="pzTab" style="width:${zoom() * 100}%"></div></div>
-    <div class="dadozona" id="pzDado"></div>
-    <div class="pbar"><div><div class="msg" id="pzMsg" role="status" aria-live="polite"></div><div class="note" id="pzSub"></div></div></div>
+    <div class="pzrow">
+      <div class="pcard" role="status" aria-live="polite"><div class="pwho" id="pzWho"><i class="pdot" id="pzDot"></i><span id="pzWhoT"></span></div><div class="msg pact" id="pzMsg"></div><div class="note psub" id="pzSub"></div></div>
+      <div class="dadozona" id="pzDado"></div>
+    </div>
     <ul class="plog" id="pzLog"></ul>${api.barraHtml()}`;
   iniciarDado();
 }
@@ -225,7 +227,9 @@ function pintarJuego() {
   const msg = over ? (P.parejas ? `¡Ganan ${nombreEquipo(P, P.winner)}!` : `¡Gana ${nombre(P, P.winner)}!`) : rodando ? `${who} tira…` : P.phase === 'pass' ? P.note : P.phase === 'roll' ? (esCPU(P, c) ? `${who} va a tirar…` : `${who}: tira el dado.`) : (esCPU(P, c) ? `${who} está pensando…` : `${who}: toca una ficha resaltada.`);
   const sub = over || rodando ? '' : P.phase === 'move' ? (P.kind === 'libre' ? (P.step ? `Salida libre: con el ${P.step} sacas una ficha de casa.` : 'Segunda salida: saca otra ficha de casa.') : P.kind === 'bonus' ? `Premio: cuenta ${P.step}.` : P.step === 7 ? 'El 6 cuenta 7: no quedan fichas en casa.' : `Mueve ${P.step}.`) : '';
   if (!rodando) pintarDado(P.die, c, false);
-  const m = $('#pzMsg'); m.textContent = msg; m.className = 'msg' + (over ? ' win' : '');
+  const acc = msg.startsWith(who) ? msg.slice(who.length).replace(/^[:\s]+/, '') : msg;
+  $('#pzWhoT').textContent = who; $('#pzDot').style.background = `var(--pz-${c})`;
+  const m = $('#pzMsg'); m.textContent = msg.startsWith(who) ? acc.charAt(0).toUpperCase() + acc.slice(1) : msg; m.className = 'msg pact' + (over ? ' win' : '');
   $('#pzSub').textContent = sub;
   if (D3) D3.activar(humano && P.phase === 'roll' && !rodando && !P.anim, 'Toca el dado para tirar');
   $('#pzLog').innerHTML = P.log.map(l => `<li>${esc(l)}</li>`).join('');
@@ -262,6 +266,13 @@ function ficha(_f, c, x, y, r) {
   if (url) { const w = r * 2.5; return `<ellipse cx="${x}" cy="${y + r * .95}" rx="${r * .8}" ry="${r * .22}" fill="#000" opacity=".22"/><image href="${url}" x="${(x - w / 2).toFixed(2)}" y="${(y - w * .62).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>`; }
   return `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--pz-${c})" stroke="rgba(0,0,0,.55)" stroke-width=".8" stroke-linejoin="round"/>`;      // mientras se tiñe la figura
 }
+// Pastilla con el nombre del jugador, pegada al borde de su casa (arriba las de arriba, abajo las de abajo)
+function pastilla(c, hx, hy, texto) {
+  const t = texto.length > 12 ? texto.slice(0, 11) + '…' : texto, w = Math.min(44, Math.max(26, t.length * 3.6 + 11)), h = 9.5, r = 4, x = hx + 40 - w / 2, arriba = hy < 50;
+  const y = arriba ? hy + 4 : hy + 76 - h;
+  const d = arriba ? `M${x},${y}h${w}v${h - r}a${r},${r} 0 0 1 ${-r},${r}h${-(w - 2 * r)}a${r},${r} 0 0 1 ${-r},${-r}z` : `M${x},${y + h}h${w}v${-(h - r)}a${r},${r} 0 0 0 ${-r},${-r}h${-(w - 2 * r)}a${r},${r} 0 0 0 ${-r},${r}z`;
+  return `<path d="${d}" fill="#141B3A" fill-opacity=".86" stroke="var(--pz-${c})" stroke-width=".9"/><text x="${hx + 40}" y="${y + h / 2 + 2.1}" text-anchor="middle" font-size="5.8" font-weight="800" fill="#fff" style="font-family:Nunito,sans-serif">${esc(t)}</text>`;
+}
 let uidTab = 0;
 function pBoard(preview) {
   const U = ++uidTab;
@@ -273,7 +284,7 @@ function pBoard(preview) {
     const etiqueta = on ? ((P ? P.names[c] : nombres[c]) || (cf === 'c' ? 'CPU' : 'Persona')) : '';
     s += `<g opacity="${on ? 1 : .3}"><g transform="translate(${hx + 4} ${hy + 4})" clip-path="url(#cc${U})"><image href="img/partxis/casa-${{am:'amarillo',az:'azul',ro:'rojo',ve:'verde'}[c]}.webp" width="72" height="72"/></g>
       ${cur === c ? `<rect class="turn" x="${hx + 4}" y="${hy + 4}" width="72" height="72" rx="14" fill="none" stroke-width="2.4" style="stroke:var(--pz-${c})"/>` : ''}
-      <text class="pzt" x="${hx + 40}" y="${hy + 70}" text-anchor="middle" font-size="6.5" font-weight="800">${esc(etiqueta)}</text></g>`;
+      ${on ? pastilla(c, hx, hy, etiqueta) : ''}</g>`;
   }
   // recorrido: casillas grandes, redondeadas y llamativas
   for (let n = 1; n <= 68; n++) {
