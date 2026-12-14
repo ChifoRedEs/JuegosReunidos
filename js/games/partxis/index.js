@@ -262,27 +262,29 @@ function ficha(_f, c, x, y, r) {
   if (url) { const w = r * 2.5; return `<ellipse cx="${x}" cy="${y + r * .95}" rx="${r * .8}" ry="${r * .22}" fill="#000" opacity=".22"/><image href="${url}" x="${(x - w / 2).toFixed(2)}" y="${(y - w * .62).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>`; }
   return `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--pz-${c})" stroke="rgba(0,0,0,.55)" stroke-width=".8" stroke-linejoin="round"/>`;      // mientras se tiñe la figura
 }
+let uidTab = 0;
 function pBoard(preview) {
+  const U = ++uidTab;
   const cur = P && P.phase !== 'over' ? actual(P) : null, human = !!P && P.phase === 'move' && !esCPU(P, cur) && !P.anim, f = 0;
-  let s = `<svg class="pzs" viewBox="0 0 190 190" role="img" aria-label="Tablero de parchís"><rect class="bg" width="190" height="190"/>`;
+  let s = `<svg class="pzs" viewBox="0 0 190 190" role="img" aria-label="Tablero de parchís"><defs><clipPath id="cl${U}"><rect width="8.8" height="8.8" rx="2.2"/></clipPath><clipPath id="cc${U}"><rect width="72" height="72" rx="14"/></clipPath></defs><rect class="bg" width="190" height="190"/>`;
   // casas pequeñas y discretas: el protagonismo es del recorrido
   for (const c of PC) {
     const [hx, hy] = PHOUSE[c], cf = P ? P.cfg[c] : cfgSetup[c], on = !!cf;
     const etiqueta = on ? ((P ? P.names[c] : nombres[c]) || (cf === 'c' ? 'CPU' : 'Persona')) : '';
-    s += `<g opacity="${on ? 1 : .3}"><rect x="${hx + 4}" y="${hy + 4}" width="72" height="72" rx="14" style="fill:var(--pz-${c});fill-opacity:.12"/>
+    s += `<g opacity="${on ? 1 : .3}"><g transform="translate(${hx + 4} ${hy + 4})" clip-path="url(#cc${U})"><image href="img/partxis/casa-${{am:'amarillo',az:'azul',ro:'rojo',ve:'verde'}[c]}.webp" width="72" height="72"/></g>
       ${cur === c ? `<rect class="turn" x="${hx + 4}" y="${hy + 4}" width="72" height="72" rx="14" fill="none" stroke-width="2.4" style="stroke:var(--pz-${c})"/>` : ''}
-      <circle cx="${hx + 40}" cy="${hy + 40}" r="21" style="fill:none;stroke:var(--pz-${c})" stroke-width="1.6"/><image href="img/partxis/nido.webp" x="${hx + 20}" y="${hy + 20}" width="40" height="40" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>
       <text class="pzt" x="${hx + 40}" y="${hy + 70}" text-anchor="middle" font-size="6.5" font-weight="800">${esc(etiqueta)}</text></g>`;
   }
   // recorrido: casillas grandes, redondeadas y llamativas
   for (let n = 1; n <= 68; n++) {
     const [r, c] = PTRACK[n], st = PC.find(k => PSTART[k] === n), x = c * 10, y = r * 10;
-    s += `<rect x="${x + .6}" y="${y + .6}" width="8.8" height="8.8" rx="2.4" stroke-width=".7" style="stroke:var(--pz-line);fill:${st ? `var(--pz-${st})` : 'var(--pz-cell)'}"/>`;
-    if (PSAFE.has(n) && !st) s += `<image href="img/partxis/seguro.webp" x="${x + 1.2}" y="${y + 1.2}" width="7.6" height="7.6" style="pointer-events:none"/>`;
-    if (st) s += `<image href="img/partxis/salida.webp" x="${x + 1}" y="${y + 1}" width="8" height="8" style="pointer-events:none"/>`;
+    const nom = { am: 'amarillo', az: 'azul', ro: 'rojo', ve: 'verde' };
+    const ENT = { 68: 'amarillo', 17: 'azul', 34: 'rojo', 51: 'verde' };
+    const img = st ? 'salida-color-' + nom[st] : ENT[n] ? 'segura-pasillo-' + ENT[n] : PSAFE.has(n) ? 'casilla-segura-turquesa' : 'casilla-piedra-' + (1 + (n % 2));
+    s += `<g transform="translate(${x + .6} ${y + .6})"><g clip-path="url(#cl${U})"><image href="img/partxis/${img}.webp" width="8.8" height="8.8"/>${st || PSAFE.has(n) ? '' : '<rect width="8.8" height="8.8" style="fill:var(--pz-line)" fill-opacity=".22"/>'}</g><rect width="8.8" height="8.8" rx="2.2" fill="none" stroke-width=".5" style="stroke:var(--pz-line)"/></g>`;
   }
-  for (const c of PC) for (let k = 1; k <= 7; k++) { const [r, cc] = PCORR(c, k); s += `<rect x="${cc * 10 + .6}" y="${r * 10 + .6}" width="8.8" height="8.8" rx="2.4" stroke-width=".7" style="stroke:var(--pz-line);fill:var(--pz-${c});fill-opacity:${(.32 + k * .08).toFixed(2)}"/>`; }
-  for (const c of PC) s += `<polygon points="${PTRI[c]}" stroke-width=".8" stroke-linejoin="round" style="stroke:var(--pz-cell);fill:var(--pz-${c})"/>`;
+  for (const c of PC) for (let k = 1; k <= 7; k++) { const [r, cc] = PCORR(c, k); s += `<g transform="translate(${cc * 10 + .6} ${r * 10 + .6})" clip-path="url(#cl${U})"><image href="img/partxis/pasillo-${{am:'amarillo',az:'azul',ro:'rojo',ve:'verde'}[c]}.webp" width="8.8" height="8.8"/></g>`; }
+  s += `<image href="img/partxis/centro-meta.webp" x="80" y="80" width="30" height="30"/>`;
   if (!P) return s + '</svg>';
   ptsMov = [];
   const mvSet = new Set(human ? P.moves.map(m => m.c + m.i) : []);
@@ -293,7 +295,7 @@ function pBoard(preview) {
       if (seen.has(key)) continue; seen.add(key);
       const [x, y] = pXY(m.c, m.to, m.i);
       s += `<g data-dest="${m.to}" style="cursor:pointer"><circle class="dst" cx="${x}" cy="${y}" r="6.3" style="stroke:var(--pz-${m.c});fill:var(--pz-${m.c});fill-opacity:.18"/><g opacity=".5">${ficha(f, m.c, x, y, m.to === 71 ? 3 : 4.2)}</g>
-        ${m.cap ? `<image href="img/partxis/captura.webp" x="${x + 1.5}" y="${y - 9}" width="8" height="8" style="pointer-events:none"/>` : ''}<circle cx="${x}" cy="${y}" r="8" fill="transparent"/></g>`;
+        ${m.cap ? `<image href="img/partxis/icono-captura.webp" x="${x + 1.5}" y="${y - 10}" width="9" height="9" style="pointer-events:none"/>` : ''}<circle cx="${x}" cy="${y}" r="8" fill="transparent"/></g>`;
     }
   }
   // fichas: dos en la misma casilla se dibujan una al lado de la otra
