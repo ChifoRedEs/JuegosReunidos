@@ -785,7 +785,27 @@ async function abrirJuego(id, t) {
   actual = { j, mod, api };
   window.scrollTo(0, 0);                                    // arriba al entrar (antes de montar: un montaje lento no debe devolver al jugador arriba cuando ya ha bajado)
   try { await mod.mount(root, api); activarSolape(root); activarTarjetas(root); } catch (e) { console.error(e); root.innerHTML = '<p class="msg err">Error al abrir el juego.</p>'; return; }
+  ajustarBarra(root);
   api.vigilarInicio(); api.arranque();
+}
+/* Barra inferior común pegada al final de la pantalla: si el contenido de la partida es más corto que la pantalla, el hueco sobrante
+   se reparte encima de la barra (no debajo). Si el contenido es más alto que la pantalla, la barra queda al final del contenido (se desplaza). */
+function ajustarBarra(root) {
+  const main = root.parentElement; if (!main || typeof ResizeObserver === 'undefined') return;
+  const ajusta = () => {
+    const bar = root.querySelector('.barra-gen'); if (!bar || !root.isConnected) return;
+    if (bar.dataset.base === undefined) bar.dataset.base = String(parseFloat(getComputedStyle(bar).marginTop) || 0);
+    const cs = getComputedStyle(main), extra = parseFloat(bar.dataset.extra || '0'), mb = parseFloat(getComputedStyle(bar).marginBottom) || 0;
+    const libre = main.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom) - (bar.getBoundingClientRect().bottom + mb) + extra - main.clientTop;
+    const nuevo = Math.max(0, Math.round(libre));
+    if (String(nuevo) === bar.dataset.extra) return;
+    bar.dataset.extra = String(nuevo);
+    bar.style.marginTop = nuevo ? (parseFloat(bar.dataset.base) + nuevo) + 'px' : '';
+  };
+  const ro = new ResizeObserver(() => requestAnimationFrame(ajusta));
+  ro.observe(root); ro.observe(main);
+  new MutationObserver(() => requestAnimationFrame(ajusta)).observe(root, { childList: true, subtree: true });
+  ajusta();
 }
 window.addEventListener('hashchange', render);
 /* Deslizar a izquierda/derecha cambia de pantalla en el orden del menú superior (Lógica → … → Ajustes).
