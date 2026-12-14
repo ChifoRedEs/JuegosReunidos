@@ -1,20 +1,24 @@
 import { pieMenu } from '../../core/pie.js';
-import { grupoFigura, figuraTintada } from '../../core/figuras.js';
+import { FIGURAS, figuraTintada } from '../../core/figuras.js';
 import { $, esc, rnd } from '../../core/dom.js';
 import { crearDado3D, grupoDado } from '../../core/dado3d.js';
 import { PC, PNAME, PSTART, PSAFE, PHOUSE, PTRACK, PTRI, PCORR, PIPS, pXY, pKey } from './tablero.js';
-import { nombre, actual, esCPU, nuevaPartida, legales, tirar, mover, siguiente, mejorJugada, fichasDe, equipo, nombreEquipo, COMPANERO } from './reglas.js';
-import { gruposFichas, estilo } from '../../core/fichas.js';
-import { grupoFondo, grupoPersonaje, imgPersonaje } from '../../core/aspectos.js';
+import { nombre, actual, esCPU, nuevaPartida, legales, tirar, mover, siguiente, mejorJugada, fichasDe, equipo, nombreEquipo, COMPANERO, NIVELES } from './reglas.js';
+import { grupoTableroDN, PALETAS_DN } from '../../core/aspectos.js';
+import { elegirFicha as elegirFichaComun, marcaHtml, pintarMarcas } from '../../core/fichasJug.js';
 
 const VEL = { rapida: .5, normal: 1, lenta: 1.7 };
 let P = null, api = null, asp = null, rootEl = null, modo = 'setup', timer = null, ivDado = null, ivAnim = null, rodando = false, ptsMov = [], ultFoco = '', D3 = null, tokD = 0;
 let cfgSetup = { am: 'h', az: 'c', ro: 'c', ve: 'c' }, nombres = {}, libre = false, parejas = false;
-const velMult = () => VEL[api.pref('vel', 'normal')] || 1;
+const velF = () => VEL[api.pref('velf', api.pref('vel', 'normal'))] || 1;   // velocidad de movimiento de las fichas y del dado
+const velC = () => VEL[api.pref('velc', api.pref('vel', 'normal'))] || 1;   // tiempo de respuesta de la CPU
+const HEX = { am: '#FFC21A', az: '#2F6BFF', ro: '#FF4757', ve: '#0FB56A' };   // cada ficha lleva el color de su esquina
+const FIG0 = { am: 'leon', az: 'delfin', ro: 'tigre', ve: 'tortuga' };
+let figs = { ...FIG0 }, nivel = 'media';
+const figDe = c => figs[c] || FIG0[c];
 let zoomN = 1;
 const ZOOMS = [1, 1.4, 1.8];                                   // Todo → Grande → Muy grande (doble toque en el tablero)
 const zoom = () => zoomN;
-const forma = () => (asp && asp.valores.fichas) || 'canica';
 
 /* ---------- validación / migración ---------- */
 export function validar(x) {
@@ -31,7 +35,7 @@ export function validar(x) {
   return { cfg, names, order: x.order.slice(), pieces: Object.fromEntries(x.order.map(c => [c, x.pieces[c].slice()])), turn: x.turn, phase: x.phase, die: x.die ?? null,
     step: x.step, kind: x.kind, pend: x.pend.slice(), sixes: x.sixes, again: !!x.again, lastMoved: x.lastMoved ?? null, winner: x.phase === 'over' ? x.winner : null,
     salidaLibre: !!x.salidaLibre, primera: Object.fromEntries(x.order.map(c => [c, !!(x.primera && x.primera[c])])), extraSalida: !!x.extraSalida,
-    parejas: !!x.parejas && x.order.length === 4, lastC: x.order.includes(x.lastC) ? x.lastC : null };
+    parejas: !!x.parejas && x.order.length === 4, lastC: x.order.includes(x.lastC) ? x.lastC : null, nivel: ['facil', 'media', 'dificil'].includes(x.nivel) ? x.nivel : 'media' };
 }
 export const migrarV1 = d => d;
 export function resumen(d) {
@@ -46,32 +50,28 @@ function restaurar(d) {
 }
 function guardar() {
   if (!P) return;
-  const d = { cfg: P.cfg, names: P.names, order: P.order, pieces: P.pieces, turn: P.turn, phase: P.phase, die: P.die, step: P.step, kind: P.kind, pend: P.pend, sixes: P.sixes, again: P.again, lastMoved: P.lastMoved, winner: P.winner, salidaLibre: P.salidaLibre, primera: P.primera, extraSalida: P.extraSalida, parejas: !!P.parejas, lastC: P.lastC || null };
+  const d = { cfg: P.cfg, names: P.names, order: P.order, pieces: P.pieces, turn: P.turn, phase: P.phase, die: P.die, step: P.step, kind: P.kind, pend: P.pend, sixes: P.sixes, again: P.again, lastMoved: P.lastMoved, winner: P.winner, salidaLibre: P.salidaLibre, primera: P.primera, extraSalida: P.extraSalida, parejas: !!P.parejas, lastC: P.lastC || null, nivel: P.nivel || 'media' };
   const r = resumen(d); api.guardar(d, r.texto, r.fin);
 }
 
 /* ---------- ciclo de vida ---------- */
-const DEFS_ASPECTO = [
-  ...grupoDado(),
-  { ...{ ...grupoFondo('#pzView'), def: 't-n-mesa-juegos-1' }, tt: true }, grupoPersonaje('Personajes (tus fichas)'),
-  { clave: 'tablero', tt: true, titulo: 'Tablero', def: 'cielo', opciones: [{ id: 'cielo', nombre: 'Cielo', sw: ['#EAF1FF', '#fff'] }, { id: 'madera', nombre: 'Madera', sw: ['#C98F53', '#FFEFD0'] }, { id: 'oscuro', nombre: 'Noche', sw: ['#0E1430', '#232F63'] }, { id: 'caramelo', nombre: 'Caramelo', sw: ['#FFD3EA', '#FFF6FB'] }] },
-  grupoFigura({ clave: 'fichas', titulo: 'Figura de las fichas', def: 'canica' }),
-  ...gruposFichas({ pocos: true, titulo: 'Fichas', tituloEstilos: 'Estilos de Fichas', icono: '🎲', lados: ['Amarillo', 'Azul', 'Rojo', 'Verde'], formas: false }),
-];
+const DEFS_ASPECTO = [...grupoDado(), grupoTableroDN('Tablero')];
 export async function mount(root, a) {
   api = a; rootEl = root; rodando = false; ultFoco = '';
   asp = api.aspecto(DEFS_ASPECTO, () => {
     if (D3) D3.estilo(asp.valores);
-    aplicarFichas();
+    aplicarTablero();
     if (modo === 'setup' || !P) { if (rootEl) rSetup(); return; }
     const t = $('#pzTab'); if (t) t.style.width = zoom() * 100 + '%';
     ultFoco = ''; pintarJuego();
   });
-  await api.css(new URL('../../../css/fichas.css', import.meta.url));
   await api.css(new URL('./partxis.css', import.meta.url));
   const c0 = api.pref('cfg', null);
   if (c0 && PC.every(c => ['h', 'c', null].includes(c0[c] ?? null)) && PC.filter(c => c0[c]).length >= 2) cfgSetup = { am: c0.am ?? null, az: c0.az ?? null, ro: c0.ro ?? null, ve: c0.ve ?? null };
   libre = !!api.pref('libre', false); parejas = !!api.pref('parejas', false);
+  const f0 = api.pref('figs', null); figs = { ...FIG0 }; if (f0 && typeof f0 === 'object') PC.forEach(c => { if (FIGURAS.some(x => x.id === f0[c])) figs[c] = f0[c]; });
+  nivel = ['facil', 'media', 'dificil'].includes(api.pref('nivel', 'media')) ? api.pref('nivel', 'media') : 'media';
+  aplicarTablero();
   const n0 = api.pref('names', {}); nombres = n0 && typeof n0 === 'object' ? { ...n0 } : {};
   zoomN = ZOOMS.includes(+api.pref('zoom', 1)) ? +api.pref('zoom', 1) : 1;
   root.addEventListener('pointerup', dobleToque);
@@ -80,7 +80,15 @@ export async function mount(root, a) {
     salir: () => { clearTimeout(timer); clearInterval(ivDado); clearInterval(ivAnim); rodando = false; P = null; api.borrar(); modo = 'setup'; location.hash = '#/cat/tablero'; },
     pausar: () => { clearTimeout(timer); },
     reanudar: () => { if (P && P.phase !== 'over') drive(); },
-    config: { valores: () => ({ jug: PC.map(c => [nombres[c] || '', cfgSetup[c] || 'n']), parejas, libre, vel: api.pref('vel', 'normal') }), grupos: v => [{ jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: PC.map(c => `var(--pz-${c})`), ph: i => PNAME[PC[i]], minimo: 2, nota: 'El nombre es opcional: sin él se usa el color.' }, { seccion: 'Reglas', icono: '📏', clave: 'parejas', titulo: 'Por parejas (con 4 jugadores)', opciones: [[true, 'Sí'], [false, 'No']], visible: v.jug.every(j => j[1] !== 'n'), nota: 'Amarillo y Rojo contra Azul y Verde.' }, { seccion: 'Reglas', clave: 'libre', titulo: 'Salida libre', opciones: [[true, 'Sí'], [false, 'No']] }, { seccion: 'Dificultad', icono: '🧠', clave: 'vel', titulo: 'Velocidad CPU', opciones: [['rapida', 'Rápida'], ['normal', 'Normal'], ['lenta', 'Lenta']] }], aplicar: v => { PC.forEach((c, i) => { cfgSetup[c] = v.jug[i][1] === 'n' ? null : v.jug[i][1]; nombres[c] = v.jug[i][0].slice(0, 14); }); api.setPref('names', nombres); api.setPref('cfg', cfgSetup); libre = !!v.libre; parejas = !!v.parejas; api.setPref('libre', libre); api.setPref('parejas', parejas); api.setPref('vel', v.vel); iniciarPartida(); } } });
+    config: { valores: () => ({ jug: PC.map(c => [nombres[c] || '', cfgSetup[c] || 'n']), parejas, libre, nivel, velf: api.pref('velf', api.pref('vel', 'normal')), velc: api.pref('velc', api.pref('vel', 'normal')) }), grupos: v => [
+      { jugadores: true, clave: 'jug', seccion: 'Jugadores', icono: '👥', colores: PC.map(c => HEX[c]), ph: i => PNAME[PC[i]], minimo: 2, nota: 'El nombre es opcional: sin él se usa el color. Cada ficha lleva el color de su esquina.', marca: i => marcaHtml(figDe(PC[i]), HEX[PC[i]]), pintar: n => pintarMarcas(n),
+        boton: { texto: '🎨 Fichas', accion: async (i, vv) => { PC.forEach((c, k) => { nombres[c] = (vv.jug[k][0] || '').slice(0, 14); }); await elegirFigura(i); } } },
+      { seccion: 'Reglas', icono: '📏', clave: 'parejas', titulo: 'Por parejas (con 4 jugadores)', opciones: [[true, 'Sí'], [false, 'No']], visible: v.jug.every(j => j[1] !== 'n'), nota: 'Amarillo y Rojo contra Azul y Verde.' },
+      { seccion: 'Reglas', clave: 'libre', titulo: 'Salida libre', opciones: [[true, 'Sí'], [false, 'No']] },
+      { seccion: 'Dificultad', icono: '🧠', clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: NIVELES, nota: 'Fácil: la CPU juega casi al azar. Media: juega con cabeza, pero se despista. Difícil: calcula riesgos, protege sus fichas, forma barreras y aprovecha cada comida.' },
+      { seccion: 'Velocidad', icono: '⏱️', clave: 'velf', titulo: 'Movimiento de las fichas', opciones: [['rapida', 'Rápida'], ['normal', 'Normal'], ['lenta', 'Lenta']] },
+      { seccion: 'Velocidad', clave: 'velc', titulo: 'Respuesta de la CPU', opciones: [['rapida', 'Rápida'], ['normal', 'Normal'], ['lenta', 'Lenta']] }],
+      aplicar: v => { PC.forEach((c, i) => { cfgSetup[c] = v.jug[i][1] === 'n' ? null : v.jug[i][1]; nombres[c] = v.jug[i][0].slice(0, 14); }); api.setPref('names', nombres); api.setPref('cfg', cfgSetup); libre = !!v.libre; parejas = !!v.parejas; api.setPref('libre', libre); api.setPref('parejas', parejas); nivel = v.nivel; api.setPref('nivel', nivel); api.setPref('velf', v.velf); api.setPref('velc', v.velc); iniciarPartida(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   const g = api.cargar();
   if (g) { restaurar(g); modo = 'juego'; rJuego(); pintarJuego(); drive(); }
@@ -109,16 +117,16 @@ const ptsJugador = c => { const l = P.pieces[c].map((p, i) => [p, i]).filter(([p
 /* ---------- flujo de juego (el motor está en reglas.js; aquí van temporizadores y animación) ---------- */
 function drive() {
   if (!P || P.phase === 'over' || P.anim || rodando) return;
-  const c = actual(P), t = ms => ms * velMult();
+  const c = actual(P), t = ms => ms * velC();
   clearTimeout(timer);
-  if (P.phase === 'pass') timer = setTimeout(() => { if (!P) return; siguiente(P); guardar(); pintarJuego(); drive(); }, t(1200));
+  if (P.phase === 'pass') timer = setTimeout(() => { if (!P) return; siguiente(P); guardar(); pintarJuego(); drive(); }, 1200 * velF());
   else if (esCPU(P, c) && P.phase === 'roll' && (api.pensando() || true)) timer = setTimeout(iniciarTirada, t(700));
   else if (esCPU(P, c) && P.phase === 'move' && (api.pensando() || true)) timer = setTimeout(() => { if (P && P.phase === 'move') jugarMov(mejorJugada(P)); }, t(650));
 }
 function iniciarTirada() {
   if (!P || P.phase !== 'roll' || rodando || P.anim) return;
   clearTimeout(timer); rodando = true; api.sonido('dado'); api.vibrar(10);
-  const c = actual(P), v = 1 + rnd(6), ms = Math.round(900 * velMult());
+  const c = actual(P), v = 1 + rnd(6), ms = Math.round(900 * velF());
   pintarJuego();
   if (D3) D3.color(getComputedStyle(rootEl).getPropertyValue('--pz-' + c).trim());
   const fin = () => { rodando = false; if (!P) return; tirar(P, v); guardar(); pintarJuego(); drive(); };
@@ -151,8 +159,8 @@ function animar(info, fin) {
   ivAnim = setInterval(() => {
     if (!P) { clearInterval(ivAnim); return; }
     P.ov[k0] = pasos[k]; if (tab) tab.innerHTML = pBoard(); seguir(...pXY(info.c, pasos[k], info.i)); k++;
-    if (k >= pasos.length) { clearInterval(ivAnim); ivAnim = null; setTimeout(() => { if (!P) return; P.anim = false; P.ov = null; fin(); }, 120 * velMult()); }
-  }, Math.max(45, Math.round(110 * velMult())));
+    if (k >= pasos.length) { clearInterval(ivAnim); ivAnim = null; setTimeout(() => { if (!P) return; P.anim = false; P.ov = null; fin(); }, 120 * velF()); }
+  }, Math.max(45, Math.round(110 * velF())));
 }
 
 /* ---------- pantallas ---------- */
@@ -169,12 +177,10 @@ function rSetup() {
       <div class="seg">${[['h', 'Persona'], ['c', 'CPU'], ['n', 'Nadie']].map(([t, l]) => `<button class="btn ${(cfgSetup[c] || 'n') === t ? 'on' : ''}" data-cfg="${c},${t}">${l}</button>`).join('')}</div></div>`).join('')}
     <label class="chk"><input type="checkbox" id="pzParejas" ${parejas && n === 4 ? 'checked' : ''} ${n === 4 ? '' : 'disabled'}><span><b>Por parejas</b> (con 4 jugadores): <b>Amarillo y Rojo</b> contra <b>Azul y Verde</b>. No se come al compañero y, cuando uno mete sus 4 fichas, sigue tirando para mover las de su pareja. Gana la pareja que mete las 8.</span></label>
     <label class="chk"><input type="checkbox" id="pzLibre" ${libre ? 'checked' : ''}><span><b>Salida libre</b>: si no tienes ninguna ficha en juego, sales con una ficha con cualquier número (no hace falta un 5). Y si en tu primera tirada sacas un 5, sacas dos fichas de casa.</span></label>
-    <div class="bar"><span class="lbl">Velocidad CPU</span>${velBotones()}</div>
     ${pieMenu({ deshabilitado: n < 2, nota: n < 2 ? 'Elige al menos 2 jugadores.' : '' })}
     <details><summary>Reglas</summary>${listaReglas()}</details>
     <div class="pzv"><div class="pzb">${pBoard(true)}</div></div>`;
 }
-const velBotones = () => `<div class="seg">${[['rapida', 'Rápida'], ['normal', 'Normal'], ['lenta', 'Lenta']].map(([k, l]) => `<button class="btn ${api.pref('vel', 'normal') === k ? 'on' : ''}" data-vel="${k}">${l}</button>`).join('')}</div>`;
 function listaReglas() {
   return `<ul>
     <li>Sacas ficha de casa con un 5. Si puedes sacar, es obligatorio. Con la opción <b>Salida libre</b> (al crear la partida), si no tienes fichas en juego sales con una ficha con cualquier número, y con un 5 en tu primera tirada sacas dos.</li>
@@ -186,7 +192,7 @@ function listaReglas() {
     <li>A meta se entra con el número exacto. Gana quien mete antes sus 4 fichas.</li>
     <li><b>Por parejas</b> (4 jugadores): Amarillo y Rojo contra Azul y Verde. Al compañero no se le come; quien acaba antes sigue tirando y mueve las fichas de su pareja. Gana la pareja que mete sus 8 fichas.</li>
     <li>Para mover, toca una ficha resaltada <b>o</b> la casilla de destino marcada (si ahí se come una ficha verás un destello).</li>
-    <li>En 🎨 Apariencia eliges tapete, tablero, colores y estilo de las fichas. En la vista 2D, un doble toque en el tablero lo amplía (Todo → Grande → Muy grande → Todo) y con zoom se desplaza solo hacia la acción.</li></ul>`;
+    <li>En 🎨 Apariencia eliges los colores del tablero (de día y de noche) y el dado; la figura de cada ficha se elige en «Fichas», al configurar la partida, y siempre lleva el color de su esquina. En la vista 2D, un doble toque en el tablero lo amplía (Todo → Grande → Muy grande → Todo) y con zoom se desplaza solo hacia la acción.</li></ul>`;
 }
 function rJuego() {
   quitarDado();
@@ -212,7 +218,7 @@ function pintarDado(v, c, roda) {
 }
 function pintarJuego() {
   if (modo !== 'juego' || !P || !$('#pzTab')) return;
-  aplicarFichas();
+  aplicarTablero();
   if (!P.anim) $('#pzTab').innerHTML = pBoard();
   const over = P.phase === 'over', c = over ? P.winner : actual(P), who = nombre(P, c) + (esCPU(P, c) ? ' (CPU)' : '');
   const humano = !over && !esCPU(P, c);
@@ -234,26 +240,30 @@ function pintarJuego() {
 /* ---------- tablero SVG ---------- */
 const posVis = (c, i) => (P.ov && P.ov[c + ',' + i] !== undefined ? P.ov[c + ',' + i] : P.pieces[c][i]);
 const estrellaPts = (x, y, R, r) => Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r : R; return (x + Math.cos(a) * q).toFixed(2) + ',' + (y + Math.sin(a) * q).toFixed(2); }).join(' ');
-// 🎲 Fichas: color de cada jugador (variables --pz-am/az/ro/ve), tamaño y textura
-const ESC_FX = () => estilo(asp.valores).esc;
-function aplicarFichas() {
-  const r = rootEl; if (!r || !asp) return; const e = estilo(asp.valores);
-  [['am', e.hex], ['az', e.hex2], ['ro', e.hex3], ['ve', e.hex4]].forEach(([c, h]) => h ? r.style.setProperty('--pz-' + c, h) : r.style.removeProperty('--pz-' + c));
+// Colores del tablero (paleta estándar de día y noche) → variables CSS; las fichas llevan siempre el color de su esquina
+const mezcla = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+function aplicarTablero() {
+  const r = rootEl; if (!r || !asp) return;
+  const p = PALETAS_DN.find(x => x.id === asp.valores.tablero) || PALETAS_DN[0], [acc, bg] = p.sw;
+  const v = p.modo === 'oscuro' ? { bg: mezcla(bg, acc, .1), cell: mezcla(bg, acc, .28), line: mezcla(bg, acc, .6), star: acc, ink: '#EEF2FF' }
+    : { bg, cell: mezcla(bg, '#ffffff', .7), line: mezcla(acc, bg, .45), star: mezcla(acc, bg, .2), ink: mezcla(acc, '#000000', .6) };
+  for (const k in v) r.style.setProperty('--pz-' + k, v[k]);
+  PC.forEach(c => r.style.setProperty('--pz-' + c, HEX[c]));
 }
-const hexDe = c => (rootEl && getComputedStyle(rootEl).getPropertyValue('--pz-' + c).trim()) || ({ am: '#F2B600', az: '#2F7BD9', ro: '#E04545', ve: '#2EA35B' })[c];
+async function elegirFigura(i) {
+  const c = PC[i], r = await elegirFichaComun({ api, titulo: `Ficha de ${esc(nombres[c] || PNAME[c])}`, figs: FIGURAS, fig: figDe(c), col: null, hexFijo: HEX[c] });
+  if (!r) return; figs[c] = r.fig; api.setPref('figs', figs);
+}
+const hexDe = c => HEX[c];
 let refTimer = 0;
 const refrescar = () => { clearTimeout(refTimer); refTimer = setTimeout(() => { if (!rootEl) return; if (P) pintarJuego(); else { const t = rootEl.querySelector('.pzb'); if (t) t.innerHTML = pBoard(true); } }, 30); };
-function ficha(f, c, x, y, r) {
-  r *= ESC_FX();
-  const col = `style="fill:var(--pz-${c})"`, st = 'stroke="rgba(0,0,0,.55)" stroke-width=".8" stroke-linejoin="round"';
-  const emo = imgPersonaje(asp);     // «Personajes»: tus fichas (las de los jugadores humanos) llevan tu personaje sobre su color
-  if (emo && P && !esCPU(P, c)) return `<circle cx="${x}" cy="${y}" r="${r}" ${col} ${st}/><image href="${emo}" x="${(x - r * 1.05).toFixed(2)}" y="${(y - r * 1.05).toFixed(2)}" width="${(r * 2.1).toFixed(2)}" height="${(r * 2.1).toFixed(2)}" style="pointer-events:none"/>`;
-  const url = figuraTintada(f, hexDe(c), refrescar);
+function ficha(_f, c, x, y, r) {
+  const url = figuraTintada(figDe(c), hexDe(c), refrescar);
   if (url) { const w = r * 2.5; return `<ellipse cx="${x}" cy="${y + r * .95}" rx="${r * .8}" ry="${r * .22}" fill="#000" opacity=".22"/><image href="${url}" x="${(x - w / 2).toFixed(2)}" y="${(y - w * .62).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>`; }
-  return `<circle cx="${x}" cy="${y}" r="${r}" ${col} ${st}/>`;      // mientras se tiñe la figura
+  return `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--pz-${c})" stroke="rgba(0,0,0,.55)" stroke-width=".8" stroke-linejoin="round"/>`;      // mientras se tiñe la figura
 }
 function pBoard(preview) {
-  const cur = P && P.phase !== 'over' ? actual(P) : null, human = !!P && P.phase === 'move' && !esCPU(P, cur) && !P.anim, f = forma();
+  const cur = P && P.phase !== 'over' ? actual(P) : null, human = !!P && P.phase === 'move' && !esCPU(P, cur) && !P.anim, f = 0;
   let s = `<svg class="pzs" viewBox="0 0 190 190" role="img" aria-label="Tablero de parchís"><rect class="bg" width="190" height="190"/>`;
   // casas pequeñas y discretas: el protagonismo es del recorrido
   for (const c of PC) {
@@ -340,6 +350,6 @@ function clic(e) {
 function iniciarPartida() {
   const nm = {}; PC.forEach(c => { if (cfgSetup[c] && nombres[c] && nombres[c].trim()) nm[c] = nombres[c].trim().slice(0, 14); });
   clearTimeout(timer); clearInterval(ivDado); clearInterval(ivAnim); rodando = false;
-  P = nuevaPartida(cfgSetup, nm, { salidaLibre: libre, parejas: parejas && PC.every(c => cfgSetup[c]) }); P.anim = false; modo = 'juego'; ultFoco = ''; guardar(); rJuego(); pintarJuego(); drive();
+  P = nuevaPartida(cfgSetup, nm, { salidaLibre: libre, parejas: parejas && PC.every(c => cfgSetup[c]), nivel }); P.anim = false; modo = 'juego'; ultFoco = ''; guardar(); rJuego(); pintarJuego(); drive();
 }
 function reglas() { api.modal('Partxis', listaReglas()); }

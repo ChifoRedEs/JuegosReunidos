@@ -18,7 +18,7 @@ export function nuevaPartida(cfg, names = {}, opts = {}) {
   const order = PC.filter(c => cfg[c]), parejas = !!opts.parejas && order.length === 4;
   const P = { cfg: { ...cfg }, names: { ...names }, order, pieces: Object.fromEntries(order.map(c => [c, [-1, -1, -1, -1]])), turn: Math.floor(Math.random() * order.length),
     phase: 'roll', die: null, step: 0, kind: 'die', pend: [], sixes: 0, again: false, lastMoved: null, winner: null, note: '', log: [], moves: [], ov: null,
-    salidaLibre: !!opts.salidaLibre, primera: Object.fromEntries(order.map(c => [c, true])), extraSalida: false, parejas, lastC: null };
+    salidaLibre: !!opts.salidaLibre, nivel: ['facil', 'media', 'dificil'].includes(opts.nivel) ? opts.nivel : 'media', primera: Object.fromEntries(order.map(c => [c, true])), extraSalida: false, parejas, lastC: null };
   log(P, `Empieza ${nombre(P, actual(P))}.`);
   if (P.salidaLibre) log(P, 'Salida libre activada.');
   if (parejas) log(P, 'Por parejas: Amarillo y Rojo contra Azul y Verde.');
@@ -81,7 +81,64 @@ export function puntuar(P, m) {
   }
   return s;
 }
-export const mejorJugada = P => { const sc = P.moves.map(m => puntuar(P, m)); return P.moves[sc.indexOf(Math.max(...sc))]; };
+// ---------- Dificultad de la CPU ----------
+// fácil: la mitad de las veces elige la peor jugada y el resto al azar · media: la puntuación de siempre · difícil: simula cada jugada y valora la posición resultante
+export const NIVELES = [['facil', 'Fácil'], ['media', 'Media'], ['dificil', 'Difícil']];
+const cuentaHit = (P, c, a) => {   // probabilidad de que me coman en la casilla absoluta a (cada distancia distinta de 1 a 6 sale con 1/6; desde casa, con un 5 si la salida es esa casilla)
+  const ds = new Set(); let casa = false;
+  for (const o of P.order) { if (amigos(P, o, c)) continue; P.pieces[o].forEach(p => {
+    if (p === -1) { if (PSTART[o] === a) casa = true; return; }
+    if (p < 0 || p > 63) return; const d = (a - absOf(o, p) + 68) % 68; if (d >= 1 && d <= 6 && p + d <= 63) ds.add(d); }); }
+  return 1 - Math.pow(5 / 6, ds.size + (casa ? 1 : 0));
+};
+function valorPos(P, c, pcs) {
+  const Q = { ...P, pieces: pcs }; let v = 0;
+  const mios = P.order.filter(o => amigos(P, o, c)), rivales = P.order.filter(o => !amigos(P, o, c));
+  const cel = {}; for (const o of P.order) pcs[o].forEach(p => { if (p >= 0 && p <= 63) { const a = absOf(o, p); (cel[a] = cel[a] || []).push(o); } });
+  for (const o of mios) for (const p of pcs[o]) {
+    if (p === -1) { v -= 25; continue; }
+    if (p === 71) { v += 120; continue; }
+    v += p * 1.1;
+    if (p > 63) { v += 14; continue; }
+    const a = absOf(o, p), aqui = cel[a] || [], barrera = aqui.length === 2 && aqui[0] === aqui[1];
+    if (!PSAFE.has(a) && !barrera) v -= cuentaHit(Q, o, a) * (p + 30);
+    else if (barrera) v += 5;
+    // oportunidad de comer en la próxima tirada
+    for (const r of rivales) for (const q of pcs[r]) { if (q < 0 || q > 63) continue; const b = absOf(r, q); if (PSAFE.has(b)) continue; const d = (b - a + 68) % 68; if (d >= 1 && d <= 6 && p + d <= 63) v += (q + 20) * .09; }
+  }
+  for (const r of rivales) for (const q of pcs[r]) v -= q === -1 ? -3 : q === 71 ? 120 : q * .75;
+  return v;
+}
+function jugadaDificil(P) {
+  const c = P.moves[0].c, n = P.order.length, sig = P.again || P.pend.length ? actual(P) : P.order[(P.turn + 1) % n]; let mejor = null, mv = -1e9;
+  for (const m of P.moves) {
+    const pcs = Object.fromEntries(P.order.map(o => [o, P.pieces[o].slice()]));
+    pcs[m.c][m.i] = m.to; if (m.cap) pcs[m.cap.c][m.cap.i] = -1;
+    let s = valorPos(P, c, pcs) + (m.cap ? 22 : 0) + (m.to === 71 ? 12 : 0);
+    if (m.to !== 71 && !amigos(P, sig, c)) {          // mira un turno por delante: promedia lo que puede hacer el siguiente rival con cada tirada
+      const Q = { ...P, pieces: pcs }; let tot = 0;
+      for (let d = 1; d <= 6; d++) {
+        const rc = fichasDe(Q, sig), step = d === 6 && !pcs[rc].includes(-1) ? 7 : d;
+        const ms = legales(Q, rc, step, 'die'); if (!ms.length) { tot += valorPos(P, c, pcs); continue; }
+        const sc = ms.map(x => puntuar(Q, x)), r = ms[sc.indexOf(Math.max(...sc))];
+        const p2 = Object.fromEntries(P.order.map(o => [o, pcs[o].slice()])); p2[r.c][r.i] = r.to; if (r.cap) p2[r.cap.c][r.cap.i] = -1;
+        tot += valorPos(P, c, p2);
+      }
+      s = s * .4 + tot / 6 * .6 + (m.cap ? 22 : 0) * .6 + (m.to === 71 ? 12 : 0) * .6;
+    }
+    s += Math.random() * .4;
+    if (s > mv) { mv = s; mejor = m; }
+  }
+  return mejor;
+}
+export const mejorJugada = (P, nivel = P.nivel || 'media') => {
+  const mv = P.moves; if (mv.length < 2) return mv[0];
+  const sc = mv.map(m => puntuar(P, m));
+  if (nivel === 'facil') return Math.random() < .5 ? mv[sc.indexOf(Math.min(...sc))] : mv[Math.floor(Math.random() * mv.length)];
+  if (nivel === 'dificil') return jugadaDificil(P);
+  if (Math.random() < .12) return mv[Math.floor(Math.random() * mv.length)];     // media: de vez en cuando se despista
+  return mv[sc.indexOf(Math.max(...sc))];
+};
 
 function fijarPaso(P, step, kind) {
   P.step = step; P.kind = kind; P.moves = legales(P, fichasDe(P, actual(P)), step, kind);

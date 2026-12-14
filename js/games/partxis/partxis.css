@@ -1,10 +1,4 @@
 .juego-partxis{--pz-am:#FFC21A;--pz-az:#2F6BFF;--pz-ro:#FF4757;--pz-ve:#0FB56A;--pz-bg:#EAF1FF;--pz-cell:#FFFFFF;--pz-line:#B9C8F0;--pz-star:#9AA9D6;--pz-ink:#17214A}
-.juego-partxis[data-colores="pastel"]{--pz-am:#FFD76A;--pz-az:#7FA8FF;--pz-ro:#FF8FA0;--pz-ve:#7FDDA8}
-.juego-partxis[data-colores="neon"]{--pz-am:#FFE600;--pz-az:#00C8FF;--pz-ro:#FF2E88;--pz-ve:#39E614}
-.juego-partxis[data-colores="accesible"]{--pz-am:#F0E442;--pz-az:#0072B2;--pz-ro:#D55E00;--pz-ve:#009E73}
-.juego-partxis[data-tablero="madera"]{--pz-bg:#C98F53;--pz-cell:#FFEFD0;--pz-line:#8A5A2B;--pz-star:#B5792F;--pz-ink:#3A2410}
-.juego-partxis[data-tablero="oscuro"]{--pz-bg:#0E1430;--pz-cell:#232F63;--pz-line:#3D4F9A;--pz-star:#8FA0E0;--pz-ink:#EEF2FF}
-.juego-partxis[data-tablero="caramelo"]{--pz-bg:#FFD3EA;--pz-cell:#FFF6FB;--pz-line:#FF9ACB;--pz-star:#FF5DAE;--pz-ink:#5A1240}
 .pzv{width:min(100%,480px);aspect-ratio:1;margin:8px auto;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:20px;border:4px solid var(--pz-line);background:var(--pz-bg);box-shadow:0 10px 24px rgba(40,20,90,.28)}
 .pzb{line-height:0}
 .pzs{width:100%;height:auto;display:block;touch-action:manipulation}

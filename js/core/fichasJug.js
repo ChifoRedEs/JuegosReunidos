@@ -24,15 +24,15 @@ export function resolver(fich, defFig, defCol = DEF_COL, figs = FIGS) {
   return out;
 }
 
-export function elegirFicha({ api, titulo, figs = FIGS, fig, col, usados = [] }) {
+export function elegirFicha({ api, titulo, figs = FIGS, fig, col, usados = [], hexFijo = null }) {   // hexFijo: sin selector de color (la figura se tiñe siempre de ese color)
   return new Promise(res => {
     let f = fig, c = col, salida = null; const otros = new Set(usados);
     const cuerpo = el('div', { class: 'fj' });
     const dibujar = () => {
-      const hex = hexDe(c), nf = figs.length % 6 === 0 ? 6 : figs.length % 5 === 0 ? 5 : 6;
+      const hex = hexFijo || hexDe(c), nf = figs.length % 6 === 0 ? 6 : figs.length % 5 === 0 ? 5 : 6;
       cuerpo.innerHTML = `<div class="fj-prev" style="--c:${hex}"><i class="fj-fig" data-fig="${f}" data-c="${hex}"></i></div>
         <p class="fj-sub">Figura</p><div class="fj-figs" style="--n:${nf}">${figs.map(x => `<button type="button" class="fj-fb ${x.id === f ? 'on' : ''}" data-f="${x.id}" aria-label="${x.nombre}" title="${x.nombre}"><i style="background-image:url('${urlFigura(x.id)}')"></i></button>`).join('')}</div>
-        <p class="fj-sub">Color</p><div class="fj-cols">${COL_OPC.map(x => { const uso = otros.has(x.id) && x.id !== c; return `<button type="button" class="fj-cb ${x.id === c ? 'on' : ''}" data-k="${x.id}" aria-label="${x.nombre}${uso ? ' (lo usa otro jugador)' : ''}" title="${x.nombre}${uso ? ' (lo usa otro jugador)' : ''}" style="background:${x.hex}" ${uso ? 'disabled' : ''}></button>`; }).join('')}</div>`;
+        ${hexFijo ? '' : `<p class="fj-sub">Color</p><div class="fj-cols">${COL_OPC.map(x => { const uso = otros.has(x.id) && x.id !== c; return `<button type="button" class="fj-cb ${x.id === c ? 'on' : ''}" data-k="${x.id}" aria-label="${x.nombre}${uso ? ' (lo usa otro jugador)' : ''}" title="${x.nombre}${uso ? ' (lo usa otro jugador)' : ''}" style="background:${x.hex}" ${uso ? 'disabled' : ''}></button>`; }).join('')}</div>`}`;
       const p = cuerpo.querySelector('.fj-fig'); if (!fondoFigura(p, f, hex, () => { if (p.isConnected && p.dataset.fig === f && p.dataset.c === hex) fondoFigura(p, f, hex); })) p.style.backgroundImage = `url("${urlFigura(f)}")`;
     };
     cuerpo.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.f) f = b.dataset.f; else if (b.dataset.k) c = b.dataset.k; else return; dibujar(); });
