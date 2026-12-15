@@ -29,6 +29,11 @@
 @keyframes giro2{50%{transform:rotate(14deg) scale(1.08)}}
 .plog{list-style:none;padding:0;margin:4px 0;font-size:13px;color:var(--mut);display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,18px);grid-template-columns:1fr 1fr;column-gap:10px;height:72px;overflow:hidden}
 .plog li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;min-width:0}
+.plog li span{display:inline-block}
+.plog li.mq{text-overflow:clip}
+.plog li.mq span{animation:pzLee var(--t,6s) ease-in-out infinite}
+@keyframes pzLee{0%,18%{transform:none}62%,80%{transform:translateX(calc(-1 * var(--d)))}96%,100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.plog li.mq span{animation:none}.plog li.mq{text-overflow:ellipsis}}
 .plog li:first-child{color:var(--ink);font-weight:800}
 .dot{width:20px;height:20px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.25)}
 

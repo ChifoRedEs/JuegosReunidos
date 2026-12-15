@@ -114,14 +114,26 @@ function seguir(x, y) {
 }
 const ptsJugador = c => { const l = P.pieces[c].map((p, i) => [p, i]).filter(([p]) => p >= 0 && p < 71).map(([p, i]) => pXY(c, p, i)); return l.length ? l : [pXY(c, 0, 0)]; };
 
+/* Historial: 8 frases en 2 columnas; la que no cabe entera se desplaza hacia la izquierda para leerla y vuelve al inicio */
+let logClave = '';
+function pintarLog() {
+  const ul = $('#pzLog'); if (!ul) return;
+  const clave = P.log.join('\n'); if (clave === logClave && ul.children.length) return; logClave = clave;
+  ul.innerHTML = P.log.map(l => `<li><span>${esc(l)}</span></li>`).join('');
+  if (document.documentElement.dataset.anim === 'no') return;
+  requestAnimationFrame(() => ul.querySelectorAll('li').forEach(li => {
+    const sp = li.firstChild, d = sp.scrollWidth - li.clientWidth;
+    if (d > 2) { li.classList.add('mq'); li.style.setProperty('--d', d + 'px'); li.style.setProperty('--t', (3 + d / 28).toFixed(1) + 's'); }
+  }));
+}
 /* ---------- flujo de juego (el motor está en reglas.js; aquí van temporizadores y animación) ---------- */
 function drive() {
   if (!P || P.phase === 'over' || P.anim || rodando) return;
   const c = actual(P), t = ms => ms * velC();
   clearTimeout(timer);
   if (P.phase === 'pass') timer = setTimeout(() => { if (!P) return; siguiente(P); guardar(); pintarJuego(); drive(); }, 1200 * velF());
-  else if (esCPU(P, c) && P.phase === 'roll' && (api.pensando() || true)) timer = setTimeout(iniciarTirada, t(700));
-  else if (esCPU(P, c) && P.phase === 'move' && (api.pensando() || true)) timer = setTimeout(() => { if (P && P.phase === 'move') jugarMov(mejorJugada(P)); }, t(650));
+  else if (esCPU(P, c) && P.phase === 'roll') timer = setTimeout(iniciarTirada, t(700));
+  else if (esCPU(P, c) && P.phase === 'move') timer = setTimeout(() => { if (P && P.phase === 'move') jugarMov(mejorJugada(P)); }, t(650));
 }
 function iniciarTirada() {
   if (!P || P.phase !== 'roll' || rodando || P.anim) return;
@@ -202,7 +214,7 @@ function rJuego() {
       <div class="pcard" role="status" aria-live="polite"><div class="pwho" id="pzWho"><i class="pdot" id="pzDot"></i><span id="pzWhoT"></span></div><div class="msg pact" id="pzMsg"></div><div class="note psub" id="pzSub"></div></div>
       <div class="dadozona" id="pzDado"></div>
     </div>
-    <ul class="plog" id="pzLog"></ul>${api.barraHtml()}`;
+    <ul class="plog" id="pzLog" data-reparto></ul>${api.barraHtml()}`;
   iniciarDado();
 }
 function quitarDado() { tokD++; if (D3) { D3.destruir(); D3 = null; } }
@@ -232,7 +244,7 @@ function pintarJuego() {
   const m = $('#pzMsg'); m.textContent = msg.startsWith(who) ? acc.charAt(0).toUpperCase() + acc.slice(1) : msg; m.className = 'msg pact' + (over ? ' win' : '');
   $('#pzSub').textContent = sub;
   if (D3) D3.activar(humano && P.phase === 'roll' && !rodando && !P.anim, 'Toca el dado para tirar');
-  $('#pzLog').innerHTML = P.log.map(l => `<li>${esc(l)}</li>`).join('');
+  pintarLog();
   const clave = `${P.turn}|${P.phase}|${P.step}|${P.order.length}`;
   if (!P.anim && !over && clave !== ultFoco) {
     ultFoco = clave;
