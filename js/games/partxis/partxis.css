@@ -30,8 +30,8 @@
 .die.roda{animation:giro2 .35s linear infinite}
 @keyframes giro2{50%{transform:rotate(14deg) scale(1.08)}}
 .pzr2{grid-template-columns:40fr 60fr}
-.pgraf{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 8px;border:2px dashed var(--pz-line);border-radius:16px;background:color-mix(in srgb,var(--card) 55%,transparent);min-width:0;color:var(--ink)}
-.pgraf svg{height:70px;flex:none}
+.pgraf{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 8px;border:2px dashed var(--pz-line);border-radius:16px;background:color-mix(in srgb,var(--card) 55%,transparent);min-width:0;color:var(--ink)}
+.pgraf svg{height:68px;flex:none}
 .pleg{font:800 13px/1.35 var(--f-texto)}.pleg div{display:flex;align-items:center;gap:5px}.pleg i{width:10px;height:10px;border-radius:50%;flex:none}
 .pgt{position:absolute;top:-8px;left:12px;padding:0 5px;font-size:9px;font-weight:800;color:var(--mut);background:var(--bg,transparent);border-radius:6px}
 .plog{list-style:none;margin:0;padding:6px 12px;box-sizing:border-box;font-size:13px;color:var(--mut);display:grid;grid-template-rows:repeat(4,18px);grid-auto-flow:row;align-content:center;min-width:0;overflow:hidden;border:2px dashed var(--pz-line);border-radius:16px;background:color-mix(in srgb,var(--card) 55%,transparent)}
