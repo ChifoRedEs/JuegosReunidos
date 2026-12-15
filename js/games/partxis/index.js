@@ -226,11 +226,13 @@ function rJuego() {
   quitarDado();
   rootEl.innerHTML = `
     <div class="pzv" id="pzView"><div class="pzb" id="pzTab" style="width:${zoom() * 100}%"></div></div>
+    <div class="pzgrp" data-reparto>
     <div class="pzrow">
       <div class="pcard" role="status" aria-live="polite"><div class="pwho" id="pzWho"><i class="pdot" id="pzDot"></i><span id="pzWhoT"></span></div><div class="msg pact" id="pzMsg"></div><div class="note psub" id="pzSub"></div></div>
       <div class="dadozona" id="pzDado"></div>
     </div>
-    <div class="pzrow pzr2" data-reparto><div class="pgraf" id="pzGraf"></div><ul class="plog" id="pzLog"></ul></div>${api.barraHtml()}`;
+    <div class="pzrow pzr2"><div class="pgraf" id="pzGraf"></div><ul class="plog" id="pzLog"></ul></div>
+    </div>${api.barraHtml()}`;
   iniciarDado();
 }
 function quitarDado() { tokD++; if (D3) { D3.destruir(); D3 = null; } }
