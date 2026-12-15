@@ -114,12 +114,28 @@ function seguir(x, y) {
 }
 const ptsJugador = c => { const l = P.pieces[c].map((p, i) => [p, i]).filter(([p]) => p >= 0 && p < 71).map(([p, i]) => pXY(c, p, i)); return l.length ? l : [pXY(c, 0, 0)]; };
 
+/* % de victoria: lo avanzado por cada ficha (casa 0 %, meta 100 %; 4 fichas en meta = 100 % del jugador) y se reparte entre los jugadores hasta sumar 100 % */
+function porcentajes() {
+  const sc = {}; let tot = 0;
+  for (const c of P.order) { const v = P.pieces[c].reduce((a, q) => a + (q < 0 ? 0 : Math.min(1, (q + 1) / 72)), 0) / 4; sc[c] = v; tot += v; }
+  const o = {}; for (const c of P.order) o[c] = tot ? sc[c] / tot * 100 : 100 / P.order.length;
+  return o;
+}
+function pintarGraf() {
+  const g = $('#pzGraf'); if (!g || !P) return;
+  const pc = porcentajes(), cs = P.order, R = 34, C = 2 * Math.PI * R, lider = cs.reduce((a, b) => pc[b] > pc[a] ? b : a);
+  let ac = 0, arcos = '';
+  for (const c of cs) { const l = pc[c] / 100 * C; arcos += `<circle r="${R}" cx="50" cy="50" fill="none" stroke="${HEX[c]}" stroke-width="16" stroke-dasharray="${Math.max(0, l - 1.5)} ${C - Math.max(0, l - 1.5)}" stroke-dashoffset="${-ac}" transform="rotate(-90 50 50)"/>`; ac += l; }
+  const nom = c => (P.names && P.names[c]) || PNAME[c];
+  g.innerHTML = `<svg viewBox="0 0 100 100" role="img" aria-label="Porcentaje de victoria">${arcos}<text x="50" y="48" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">${Math.round(pc[lider])}%</text><text x="50" y="59" text-anchor="middle" font-size="6.5" fill="currentColor">${esc(String(nom(lider)).slice(0, 9))}</text></svg>
+    <div class="pleg">${cs.map(c => `<div><i style="background:${HEX[c]}"></i>${Math.round(pc[c])}%</div>`).join('')}</div><span class="pgt">% de victoria</span>`;
+}
 /* Historial: 8 frases en 2 columnas; la que no cabe entera se desplaza hacia la izquierda para leerla y vuelve al inicio */
 let logClave = '';
 function pintarLog() {
   const ul = $('#pzLog'); if (!ul) return;
-  const clave = P.log.join('\n'); if (clave === logClave && ul.children.length) return; logClave = clave;
-  ul.innerHTML = P.log.map(l => `<li><span>${esc(l)}</span></li>`).join('');
+  const clave = P.log.slice(0, 4).join('\n'); if (clave === logClave && ul.children.length) return; logClave = clave;
+  ul.innerHTML = P.log.slice(0, 4).map(l => `<li><span>${esc(l)}</span></li>`).join('');
   if (document.documentElement.dataset.anim === 'no') return;
   requestAnimationFrame(() => ul.querySelectorAll('li').forEach(li => {
     const sp = li.firstChild, d = sp.scrollWidth - li.clientWidth;
@@ -214,7 +230,7 @@ function rJuego() {
       <div class="pcard" role="status" aria-live="polite"><div class="pwho" id="pzWho"><i class="pdot" id="pzDot"></i><span id="pzWhoT"></span></div><div class="msg pact" id="pzMsg"></div><div class="note psub" id="pzSub"></div></div>
       <div class="dadozona" id="pzDado"></div>
     </div>
-    <ul class="plog" id="pzLog" data-reparto></ul>${api.barraHtml()}`;
+    <div class="pzrow pzr2" data-reparto><div class="pgraf" id="pzGraf"></div><ul class="plog" id="pzLog"></ul></div>${api.barraHtml()}`;
   iniciarDado();
 }
 function quitarDado() { tokD++; if (D3) { D3.destruir(); D3 = null; } }
@@ -244,7 +260,7 @@ function pintarJuego() {
   const m = $('#pzMsg'); m.textContent = msg.startsWith(who) ? acc.charAt(0).toUpperCase() + acc.slice(1) : msg; m.className = 'msg pact' + (over ? ' win' : '');
   $('#pzSub').textContent = sub;
   if (D3) D3.activar(humano && P.phase === 'roll' && !rodando && !P.anim, 'Toca el dado para tirar');
-  pintarLog();
+  pintarLog(); pintarGraf();
   const clave = `${P.turn}|${P.phase}|${P.step}|${P.order.length}`;
   if (!P.anim && !over && clave !== ultFoco) {
     ultFoco = clave;

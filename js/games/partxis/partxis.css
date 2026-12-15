@@ -18,8 +18,8 @@
 .juego .pcard .pact:empty{display:none}
 .pcard .psub{margin:0;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcard .psub:empty{display:none}
-.pzrow .dadozona{margin:0;justify-content:center;min-width:0;min-height:0}
-.pzrow .dado3d{width:100%;height:88px;transform:scale(1.3);transform-origin:center}
+.pzrow .dadozona{margin:0;justify-content:center;min-width:0;min-height:0;box-sizing:border-box;overflow:hidden;border:2px dashed var(--pz-line);border-radius:16px;background:color-mix(in srgb,var(--card) 55%,transparent)}
+.pzrow .dado3d{width:100%;height:84px;transform:scale(1.2);transform-origin:center}
 .pzrow .dado3d-aviso{display:none}
 .die{flex:none;width:64px;height:64px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;background:var(--card);border:4px solid var(--pc);border-radius:15px;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--pc) 60%,#000)}
 .die i{width:11px;height:11px;border-radius:50%;margin:auto}
@@ -27,7 +27,12 @@
 .die.q{display:flex;align-items:center;justify-content:center;font:800 28px 'Baloo 2',sans-serif;color:var(--mut)}
 .die.roda{animation:giro2 .35s linear infinite}
 @keyframes giro2{50%{transform:rotate(14deg) scale(1.08)}}
-.plog{list-style:none;padding:0;margin:4px 0;font-size:13px;color:var(--mut);display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,18px);grid-template-columns:1fr 1fr;column-gap:10px;height:72px;overflow:hidden}
+.pzr2{grid-template-columns:40fr 60fr}
+.pgraf{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 8px;border:2px dashed var(--pz-line);border-radius:16px;background:color-mix(in srgb,var(--card) 55%,transparent);min-width:0;color:var(--ink)}
+.pgraf svg{height:70px;flex:none}
+.pleg{font:800 13px/1.35 var(--f-texto)}.pleg div{display:flex;align-items:center;gap:5px}.pleg i{width:10px;height:10px;border-radius:50%;flex:none}
+.pgt{position:absolute;top:-8px;left:12px;padding:0 5px;font-size:9px;font-weight:800;color:var(--mut);background:var(--bg,transparent);border-radius:6px}
+.plog{list-style:none;margin:0;padding:6px 12px;box-sizing:border-box;font-size:13px;color:var(--mut);display:grid;grid-template-rows:repeat(4,18px);grid-auto-flow:row;align-content:center;min-width:0;overflow:hidden;border:2px dashed var(--pz-line);border-radius:16px;background:color-mix(in srgb,var(--card) 55%,transparent)}
 .plog li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;min-width:0}
 .plog li span{display:inline-block}
 .plog li.mq{text-overflow:clip}
@@ -55,3 +60,5 @@
 .juego-partxis[data-noche] .pwho{text-shadow:0 0 8px var(--pz-t)}
 .juego-partxis[data-noche] .pzrow .dado3d{filter:drop-shadow(0 0 7px var(--pz-t,var(--pz-star))) drop-shadow(0 0 16px var(--pz-t,var(--pz-star)))}
 .juego-partxis[data-noche] .pzs path[fill-opacity]{filter:drop-shadow(0 0 1.2px currentColor)}
+
+.juego-partxis[data-noche] .pgraf,.juego-partxis[data-noche] .plog,.juego-partxis[data-noche] .pzrow .dadozona{border-color:var(--pz-t,var(--pz-star));box-shadow:0 0 8px color-mix(in srgb,var(--pz-t,var(--pz-star)) 55%,transparent),inset 0 0 10px color-mix(in srgb,var(--pz-t,var(--pz-star)) 20%,transparent)}
