@@ -304,8 +304,9 @@ function pBoard(preview) {
     const [r, c] = PTRACK[n], st = PC.find(k => PSTART[k] === n), x = c * 10, y = r * 10;
     const nom = { am: 'amarillo', az: 'azul', ro: 'rojo', ve: 'verde' };
     const ENT = { 68: 'amarillo', 17: 'azul', 34: 'rojo', 51: 'verde' };
+    const seg = !st && !ENT[n] && PSAFE.has(n);   // casilla segura turquesa: se tiñe con el color del tablero (día/noche)
     const img = st ? 'salida-color-' + nom[st] : ENT[n] ? 'segura-pasillo-' + ENT[n] : PSAFE.has(n) ? 'casilla-segura-turquesa' : 'casilla-piedra-' + (1 + (n % 2));
-    s += `<g transform="translate(${x + .6} ${y + .6})"><g clip-path="url(#cl${U})"><image href="img/partxis/${img}.webp" width="8.8" height="8.8"/>${st || PSAFE.has(n) ? '' : '<rect class="veil" width="8.8" height="8.8"/>'}</g><rect class="celb" width="8.8" height="8.8" rx="2.2" fill="none" stroke-width=".5"/></g>`;
+    s += `<g transform="translate(${x + .6} ${y + .6})"><g clip-path="url(#cl${U})" style="isolation:isolate">${seg ? '<rect width="8.8" height="8.8" style="fill:var(--pz-star)"/>' : ''}<image href="img/partxis/${img}.webp" width="8.8" height="8.8"${seg ? ' style="filter:grayscale(1) contrast(1.25) brightness(1.15);mix-blend-mode:hard-light"' : ''}/>${st || PSAFE.has(n) ? '' : '<rect class="veil" width="8.8" height="8.8"/>'}</g><rect class="celb" width="8.8" height="8.8" rx="2.2" fill="none" stroke-width=".5"/></g>`;
   }
   for (const c of PC) for (let k = 1; k <= 7; k++) { const [r, cc] = PCORR(c, k); s += `<g transform="translate(${cc * 10 + .6} ${r * 10 + .6})" clip-path="url(#cl${U})"><image href="img/partxis/pasillo-${{am:'amarillo',az:'azul',ro:'rojo',ve:'verde'}[c]}.webp" width="8.8" height="8.8"/></g>`; }
   s += `<image href="img/partxis/centro-meta.webp" x="80" y="80" width="30" height="30"/>`;
