@@ -19,9 +19,10 @@ export function nuevaPartida(cfg, names = {}, opts = {}) {
   const P = { cfg: { ...cfg }, names: { ...names }, order, pieces: Object.fromEntries(order.map(c => [c, [-1, -1, -1, -1]])), turn: Math.floor(Math.random() * order.length),
     phase: 'roll', die: null, step: 0, kind: 'die', pend: [], sixes: 0, again: false, lastMoved: null, winner: null, note: '', log: [], moves: [], ov: null,
     salidaLibre: !!opts.salidaLibre, nivel: ['facil', 'media', 'dificil'].includes(opts.nivel) ? opts.nivel : 'media', primera: Object.fromEntries(order.map(c => [c, true])), extraSalida: false, parejas, lastC: null };
-  log(P, `Empieza ${nombre(P, actual(P))}.`);
-  if (P.salidaLibre) log(P, 'Salida libre activada.');
+  if (order.some(c => P.cfg[c] === 'c')) log(P, `La CPU juega en nivel ${{ facil: 'fácil', media: 'medio', dificil: 'difícil' }[P.nivel]}.`);
   if (parejas) log(P, 'Por parejas: Amarillo y Rojo contra Azul y Verde.');
+  if (P.salidaLibre) log(P, 'Salida Libre activada.');
+  log(P, `Empieza ${nombre(P, actual(P))}.`);
   return P;
 }
 export function ocupacion(P) {
@@ -143,39 +144,57 @@ export const mejorJugada = (P, nivel = P.nivel || 'media') => {
 function fijarPaso(P, step, kind) {
   P.step = step; P.kind = kind; P.moves = legales(P, fichasDe(P, actual(P)), step, kind);
   if (P.moves.length) P.phase = 'move';
-  else { P.phase = 'pass'; P.note = kind === 'bonus' ? `Ninguna ficha puede contar ${step}: se pierde el premio.` : kind === 'libre' ? 'No se puede sacar otra ficha de casa.' : `${nombre(P, actual(P))} no puede mover.`; }
+  else {
+    P.phase = 'pass'; P.noteN = step;
+    P.noteK = kind === 'bonus' ? 'premio' : kind === 'libre' ? 'nolibre' : 'nomove';
+    P.note = kind === 'bonus' ? `Ninguna ficha puede contar ${step}: se pierde el premio.` : kind === 'libre' ? 'No se puede sacar otra ficha de casa.' : `${nombre(P, actual(P))} no puede mover.`;
+    if (kind === 'die') log(P, `${nombre(P, actual(P))} no puede mover y pierde el turno.`);
+  }
 }
+const VERBOS = ['saca', 'tira', 'obtiene', 'consigue'];
+const verbo = () => VERBOS[Math.floor(Math.random() * VERBOS.length)];
 // Aplica una tirada v (1..6)
 export function tirar(P, v) {
   if (P.phase !== 'roll') return;
-  const yo = actual(P), c = fichasDe(P, yo); P.die = v; P.again = false; P.note = '';
+  const yo = actual(P), c = fichasDe(P, yo); P.die = v; P.again = false; P.note = ''; P.noteK = '';
   const primera = !!(P.primera && P.primera[yo]); if (P.primera) P.primera[yo] = false; P.extraSalida = false;
   if (v === 6) {
     P.sixes++;
     if (P.sixes === 3) {
       P.sixes = 0; const lc = P.lastC || c, i = P.lastMoved, p = i == null ? -1 : P.pieces[lc][i];
-      if (p >= 0 && p <= 63) { P.pieces[lc][i] = -1; P.note = 'Tercer 6 seguido: la última ficha movida vuelve a casa.'; }
-      else P.note = 'Tercer 6 seguido: se acaba el turno.';
-      log(P, `${nombre(P, yo)} saca el tercer 6 seguido.`); P.phase = 'pass'; return;
+      if (p >= 0 && p <= 63) { P.pieces[lc][i] = -1; P.note = 'Tercer 6 seguido: la última ficha movida vuelve a casa.'; P.noteK = 'sext6casa'; log(P, `${nombre(P, yo)} saca el tercer 6 seguido... la ficha a casa.`); }
+      else { P.note = 'Tercer 6 seguido: se acaba el turno.'; P.noteK = 'sext6turno'; log(P, `${nombre(P, yo)} saca el tercer 6 seguido: se acaba el turno.`); }
+      P.phase = 'pass'; return;
     }
     P.again = true;
   } else P.sixes = 0;
   if (P.salidaLibre && v !== 5 && P.pieces[c].includes(-1) && !P.pieces[c].some(p => p >= 0 && p < 71)) {   // salida libre: sin fichas en juego, sale una con cualquier número
-    log(P, `${nombre(P, yo)} saca ${v}: salida libre.`); return fijarPaso(P, v, 'libre');
+    log(P, `${nombre(P, yo)} ${verbo()} ${v}: ¡SALIDA LIBRE!`); if (v === 6 && P.sixes === 2) log(P, `${nombre(P, yo)} lleva dos 6 seguidos: cuidado con el tercero.`);
+    return fijarPaso(P, v, 'libre');
   }
   if (P.salidaLibre && v === 5 && primera) P.extraSalida = true;
   const step = v === 6 && !P.pieces[c].includes(-1) ? 7 : v;
-  log(P, `${nombre(P, yo)} saca ${v}${step === 7 ? ' (cuenta 7)' : ''}${c !== yo ? ` y mueve las fichas de ${nombre(P, c)}` : ''}.`);
+  log(P, `${nombre(P, yo)} ${verbo()} ${v}${c !== yo ? ` y mueve las fichas de ${nombre(P, c)}` : ''}.${step === 7 ? ' El 6 cuenta 7 con todas las fichas en juego.' : ''}`);
+  if (v === 6 && P.sixes === 2) log(P, `${nombre(P, yo)} lleva dos 6 seguidos: cuidado con el tercero.`);
   fijarPaso(P, step, 'die');
 }
 // Mueve una ficha. Devuelve datos para animar la jugada.
 export function mover(P, m) {
   if (P.phase !== 'move') return null;
   const c = m.c, info = { c, i: m.i, from: m.from, to: m.to, cap: null };
-  P.pieces[c][m.i] = m.to;
-  if (m.from === -1) log(P, `${nombre(P, c)} saca una ficha de casa.`);
-  if (m.cap) { info.cap = { c: m.cap.c, i: m.cap.i, p: P.pieces[m.cap.c][m.cap.i] }; P.pieces[m.cap.c][m.cap.i] = -1; P.pend.push(20); log(P, `${nombre(P, c)} se come una ficha de ${nombre(P, m.cap.c)} y cuenta 20.`); }
-  if (m.to === 71) { P.pend.push(10); log(P, `${nombre(P, c)} mete una ficha en meta y cuenta 10.`); }
+  const habiaBarrera = m.from >= 0 && m.from <= 63 && P.pieces[c].some((q, j) => j !== m.i && q === m.from);   // antes de mover, ¿esta ficha formaba barrera?
+  P.pieces[c][m.i] = m.to; P.efecto = null;
+  if (m.from === -1) { log(P, `${nombre(P, c)} saca una ficha de casa.`); P.efecto = { k: 'casa' }; }
+  if (habiaBarrera) log(P, `${nombre(P, c)} abre su barrera.`);
+  if (m.cap) { info.cap = { c: m.cap.c, i: m.cap.i, p: P.pieces[m.cap.c][m.cap.i] }; P.pieces[m.cap.c][m.cap.i] = -1; P.pend.push(20); log(P, `${nombre(P, c)} se come una ficha de ${nombre(P, m.cap.c)} y se cuenta 20.`); log(P, `${nombre(P, m.cap.c)} pierde una ficha: vuelve a casa.`); P.efecto = { k: 'cap', r: m.cap.c }; }
+  if (m.to === 71) { P.pend.push(10); log(P, `${nombre(P, c)} mete una ficha en meta y se cuenta 10.`); P.efecto = { k: 'meta' }; if (P.pieces[c].filter(q => q === 71).length === 3) log(P, `${nombre(P, c)} tiene 3 fichas en meta: solo le falta una.`); }
+  else if (m.to >= 64) { if (m.from <= 63) { log(P, `${nombre(P, c)} entra en el pasillo de meta.`); if (!P.efecto) P.efecto = { k: 'pasillo' }; } }
+  else if (m.from !== -1) {
+    const a = absOf(c, m.to), rival = P.order.find(k => k !== c && PSTART[k] === a);
+    if (rival) { log(P, `${nombre(P, c)} pasa por la salida de ${nombre(P, rival)}.`); if (!P.efecto) P.efecto = { k: 'salida', r: rival }; }
+    else if (PSAFE.has(a)) { log(P, `${nombre(P, c)} cae en una casilla segura.`); if (!P.efecto) P.efecto = { k: 'segura' }; }
+  }
+  if (m.to >= 0 && m.to <= 63 && P.pieces[c].some((q, j) => j !== m.i && q === m.to)) { log(P, `${nombre(P, c)} forma una barrera.`); if (!P.efecto) P.efecto = { k: 'barrera' }; }
   if (P.kind !== 'bonus') { P.lastMoved = m.i; P.lastC = c; }
   if (P.extraSalida && m.from === -1) { P.extraSalida = false; if (P.pieces[c].includes(-1)) { P.pend.unshift(0); log(P, `${nombre(P, c)} abre con un 5: saca una segunda ficha.`); } }
   if (acabado(P, c)) {
@@ -192,5 +211,5 @@ export function siguiente(P) {
   P.note = '';
   if (P.pend.length) { const x = P.pend.shift(); if (x === 0) fijarPaso(P, 0, 'libre'); else fijarPaso(P, x, 'bonus'); }
   else if (P.again) { P.again = false; P.phase = 'roll'; P.moves = []; log(P, `${nombre(P, actual(P))} vuelve a tirar.`); }
-  else { P.turn = (P.turn + 1) % P.order.length; P.sixes = 0; P.lastMoved = null; P.phase = 'roll'; P.die = null; P.moves = []; }
+  else { P.turn = (P.turn + 1) % P.order.length; P.efecto = null; P.sixes = 0; P.lastMoved = null; P.phase = 'roll'; P.die = null; P.moves = []; }
 }

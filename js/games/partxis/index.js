@@ -116,9 +116,16 @@ const ptsJugador = c => { const l = P.pieces[c].map((p, i) => [p, i]).filter(([p
 
 /* % de victoria: lo avanzado por cada ficha (casa 0 %, meta 100 %; 4 fichas en meta = 100 % del jugador) y se reparte entre los jugadores hasta sumar 100 % */
 function porcentajes() {
+  /* Progreso por jugador elevado al cubo: el que va muy por delante se acerca al 100 % y el resto al 0 %. Al terminar la partida, 100 % para el ganador (o su pareja). */
+  const o = {};
+  if (P.phase === 'over' && P.winner) {
+    const gan = P.parejas ? [P.winner, COMPANERO[P.winner]].filter(c => P.order.includes(c)) : [P.winner];
+    for (const c of P.order) o[c] = gan.includes(c) ? 100 / gan.length : 0;
+    return o;
+  }
   const sc = {}; let tot = 0;
-  for (const c of P.order) { const v = P.pieces[c].reduce((a, q) => a + (q < 0 ? 0 : Math.min(1, (q + 1) / 72)), 0) / 4; sc[c] = v; tot += v; }
-  const o = {}; for (const c of P.order) o[c] = tot ? sc[c] / tot * 100 : 100 / P.order.length;
+  for (const c of P.order) { const v = P.pieces[c].reduce((a, q) => a + (q < 0 ? 0 : Math.min(1, (q + 1) / 72)), 0) / 4; sc[c] = Math.pow(v + 0.06, 3); tot += sc[c]; }
+  for (const c of P.order) o[c] = tot ? sc[c] / tot * 100 : 100 / P.order.length;
   return o;
 }
 function pintarGraf() {
@@ -254,12 +261,24 @@ function pintarJuego() {
   if (!P.anim) $('#pzTab').innerHTML = pBoard();
   const over = P.phase === 'over', c = over ? P.winner : actual(P), who = nombre(P, c) + (esCPU(P, c) ? ' (CPU)' : '');
   const humano = !over && !esCPU(P, c);
-  const msg = over ? (P.parejas ? `¡Ganan ${nombreEquipo(P, P.winner)}!` : `¡Gana ${nombre(P, P.winner)}!`) : rodando ? `${who} tira…` : P.phase === 'pass' ? P.note : P.phase === 'roll' ? (esCPU(P, c) ? `${who} va a tirar…` : `${who}: tira el dado.`) : (esCPU(P, c) ? `${who} está pensando…` : `${who}: toca una ficha resaltada.`);
-  const sub = over || rodando ? '' : P.phase === 'move' ? (P.kind === 'libre' ? (P.step ? `Salida libre: con el ${P.step} sacas una ficha de casa.` : 'Segunda salida: saca otra ficha de casa.') : P.kind === 'bonus' ? `Premio: cuenta ${P.step}.` : P.step === 7 ? 'El 6 cuenta 7: no quedan fichas en casa.' : `Mueve ${P.step}.`) : '';
+  const tu = humano, nm = k => nombre(P, k), V = (x, y) => tu ? x : y;
+  const fc = fichasDe(P, c), cnt = { casa: P.pieces[fc].filter(q => q < 0).length, meta: P.pieces[fc].filter(q => q === 71).length };
+  const estado = `Casa ${cnt.casa} · En juego ${4 - cnt.casa - cnt.meta} · Meta ${cnt.meta}`;
+  /* Textos de la caja del jugador: son personales (acto, decisión y consecuencia de ESTE jugador), distintos de los del historial */
+  const NOTAS = { nomove: V('No tienes jugada posible: pierdes el turno.', 'No tiene jugada posible: pierde el turno.'), premio: V(`No puedes contar ${P.noteN} con ninguna ficha: pierdes el premio.`, `No puede contar ${P.noteN} con ninguna ficha: pierde el premio.`),
+    nolibre: V('No puedes sacar otra ficha de casa.', 'No puede sacar otra ficha de casa.'), sext6casa: V('Tercer 6 seguido: tu última ficha vuelve a casa.', 'Tercer 6 seguido: su última ficha vuelve a casa.'), sext6turno: V('Tercer 6 seguido: pierdes el turno.', 'Tercer 6 seguido: pierde el turno.') };
+  const e = P.efecto;
+  const EFECTO = !e ? '' : e.k === 'cap' ? V(`Has comido a ${nm(e.r)}: +20.`, `Ha comido a ${nm(e.r)}: +20.`) : e.k === 'meta' ? V('Has metido una ficha en meta: +10.', 'Ha metido una ficha en meta: +10.') : e.k === 'pasillo' ? V('Tu ficha entra en el pasillo de meta.', 'Su ficha entra en el pasillo de meta.')
+    : e.k === 'segura' ? V('Tu ficha está a salvo en una casilla segura.', 'Su ficha está a salvo en una casilla segura.') : e.k === 'salida' ? V(`Tu ficha pasa por la salida de ${nm(e.r)}.`, `Su ficha pasa por la salida de ${nm(e.r)}.`) : e.k === 'barrera' ? V('Has formado una barrera.', 'Ha formado una barrera.') : e.k === 'casa' ? V('Has sacado una ficha de casa.', 'Ha sacado una ficha de casa.') : '';
+  let pista = '';
+  if (humano && P.phase === 'move') { const mc = P.moves.find(m => m.cap), mm = P.moves.some(m => m.to === 71), ms = P.moves.some(m => m.from === -1); pista = mc ? ` · puedes comer a ${nm(mc.cap.c)}` : mm ? ' · puedes llegar a meta' : ms ? ' · puedes sacar ficha' : ''; }
+  const base = P.kind === 'libre' ? (P.step ? `Salida libre: con el ${P.step} sacas ficha.` : 'Segunda salida: saca otra ficha.') : P.kind === 'bonus' ? `Premio: cuenta ${P.step}.` : P.step === 7 ? 'El 6 cuenta 7.' : `Mueve ${P.step}.`;
+  const acc = over ? (P.parejas ? V(`¡Ganáis con ${nm(COMPANERO[P.winner])}!`, `¡Ganan ${nombreEquipo(P, P.winner)}!`) : V('¡Has ganado la partida!', '¡Ha ganado la partida!'))
+    : rodando ? 'Tira…' : P.phase === 'pass' ? (NOTAS[P.noteK] || P.note) : P.phase === 'roll' ? (esCPU(P, c) ? 'Va a tirar…' : 'Tu turno: tira el dado.') : (esCPU(P, c) ? 'Está pensando…' : 'Toca una ficha resaltada.');
+  const sub = over || rodando ? '' : P.phase === 'move' ? (humano ? base + pista : (P.kind === 'die' ? `Ha sacado ${P.die}.` : base)) : P.phase === 'roll' ? (EFECTO || estado) : P.phase === 'pass' ? EFECTO : '';
   if (!rodando) pintarDado(P.die, c, false);
-  const acc = msg.startsWith(who) ? msg.slice(who.length).replace(/^[:\s]+/, '') : msg;
   $('#pzWhoT').textContent = who; $('#pzDot').style.background = `var(--pz-${c})`; $('.pzrow').style.setProperty('--pz-t', `var(--pz-${c})`);
-  const m = $('#pzMsg'); m.textContent = msg.startsWith(who) ? acc.charAt(0).toUpperCase() + acc.slice(1) : msg; m.className = 'msg pact' + (over ? ' win' : '');
+  const m = $('#pzMsg'); m.textContent = acc; m.className = 'msg pact' + (over ? ' win' : '');
   $('#pzSub').textContent = sub;
   if (D3) D3.activar(humano && P.phase === 'roll' && !rodando && !P.anim, 'Toca el dado para tirar');
   pintarLog(); pintarGraf();
