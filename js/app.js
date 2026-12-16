@@ -78,7 +78,7 @@ const leerScroll = () => scrollInterno() ? app.scrollTop : scrollY;
 const ponerScroll = y => { if (scrollInterno()) app.scrollTop = y; else scrollTo(0, y); };
 const RUTAS = [
   ['cat-logica', 'img:ruta-logica', 'Lógica', '#/cat/logica'],
-  ['cat-tablero', 'img:ruta-tablero', 'Estrategia', '#/cat/tablero'],
+  ['cat-tablero', 'img:ruta-tablero', 'Tablero', '#/cat/tablero'],
   ['cat-cartas', 'img:ruta-cartas', 'Cartas', '#/cat/cartas'],
   ['cat-palabras', 'img:ruta-palabras', 'Palabras', '#/cat/palabras'],
   ['cat-arcade', 'img:ruta-arcade', 'Arcade', '#/cat/arcade']
@@ -800,7 +800,12 @@ function ajustarBarra(root) {
     const nuevo = Math.max(0, Math.round(libre));
     if (String(nuevo) === bar.dataset.extra) return;
     bar.dataset.extra = String(nuevo);
-    bar.style.marginTop = nuevo ? (parseFloat(bar.dataset.base) + nuevo) + 'px' : '';
+    // Un elemento con data-reparto (p. ej. el historial de Partxís) queda centrado en el hueco: la mitad del sobrante va encima de él y la otra mitad entre él y la barra
+    const rep = root.querySelector('[data-reparto]');
+    if (rep && rep.dataset.base === undefined) rep.dataset.base = String(parseFloat(getComputedStyle(rep).marginTop) || 0);
+    const mitad = rep ? Math.floor(nuevo / 2) : 0;
+    if (rep) rep.style.marginTop = mitad ? (parseFloat(rep.dataset.base) + mitad) + 'px' : '';
+    bar.style.marginTop = nuevo ? (parseFloat(bar.dataset.base) + nuevo - mitad) + 'px' : '';
   };
   const ro = new ResizeObserver(() => requestAnimationFrame(ajusta));
   ro.observe(root); ro.observe(main);

@@ -1,6 +1,6 @@
 // Registro de juegos. Para añadir uno: crea js/games/<id>/index.js y añade una línea aquí.
 // Los módulos se cargan solo al abrir el juego (import dinámico).
-export const CATEGORIAS = { logica: 'Lógica', tablero: 'Estrategia', cartas: 'Cartas', palabras: 'Palabras', arcade: 'Arcade' };
+export const CATEGORIAS = { logica: 'Lógica', tablero: 'Tablero', cartas: 'Cartas', palabras: 'Palabras', arcade: 'Arcade' };
 
 export const JUEGOS = [
   { id: 'sudoku',   v1: 'sudoku',   nombre: 'Sudoku',   icono: '🔢', color: '#2B6CB0', categoria: 'logica',  descripcion: '4 niveles por técnica, notas y reto del día.', cargar: () => import('./games/sudoku/index.js') },
