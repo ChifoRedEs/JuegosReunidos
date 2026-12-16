@@ -58,6 +58,6 @@
 /* patas (img/c4/pata.webp teñida): tres, en las dos esquinas de abajo y una en el centro, asomando bajo el tablero */
 .pt{position:absolute;top:calc(100% - 3px);width:15%;aspect-ratio:300/126;background:var(--c4-pata) center/100% 100% no-repeat;z-index:-1;pointer-events:none}
 .pt1{left:7%}.pt2{left:42.5%}.pt3{right:7%;transform:scaleX(-1)}
-.c4w{margin-bottom:26px}
-/* el texto de turno pasa a una tarjeta central entre Deshacer y Pista */
-.mka #duMsg{height:60px;margin:0;min-height:0;padding:0 6px;box-sizing:border-box;background:var(--card);border:2px solid var(--line);border-radius:16px;box-shadow:0 3px 0 var(--line);font-size:13px;line-height:1.15;justify-content:center;min-width:0;text-align:center}
+.c4w{margin-top:14px;margin-bottom:30px}
+/* texto de turno bajo el tablero (sobre Deshacer/Pista) */
+#duMsg{margin:0 0 10px;min-height:0;justify-content:center;text-align:center}
