@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // La lista de archivos y VERSION se regeneran con:  python tools/generar_sw.py
-const VERSION = 'jr-4b71dd17eb';
+const VERSION = 'jr-75de23402f';
 const ARCHIVOS = [
 /*ARCHIVOS-INICIO*/
 './',
@@ -703,6 +703,14 @@ const EXTRA = [
 './img/c4/f-girasol.webp',
 './img/c4/f-lisa.webp',
 './img/c4/flecha.webp',
+'./img/c4/fondo-arena.webp',
+'./img/c4/fondo-lluvia.webp',
+'./img/c4/fondo-panal.webp',
+'./img/c4/fondo-puzzle.webp',
+'./img/c4/mini-arena.webp',
+'./img/c4/mini-lluvia.webp',
+'./img/c4/mini-panal.webp',
+'./img/c4/mini-puzzle.webp',
 './img/c4/pata-d.webp',
 './img/c4/pata-i.webp',
 './img/c4/pata.webp',

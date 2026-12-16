@@ -1,8 +1,8 @@
 import { crearDuelo } from '../../core/duelo.js';
 import { VARIANTES, estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML } from './reglas.js';
-import { grupoFondo, grupoPersonaje, imgDeValores, grupoTableroDN, PALETAS_DN } from '../../core/aspectos.js';
+import { grupoFondo, grupoPersonaje, imgDeValores, grupoTableroDN, PALETAS_DN, coloresCasillas } from '../../core/aspectos.js';
 import { gruposFichas, estilo } from '../../core/fichas.js';
-import { gruposColor, variablesTintadas, hexDe, matDe, MATERIALES } from '../../core/tinte.js';
+import { gruposColorEstandar, hexFicha, variablesTintadas, variablesTexturas } from '../../core/tinte.js';
 
 let tab = null, cols = [], discos = [], holes = [], prevN = -1, vAct = null;
 
@@ -12,7 +12,14 @@ function tinteTablero(id) {
   const p = PALETAS_DN.find(x => x.id === id) || PALETAS_DN[0], [acc, bg] = p.sw;
   return p.modo === 'oscuro' ? mezcla(bg, acc, .6) : mezcla(acc, '#ffffff', .35);
 }
-const DISENOS = ['anillo', 'estrella', 'corazon', 'girasol'];
+const DISENOS = [['anillo', 'Anillos'], ['estrella', 'Estrella'], ['corazon', 'Corazón'], ['girasol', 'Girasol']];
+// Fondos (img/c4/fondo-*.webp, grises): cada uno se tiñe con un tono distinto del color del Tablero (de más claro a más intenso; de noche, de más oscuro a menos)
+const FONDOS = [['arena', 'Arena'], ['lluvia', 'Lluvia'], ['panal', 'Panal'], ['puzzle', 'Puzzle']];
+const TONO = { arena: .0, puzzle: .16, lluvia: .30, panal: .44 };
+function tinteFondo(id, f) {
+  const p = PALETAS_DN.find(x => x.id === id) || PALETAS_DN[0], [acc, bg] = p.sw, t = TONO[f] ?? 0;
+  return p.modo === 'oscuro' ? mezcla(bg, acc, .08 + t * .6) : f === 'arena' ? mezcla(bg, '#ffffff', .45) : mezcla(bg, acc, t * .9);
+}
 function montar(cont, ctx, v) {
   const V = VARIANTES[v]; vAct = v; prevN = -1;
   let h = `<div class="c4w t1" style="--cols:${V.cols}" role="group" aria-label="Tablero de Cuatro en Línea, ${V.cols} columnas">`;
@@ -21,8 +28,8 @@ function montar(cont, ctx, v) {
     for (let r = 0; r < V.filas; r++) h += `<span class="hole${r === 0 ? ' t' : ''}${r === V.filas - 1 ? ' b' : ''}${c === 0 ? ' l' : ''}${c === V.cols - 1 ? ' r' : ''}"><i class="d"></i></span>`;
     h += '</span></button>';
   }
-  cont.innerHTML = h + '</div>';
-  tab = cont.firstElementChild; cols = [...tab.children];
+  cont.innerHTML = h + '<i class="pt pt1"></i><i class="pt pt2"></i><i class="pt pt3"></i></div>';
+  tab = cont.firstElementChild; cols = [...tab.querySelectorAll(':scope > .col')];
   holes = []; discos = [];
   for (let r = 0; r < V.filas; r++) for (let c = 0; c < V.cols; c++) { const hl = cols[c].querySelectorAll('.hole')[r]; holes[r * V.cols + c] = hl; discos[r * V.cols + c] = hl.firstElementChild; }
   tab.addEventListener('click', e => { const b = e.target.closest('.col'); if (b) ctx.jugar(+b.dataset.c); });
@@ -38,10 +45,12 @@ function pintar(e, ctx, v) {
   const raiz = tab.closest('.juego-cuatroenlinea') || tab;      // 🎨 Fichas: color de cada jugador (variables --r / --y), tamaño y textura (css/fichas.css)
   est.hex ? raiz.style.setProperty('--r', est.hex) : raiz.style.removeProperty('--r'); est.hex2 ? raiz.style.setProperty('--y', est.hex2) : raiz.style.removeProperty('--y');
   raiz.style.setProperty('--fx-esc', est.esc);
-  { const va = ctx.valores(), m = matDe(va.c4mat), a = va.c4color || 'coral', b = va.c4color2 || 'mostaza', u = DISENOS.includes(va.c4disco) ? `img/c4/f-${va.c4disco}.webp` : `img/fichas/n/${m}-disco.webp`;
-    raiz.style.setProperty('--r', hexDe(a)); raiz.style.setProperty('--y', hexDe(b));
-    const tn = tinteTablero(va.tablero);      // una sola llamada: variablesTintadas guarda UNA firma por elemento
-    variablesTintadas(raiz, [['--c4-1', u, hexDe(a)], ['--c4-2', u, hexDe(b)], ['--c4-cell', 'img/c4/celda.webp', tn], ['--c4-pata', 'img/c4/pata.webp', tn]], [m, a, b, va.c4disco, tn].join('|')); }
+  { const va = ctx.valores(), cc = coloresCasillas(va.tablero), u = `img/c4/f-${DISENOS.some(d => d[0] === va.c4disco) ? va.c4disco : 'anillo'}.webp`,
+      a = hexFicha(va.c4color, cc, 'w'), b = hexFicha(va.c4color2, cc, 'b'), tn = tinteTablero(va.tablero), fo = FONDOS.some(f => f[0] === va.c4fondo) ? va.c4fondo : 'arena';
+    raiz.style.setProperty('--r', a); raiz.style.setProperty('--y', b);
+    // variablesTintadas guarda UNA firma por elemento: todas las imágenes teñidas van en una sola llamada
+    variablesTintadas(raiz, [['--c4-1', u, a], ['--c4-2', u, b], ['--c4-cell', 'img/c4/celda.webp', tn], ['--c4-pata', 'img/c4/pata.webp', tn]], [u, a, b, tn].join('|'));
+    variablesTexturas(raiz, [['--c4-fondo', `img/c4/fondo-${fo}.webp`, tinteFondo(va.tablero, fo)]], fo + tinteFondo(va.tablero, fo)); }
   if (prevN < 0) prevN = e.n;
   for (let i = 0; i < V.cols * V.filas; i++) {
     const val = e.b[i], d = discos[i], hl = holes[i], r = i / V.cols | 0, c = i % V.cols;
@@ -72,11 +81,12 @@ function pintar(e, ctx, v) {
 const duelo = crearDuelo({
   id: 'cuatroenlinea', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./cuatroenlinea.css', import.meta.url)], iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['Rojo', 'Amarillo'],
   chip: n => `<i class="ch c4${n}"></i>`,
-  aspecto: [{ ...{ ...grupoFondo('#duTab'), def: 't-n-mesa-juegos-1' }, tt: true },
+  aspecto: [{ ...{ ...grupoFondo('#duTab'), def: 'ninguno' }, tt: true },
     { ...grupoTableroDN('Tablero'), tt: true },
-    ...gruposColor({ clave: 'c4', lados: ['Primer jugador', 'Segundo jugador'], defs: ['coral', 'mostaza'], titulo: 'Color de las fichas' }),
-    { clave: 'c4mat', titulo: 'Material de las fichas', def: 'liso', opciones: MATERIALES },
-    { clave: 'c4disco', titulo: 'Diseño de las fichas', icono: '🔴', ventana: true, forma: 'figura', def: 'lisa', opciones: [{ id: 'lisa', nombre: 'Lisa (según material)', img: 'img/fichas/n/liso-disco.webp' }, { id: 'anillo', nombre: 'Anillos', img: 'img/c4/f-anillo.webp' }, { id: 'estrella', nombre: 'Estrella', img: 'img/c4/f-estrella.webp' }, { id: 'corazon', nombre: 'Corazón', img: 'img/c4/f-corazon.webp' }, { id: 'girasol', nombre: 'Girasol', img: 'img/c4/f-girasol.webp' }] },
+    { clave: 'c4fondo', titulo: 'Fondo', icono: '🌄', forma: 'figura', def: 'arena', ocultarSi: { clave: 'tapete', empieza: 't-' }, opciones: FONDOS.map(([id, nombre]) => ({ id, nombre, img: `img/c4/mini-${id}.webp` })) },
+    // «Fichas»: un solo desplegable con el diseño (4 miniaturas en una fila) y, debajo, el color de cada jugador (11 colores + «Según el tablero»)
+    { clave: 'c4disco', titulo: 'Fichas', etiqueta: 'Diseño', icono: '🔴', forma: 'figura', def: 'anillo', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/c4/f-${id}.webp` })) },
+    ...gruposColorEstandar({ clave: 'c4', lados: ['Primer jugador', 'Segundo jugador'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map(g => ({ ...g, junto: 'c4disco', etiqueta: g.titulo.replace('Fichas · ', 'Color · ') })),
   ],
   estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, vista: { montar, pintar },
 });

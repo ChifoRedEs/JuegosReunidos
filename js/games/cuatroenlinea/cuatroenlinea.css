@@ -54,10 +54,12 @@
 .hole.t.l::after{border-top-left-radius:26%}.hole.t.r::after{border-top-right-radius:26%}.hole.b.l::after{border-bottom-left-radius:26%}.hole.b.r::after{border-bottom-right-radius:26%}
 .d{inset:7%;z-index:1}
 .hole.gana::before{z-index:4}
-/* patas (img/c4/pata.webp teñida): dos, una en cada esquina de abajo, asomando bajo el tablero */
-.c4w::before,.c4w::after{content:"";position:absolute;top:calc(100% - 3px);width:15%;aspect-ratio:300/126;background:var(--c4-pata) center/100% 100% no-repeat;z-index:-1}
-.c4w::before{left:7%}.c4w::after{right:7%;transform:scaleX(-1)}
+/* patas (img/c4/pata.webp teñida): tres, en las dos esquinas de abajo y una en el centro, asomando bajo el tablero */
+.pt{position:absolute;top:calc(100% - 3px);width:15%;aspect-ratio:300/126;background:var(--c4-pata) center/100% 100% no-repeat;z-index:-1;pointer-events:none}
+.pt1{left:7%}.pt2{left:42.5%}.pt3{right:7%;transform:scaleX(-1)}
 .c4w{margin-bottom:26px}
+/* fondo detrás del tablero (img/c4/fondo-*.webp teñido con el Tablero); si se elige un Tapete, este pasa por delante */
+.juego-cuatroenlinea #duTab{background:var(--c4-fondo) center/cover no-repeat;padding:6px;box-sizing:border-box;border-radius:14px}
 /* ficha «fantasma» sobre la columna: la imagen de la ficha del jugador al que le toca */
 .c4w.t1{--gimg:var(--c4-1)}.c4w.t2{--gimg:var(--c4-2)}
 .pre::before{background:var(--gimg,none) center/contain no-repeat,var(--ghost,var(--r))!important;border-radius:50%}
