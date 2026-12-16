@@ -22,10 +22,6 @@
 .ng .c.f::after{content:"";position:absolute;inset:11%;background:var(--ng-fill);border-radius:22%;box-shadow:0 2px 0 rgba(0,0,0,.18)}
 .ng.ganado .c.f::after{background:var(--ok)}
 .juego-nonogram{--ng-fill:#2F6BFF}
-.juego-nonogram[data-relleno="rosa"]{--ng-fill:#FF3FA4}
-.juego-nonogram[data-relleno="verde"]{--ng-fill:#0FB56A}
-.juego-nonogram[data-relleno="naranja"]{--ng-fill:#FF7A1A}
-.juego-nonogram[data-relleno="violeta"]{--ng-fill:#7A4DFF}
 .juego-nonogram[data-forma="cuadrado"] .ng .c.f::after{border-radius:0;inset:0}
 .juego-nonogram[data-forma="circulo"] .ng .c.f::after{border-radius:50%}
 .juego-nonogram[data-forma="estrella"] .ng .c.f::after{border-radius:0;inset:4%;box-shadow:none;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}

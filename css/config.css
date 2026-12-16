@@ -80,7 +80,7 @@
 .cfg-cont .cfg-g .seg.seg[data-n="2"]:has(> .btn){grid-template-columns:repeat(2,minmax(0,1fr))}
 .cfg-cont .cfg-g .seg.seg[data-n="3"]:has(> .btn),.cfg-cont .cfg-g .seg.seg[data-n="5"]:has(> .btn),.cfg-cont .cfg-g .seg.seg[data-n="6"]:has(> .btn){grid-template-columns:repeat(3,minmax(0,1fr))}
 .cfg-cont .cfg-g .seg.seg[data-n="4"]:has(> .btn){grid-template-columns:repeat(4,minmax(0,1fr))}
-.cfg-cont .cfg-g .seg.seg[data-n="4"]:has(> .btn) > .btn.btn{padding:8px 2px;font-size:.8rem}
+.cfg-cont .cfg-g .seg.seg[data-n="4"]:has(> .btn) > .btn.btn{padding:8px 2px;font-size:.84rem}
 /* Niveles numerados en desplegable (Encajados): rejilla de 5 columnas × 4 filas, bloqueados en gris */
 .cfg-cont .cfg-niv{margin:0}
 .cfg-rejilla{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px 12px 12px}

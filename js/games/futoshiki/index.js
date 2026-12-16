@@ -7,7 +7,7 @@ import { variablesTintadas } from '../../core/tinte.js';
 import { TAMANOS, DIFICULTADES, generar, evaluar } from './motor.js';
 
 let S = null, api = null, asp = null, root = null, crono = null, hist = null, cel = [], fl = {}, ocupado = false, notasOn = false, onKey = null, malas = new Set();
-const IMG = new URL('../../../img/futoshiki/', import.meta.url).href, FLECHAS = ['flechai', 'flechad', 'flechaa', 'flechab'];
+const IMG = new URL('../../../img/futoshiki/', import.meta.url).href;
 
 /* ---------- validación / resumen ---------- */
 export function validar(d) {
@@ -67,9 +67,9 @@ export function unmount() {
 function arrancar() { crono.s = S.t; if (!S.done) crono.iniciar(); else crono.detener(); $('#fuCrono').textContent = fmtTiempo(S.t); }
 
 /* ---------- imágenes (variables CSS con el color elegido) ---------- */
-function pintarImagenes() {      // casillas y flechas: imágenes grises teñidas con los colores del Tablero
+function pintarImagenes() {      // casillas: imágenes grises teñidas con los colores del Tablero
   const t = coloresTablero(asp && asp.valores.tablero), L = (n, h) => ['--f-' + n, IMG + 'liso-' + n + '.webp', h];
-  variablesTintadas(root, [L('celda', t.cel), L('dado', t.dado), L('mala', t.cel), ...FLECHAS.map((f, k) => ['--f' + k, IMG + 'liso-' + f + '.webp', t.flecha])], 'fu' + t.id);
+  variablesTintadas(root, [L('celda', t.cel), L('dado', t.dado), L('mala', t.cel)], 'fu' + t.id);
 }
 
 /* ---------- partida ---------- */

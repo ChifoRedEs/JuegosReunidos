@@ -235,7 +235,8 @@ function comprobar() {
 }
 function pista() {
   if (!S || S.done) return; const p = buscarPista(P, S.cur, S.sol); if (!p) return;
-  hist.push(instantanea()); rehacer = []; S.cur[p.e] = p.v; S.marc[p.e] = 0; S.pistas++; ultimo = p.e; sel = -1; malas = new Set();
+  hist.push(instantanea()); rehacer = []; S.cur[p.e] = S.cur[p.e] < p.v ? S.cur[p.e] + 1 : p.v; S.marc[p.e] = 0; S.pistas++;   // un solo puente por pista (si la solución lleva dos, la siguiente pista pone el segundo)
+  ultimo = p.e; sel = -1; malas = new Set();
   pista_ = [P.E[p.e].a, P.E[p.e].b]; clearTimeout(tPista); tPista = setTimeout(() => { pista_ = null; if (S) pintar(); }, 2200);
   api.sonido('ok'); pintar(); guardar();
 }

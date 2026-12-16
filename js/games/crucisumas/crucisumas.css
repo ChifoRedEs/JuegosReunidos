@@ -43,3 +43,6 @@
 .juego-crucisumas[data-numeros="color"] .cc[data-d="8"] .cv{color:var(--c8)}
 .juego-crucisumas[data-numeros="color"] .cc[data-d="9"] .cv{color:var(--c9)}
 .juego-crucisumas[data-numeros="color"] .cc.s .cv,.juego-crucisumas[data-numeros="color"] .cc.x .cv{color:var(--tb-ink)}
+/* Ecuaciones, paletas de día: fondo más apagado (mismo tono, menos intensidad) e intersecciones más claras que el fondo */
+.juego[data-tablero^="dia"] .cs[data-modo="ecuaciones"]{--cs-a:color-mix(in srgb,var(--tb-acc) 62%,#A9AFBA);--cs-b:color-mix(in srgb,var(--tb-strong) 60%,#939AA8);background:linear-gradient(145deg,var(--cs-a),var(--cs-b));box-shadow:0 10px 24px color-mix(in srgb,var(--cs-a) 30%,transparent)}
+.juego[data-tablero^="dia"] .cs[data-modo="ecuaciones"] .cn{background:color-mix(in srgb,var(--cs-a) 55%,#fff)}

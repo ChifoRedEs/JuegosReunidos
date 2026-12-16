@@ -34,18 +34,13 @@
 
 .juego-codigocifrado [hidden]{display:none!important}
 
-/* panel flotante de colores (está en <body>, encima del tablero; se arrastra desde «Mover») */
-.mmpanel{position:fixed;z-index:40;width:min(calc(100vw - 12px),400px);background:color-mix(in srgb,var(--card) 93%,transparent);border:2px solid var(--line);border-radius:18px;box-shadow:0 12px 30px rgba(20,15,60,.35);padding:0 8px 8px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);user-select:none;-webkit-user-select:none;transition:opacity .2s}
-.mmpanel[hidden]{display:none}
-.mmpanel.mov{box-shadow:0 20px 44px rgba(20,15,60,.5);opacity:.9}
-.mmasa{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 0 3px;cursor:grab;touch-action:none}
-.mmpanel.mov .mmasa{cursor:grabbing}
-.mmasa span{width:40px;height:5px;border-radius:99px;background:var(--line)}
-.mmasa small{font-size:11px;font-weight:800;color:var(--mut)}
-.mmpanel .mmbar{margin:0}
-/* hasta 8 colores siempre en una sola línea: el tamaño de la bola se ajusta al ancho del panel */
-.mmpanel .mmpal{--b:min(46px,calc((min(100vw - 12px,400px) - 16px) / (var(--n,8) * 1.2 - .2)));flex-wrap:nowrap}
-#mmEsp{flex:none;pointer-events:none}
+/* ventana emergente de colores (en <body>, junto a la casilla tocada; margen igual por todos los lados) */
+.mmpop{position:fixed;z-index:60;width:min(calc(100vw - 24px),380px);background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 12px 30px rgba(20,15,60,.35);padding:10px 8px;user-select:none;-webkit-user-select:none}
+.mmpoph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 4px}
+.mmpoph b{font-size:13px;color:var(--mut)}
+.mmx{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 15px/1 system-ui;cursor:pointer;padding:0}
+.mmpop .mka{margin:6px 0 0}
+.mmpop .mmpal{--b:min(46px,calc((min(100vw - 24px,380px) - 16px) / (var(--n,8) * 1.2 - .2)));flex-wrap:nowrap;margin:0 auto}
 /* Bolas y clavijas: ilustraciones IA (img/codigo). a1–a8 colores · b1–b8 símbolos */
 .juego-codigocifrado{--bi0:url(../../../img/codigo/p1.webp);--bi1:url(../../../img/codigo/p2.webp);--bi2:url(../../../img/codigo/p3.webp);--bi3:url(../../../img/codigo/p4.webp);--bi4:url(../../../img/codigo/p5.webp);--bi5:url(../../../img/codigo/p6.webp);--bi6:url(../../../img/codigo/p7.webp);--bi7:url(../../../img/codigo/p8.webp);--pn:url(../../../img/codigo/negra.webp);--pb:url(../../../img/codigo/blanca.webp);--ph:url(../../../img/codigo/hueco.webp);--pse:url(../../../img/codigo/secreto.webp)}
 .mmb[data-c="0"]:not(.vacio){--bi:var(--bi0)}.mmb[data-c="1"]:not(.vacio){--bi:var(--bi1)}.mmb[data-c="2"]:not(.vacio){--bi:var(--bi2)}.mmb[data-c="3"]:not(.vacio){--bi:var(--bi3)}.mmb[data-c="4"]:not(.vacio){--bi:var(--bi4)}.mmb[data-c="5"]:not(.vacio){--bi:var(--bi5)}.mmb[data-c="6"]:not(.vacio){--bi:var(--bi6)}.mmb[data-c="7"]:not(.vacio){--bi:var(--bi7)}

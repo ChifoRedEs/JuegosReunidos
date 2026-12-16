@@ -8,7 +8,7 @@
 .sd .u{color:var(--tb-acc);font-weight:800}
 .sd .p{background:var(--tb-alt)}
 .sd .m{background:var(--tb-soft)}
-.sd .e{color:var(--red)}
+.sd .e{color:var(--red);background:var(--bad)}
 .sd .x{background:var(--bad);color:var(--red)}
 .sd .s{background:var(--tb-cel);color:var(--tb-ink)}
 .sd .nt{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:100%;height:100%;font-size:clamp(8px,2.6vw,11px);line-height:1;color:var(--mut);font-weight:800;font-family:Nunito,sans-serif}
@@ -36,3 +36,6 @@
 .juego-sudoku[data-numeros="color"] .sd button[data-d="8"],.juego-sudoku[data-numeros="color"] .pad button[data-n="8"]{color:var(--c8)}
 .juego-sudoku[data-numeros="color"] .sd button[data-d="9"],.juego-sudoku[data-numeros="color"] .pad button[data-n="9"]{color:var(--c9)}
 .juego-sudoku[data-numeros="color"] .sd button.s,.juego-sudoku[data-numeros="color"] .sd button.x{color:var(--tb-ink)}
+/* Error marcado: gana siempre a los colores de cifra y al resaltado */
+.juego-sudoku .sd button.e,.juego-sudoku[data-numeros="color"] .sd button.e[data-d]{background:var(--bad);color:var(--red)}
+.juego-sudoku .sd button.e.s{background:var(--bad);box-shadow:inset 0 0 0 3px var(--red)}

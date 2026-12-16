@@ -1,4 +1,4 @@
-import { mkAcc } from '../../core/marcador.js';
+import { mk, mkPon, mkAcc } from '../../core/marcador.js';
 import { $, fmtTiempo } from '../../core/dom.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { grupoTableroDN, grupoFondo, modoOscuro } from '../../core/aspectos.js';
@@ -7,7 +7,6 @@ import { NIVELES, LIMITES, maxMinas, medidas, nuevo, abrir, acorde, bandera, pis
 const LVL = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil', personal: 'Editar' };
 const RETO = 'medio';
 const IMG = n => `<img class="em" src="img/bombardeo/${n}.webp" alt="" draggable="false">`;
-const carita = (fin, pulsando) => IMG(fin === 'gana' ? 'ok' : fin === 'pierde' ? 'bombatriste' : 'radar');
 let S = null, nivel = 'medio', api = null, asp = null, root = null, crono = null, cel = [], cache = crearCache(), modo = 'abrir', pst = null, pstT = null, press = null, onKey = null, pulsando = false, ultLargo = 0;
 
 /* ---------- Apariencia · Área (imagen de las casillas ocultas; el CSS la aplica por data-area) ---------- */
@@ -54,7 +53,7 @@ export async function mount(r, a) {
   S = g ? { ...g } : { ...nuevo(nivel, dims()), nivel, t: 0, pistas: 0, reg: false, sa: api.pref('sa', true) };
   cache = crearCache();
   root.innerHTML = `<div id="bmReto"></div>
-    <div class="bmtop"><div class="bmc" id="bmMinas" aria-label="Minas restantes">000</div><button class="bmf" id="bmCara" data-ac="nueva" aria-label="Nueva partida">${IMG('radar')}</button><div class="bmc t" id="bmT" aria-label="Tiempo">000</div></div>
+    ${mk([{ id: 'bmMinas', l: 'Bombas', v: '0' }, { id: 'bmBan', l: 'Banderas', v: '0' }, { id: 'bmT', l: 'Tiempo', v: '0:00' }])}
     <div class="bm" id="bmTab" role="group" aria-label="Campo de minas"></div>
     <div class="msg" id="bmMsg" role="status" aria-live="polite"></div>
     ${mkAcc([{ ac: 'abrir', ic: '👆', t: 'Abrir', pr: false }, { ac: 'bandera', ic: '🚩', t: 'Bandera', pr: false }, { ac: 'pista', ic: '💡', t: 'Pista' }], 'bmAcc')}${api.barraHtml()}`;
@@ -133,8 +132,7 @@ function construir() {
   tab.innerHTML = Array.from({ length: S.w * S.h }, (_, i) => `<button type="button" class="bc h" data-i="${i}" aria-label="Fila ${(i / S.w | 0) + 1}, columna ${i % S.w + 1}, oculta"></button>`).join('');
   cel = [...tab.children];
 }
-const pad3 = n => String(Math.max(-99, Math.min(999, n))).padStart(3, '0');
-function pintarTiempo() { const t = $('#bmT'); if (t) t.textContent = pad3(Math.min(999, S.t)); }
+function pintarTiempo() { if (S) mkPon('bmT', fmtTiempo(S.t)); }
 function pintar() {
   if (!S) return;
   const N = S.minas ? cache.get(S) : null, fin = S.fin;
@@ -156,12 +154,11 @@ function pintar() {
   }
   $('#bmTab').classList.toggle('fin', !!fin);
   pintarReto();
-  $('#bmMinas').textContent = pad3(S.m - banderas(S));
+  mkPon('bmMinas', S.m); mkPon('bmBan', banderas(S));
   pintarTiempo();
-  $('#bmCara').innerHTML = carita(fin, pulsando);
   { const pad = $('#bmAcc'); for (const k of ['abrir', 'bandera']) { const b = pad.querySelector(`[data-ac="${k}"]`); b.classList.toggle('on', modo === k); b.setAttribute('aria-pressed', String(modo === k)); } pad.querySelector('[data-ac="pista"]').disabled = !!fin; }
   const m = $('#bmMsg'); m.className = 'msg' + (fin === 'gana' ? ' win' : fin === 'pierde' ? ' err' : '');
-  m.textContent = fin === 'gana' ? `¡Despejado en ${fmtTiempo(S.t)}!` : fin === 'pierde' ? '¡Boom! Toca la carita para jugar otra vez.' : pst ? (pst.tipo === 'mina' ? 'Pista: aquí hay una mina.' : 'Pista: esta casilla es segura.') : modo === 'abrir' ? 'Toca para abrir · mantén pulsado para poner bandera.' : 'Toca para poner bandera · mantén pulsado para abrir.';
+  m.textContent = fin === 'gana' ? `¡Despejado en ${fmtTiempo(S.t)}!` : fin === 'pierde' ? '¡Boom! Pulsa Nueva partida para jugar otra vez.' : pst ? (pst.tipo === 'mina' ? 'Pista: aquí hay una mina.' : 'Pista: esta casilla es segura.') : modo === 'abrir' ? 'Toca para abrir · mantén pulsado para poner bandera.' : 'Toca para poner bandera · mantén pulsado para abrir.';
 }
 
 function pintarReto() {
@@ -173,19 +170,19 @@ function pintarReto() {
 /* ---------- entrada: toque, pulsación larga y acorde ---------- */
 function pDown(e) {
   const b = e.target.closest('.bc'); if (!b || !S || S.fin || e.button > 0) return;
-  const i = +b.dataset.i; pulsando = true; $('#bmCara').textContent = '😮';
+  const i = +b.dataset.i; pulsando = true;
   const lp = setTimeout(() => { if (press) { press.largo = true; ultLargo = Date.now(); api.vibrar(25); accion(i, modo === 'abrir' ? 'bandera' : 'abrir'); } }, 380);
   press = { i, lp, largo: false };
 }
 function pUp(e) {
   pulsando = false; if (!press) return;
   const p = press; press = null; clearTimeout(p.lp);
-  if (S) $('#bmCara').innerHTML = carita(S.fin);
+ 
   if (p.largo) return;
   const b = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.bc'); if (!b || +b.dataset.i !== p.i) return;
   accion(p.i, modo === 'abrir' ? 'abrir' : 'bandera');
 }
-function pCancel() { pulsando = false; if (press) { clearTimeout(press.lp); press = null; } if (S) $('#bmCara').innerHTML = carita(S.fin); }
+function pCancel() { pulsando = false; if (press) { clearTimeout(press.lp); press = null; } }
 function teclado(e) {
   const b = e.target.closest('.bc'); if (!b || !S) return;
   const i = +b.dataset.i, w = S.w;

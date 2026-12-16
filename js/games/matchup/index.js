@@ -131,11 +131,11 @@ function pintar() {
   const cartas = root.querySelectorAll('.mrc');
   cartas.forEach((b, i) => {
     const arriba = !!S.ok[i] || S.ab.includes(i) || vista;
-    b.classList.toggle('up', arriba); b.classList.toggle('hit', !!S.ok[i]); b.classList.toggle('mal', S.ab.length === 2 && S.ab.includes(i));
+    b.classList.toggle('up', arriba); b.classList.toggle('hit', !!S.ok[i]); b.classList.toggle('j1', S.own[i] === 1); b.classList.toggle('j2', S.own[i] === 2); b.classList.toggle('mal', S.ab.length === 2 && S.ab.includes(i));
     b.disabled = !!S.ok[i];
-    b.setAttribute('aria-label', arriba ? `Carta ${i + 1}: ${M.nombreDe(S.deck[i])}${S.ok[i] ? ', pareja encontrada' : ''}` : `Carta ${i + 1}, boca abajo`);
+    b.setAttribute('aria-label', arriba ? `Carta ${i + 1}: ${M.nombreDe(S.deck[i])}${S.ok[i] ? ', pareja encontrada' + (S.own[i] ? (S.modo === 'cpu' ? (S.own[i] === 1 ? ' por ti' : ' por la CPU') : ' por el jugador ' + S.own[i]) : '') : ''}` : `Carta ${i + 1}, boca abajo`);
   });
-  if (S.modo !== 'solo') [0, 1].forEach(j => { mkPon('mrP' + j, S.pts[j]); const c = document.getElementById('mrP' + j); if (c) c.parentElement.classList.toggle('on', !S.done && S.turno === j); });
+  if (S.modo !== 'solo') [0, 1].forEach(j => { mkPon('mrP' + j, S.pts[j]); const c = document.getElementById('mrP' + j); if (c) { const t = c.parentElement; t.classList.add('mrj', 'mrj' + (j + 1)); t.classList.toggle('on', !S.done && S.turno === j); } });
   const vz = document.querySelector('#mrAcc [data-ac="vistazo"]'); if (vz) { $('#mrAcc').hidden = S.modo !== 'solo' || S.done; vz.disabled = S.vz >= M.MAX_VISTAZOS || bloqueo || vista; mkAccPon(vz, '👁️', `Vistazo (${M.MAX_VISTAZOS - S.vz})`); }
   const m = $('#mrMsg'); if (!m || vista) return;
   if (S.done) {

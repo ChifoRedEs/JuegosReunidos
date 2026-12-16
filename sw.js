@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // La lista de archivos y VERSION se regeneran con:  python tools/generar_sw.py
-const VERSION = 'jr-b99934fe36';
+const VERSION = 'jr-98780e02a8';
 const ARCHIVOS = [
 /*ARCHIVOS-INICIO*/
 './',

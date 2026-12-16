@@ -49,3 +49,12 @@
 /* Vistazo: pestaña pequeña centrada bajo el tablero */
 #mrAcc{display:flex;justify-content:center;margin:2px 0 4px}
 #mrAcc .mk-c{flex:none;flex-direction:row;height:38px;padding:0 18px;border-radius:99px;gap:8px}
+/* Dos jugadores / contra la CPU: jugador 1 = turquesa, jugador 2 = morado (marcador y parejas) */
+.juego-matchup{--mr-j1:#14B8B0;--mr-j2:#8A5CF0}
+.juego-matchup .mk-c.mrj1{border-color:color-mix(in srgb,var(--mr-j1) 45%,var(--line))}
+.juego-matchup .mk-c.mrj2{border-color:color-mix(in srgb,var(--mr-j2) 45%,var(--line))}
+.juego-matchup .mk-c.mrj1 b{color:var(--mr-j1)}.juego-matchup .mk-c.mrj2 b{color:var(--mr-j2)}
+.juego-matchup .mk-c.mrj1.on{border-color:var(--mr-j1);box-shadow:0 0 0 3px color-mix(in srgb,var(--mr-j1) 35%,transparent)}
+.juego-matchup .mk-c.mrj2.on{border-color:var(--mr-j2);box-shadow:0 0 0 3px color-mix(in srgb,var(--mr-j2) 35%,transparent)}
+.mrc.hit.j1 .mrcara{border-color:var(--mr-j1);background:color-mix(in srgb,var(--mr-j1) 22%,var(--mr-cara));box-shadow:0 0 0 3px color-mix(in srgb,var(--mr-j1) 55%,transparent),0 3px 7px rgba(0,0,0,.3)}
+.mrc.hit.j2 .mrcara{border-color:var(--mr-j2);background:color-mix(in srgb,var(--mr-j2) 22%,var(--mr-cara));box-shadow:0 0 0 3px color-mix(in srgb,var(--mr-j2) 55%,transparent),0 3px 7px rgba(0,0,0,.3)}

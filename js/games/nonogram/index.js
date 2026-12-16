@@ -2,12 +2,11 @@ import { $, esperar, fmtTiempo, rnd } from '../../core/dom.js';
 import { Pila } from '../../core/undo.js';
 import { Cronometro } from '../../core/cronometro.js';
 import { mk, mkPon, mkAcc, mkAccPon } from '../../core/marcador.js';
-import { grupoTableroDN } from '../../core/aspectos.js';
-import { variablesTintadas } from '../../core/tinte.js';
+import { grupoTableroDN, coloresTablero } from '../../core/aspectos.js';
+import { variablesTintadas, gruposColorEstandar, hexDe } from '../../core/tinte.js';
 import { gestoScroll } from '../../core/gestoscroll.js';
 import { SIZES, panelDe, pistasMax, runs, colsOf, generarAleatorio } from './solver.js';
 
-const COLORES = [['azul', 'Azul', '#2F6BFF'], ['rojo', 'Rojo', '#E5383B'], ['naranja', 'Naranja', '#FF7A1A'], ['amarillo', 'Amarillo', '#F2B600'], ['verde', 'Verde', '#0FB56A'], ['turquesa', 'Turquesa', '#0FA3B1'], ['violeta', 'Violeta', '#7A4DFF'], ['rosa', 'Rosa', '#FF3FA4'], ['marron', 'Marrón', '#8B5A2B'], ['grafito', 'Grafito', '#4A5568']];
 const LVL = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
 const MAX_DESHACER = 40, RETO = { n: 10, diff: 'medio' };
 let malas = new Set(), asp = null, N = null, api = null, hist = null, crono = null, modo = 'f', tipo = 'azar', banco = null, ocupado = false, rootEl = null;
@@ -36,9 +35,9 @@ export function resumen(d) {
 /* ---------- ciclo de vida ---------- */
 export async function mount(root, a) {
   api = a; rootEl = root;
-  const tintar = () => { const hex = (COLORES.find(c => c[0] === (asp && asp.valores.relleno)) || COLORES[0])[2]; variablesTintadas(root, [['--ng-img', 'img/celdas/c-bisel.webp', hex], ['--ng-img-ok', 'img/celdas/c-bisel.webp', '#0FB56A']], 'ng' + hex); };
+  const tintar = () => { const v = (asp && asp.valores) || {}, hex = !v.ngcolor || v.ngcolor === 'auto' ? coloresTablero(v.tablero).acc : hexDe(v.ngcolor); variablesTintadas(root, [['--ng-img', 'img/celdas/c-bisel.webp', hex], ['--ng-img-ok', 'img/celdas/c-bisel.webp', '#0FB56A']], 'ng' + hex); };
   asp = api.aspecto([grupoTableroDN(),
-    { clave: 'relleno', titulo: 'Colores', desplegable: true, def: 'azul', opciones: COLORES.map(([id, nombre, hex]) => ({ id, nombre, sw: [hex] })) },
+    ...gruposColorEstandar({ clave: 'ng', lados: ['Color'], defs: ['auto'], titulo: 'Colores' }),
     { clave: 'forma', titulo: 'Forma de las casillas rellenas', def: 'redondeado', opciones: [{ id: 'redondeado', nombre: '▢ Redondeada' }, { id: 'cuadrado', nombre: '■ Cuadrada' }, { id: 'circulo', nombre: '● Círculo' }, { id: 'estrella', nombre: '★ Estrella' }, { id: 'corazon', nombre: '♥ Corazón' }] }], tintar);
   tintar();
   modo = 'f'; ocupado = false; drag = null;
@@ -49,7 +48,6 @@ export async function mount(root, a) {
   hist = new Pila(MAX_DESHACER, g ? g.hist : []);
   root.innerHTML = `<div id="ngReto"></div>
     ${mk([{ id: 'ngCrono', l: 'Tiempo', v: '0:00' }, { id: 'ngTam', l: 'Tamaño' }, { id: 'ngPin', l: 'Pintadas' }, { id: 'ngPis', l: 'Pistas', v: '0' }])}
-    <p class="note">Toca: rellenar → ✕ → limpiar · arrastra para pintar una línea (en vertical, mantén un momento antes de arrastrar) · desliza fuera del tablero o en vertical rápido para hacer scroll</p>
     <div class="ngwrap"><div class="ng" id="ngTab"></div></div>
     <div class="msg" id="ngMsg" role="status" aria-live="polite"></div>
     ${mkAcc([{ ac: 'm', ic: '⬛', t: 'Rellenar', pr: false }, { ac: 'undo', ic: '↶', t: 'Deshacer' }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'comprobar', ic: '✔', t: 'Comprobar' }], 'ngAcc')}${api.barraHtml()}`;

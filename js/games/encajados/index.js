@@ -1,4 +1,5 @@
 // Encajados: empuja todas las cajas hasta las metas. Campaña de 60 niveles (20 fácil, 20 medio, 20 difícil), niveles generados sin fin y reto del día.
+import { grupoTableroDN } from '../../core/aspectos.js';
 import { pieMenu } from '../../core/pie.js';
 import { $, esc } from '../../core/dom.js';
 import { mk, mkPon, mkAcc } from '../../core/marcador.js';
@@ -13,13 +14,7 @@ const CUERPO = /^[hm]\d$/;   // los de cuerpo entero se dibujan algo más peque�
 const MOTOR = new URL('./motor.js', import.meta.url).href;
 const MODOS = { campana: '🗺️ Campaña', azar: '🎲 Generados' };
 const MAX_HIST = 400;
-// 🎨 Apariencia: escenario (muros, suelo y metas), cajas y personaje. Los colores están en encajados.css (.tema-… y .cajas-…)
-const TEMAS = {   // 4 escenarios, cada uno con su versión de día (modo Claro) y de noche (modo Nocturno)
-  almacen: { nombre: 'Almacén', sw: ['#6B7A99', '#EFE6D8'], modo: 'claro' }, jardin: { nombre: 'Jardín', sw: ['#3E8E5A', '#F3EBD8'], modo: 'claro' },
-  desierto: { nombre: 'Desierto', sw: ['#B5651D', '#F6DFB0'], modo: 'claro' }, hielo: { nombre: 'Hielo', sw: ['#3A5BA0', '#EAF6FF'], modo: 'claro' },
-  'almacen-n': { nombre: 'Cian', sw: ['#2A3B86', '#29D9FF'], modo: 'oscuro' }, 'jardin-n': { nombre: 'Lima', sw: ['#14684A', '#7CFF4D'], modo: 'oscuro' },
-  'desierto-n': { nombre: 'Naranja', sw: ['#8A3A0E', '#FF9A1F'], modo: 'oscuro' }, 'hielo-n': { nombre: 'Magenta', sw: ['#4A2A6E', '#FF2EC4'], modo: 'oscuro' },
-};
+// 🎨 Apariencia: Tablero estándar (día/noche: muros, suelo y metas salen de sus colores), escenario, cajas y personaje. Colores en encajados.css
 // Cajas: imágenes de img/encajados (la primera es la de siempre)
 const ESTILOS = { ladrillo: 'Ladrillo', piedra: 'Piedra', metal: 'Metal industrial' };   // texturas grises de img/encajados/escenario, teñidas con los colores del escenario
 const MARCAS = { cinta: 'Cinta de seguridad', rayas: 'Cinta roja y blanca', amarilla: 'Cinta amarilla', avisos: 'Cinta de avisos', esquinas: 'Esquinas blancas', 'esquinas-rojas': 'Esquinas rojas', discontinua: 'Línea discontinua', puntos: 'Puntos pintados' };   // img/encajados/marca
@@ -55,7 +50,7 @@ export function resumen(d) { return { texto: `${titulo(d)} · ${d.done ? `resuel
 export async function mount(r, a) {
   api = a; root = r; ocupado = false; andando = null;
   asp = api.aspecto([
-    { clave: 'tema', titulo: 'Tablero', icono: '🏭', def: 'almacen', defModo: { claro: 'almacen', oscuro: 'almacen-n' }, opciones: Object.entries(TEMAS).map(([id, t]) => ({ id, nombre: t.nombre, sw: t.sw, modo: t.modo, sec: t.modo === 'claro' ? 'Día' : 'Noche' })) },
+    grupoTableroDN('Tablero'),
     { clave: 'estilo', titulo: 'Escenario', icono: '🧱', def: 'ladrillo', opciones: Object.entries(ESTILOS).map(([id, nombre]) => ({ id, nombre })) },
     { clave: 'marca', titulo: 'Marca de meta', icono: '🚧', ventana: true, forma: 'figura', def: 'cinta', opciones: Object.entries(MARCAS).map(([id, nombre]) => ({ id, nombre, img: `img/encajados/marca/${id}.webp` })) },
     { clave: 'cajas', titulo: 'Cajas', icono: '📦', ventana: true, forma: 'figura', def: 'caja', opciones: Object.entries(CAJAS).map(([id, nombre]) => ({ id, nombre, img: `img/encajados/caja${id === 'caja' ? '' : '-' + id}.webp` })) },
@@ -127,7 +122,7 @@ function reto() {
 
 /* ---------- tablero ---------- */
 function armar() {
-  root.innerHTML = `${mk([{ id: 'skNiv', l: 'Nivel' }, { id: 'skCaj', l: 'Cajas' }, { id: 'skPas', l: 'Pasos' }, { id: 'skEmp', l: 'Empujes' }, { id: 'skRec', l: 'Récord' }])}
+  root.innerHTML = `<div class="mk" role="group" aria-label="Marcador"><div class="mk-c mk-2"><div><b id="skNiv"></b><small>Nivel</small></div><div><b id="skCaj"></b><small>Cajas</small></div></div>${[['skPas', 'Pasos'], ['skEmp', 'Empujes'], ['skRec', 'Récord']].map(([i, l]) => `<div class="mk-c"><b id="${i}"></b><small>${l}</small></div>`).join('')}</div>
     <div id="skTab" role="application" aria-label="Almacén: usa las flechas o desliza el dedo"></div>
     <div class="msg" id="skMsg" role="status" aria-live="polite"></div>
     <div class="skctl"><div class="skdpad"><button class="btn" data-dir="izquierda" aria-label="Izquierda">◀</button><button class="btn" data-dir="arriba" aria-label="Arriba">▲</button><button class="btn" data-dir="abajo" aria-label="Abajo">▼</button><button class="btn" data-dir="derecha" aria-label="Derecha">▶</button></div>
@@ -150,7 +145,7 @@ function aplicarCajas(tab) {
 }
 function construir() {
   const tab = $('#skTab'); if (!tab || !L) return;
-  tab.className = `sktab tema-${asp.valores.tema} cajas-${asp.valores.cajas} est-${asp.valores.estilo} marca-${asp.valores.marca}${String(asp.valores.tema).endsWith('-n') ? ' noche' : ''}`; aplicarCajas(tab);
+  tab.className = `sktab cajas-${asp.valores.cajas} est-${asp.valores.estilo} marca-${asp.valores.marca}${String(asp.valores.tablero).startsWith('neon') ? ' noche' : ''}`; aplicarCajas(tab);
   tab.style.setProperty('--w', L.w); tab.style.setProperty('--h', L.h);
   let html = '';
   for (let i = 0; i < L.w * L.h; i++) html += `<div class="skc ${L.muro[i] ? 'muro' : L.fuera[i] ? 'fuera' : 'suelo'}${!L.muro[i] && !L.fuera[i] && ((i % L.w) * 3 + ((i / L.w) | 0) * 5) % 4 === 0 ? ' b' : ''}${L.meta[i] ? ' meta' : ''}" data-c="${i}"></div>`;
@@ -267,7 +262,7 @@ function reglas() {
     <li>Cuidado con las esquinas: una caja arrinconada fuera de su meta ya no sale. Te avisaré si pasa.</li>
     <li>Muévete deslizando el dedo sobre el almacén, con las flechas de pantalla o del teclado (también WASD). <b>Toca una casilla</b> y el personaje irá andando hasta allí.</li>
     <li>↶ Deshacer (también Z) no tiene límite y se guarda con la partida. ⟲ Reiniciar vuelve al principio del nivel.</li>
-    <li>🎨 <b>Apariencia</b>: 4 escenarios con versión de día y de noche (según el modo Claro/Nocturno), 8 tipos de caja y 8 personajes del almacén que se giran según hacia dónde avanzan.</li>
+    <li>🎨 <b>Apariencia</b>: tablero con los colores estándar de día y de noche (según el modo Claro/Nocturno), 8 tipos de caja y 8 personajes del almacén que se giran según hacia dónde avanzan.</li>
     <li>💡 <b>Pista</b>: busco la mejor solución desde donde estás y hago por ti el siguiente empuje.</li>
     <li><b>Campaña</b>: 20 niveles de dificultad creciente. <b>Generados</b>: niveles nuevos sin fin en 3 tamaños, siempre con solución. <b>Reto del día</b>: el mismo nivel para todo el mundo.</li></ul>`);
 }

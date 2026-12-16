@@ -8,8 +8,8 @@ import { grupoTableroDN } from '../../core/aspectos.js';
 import * as M from './motor.js';
 
 const SIMB = ['●', '▲', '■', '◆', '★', '♥', '☘', '☾'];
-let roPanel = null, S = null, api = null, asp = null, root = null, crono = null, serie = 0, sel = -1, onKey = null, tIA = 0, pop = -1;
-let panel = null, posPanel = null, arrP = null, onRes = null;
+let S = null, api = null, asp = null, root = null, crono = null, serie = 0, sel = -1, onKey = null, tIA = 0, pop = -1;
+let panel = null, onRes = null;   // panel = ventana emergente de colores (vive en <body>)
 let cfg = { modo: 'adivinar', rival: 'uno', n1: '', n2: '', preset: 'medio', ...M.PRESETS.medio };
 // Etiquetas de dos renglones (todas las opciones del mismo tamaño)
 const LRIVAL = { uno: 'Un\njugador', dos: 'Dos\njugadores' };
@@ -43,7 +43,7 @@ export async function mount(r, a) {
   S = api.cargar();
   root.addEventListener('click', clic);
   onKey = e => tecla(e); document.addEventListener('keydown', onKey);
-  onRes = () => limitarPanel(); addEventListener('resize', onRes);
+  onRes = () => quitarPanel(); addEventListener('resize', onRes);
   api.barra({ nueva: () => jugar(),
     salir: () => { parar(); location.hash = '#/cat/logica'; },
     crono: () => crono,
@@ -105,8 +105,8 @@ function armar() {
   root.innerHTML = `${mk([{ id: 'mmModo', l: 'Partida', v: S.rival === 'dos' ? (S.modo === 'adivinar' ? 'Duelo' : '2 rondas') : 'Solo' }, ...(M.rondas(S) > 1 ? [{ id: 'mmRon', l: 'Ronda' }] : []), { id: 'mmInt', l: 'Intento' }, { id: 'mmT', l: 'Tiempo', v: '–' }])}
     <div id="mmTab" class="mmtab" style="--p:${S.pos}" role="application" aria-label="Tablero de Código Cifrado"></div>
     <p class="mmmsg" id="mmMsg" role="status" aria-live="polite"></p>
-${api.barraHtml()}<div id="mmEsp" aria-hidden="true"></div>`;   // #mmEsp: hueco al final de la página del alto del panel flotante, para que al hacer scroll no tape el menú
-  crearPanel();
+${api.barraHtml()}`;
+  quitarPanel();
   if (S.modo === 'adivinar' && S.rival === 'uno' && !S.done) { crono = new Cronometro(s => { S.t = s; info(); }, S.t); crono.iniciar(); }
   pintar();
 }
@@ -141,7 +141,7 @@ function pintar() {
   const ac = M.actor(S), humano = ac === 'oculta' || ac === 'adivina';
   if (ok) { ok.hidden = !humano; mkAccPon(ok, ac === 'oculta' ? '🔒' : '✔', ac === 'oculta' ? 'Fijar código' : 'Comprobar'); ok.disabled = !M.llena(S); }
   if (pbtn) pbtn.hidden = !(S.modo === 'adivinar' && S.rival === 'uno') || S.done;
-  if (panel) { panel.hidden = !humano; sincronizarPanel(); limitarPanel(); }
+  if (panel) { if (humano) posicionarPanel(); else quitarPanel(); }
   const m = $('#mmMsg'); if (!m) return;
   m.innerHTML = mensaje(ac);
 }
@@ -175,8 +175,7 @@ function poner(c) {
 }
 function tocarSlot(i) {
   if (!editando()) return;
-  if (S.cur[i] >= 0) { S.cur[i] = -1; sel = i; api.sonido('click'); } else sel = sel === i ? -1 : i;
-  pintar();
+  sel = i; api.sonido('click'); pintar(); abrirPanel();      // tocar una casilla de la fila activa abre el menú de juego emergente
 }
 function borrar() {
   if (!editando()) return;
@@ -186,6 +185,7 @@ function borrar() {
 function comprobar() {
   if (!editando()) return;
   if (!M.llena(S)) { api.sonido('error'); api.aviso('Rellena todas las bolas'); return; }
+  quitarPanel();
   if (S.sec === null) {                                        // modo «codigo»: fija el secreto y empieza la máquina
     S.sec = S.cur.slice(); S.cur = Array(S.pos).fill(-1); sel = -1; api.sonido('ok'); pintar(); guardar(); return;
   }
@@ -214,48 +214,28 @@ function fin() {
   if (S.gano) setTimeout(() => { if (S && S.done) api.aviso(`🎉 ¡Descifrado en ${S.jug.length} ${S.jug.length === 1 ? 'intento' : 'intentos'}!${record ? ' · 🏆 ¡Nuevo récord!' : ''}`); }, 300);
 }
 
-/* ---------- panel flotante de colores (arrastrable, como el de Billar) ---------- */
-function crearPanel() {
-  quitarPanel();
-  panel = document.createElement('div'); panel.className = 'mmpanel juego-codigocifrado'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Colores y acciones');
-  panel.innerHTML = `<div class="mmasa" title="Arrastra para mover el panel"><span aria-hidden="true"></span><small>Mover</small></div>
+/* ---------- menú de juego emergente (aparece al tocar una casilla de la fila activa; se cierra con ✕ o tocando fuera) ---------- */
+function abrirPanel() {
+  quitarPanel(); if (!S || !root) return;
+  panel = document.createElement('div'); panel.className = 'mmpop juego-codigocifrado'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Menú de juego');
+  panel.innerHTML = `<div class="mmpoph"><b>Elige un color</b><button type="button" class="mmx" data-ac="cerrarpop" aria-label="Cerrar">✕</button></div>
     <div class="mmpal" id="mmPal" style="--n:${S.col}">${Array.from({ length: S.col }, (_, c) => `<button type="button" class="mmb" data-c="${c}" data-s="${SIMB[c]}" data-col="${c}" aria-label="Color ${c + 1}"></button>`).join('')}</div>
     ${mkAcc([{ ac: 'comprobar', ic: '✔', t: 'Comprobar' }, { ac: 'borrar', ic: '⌫', t: 'Borrar' }, { ac: 'pista', ic: '💡', t: 'Pista' }], 'mmAcc')}`;
+  Object.assign(panel.dataset, root.dataset);                // copia la Apariencia elegida para que las bolas se vean igual que las del tablero
   document.body.append(panel); panel.addEventListener('click', clic);
-  if (typeof ResizeObserver === 'function') { roPanel = new ResizeObserver(() => limitarPanel()); roPanel.observe(panel); }   // el hueco de #mmEsp sigue al alto del panel
-  const asa = panel.querySelector('.mmasa');
-  asa.addEventListener('pointerdown', e => {
-    if (e.button > 0) return; e.preventDefault();
-    const r = panel.getBoundingClientRect(); arrP = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
-    try { asa.setPointerCapture(e.pointerId); } catch { /* */ }
-    panel.classList.add('mov');
-  });
-  asa.addEventListener('pointermove', e => { if (!arrP || e.pointerId !== arrP.id) return; posPanel = { x: e.clientX - arrP.dx, y: e.clientY - arrP.dy }; limitarPanel(); });
-  const suelta = e => { if (!arrP || e.pointerId !== arrP.id) return; arrP = null; panel.classList.remove('mov'); api.setPref('panel', posPanel); };
-  asa.addEventListener('pointerup', suelta); asa.addEventListener('pointercancel', suelta);
-  const p = api.pref('panel', null); posPanel = p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { ...p } : null;
-  sincronizarPanel(); limitarPanel();
+  pintar();                                                  // marca colores usados y botones activos, y coloca el menú
+  setTimeout(() => { if (panel) document.addEventListener('pointerdown', fueraPanel, true); }, 0);
 }
-// El panel vive en <body>: copia la Apariencia elegida (paleta, estilo…) para que sus bolas se vean igual que las del tablero
-function sincronizarPanel() { if (!panel || !root) for (const k of Object.keys(panel.dataset)) delete panel.dataset[k]; if (panel && root) Object.assign(panel.dataset, root.dataset); }
-// Hueco al final de la página: lo justo para que, con el scroll abajo del todo, el panel flotante no tape el menú (solo lo que el panel ocupa por encima del borde inferior, menos el margen que la página ya deja)
-function espacioFinal() {
-  const esp = $('#mmEsp'); if (!esp) return;
-  esp.style.height = '0px'; return;   // sin hueco bajo la barra inferior (el panel flotante se puede arrastrar para destapar el menú)
-  if (!panel || panel.hidden) { esp.style.height = '0px'; return; }
-  // Alto fijo = alto del panel + un respiro, menos lo que la página ya deja debajo (relleno y márgenes de los contenedores): no depende de dónde esté el panel
-  let margen = 0; for (let n = esp.parentElement; n && n !== document.documentElement; n = n.parentElement) { const c = getComputedStyle(n); margen += (parseFloat(c.paddingBottom) || 0) + (parseFloat(c.marginBottom) || 0) + (parseFloat(c.borderBottomWidth) || 0); }
-  esp.style.height = Math.max(0, Math.round(panel.offsetHeight + 8 - margen)) + 'px';
-}
-function limitarPanel() {
-  if (!panel || panel.hidden) { espacioFinal(); return; }
-  const w = panel.offsetWidth, h = panel.offsetHeight, vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight, mg = 6;
-  if (!posPanel) posPanel = { x: (vw - w) / 2, y: vh - h - 14 };                 // al principio: abajo y centrado
-  const x = Math.min(Math.max(mg, posPanel.x), Math.max(mg, vw - w - mg)), y = Math.min(Math.max(mg, posPanel.y), Math.max(mg, vh - h - mg));
+// Debajo de la fila activa (o encima si no cabe), centrado y siempre con margen por todos los lados
+function posicionarPanel() {
+  const fila = document.querySelector('#mmTab .mmfila.act'); if (!panel || !fila) return;
+  const r = fila.getBoundingClientRect(), w = panel.offsetWidth, h = panel.offsetHeight, vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight, mg = 12;
+  const x = Math.min(Math.max(mg, r.left + r.width / 2 - w / 2), Math.max(mg, vw - w - mg));
+  let y = r.bottom + 8; if (y + h > vh - mg) y = Math.max(mg, r.top - h - 8);
   panel.style.left = x + 'px'; panel.style.top = y + 'px';
-  espacioFinal();
 }
-function quitarPanel() { if (roPanel) { roPanel.disconnect(); roPanel = null; } if (panel) { panel.remove(); panel = null; } arrP = null; }
+function fueraPanel(e) { if (panel && !panel.contains(e.target)) quitarPanel(); }
+function quitarPanel() { document.removeEventListener('pointerdown', fueraPanel, true); if (panel) { panel.remove(); panel = null; } }
 
 /* ---------- entrada ---------- */
 function tecla(e) {
@@ -280,6 +260,7 @@ async function clic(e) {
   if (a === 'jugar') { if (S && !S.done && (S.jug.length || S.sec) && !await api.confirmar('¿Empezar una partida nueva y abandonar la actual?')) return; jugar(); }
   else if (a === 'volver') armar();
   else if (a === 'aspecto') asp.abrir(); else if (a === 'reglas') reglas();
+  else if (a === 'cerrarpop') quitarPanel();
   else if (a === 'comprobar') comprobar(); else if (a === 'borrar') borrar(); else if (a === 'pista') pedirPista();
   else if (a === 'ronda') { if (S && S.done && M.rondas(S) === 2 && S.ronda === 1) { M.siguienteRonda(S); sel = -1; armar(); guardar(); } }
   else if (a === 'nueva') { if (S && !S.done && S.jug.length && !await api.confirmar('¿Abandonar esta partida?')) return; parar(); setup(); }

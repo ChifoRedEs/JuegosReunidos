@@ -31,7 +31,7 @@ export function crear(cfg, semilla) {
   const { cols, filas } = TAMANOS[cfg.tam], r = mulberry(hash(semilla == null ? Math.random() + ':' + Date.now() : semilla));
   const elegidas = barajar(bolsa(cfg.tema), r).slice(0, cols * filas / 2);
   const deck = barajar([...elegidas, ...elegidas], r);
-  return { v: 1, modo: cfg.modo, tema: cfg.tema, tam: cfg.tam, cols, filas, nivel: cfg.nivel, deck, ok: deck.map(() => 0), ab: [], movs: 0, t: 0, turno: 0, pts: [0, 0], vz: 0, mem: {}, done: false, ganador: null };
+  return { v: 1, modo: cfg.modo, tema: cfg.tema, tam: cfg.tam, cols, filas, nivel: cfg.nivel, deck, ok: deck.map(() => 0), own: deck.map(() => 0), ab: [], movs: 0, t: 0, turno: 0, pts: [0, 0], vz: 0, mem: {}, done: false, ganador: null };
 }
 const quedan = S => S.ok.reduce((n, x) => n + (x ? 0 : 1), 0);
 
@@ -44,7 +44,7 @@ export function voltear(S, i, r = Math.random) {
   if (S.ab.length === 1) return { tipo: 'primera' };
   const [a, b] = S.ab; S.movs++;
   if (S.deck[a] === S.deck[b]) {
-    S.ok[a] = S.ok[b] = 1; S.pts[S.turno]++; S.ab = []; delete S.mem[a]; delete S.mem[b];
+    S.ok[a] = S.ok[b] = 1; if (S.modo !== 'solo') S.own[a] = S.own[b] = S.turno + 1; S.pts[S.turno]++; S.ab = []; delete S.mem[a]; delete S.mem[b];
     if (!quedan(S)) fin(S);
     return { tipo: 'par', a, b };
   }
@@ -97,7 +97,7 @@ export function validar(d) {
     const mem = {};
     if (d.mem && typeof d.mem === 'object') for (const [k, v] of Object.entries(d.mem)) { const i = +k; if (Number.isInteger(i) && i >= 0 && i < n && !d.ok[i] && d.deck[i] === v) mem[i] = v; }
     const ab = Array.isArray(d.ab) ? d.ab.filter(i => Number.isInteger(i) && i >= 0 && i < n && !d.ok[i]) : [];
-    const S = { v: 1, modo: d.modo, tema: d.tema, tam: d.tam, cols: T.cols, filas: T.filas, nivel: d.nivel, deck: d.deck.slice(), ok: d.ok.slice(), ab: ab.length === 1 ? [ab[0]] : [], movs: d.movs, t: d.t, turno: d.modo === 'solo' ? 0 : ab.length === 2 ? 1 - d.turno : d.turno, pts: d.pts.slice(), vz: d.vz, mem, done: false, ganador: null };
+    const S = { v: 1, modo: d.modo, tema: d.tema, tam: d.tam, cols: T.cols, filas: T.filas, nivel: d.nivel, deck: d.deck.slice(), ok: d.ok.slice(), own: Array.isArray(d.own) && d.own.length === n && d.own.every(x => x === 0 || x === 1 || x === 2) ? d.own.slice() : d.ok.map(() => 0), ab: ab.length === 1 ? [ab[0]] : [], movs: d.movs, t: d.t, turno: d.modo === 'solo' ? 0 : ab.length === 2 ? 1 - d.turno : d.turno, pts: d.pts.slice(), vz: d.vz, mem, done: false, ganador: null };
     if (!quedan(S)) fin(S);
     return S;
   } catch { return null; }

@@ -64,7 +64,7 @@ export async function mount(r, a) {
     salir: () => { location.hash = '#/cat/logica'; },
     crono: () => crono,
     config: { valores: () => ({ modo: S.modo, n: S.n, dif: S.dif , errores: api.pref('errores', false) ? 'si' : 'no' }),
-      grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: Object.entries(MODOS) }, { clave: 'n', titulo: 'Tamaño', opciones: TAMANOS[v.modo].map(t => [t, `${t + 1}×${t + 1}`]) }, { clave: 'dif', titulo: 'Dificultad', nota: (DIFICULTADES[v.dif] || {}).ayuda, opciones: Object.entries(DIFICULTADES).map(([k, x]) => [k, x.nombre]) }, { clave: 'errores', titulo: 'Marcar errores al instante', nota: 'Pinta en rojo al momento lo que no encaja.', opciones: [['no', 'No'], ['si', 'Sí']] }],
+      grupos: v => [{ plano: true, clave: 'modo', titulo: 'Modo', opciones: Object.entries(MODOS) }, { plano: true, clave: 'n', titulo: 'Tamaño', opciones: TAMANOS[v.modo].map(t => [t, `${t + 1}×${t + 1}`]) }, { plano: true, clave: 'dif', titulo: 'Dificultad', nota: (DIFICULTADES[v.dif] || {}).ayuda, opciones: Object.entries(DIFICULTADES).map(([k, x]) => [k, x.nombre]) }, { plano: true, clave: 'errores', titulo: 'Marcar errores al instante', nota: 'Pinta en rojo al momento lo que no encaja.', opciones: [['no', 'No'], ['si', 'Sí']] }],
       alCambiar: (v, c) => { if (c === 'modo' && !TAMANOS[v.modo].includes(v.n)) v.n = v.modo === 'cuadro' ? 4 : 3; },
       aplicar: v => { api.setPref('errores', v.errores === 'si'); return nueva(v.modo, v.n, v.dif, true, true) } } });
   menu();

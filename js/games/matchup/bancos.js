@@ -313,7 +313,7 @@ export const BANCOS = {
   }
  },
  "caras": {
-  "nombre": "Caritas",
+  "nombre": "Emoticonos",
   "icono": "😀",
   "items": {
    "abrazo": "Abrazo",

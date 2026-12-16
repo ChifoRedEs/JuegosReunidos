@@ -4,15 +4,9 @@
 .juego-encajados .skcab span{font-size:13px;font-weight:800;color:var(--mut)}
 .juego-encajados .sktab{--w:8;--h:8;--muro:#6B7A99;--muro2:#56637F;--suelo:#EFE6D8;--suelo2:#E6DBC9;--caja:#C98A4B;--caja2:#9C6230;--meta:#FF4757;
   position:relative;display:grid;grid-template-columns:repeat(var(--w),1fr);width:min(100%,calc(var(--w) * 48px));aspect-ratio:var(--w)/var(--h);margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
-/* escenarios Día (modo Claro) y Noche (modo Nocturno): muro, juntas, suelo, líneas del suelo y metas */
-.juego-encajados .sktab.tema-almacen,.juego-encajados .sk3.tema-almacen{--muro:#6B7A99;--muro2:#56637F;--suelo:#EFE6D8;--suelo2:#E6DBC9;--meta:#FF4757}
-.juego-encajados .sktab.tema-jardin,.juego-encajados .sk3.tema-jardin{--muro:#3E8E5A;--muro2:#2F7046;--suelo:#F3EBD8;--suelo2:#E9DFC6;--meta:#7B3FC4}
-.juego-encajados .sktab.tema-desierto,.juego-encajados .sk3.tema-desierto{--muro:#B5651D;--muro2:#94501A;--suelo:#F6DFB0;--suelo2:#EED39C;--meta:#1F7A8C}
-.juego-encajados .sktab.tema-hielo,.juego-encajados .sk3.tema-hielo{--muro:#3A5BA0;--muro2:#2E4A85;--suelo:#EAF6FF;--suelo2:#DDEFFC;--meta:#FF4FA3}
-.juego-encajados .sktab.tema-almacen-n,.juego-encajados .sk3.tema-almacen-n{--muro:#2A3B86;--muro2:#1B2760;--suelo:#2F3558;--suelo2:#272C4B;--meta:#35E0FF;--neon:#29D9FF}
-.juego-encajados .sktab.tema-jardin-n,.juego-encajados .sk3.tema-jardin-n{--muro:#14684A;--muro2:#0C4A33;--suelo:#1F3A33;--suelo2:#19312B;--meta:#B6FF4A;--neon:#7CFF4D}
-.juego-encajados .sktab.tema-desierto-n,.juego-encajados .sk3.tema-desierto-n{--muro:#8A3A0E;--muro2:#632808;--suelo:#4A2E22;--suelo2:#3C241B;--meta:#FFE14A;--neon:#FF9A1F}
-.juego-encajados .sktab.tema-hielo-n,.juego-encajados .sk3.tema-hielo-n{--muro:#4A2A6E;--muro2:#35205A;--suelo:#2F2748;--suelo2:#272140;--meta:#7CF3FF;--neon:#FF2EC4}
+/* Tablero estándar: muros, suelo y metas salen de la paleta del Tablero (día / noche) */
+.juego-encajados .sktab,.juego-encajados .sk3{--muro:color-mix(in srgb,var(--tb-strong) 68%,#98A0B2);--muro2:color-mix(in srgb,var(--tb-strong) 52%,#6E7690);--suelo:var(--tb-cell);--suelo2:var(--tb-alt);--meta:var(--tb-hi)}
+.juego-encajados[data-tablero^="neon"] .sktab,.juego-encajados[data-tablero^="neon"] .sk3{--muro:color-mix(in srgb,var(--tb-acc) 40%,var(--tb-cell));--muro2:color-mix(in srgb,var(--tb-acc) 26%,var(--tb-cell));--suelo:color-mix(in srgb,var(--tb-acc) 12%,var(--tb-cell));--suelo2:var(--tb-cell);--meta:var(--tb-acc);--neon:var(--tb-acc)}
 /* cajas: color y borde (el aspa de las de madera usa el borde) */
 .juego-encajados .skc{aspect-ratio:1}
 /* muro y suelo: textura gris (img/encajados/escenario) mezclada con el color del escenario (overlay) */
@@ -74,3 +68,10 @@
 .juego-encajados .skjug img{width:112%;height:112%;max-width:none;object-fit:contain;display:block}
 .juego-encajados .skjug.cuerpo{display:flex;align-items:center;justify-content:center}.juego-encajados .skjug.cuerpo span{display:contents}
 .juego-encajados .skjug.cuerpo img{width:auto;height:90%;max-width:none}   /* cuerpo entero: algo más pequeño que la caja */
+/* Marcador: «Nivel» y «Cajas» comparten una tarjeta rectangular (doble ancho) */
+.juego-encajados .mk-2{grid-column:span 2;flex-direction:row;gap:0;padding:0}
+.juego-encajados .mk-2>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.juego-encajados .mk-2>div+div{border-left:2px solid var(--line);height:62%}
+.juego-encajados .mk-2 b{font-size:clamp(14px,4.6vw,20px)}
+.juego-encajados .mk-2>div:first-child{flex:1.5 1 0}
+.juego-encajados .mk-2 b{font-size:clamp(13px,4.3vw,18px);overflow:visible;text-overflow:clip}
