@@ -22,6 +22,8 @@ function montar(cont, ctx, v) {
     h += '</span></button>';
   }
   cont.innerHTML = h + '<i class="pt pt1"></i><i class="pt pt2"></i><i class="pt pt3"></i></div>';
+  { const m = document.getElementById('duMsg'), ac = cont.parentElement.querySelector('.mka');   // texto de turno → tarjeta central de las acciones
+    if (m && ac && !ac.contains(m) && ac.children.length === 2) ac.insertBefore(m, ac.children[1]); }
   tab = cont.firstElementChild; cols = [...tab.querySelectorAll(':scope > .col')];
   holes = []; discos = [];
   for (let r = 0; r < V.filas; r++) for (let c = 0; c < V.cols; c++) { const hl = cols[c].querySelectorAll('.hole')[r]; holes[r * V.cols + c] = hl; discos[r * V.cols + c] = hl.firstElementChild; }
