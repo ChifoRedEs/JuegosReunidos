@@ -3,7 +3,7 @@
 .juego-cuatroenlinea[data-colores="frio"]{--r:#2ED3FF;--y:#FF8A00}
 .juego-cuatroenlinea[data-colores="neon"]{--r:#FF2E88;--y:#7CFF3A}
 .juego-cuatroenlinea[data-colores="bn"]{--r:#F6F7FB;--y:#1B2038}
-.c4w{filter:drop-shadow(0 10px 14px color-mix(in srgb,var(--tb-strong) 40%,transparent));position:relative;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));width:min(100%,470px);margin:12px auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.c4w{filter:drop-shadow(0 10px 14px color-mix(in srgb,var(--tb-strong) 40%,transparent));position:relative;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));width:min(calc(100% + 8px),520px);margin:12px -4px;box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .c4w .col{display:flex;flex-direction:column;padding:0;border:0;background:none;cursor:pointer;min-width:0;border-radius:6px}
 .c4w .col:focus-visible{outline:3px solid var(--ok);outline-offset:-2px}
 .pre{display:block;aspect-ratio:1.25;position:relative}
@@ -58,8 +58,3 @@
 .pt{position:absolute;top:calc(100% - 3px);width:15%;aspect-ratio:300/126;background:var(--c4-pata) center/100% 100% no-repeat;z-index:-1;pointer-events:none}
 .pt1{left:7%}.pt2{left:42.5%}.pt3{right:7%;transform:scaleX(-1)}
 .c4w{margin-bottom:26px}
-/* fondo detrás del tablero (img/c4/fondo-*.webp teñido con el Tablero); si se elige un Tapete, este pasa por delante */
-.juego-cuatroenlinea #duTab{background:var(--c4-fondo) center/cover no-repeat;padding:6px;box-sizing:border-box;border-radius:14px}
-/* ficha «fantasma» sobre la columna: la imagen de la ficha del jugador al que le toca */
-.c4w.t1{--gimg:var(--c4-1)}.c4w.t2{--gimg:var(--c4-2)}
-.pre::before{background:var(--gimg,none) center/contain no-repeat,var(--ghost,var(--r))!important;border-radius:50%}
