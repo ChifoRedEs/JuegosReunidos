@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // La lista de archivos y VERSION se regeneran con:  python tools/generar_sw.py
-const VERSION = 'jr-6120bae696';
+const VERSION = 'jr-c3dff4bfd6';
 const ARCHIVOS = [
 /*ARCHIVOS-INICIO*/
 './',
@@ -3001,12 +3001,21 @@ const EXTRA = [
 './img/tresenraya/aro-4.webp',
 './img/tresenraya/aro-5.webp',
 './img/tresenraya/aro-6.webp',
+'./img/tresenraya/celda.webp',
 './img/tresenraya/cruz-1.webp',
 './img/tresenraya/cruz-2.webp',
 './img/tresenraya/cruz-3.webp',
 './img/tresenraya/cruz-4.webp',
 './img/tresenraya/cruz-5.webp',
 './img/tresenraya/cruz-6.webp',
+'./img/tresenraya/f-aro.webp',
+'./img/tresenraya/f-corazon.webp',
+'./img/tresenraya/f-cruz.webp',
+'./img/tresenraya/f-diamante.webp',
+'./img/tresenraya/f-estrella.webp',
+'./img/tresenraya/f-girasol.webp',
+'./img/tresenraya/f-luna.webp',
+'./img/tresenraya/f-sol.webp',
 './img/trivia/base.webp',
 './img/trivia/ic-arte.webp',
 './img/trivia/ic-carta.webp',

@@ -1,35 +1,33 @@
-.juego-tresenraya{--tr-x:#2F6BFF;--tr-o:#FF4757}
-.juego-tresenraya[data-colores="bosque"]{--tr-x:#0FA971;--tr-o:#FF8A00}
-.juego-tresenraya[data-colores="fantasia"]{--tr-x:#8B3DFF;--tr-o:#FF3FA4}
-.juego-tresenraya[data-colores="dorado"]{--tr-x:#1B2340;--tr-o:#E8A800}
-.ch.tr1{background:var(--tr-x)}.ch.tr2{background:var(--tr-o)}
-.trb{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));gap:6px;width:min(100%,430px);aspect-ratio:1;margin:12px auto;padding:7px;background:linear-gradient(145deg,var(--tb-acc),var(--tb-strong));border-radius:22px;box-shadow:0 10px 24px color-mix(in srgb,var(--tb-acc) 45%,transparent);touch-action:manipulation}
-.tc{position:relative;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:15px;background:var(--tb-cell);cursor:pointer;min-width:0;min-height:0;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
-.tc:nth-child(even){background:var(--tb-alt)}
-.trb.on .tc:not(.l):hover{background:var(--tb-soft)}
+/* 3.200: tablero de baldosas teñido con el Tablero de día/noche (img/tresenraya/celda.webp) y fichas grises teñidas con el color de cada jugador */
+.juego-tresenraya{--ec:#1F2F5C;--tr-x:#EC8A72;--tr-o:#E3BC62}
+.ch.tr1{background:var(--tr-1) center/contain no-repeat}.ch.tr2{background:var(--tr-2) center/contain no-repeat}
+.trb{filter:drop-shadow(0 10px 14px color-mix(in srgb,var(--tb-strong) 40%,transparent));position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));width:min(calc(100% + 8px),520px);aspect-ratio:1;margin:14px -4px 12px;box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.trb.t1{--ghost:var(--tr-1)}.trb.t2{--ghost:var(--tr-2)}
+.tc{position:relative;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;cursor:pointer;min-width:0;min-height:0}
+.tc:focus-visible{outline:3px solid var(--ok);outline-offset:-3px;z-index:5}
 .tc.l{cursor:default}
-.mk{width:68%;height:68%;fill:none;stroke-width:6;stroke-linecap:round;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.mk.x{stroke:var(--tr-x)}.mk.o{stroke:var(--tr-o)}
-.em{font-size:calc(min(88vw,410px) / var(--n) * .56);line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25));font-style:normal}
-.tc.n .mk path,.tc.n .mk circle{stroke-dasharray:80;stroke-dashoffset:80;animation:trazo .3s ease-out forwards}
-.tc.n .mk path+path{animation-delay:.12s}
-.tc.n .em{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
-@keyframes trazo{to{stroke-dashoffset:0}}
+/* baldosa; el borde exterior del tablero se dibuja en las casillas de los lados y las esquinas */
+.tc::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--tr-cell) center/100% 100% no-repeat;
+  box-shadow:var(--et,0 0 #0000),var(--eb,0 0 #0000),var(--el,0 0 #0000),var(--er,0 0 #0000)}
+.tc[data-e*=t]{--et:inset 0 3px 0 var(--ec)}.tc[data-e*=b]{--eb:inset 0 -3px 0 var(--ec)}.tc[data-e*=l]{--el:inset 3px 0 0 var(--ec)}.tc[data-e*=r]{--er:inset -3px 0 0 var(--ec)}
+.tc[data-e*=t][data-e*=l]::after{border-top-left-radius:26%}.tc[data-e*=t][data-e*=r]::after{border-top-right-radius:26%}.tc[data-e*=b][data-e*=l]::after{border-bottom-left-radius:26%}.tc[data-e*=b][data-e*=r]::after{border-bottom-right-radius:26%}
+/* ficha «fantasma» al pasar sobre una casilla libre, y pista */
+.tc::before{content:"";position:absolute;inset:14%;z-index:2;pointer-events:none;background:var(--ghost,none) center/contain no-repeat;opacity:0;transition:opacity .12s}
+@media (hover:hover){.trb.on .tc:not(.l):hover::before{opacity:.5}}
+.trb.on .tc:not(.l):focus-visible::before{opacity:.5}
+.tc.p::before{opacity:1;background:var(--ok);border-radius:22%;animation:pul .9s ease-in-out infinite alternate}
+@keyframes pul{to{transform:scale(.8)}}
+/* fichas */
+.mki{position:relative;z-index:3;display:block;width:72%;height:72%;background:center/contain no-repeat;pointer-events:none;scale:var(--fx-esc,1);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.mki.p1{background-image:var(--tr-1)}.mki.p2{background-image:var(--tr-2)}
+.tc.n .mki{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
-.tc.u{box-shadow:inset 0 0 0 4px var(--tb-hi)}
-.tc.g{background:color-mix(in srgb,var(--ok) 38%,var(--tb-cell));box-shadow:inset 0 0 0 4px var(--ok)}
-.tc.g .mk,.tc.g .em{animation:latido .6s ease-in-out infinite alternate}
-@keyframes latido{to{transform:scale(1.14)}}
-.tc.v .mk,.tc.v .em{opacity:.38}
-.tc.v .mk{stroke-dasharray:4 7}
-.tc.p{box-shadow:inset 0 0 0 4px var(--ok);animation:pul 1s ease-in-out infinite}
-@keyframes pul{50%{background:var(--tb-soft)}}
-.trb.fin .tc:not(.g) .mk,.trb.fin .tc:not(.g) .em{opacity:.5}
-/* 🎨 Marcas · Tamaño (--fx-esc lo pone index.js) */
-.mk,.tc .em{scale:var(--fx-esc,1)}
-.tc .pji{width:86%;height:86%;object-fit:contain;pointer-events:none;scale:var(--fx-esc,1)}
-
-.mki{display:block;width:80%;height:80%;background:center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.mki.x{background-image:var(--tr-xi)}.mki.o{background-image:var(--tr-oi)}
-.mkp{width:84%;height:84%;object-fit:contain;pointer-events:none;scale:var(--fx-esc,1);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.tc.g .mki,.tc.g .mkp{animation:latido .6s ease-in-out infinite alternate}
+/* última jugada y línea ganadora */
+.tc.u .mki{filter:drop-shadow(0 0 0 #0000) drop-shadow(0 0 5px color-mix(in srgb,var(--tb-hi) 90%,transparent)) drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.tc.g::before{opacity:1;inset:7%;background:none;border-radius:14%;border:.2em solid #fff;z-index:4;animation:latido .7s ease-in-out infinite alternate;box-shadow:0 0 .8em rgba(255,255,255,.8)}
+@keyframes latido{to{transform:scale(1.06)}}
+.tc.g .mki{animation:latido .6s ease-in-out infinite alternate}
+.tc.v .mki{opacity:.38}
+.trb.fin .tc:not(.g) .mki{opacity:.5}
+@media (prefers-reduced-motion:reduce){.tc.n .mki,.tc.g .mki,.tc.g::before,.tc.p::before{animation:none}}
+#duMsg{margin:0 0 10px;min-height:0;justify-content:center;text-align:center}

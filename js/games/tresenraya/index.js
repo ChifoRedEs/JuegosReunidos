@@ -1,19 +1,24 @@
 import { crearDuelo } from '../../core/duelo.js';
-import { grupoTablero, grupoFondo, grupoPersonaje, imgDeValores } from '../../core/aspectos.js';
-import { gruposFichas, estilo } from '../../core/fichas.js';
-import { variablesTintadas } from '../../core/tinte.js';
+import { grupoTableroDN, PALETAS_DN, coloresCasillas } from '../../core/aspectos.js';
+import { estilo } from '../../core/fichas.js';
+import { gruposColorEstandar, hexFicha, variablesTintadas } from '../../core/tinte.js';
 import { VARIANTES, estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML } from './reglas.js';
 
 let cel = [], tab = null, prevN = -1, vAct = null;
-// Marcas: cruces/aros neutros (se tiñen con el color de cada lado) y parejas de objetos ilustrados
-const PARES = { animales: ['pj/an-gato', 'pj/an-perro'], espacio: ['objetos/cohete', 'objetos/platillo'], comida: ['objetos/pizza', 'objetos/hamburguesa'], deporte: ['objetos/futbol', 'objetos/baloncesto'], mundo: ['objetos/planeta', 'objetos/luna'], pirata: ['objetos/cofre', 'objetos/ancla'], viaje: ['objetos/mochila', 'objetos/brujula'], dulce: ['objetos/donut', 'objetos/helado'] };
-const NPARES = { animales: 'Gato y perro', espacio: 'Cohete y platillo', comida: 'Pizza y hamburguesa', deporte: 'Fútbol y baloncesto', mundo: 'Planeta y luna', pirata: 'Cofre y ancla', viaje: 'Mochila y brújula', dulce: 'Donut y helado' };
-const estiloM = f => /^c[1-6]$/.test(f) ? f.slice(1) : '1';
-const marca = (val, fichas, pj) => pj ? `<img class="pji" src="${pj}" alt="">` : PARES[fichas] ? `<img class="mkp" src="img/${PARES[fichas][val - 1]}.webp" alt="">` : `<i class="mki ${val === 1 ? 'x' : 'o'}"></i>`;
-let fichasAct = 'clasico';
+
+// Color del plástico del tablero a partir del Tablero de día/noche elegido (las imágenes son grises y se tiñen con él)
+const mezcla = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+function tinteTablero(id) {
+  const p = PALETAS_DN.find(x => x.id === id) || PALETAS_DN[0], [acc, bg] = p.sw;
+  return p.modo === 'oscuro' ? mezcla(bg, acc, .6) : mezcla(acc, '#ffffff', .35);
+}
+// Diseños de ficha (img/tresenraya/f-*.webp, grises neutros que se tiñen con el color de cada jugador)
+const DISENOS = [['cruz', 'Cruz'], ['aro', 'Aro'], ['estrella', 'Estrella'], ['corazon', 'Corazón'], ['sol', 'Sol'], ['luna', 'Luna'], ['girasol', 'Girasol'], ['diamante', 'Diamante']];
 function montar(cont, ctx, v) {
-  const n = VARIANTES[v].n; vAct = v; prevN = -1; fichasAct = ctx.valores().fichas;
-  cont.innerHTML = `<div class="trb" style="--n:${n}" role="group" aria-label="Tablero de ${n} por ${n}">${Array.from({ length: n * n }, (_, i) => `<button type="button" class="tc" data-i="${i}"></button>`).join('')}</div>`;
+  const n = VARIANTES[v].n; vAct = v; prevN = -1;
+  cont.innerHTML = `<div class="trb" style="--n:${n}" role="group" aria-label="Tablero de ${n} por ${n}">${Array.from({ length: n * n }, (_, i) => `<button type="button" class="tc" data-e="${(i < n ? 't' : '') + (i >= n * (n - 1) ? 'b' : '') + (i % n === 0 ? 'l' : '') + (i % n === n - 1 ? 'r' : '')}" data-i="${i}"></button>`).join('')}</div>`;
+  { const m = document.getElementById('duMsg'), ac = cont.parentElement.querySelector('.mka');   // texto de turno: bajo el tablero, sobre Deshacer/Pista
+    if (m && ac && m.nextElementSibling !== ac && m.parentElement === ac.parentElement) ac.parentElement.insertBefore(m, ac); }
   tab = cont.firstElementChild; cel = [...tab.children];
   tab.addEventListener('click', e => { const b = e.target.closest('.tc'); if (b) ctx.jugar(+b.dataset.i); });
   tab.addEventListener('keydown', e => {
@@ -26,15 +31,18 @@ function montar(cont, ctx, v) {
 }
 function pintar(e, ctx, v) {
   if (!tab || v !== vAct) return;
-  const V = VARIANTES[v], n = V.n, linea = new Set(e.fin ? e.fin.linea : []), emo = imgDeValores(ctx.valores()), est = estilo(ctx.valores());
-  const raiz = tab.closest('.juego-tresenraya') || tab;      // 🎨 Fichas: color de cada marca (--tr-x / --tr-o) y tamaño
-  est.hex ? raiz.style.setProperty('--tr-x', est.hex) : raiz.style.removeProperty('--tr-x'); est.hex2 ? raiz.style.setProperty('--tr-o', est.hex2) : raiz.style.removeProperty('--tr-o');
-  { const k = estiloM(ctx.valores().fichas); variablesTintadas(raiz, [['--tr-xi', `img/tresenraya/cruz-${k}.webp`, est.hex || '#2F6BFF'], ['--tr-oi', `img/tresenraya/aro-${k}.webp`, est.hex2 || '#FF4757']], k + (est.hex || '') + (est.hex2 || '')); }
-  raiz.style.setProperty('--fx-esc', est.esc);      // «Personajes»: tu marca es tu personaje
+  const V = VARIANTES[v], n = V.n, linea = new Set(e.fin ? e.fin.linea : []), est = estilo(ctx.valores());
+  const raiz = tab.closest('.juego-tresenraya') || tab;      // 🎨 Fichas: color de cada jugador (--tr-x / --tr-o) y tamaño
+  raiz.style.setProperty('--fx-esc', est.esc);
+  { const va = ctx.valores(), cc = coloresCasillas(va.tablero), tn = tinteTablero(va.tablero), dis = k => `img/tresenraya/f-${DISENOS.some(d => d[0] === va[k]) ? va[k] : k === 'trdisco' ? 'cruz' : 'aro'}.webp`,
+      u1 = dis('trdisco'), u2 = dis('trdisco2'), a = hexFicha(va.trcolor, cc, 'w'), b = hexFicha(va.trcolor2, cc, 'b');
+    raiz.style.setProperty('--tr-x', a); raiz.style.setProperty('--tr-o', b);
+    // variablesTintadas guarda UNA firma por elemento: todas las imágenes teñidas van en una sola llamada
+    variablesTintadas(raiz, [['--tr-1', u1, a], ['--tr-2', u2, b], ['--tr-cell', 'img/tresenraya/celda.webp', tn]], [u1, u2, a, b, tn].join('|')); }
   if (prevN < 0) prevN = e.n;
   for (let i = 0; i < n * n; i++) {
-    const val = e.b[i], b = cel[i], pj = emo && val && val === ctx.yo() ? emo : '', kk = val + pj, cambio = b.dataset.v !== kk;
-    if (cambio) { b.dataset.v = kk; b.innerHTML = val ? marca(val, fichasAct, pj) : ''; }
+    const val = e.b[i], b = cel[i], cambio = b.dataset.v !== String(val);
+    if (cambio) { b.dataset.v = val; b.innerHTML = val ? `<i class="mki p${val}"></i>` : ''; }
     const viejo = V.max && val && e.q[val - 1].length >= V.max && e.q[val - 1][0] === i;
     const nuevo = val && i === e.ult && e.n === prevN + 1;
     b.className = 'tc' + (val ? ' l' : '') + (i === e.ult ? ' u' : '') + (linea.has(i) ? ' g' : '') + (viejo ? ' v' : '') + (ctx.pista === i ? ' p' : '')
@@ -44,16 +52,17 @@ function pintar(e, ctx, v) {
   }
   tab.classList.toggle('on', ctx.puedeJugar());
   tab.classList.toggle('fin', !!e.fin && e.fin.w > 0);
+  tab.classList.toggle('t1', e.turn === 1); tab.classList.toggle('t2', e.turn === 2);
   prevN = e.n;
 }
 
 const duelo = crearDuelo({
-  id: 'tresenraya', css: new URL('./tresenraya.css', import.meta.url), iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['X', 'O'],
-  chip: (n, vals = {}) => PARES[vals.fichas] ? `<img class="ch pji" src="img/${PARES[vals.fichas][n - 1]}.webp" alt="">` : `<i class="ch tr${n}">${n === 1 ? '✕' : '○'}</i>`,
-  aspecto: [{ ...{ ...grupoFondo('#duTab'), def: 't-n-mesa-juegos-1' }, tt: true }, grupoPersonaje('Personajes (tu marca)'), 
-    { ...grupoTablero(), tt: true },
-    ...gruposFichas({ pocos: true, titulo: 'Fichas', icono: '❌', lados: ['✕', '○'], textura: false, formas: false, nombresColor: ['Color Ficha X', 'Color Ficha O'] }),
-    { clave: 'fichas', enEstilos: true, etiqueta: 'Símbolos', titulo: 'Símbolos de las marcas', icono: '❌', ventana: true, forma: 'figura', def: 'clasico', opciones: [...[1, 2, 3, 4, 5, 6].map(k => ({ id: k === 1 ? 'clasico' : 'c' + k, nombre: 'Cruz y aro ' + k, sec: 'Cruces y aros (con tu color)', img: `img/tresenraya/cruz-${k}.webp` })), ...Object.keys(PARES).map(k => ({ id: k, nombre: NPARES[k], sec: 'Parejas ilustradas', img: `img/${PARES[k][0]}.webp` }))] },
+  id: 'tresenraya', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./tresenraya.css', import.meta.url)], iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['X', 'O'],
+  chip: n => `<i class="ch tr${n}"></i>`,
+  aspecto: [grupoTableroDN('Tablero'),
+    // «Fichas · Primer/Segundo jugador»: cada jugador elige su diseño (8 miniaturas, 2 filas de 4) y su color (11 colores + «Según el tablero») por separado
+    ...[['trdisco', 'Primer jugador'], ['trdisco2', 'Segundo jugador']].map(([clave, lado], i) => ({ clave, titulo: 'Fichas · ' + lado, etiqueta: 'Diseño', icono: '❌', forma: 'figura', def: i ? 'aro' : 'cruz', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/tresenraya/f-${id}.webp` })) })),
+    ...gruposColorEstandar({ clave: 'tr', lados: ['Primer jugador', 'Segundo jugador'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map((g, i) => ({ ...g, junto: ['trdisco', 'trdisco2'][i], etiqueta: 'Color' })),
   ],
   estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, vista: { montar, pintar },
 });
