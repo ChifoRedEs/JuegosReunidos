@@ -1,7 +1,7 @@
 import { crearDuelo } from '../../core/duelo.js';
 import { grupoTableroDN, PALETAS_DN, coloresCasillas } from '../../core/aspectos.js';
 import { estilo } from '../../core/fichas.js';
-import { gruposColorEstandar, hexFicha, variablesTintadas } from '../../core/tinte.js';
+import { FICHAS_JUG, gruposColorEstandar, hexFicha, variablesTintadas } from '../../core/tinte.js';
 import { VARIANTES, estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML } from './reglas.js';
 
 let cel = [], tab = null, prevN = -1, vAct = null;
@@ -61,8 +61,8 @@ const duelo = crearDuelo({
   chip: n => `<i class="ch tr${n}"></i>`,
   aspecto: [grupoTableroDN('Tablero'),
     // «Fichas · Primer/Segundo jugador»: cada jugador elige su diseño (8 miniaturas, 2 filas de 4) y su color (11 colores + «Según el tablero») por separado
-    ...[['trdisco', 'UNO'], ['trdisco2', 'DOS']].map(([clave, lado], i) => ({ clave, titulo: 'Fichas Jug. ' + (clave.endsWith('2') ? 'DOS' : 'UNO'), etiqueta: 'Diseño', icono: '❌', forma: 'figura', def: i ? 'aro' : 'cruz', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/tresenraya/f-${id}.webp` })) })),
-    ...gruposColorEstandar({ clave: 'tr', lados: ['Jug. UNO', 'Jug. DOS'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map((g, i) => ({ ...g, titulo: 'Fichas Jug. ' + ['UNO', 'DOS'][i], junto: ['trdisco', 'trdisco2'][i], etiqueta: 'Color' })),
+    ...[['trdisco', 'UNO'], ['trdisco2', 'DOS']].map(([clave, lado], i) => ({ clave, ...FICHAS_JUG[clave.endsWith('2') ? 1 : 0], etiqueta: 'Diseño', forma: 'figura', def: i ? 'aro' : 'cruz', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/tresenraya/f-${id}.webp` })) })),
+    ...gruposColorEstandar({ clave: 'tr', lados: ['Jug. UNO', 'Jug. DOS'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], junto: ['trdisco', 'trdisco2'][i], etiqueta: 'Color' })),
   ],
   estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, vista: { montar, pintar },
 });

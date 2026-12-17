@@ -2,7 +2,7 @@ import { crearDuelo } from '../../core/duelo.js';
 import { VARIANTES, estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML } from './reglas.js';
 import { grupoPersonaje, imgDeValores, grupoTableroDN, PALETAS_DN, coloresCasillas } from '../../core/aspectos.js';
 import { gruposFichas, estilo } from '../../core/fichas.js';
-import { gruposColorEstandar, hexFicha, variablesTintadas } from '../../core/tinte.js';
+import { FICHAS_JUG, gruposColorEstandar, hexFicha, variablesTintadas } from '../../core/tinte.js';
 
 let tab = null, cols = [], discos = [], holes = [], prevN = -1, vAct = null;
 
@@ -77,8 +77,8 @@ const duelo = crearDuelo({
   chip: n => `<i class="ch c4${n}"></i>`,
   aspecto: [grupoTableroDN('Tablero'),
     // «Fichas · Primer/Segundo jugador»: cada jugador elige su diseño (4 miniaturas en fila) y su color (11 colores + «Según el tablero») por separado
-    ...[['c4disco', 'UNO'], ['c4disco2', 'DOS']].map(([clave, lado]) => ({ clave, titulo: 'Fichas Jug. ' + (clave.endsWith('2') ? 'DOS' : 'UNO'), etiqueta: 'Diseño', icono: '🔴', forma: 'figura', def: 'anillo', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/c4/f-${id}.webp` })) })),
-    ...gruposColorEstandar({ clave: 'c4', lados: ['Jug. UNO', 'Jug. DOS'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map((g, i) => ({ ...g, titulo: 'Fichas Jug. ' + ['UNO', 'DOS'][i], junto: ['c4disco', 'c4disco2'][i], etiqueta: 'Color' })),
+    ...[['c4disco', 'UNO'], ['c4disco2', 'DOS']].map(([clave, lado]) => ({ clave, ...FICHAS_JUG[clave.endsWith('2') ? 1 : 0], etiqueta: 'Diseño', forma: 'figura', def: 'anillo', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/c4/f-${id}.webp` })) })),
+    ...gruposColorEstandar({ clave: 'c4', lados: ['Jug. UNO', 'Jug. DOS'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], junto: ['c4disco', 'c4disco2'][i], etiqueta: 'Color' })),
   ],
   estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, vista: { montar, pintar },
 });

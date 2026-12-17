@@ -71,7 +71,7 @@ export function crear({ flota = 'espanola', modo = 'cpu', nivel = 'medio', tocar
   if (S.modo === 'cpu') alAzar(S, 1);
   return S;
 }
-export const nombres = S => (S.modo === 'cpu' ? ['Tú', 'CPU'] : ['Jugador 1', 'Jugador 2']);
+export const nombres = S => (S.modo === 'cpu' ? ['Tú', 'CPU'] : ['Jugador UNO', 'Jugador DOS']);
 const log = (S, t) => { S.log.unshift(t); if (S.log.length > 6) S.log.length = 6; };
 export function listo(S, p) {
   if (S.fase !== 'colocar' || S.colocando !== p || !completa(S, p)) return false;

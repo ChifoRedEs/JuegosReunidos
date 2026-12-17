@@ -3,7 +3,7 @@ import { esc } from '../../core/dom.js';
 import { gruposFichas, estilo, claro, oscuro, luz } from '../../core/fichas.js';
 import { VARIANTES, estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, rendirse, jaque, de, a, coronacion, NOMBRE_PIEZA, aPGN, dePGN } from './reglas.js';
 import { grupoTableroDN, coloresCasillas } from '../../core/aspectos.js';
-import { gruposColorEstandar, hexFicha, variablesTexturas, tintarTodas, hexDe } from '../../core/tinte.js';
+import { FICHAS_JUG, gruposColorEstandar, hexFicha, variablesTexturas, tintarTodas, hexDe } from '../../core/tinte.js';
 
 const GLIFO = ['', '♟', '♞', '♝', '♜', '♛', '♚'].map(g => g && g + '\uFE0E');   // \uFE0E: forzar el dibujo de texto (no emoji)
 const INICIALES = [0, 8, 2, 2, 2, 1, 0], VALOR = [0, 1, 3, 3, 5, 9, 0];
@@ -116,7 +116,7 @@ function clicExtra(ev) {
 function exportarPGN() {
   const api = apiRef; if (!api) return;
   const cpu = ctxR.modo() === 'cpu', yo = ctxR.yo();
-  const txt = aPGN(eAct, { blancas: cpu ? (yo === 1 ? 'Yo' : 'CPU') : 'Jugador 1', negras: cpu ? (yo === 2 ? 'Yo' : 'CPU') : 'Jugador 2' });
+  const txt = aPGN(eAct, { blancas: cpu ? (yo === 1 ? 'Yo' : 'CPU') : 'Jugador UNO', negras: cpu ? (yo === 2 ? 'Yo' : 'CPU') : 'Jugador DOS' });
   const m = api.modal('📤 Partida en PGN', `<p class="note">El formato estándar del ajedrez: puedes pegarlo en Lichess, Chess.com o cualquier programa para analizar la partida.</p><textarea class="pedir" rows="8" readonly spellcheck="false"></textarea><div class="bar"><button class="btn on" data-pgn="copiar">📋 Copiar</button><button class="btn" data-pgn="bajar">💾 Descargar .pgn</button></div>`);
   const ta = m.cuerpo.querySelector('textarea'); ta.value = txt;
   m.cuerpo.addEventListener('click', async e => {
@@ -262,12 +262,12 @@ function pintar(eReal, ctx) {
 }
 
 const duelo = crearDuelo({
-  id: 'ajedrez', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./ajedrez.css', import.meta.url)], iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['Blancas', 'Negras'],
+  id: 'ajedrez', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./ajedrez.css', import.meta.url)], iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['Jugador UNO', 'Jugador DOS'], jugadores: ['Jugador UNO', 'Jugador DOS'],
   chip: n => `<i class="ch axch${n}">${GLIFO[6]}</i>`,
   aspecto: [
     grupoTableroDN('Tablero'),
     { clave: 'casilla', titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: [['piedra', 'Piedra'], ['cuero', 'Cuero'], ['madera', 'Madera'], ['marmol', 'Mármol'], ['terrazo', 'Terrazo'], ['veta', 'Veta']].map(([id, nombre]) => ({ id, nombre, img: `img/casillas/${id}-c.webp` })) },
-    ...gruposColorEstandar({ clave: 'pz', lados: ['Blancas', 'Negras'], defs: ['auto', 'auto'], titulo: 'Fichas' }),
+    ...gruposColorEstandar({ clave: 'pz', lados: ['Blancas', 'Negras'], defs: ['auto', 'auto'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${FICHAS_JUG[i].titulo} · ${o.nombre}` })),
     { clave: 'pzset', titulo: 'Estilo de las piezas', def: 'cl', opciones: [{ id: 'cl', nombre: 'Clásicas' }, { id: 'mo', nombre: 'Modernas' }] },
     { clave: 'pzmat', titulo: 'Material de las piezas', def: 'liso', opciones: [{ id: 'liso', nombre: 'Lisas' }, { id: 'madera', nombre: 'Madera' }, { id: 'piedra', nombre: 'Piedra' }] },
   ],

@@ -9,7 +9,7 @@ export const TAMANOS = { 12: '12', 20: '20', 24: '24 (clásico)', 30: '30' };
 export const CONJUNTOS = { clasicas: 'Las 30 por defecto', azar: 'Aleatorias (de las 60)' };
 export const FALLO = { pierde: 'Pierdes la partida', turno: 'Pierdes el turno' };
 export const TUMBAR = { mano: 'Las tumbo yo', auto: 'Automático' };
-export const EMPIEZA = { azar: 'Al azar', j1: 'Jugador 1', j2: 'Jugador 2' };
+export const EMPIEZA = { azar: 'Al azar', j1: 'Jugador UNO', j2: 'Jugador DOS' };
 export const empiezaTexto = modo => (modo === 'cpu' ? { azar: 'Al azar', j1: 'Tú', j2: 'La CPU' } : EMPIEZA);
 export const CFG_DEF = { modo: 'cpu', nivel: 'medio', n: 30, conjunto: 'clasicas', fallo: 'pierde', tumbar: 'mano', empieza: 'azar' };
 const FASES = ['elegir', 'paso', 'turno', 'fin'];
@@ -23,7 +23,7 @@ export function cfgValida(c) {
 }
 
 const barajar = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-export const nombres = S => (S.modo === 'cpu' ? ['Tú', 'La CPU'] : ['Jugador 1', 'Jugador 2']);
+export const nombres = S => (S.modo === 'cpu' ? ['Tú', 'La CPU'] : ['Jugador UNO', 'Jugador DOS']);
 
 /* ---------- partida ---------- */
 export function crear(cfg, rnd = Math.random) {

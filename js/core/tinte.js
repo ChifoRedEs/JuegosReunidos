@@ -10,6 +10,8 @@ export const PALETA = [
   { id: 'turquesa',  nombre: 'Turquesa',        hex: '#3FA9A2' }, { id: 'negro',     nombre: 'Negro suave',    hex: '#33363F' },
 ];
 export const hexDe = id => (PALETA.find(c => c.id === id) || PALETA[0]).hex;
+// Título e icono ÚNICOS de las secciones de ficha de cada jugador en todos los juegos (Jug. UNO siempre con el mismo icono y Jug. DOS con otro)
+export const FICHAS_JUG = [{ titulo: 'Fichas Jug. UNO', icono: '1️⃣' }, { titulo: 'Fichas Jug. DOS', icono: '2️⃣' }];
 // 🎨 «Fichas · bando» de Damas y Ajedrez: «Según el tablero» (por defecto: colores tenues que siguen al Tablero) + los 12 colores de la paleta en un desplegable en cuadrícula de 4 columnas
 export function gruposColorEstandar({ clave = 'f', lados = ['Color'], defs = ['auto'], titulo = 'Fichas', icono = '🎨' } = {}) {
   // 12 opciones en 4×3: «Según el tablero» + 11 colores (sin el negro). El título de cada bando muestra el color elegido y un color no puede repetirse entre bandos.

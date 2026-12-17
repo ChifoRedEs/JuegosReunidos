@@ -4,7 +4,7 @@ import { elegirPorRegla } from './ia.js';
 import { enSegundoPlano } from '../../core/ia/remoto.js';
 import { grupoTableroDN, coloresCasillas, grupoPersonaje, imgPersonaje } from '../../core/aspectos.js';
 import { gruposFichas, estilo, claro, oscuro, luz } from '../../core/fichas.js';
-import { gruposColorEstandar, hexFicha, variablesTexturas, variablesTintadas, hexDe, matDe, MATERIALES } from '../../core/tinte.js';
+import { FICHAS_JUG, gruposColorEstandar, hexFicha, variablesTexturas, variablesTintadas, hexDe, matDe, MATERIALES } from '../../core/tinte.js';
 const FICHAS_COL = { clasico: ['#FFFDF6', '#C21F2A'], oceano: ['#52C7F0', '#E26A00'], bosque: ['#56C94A', '#6B2FD1'], oro: ['#E0A800', '#161B33'] };
 const oscurecer = (hex, f) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
 const IA_URL = new URL('./ia.js', import.meta.url).href;
@@ -44,7 +44,7 @@ export async function mount(root, a) {
   asp = api.aspecto([
     grupoTableroDN('Tablero'),
     { clave: 'casilla', titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: [['piedra', 'Piedra'], ['cuero', 'Cuero'], ['madera', 'Madera'], ['marmol', 'Mármol'], ['terrazo', 'Terrazo'], ['veta', 'Veta']].map(([id, nombre]) => ({ id, nombre, img: `img/casillas/${id}-c.webp` })) },
-    ...gruposColorEstandar({ clave: 'dm', lados: ['Blancas', 'Rojas'], defs: ['auto', 'auto'], titulo: 'Fichas' }),
+    ...gruposColorEstandar({ clave: 'dm', lados: ['Blancas', 'Rojas'], defs: ['auto', 'auto'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${FICHAS_JUG[i].titulo} · ${o.nombre}` })),
     { clave: 'dmmat', titulo: 'Material de las fichas', def: 'liso', opciones: MATERIALES },
   ], () => { for (const k of sq.keys()) sq[k].dataset.k = ''; pintar(); });
   await api.css(new URL('../../../css/fichas.css', import.meta.url)); await api.css(new URL('./damas.css', import.meta.url));
