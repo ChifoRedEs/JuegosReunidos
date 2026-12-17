@@ -75,6 +75,7 @@ function pintar(e, ctx, v) {
 const duelo = crearDuelo({
   id: 'cuatroenlinea', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./cuatroenlinea.css', import.meta.url)], iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['Jugador UNO', 'Jugador DOS'], jugadores: ['Jugador UNO', 'Jugador DOS'],
   chip: n => `<i class="ch c4${n}"></i>`,
+  pares: [['c4disco', 'c4disco2'], ['c4color', 'c4color2']],
   aspecto: [grupoTableroDN('Tablero'),
     // «Fichas · Primer/Segundo jugador»: cada jugador elige su diseño (4 miniaturas en fila) y su color (11 colores + «Según el tablero») por separado
     ...[['c4disco', 'UNO'], ['c4disco2', 'DOS']].map(([clave, lado]) => ({ clave, ...FICHAS_JUG[clave.endsWith('2') ? 1 : 0], etiqueta: 'Diseño', forma: 'figura', def: 'anillo', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/c4/f-${id}.webp` })) })),

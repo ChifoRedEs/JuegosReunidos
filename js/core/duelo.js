@@ -17,11 +17,12 @@
 // Además ofrece series «al mejor de 3 / 5» con su propio marcador.
 import { $ } from './dom.js';
 import { enSegundoPlano } from './ia/remoto.js';
+import { FICHAS_JUG, FICHAS_CPU, fijarModoJug } from './tinte.js';
 
 const NIVEL = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
-const INICIO = { tu: 'Yo', cpu: 'CPU', alterna: 'Alternar' };
+const INICIO = { tu: 'Jug. UNO', cpu: 'CPU', alterna: 'Alternar' };
 const ent = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
-const SERIES = { 1: 'Partida suelta', 3: 'Al mejor de 3', 5: 'Al mejor de 5' };
+const SERIES = { 1: 'Partida Rápida', 3: 'Al Mejor de 3', 5: 'Al Mejor de 5' };
 const serieVacia = n => ({ n, a: 0, b: 0, fin: 0 });
 
 export function crearDuelo(def) {
@@ -34,8 +35,23 @@ export function crearDuelo(def) {
   const calcular = (e, v, nivel, rapido) => (def.iaModulo
     ? enSegundoPlano(def.iaModulo, 'ia', [e, v, nivel, rapido], def.ia)
     : Promise.resolve().then(() => def.ia(e, v, nivel, rapido)));
-  const chip = n => def.chip(n, asp ? asp.valores : {});
+  // Las opciones de Apariencia son del JUGADOR (UNO / CPU o DOS), no del color: si el jugador UNO juega con el segundo bando, se intercambian los pares
+  const vals = () => {
+    const v = asp ? asp.valores : {};
+    if (!S || S.yo !== 2 || !def.pares) return v;
+    const o = { ...v };
+    for (const [a, b] of def.pares) { o[a] = v[b]; o[b] = v[a]; }
+    return o;
+  };
+  const jug = n => (S && S.yo === 2 ? 3 - n : n);                       // jugador (1 = UNO, 2 = CPU/DOS) que lleva el bando n
+  const chip = n => def.chip(n, vals());
   const J = () => def.variantes[S.v];
+  // Apariencia: el segundo bando se llama «Fichas CPU» (Contra CPU) o «Fichas Jug. DOS» (2 jugadores), con su icono; cambia con el Modo
+  const ladoDos = () => {
+    const f = S && S.modo === 'dos' ? FICHAS_JUG[1] : FICHAS_CPU;
+    fijarModoJug(S && S.modo === 'dos' ? 'dos' : 'cpu');
+    for (const g of def.aspecto || []) if (g.lado === 2) { g.titulo = f.titulo; g.icono = f.icono; }
+  };
 
   /* ---------- validación y resumen (los usa también la importación) ---------- */
   function validar(d) {
@@ -54,7 +70,7 @@ export function crearDuelo(def) {
   function textoFin(d) {
     const w = d.e.fin.w;
     if (!w) return 'Tablas';
-    return d.modo === 'cpu' ? (w === d.yo ? 'Ganaste' : 'Perdiste') : `Ganó ${def.nombres[w - 1]}`;
+    return d.modo === 'cpu' ? (w === d.yo ? 'Ganaste' : 'Perdiste') : `Ganó ${def.nombres[(d.yo === 2 ? 3 - w : w) - 1]}`;
   }
   function resumen(d) {
     const nom = def.variantes[d.v].nombre, sr = d.serie;
@@ -75,9 +91,10 @@ export function crearDuelo(def) {
       S = { v: Object.hasOwn(def.variantes, pv) ? pv : VARS[0], modo: api.pref('modo', 'cpu') === 'dos' ? 'dos' : 'cpu', nivel: Object.hasOwn(NIVEL, pn) ? pn : 'medio',
         inicio: Object.hasOwn(INICIO, pi) ? pi : 'alterna', yo: 1, e: null, hist: [], marcador: { p1: 0, p2: 0, t: 0 }, reg: false, serie: serieVacia(SERIES[ps] ? ps : 1) };
     }
+    ladoDos();
     asp = api.aspecto(def.aspecto || [], () => { montarTablero(); pintar(); });
     ctx = {
-      pista: null, valores: () => asp.valores,
+      pista: null, valores: () => vals(),
       yo: () => (S ? S.yo : 1), modo: () => (S ? S.modo : 'cpu'), sonido: n => api.sonido(n),
       rendirse: def.rendirse ? () => rendirse() : null,
       pausado: () => pausado,
@@ -110,11 +127,11 @@ export function crearDuelo(def) {
       config: {
         valores: () => ({ v: S.v, modo: S.modo, nivel: S.nivel, serie: S.serie.n, inicio: S.inicio, ...(def.cfgExtra ? def.cfgExtra.valores() : {}) }),
         grupos: v => [
-          { clave: 'v', titulo: 'Tablero', opciones: VARS.map(k => [k, def.variantes[k].corto]) },
-          { clave: 'modo', titulo: 'Modo', opciones: [['cpu', 'Contra CPU'], ['dos', '2 jugadores']] },
-          { clave: 'nivel', titulo: 'Dificultad de la CPU', visible: v.modo === 'cpu', opciones: Object.entries(NIVEL) },
+          { clave: 'v', titulo: def.tituloV || 'Tablero', opciones: VARS.map(k => [k, def.variantes[k].corto]) },
+          { clave: 'modo', titulo: 'Modo', opciones: [['cpu', 'Contra CPU'], ['dos', '2 Jugadores']] },
+          { clave: 'nivel', titulo: 'Dificultad CPU', visible: v.modo === 'cpu', opciones: Object.entries(NIVEL) },
           { clave: 'serie', titulo: 'Partidas', opciones: Object.entries(SERIES).map(([k, l]) => [+k, l]) },
-          { clave: 'inicio', titulo: 'Empieza', opciones: Object.entries(INICIO) },
+          { clave: 'inicio', titulo: 'Inicio', opciones: [['alterna', 'Alternar'], ['tu', 'Jug. UNO'], ['cpu', v.modo === 'dos' ? 'Jug. DOS' : 'CPU']] },
           ...(def.cfgExtra ? def.cfgExtra.grupos(v) : []),
         ],
         aplicar: v => {
@@ -122,6 +139,7 @@ export function crearDuelo(def) {
           S.v = v.v; S.modo = v.modo; S.nivel = v.nivel; S.inicio = v.inicio; S.serie = serieVacia(v.serie);
           api.setPref('v', S.v); api.setPref('modo', S.modo); api.setPref('nivel', S.nivel); api.setPref('inicio', S.inicio); api.setPref('serie', v.serie);
           if (def.cfgExtra) def.cfgExtra.aplicar(v);
+          ladoDos();
           nuevaPartida(true, true);
         },
       },
@@ -136,7 +154,7 @@ export function crearDuelo(def) {
     root.addEventListener('click', clic);
     api.menu([
       { texto: 'Nueva partida', accion: () => nuevaPartida() },
-      { texto: '🎨 Apariencia', accion: () => asp.abrir() },
+      { texto: '🎨 Apariencia', accion: () => { ladoDos(); asp.abrir(); } },
       ...(def.rendirse ? [{ texto: '🏳️ Abandonar la partida', accion: () => rendirse(), peligro: true }] : []),
       { texto: 'Reiniciar', accion: reiniciarMarcador, peligro: true },
       { texto: 'Reglas', accion: reglas },
@@ -251,10 +269,10 @@ export function crearDuelo(def) {
     if (e.fin) {
       const w = e.fin.w;
       if (!w) return ['Tablas. ¡Buena partida!', ''];
-      return [`${chip(w)} ${cpu ? (w === S.yo ? '¡Has ganado!' : 'Ha ganado la CPU') : `¡Gana ${def.nombres[w - 1]}!`}`, cpu && w !== S.yo ? 'err' : 'win'];
+      return [`${chip(w)} ${cpu ? (w === S.yo ? '¡Has ganado!' : 'Ha ganado la CPU') : `¡Gana ${def.nombres[jug(w) - 1]}!`}`, cpu && w !== S.yo ? 'err' : 'win'];
     }
     if (cpu && e.turn !== S.yo) return [`${chip(e.turn)} Piensa la CPU…`, ''];
-    return [`${chip(e.turn)} ${cpu ? 'Tu turno' : `Turno de ${def.nombres[e.turn - 1]}`}`, ''];
+    return [`${chip(e.turn)} ${cpu ? 'Tu turno' : `Turno de ${def.nombres[jug(e.turn) - 1]}`}`, ''];
   }
   function pintarMsg() { const [t, c] = mensaje(), m = $('#duMsg'); if (m) { m.innerHTML = t; m.className = 'mk-txt duMsg ' + c; } }
   function pintar() {
@@ -281,7 +299,7 @@ export function crearDuelo(def) {
     if (d.ac === 'nueva') nuevaPartida();
     else if (d.ac === 'undo') deshacer();
     else if (d.ac === 'pista') pista();
-    else if (d.ac === 'aspecto') asp.abrir();
+    else if (d.ac === 'aspecto') { ladoDos(); asp.abrir(); }
   }
   function reglas() { api.modal(J().nombre, def.reglasHTML(S.v)); }
 

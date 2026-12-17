@@ -3,7 +3,7 @@ import { esc } from '../../core/dom.js';
 import { gruposFichas, estilo, claro, oscuro, luz } from '../../core/fichas.js';
 import { VARIANTES, estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, rendirse, jaque, de, a, coronacion, NOMBRE_PIEZA, aPGN, dePGN } from './reglas.js';
 import { grupoTableroDN, coloresCasillas } from '../../core/aspectos.js';
-import { FICHAS_JUG, gruposColorEstandar, hexFicha, variablesTexturas, tintarTodas, hexDe } from '../../core/tinte.js';
+import { FICHAS_JUG, tituloJug, gruposColorEstandar, hexFicha, variablesTexturas, tintarTodas, hexDe } from '../../core/tinte.js';
 
 const GLIFO = ['', '♟', '♞', '♝', '♜', '♛', '♚'].map(g => g && g + '\uFE0E');   // \uFE0E: forzar el dibujo de texto (no emoji)
 const INICIALES = [0, 8, 2, 2, 2, 1, 0], VALOR = [0, 1, 3, 3, 5, 9, 0];
@@ -264,10 +264,11 @@ function pintar(eReal, ctx) {
 const duelo = crearDuelo({
   id: 'ajedrez', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./ajedrez.css', import.meta.url)], iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['Jugador UNO', 'Jugador DOS'], jugadores: ['Jugador UNO', 'Jugador DOS'],
   chip: n => `<i class="ch axch${n}">${GLIFO[6]}</i>`,
+  pares: [['pzcolor', 'pzcolor2']],
   aspecto: [
     grupoTableroDN('Tablero'),
     { clave: 'casilla', titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: [['piedra', 'Piedra'], ['cuero', 'Cuero'], ['madera', 'Madera'], ['marmol', 'Mármol'], ['terrazo', 'Terrazo'], ['veta', 'Veta']].map(([id, nombre]) => ({ id, nombre, img: `img/casillas/${id}-c.webp` })) },
-    ...gruposColorEstandar({ clave: 'pz', lados: ['Blancas', 'Negras'], defs: ['auto', 'auto'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${FICHAS_JUG[i].titulo} · ${o.nombre}` })),
+    ...gruposColorEstandar({ clave: 'pz', lados: ['Blancas', 'Negras'], defs: ['auto', 'auto'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${tituloJug(i)} · ${o.nombre}` })),
     { clave: 'pzset', titulo: 'Estilo de las piezas', def: 'cl', opciones: [{ id: 'cl', nombre: 'Clásicas' }, { id: 'mo', nombre: 'Modernas' }] },
     { clave: 'pzmat', titulo: 'Material de las piezas', def: 'liso', opciones: [{ id: 'liso', nombre: 'Lisas' }, { id: 'madera', nombre: 'Madera' }, { id: 'piedra', nombre: 'Piedra' }] },
   ],

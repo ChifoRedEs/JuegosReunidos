@@ -24,7 +24,7 @@
 .juego-damas[data-fichas="anillo"] .pc{position:relative}
 .juego-damas[data-fichas="gema"] .pc{border-radius:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);border:0;box-shadow:none;width:84%;height:84%}
 .juego-damas[data-fichas="cuadrada"] .pc{border-radius:24%}
-.cnt{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px;margin:6px auto;width:min(100%,440px);align-items:center}
+.cnt{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px;margin:6px auto 14px;width:min(100%,440px);align-items:center}
 .cnt span{color:var(--mut);font-weight:700}
 .pdot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:4px;border:2px solid rgba(0,0,0,.25)}
 .pdot.w{background:radial-gradient(circle at 35% 30%,var(--pw1),var(--pw2))}
@@ -48,3 +48,4 @@
 /* texturas de casillas: imágenes de img/casillas recoloreadas con el Tablero (variables --cas-c / --cas-o, ver aplicarFichas) */
 .juego-damas .ck .sq{background:var(--cas-c,none) center/cover,var(--dm-l)}
 .juego-damas .ck .sq.d{background:var(--cas-o,none) center/cover,var(--dm-d)}
+.ck .sq.h{box-shadow:inset 0 0 0 4px #5CE1FF}

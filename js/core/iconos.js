@@ -1,7 +1,7 @@
 // Sustituye en pantalla ciertos emojis por iconos ilustrados (conserva el texto original, solo lo oculta).
 const MAPA = {
   estrella: '⭐', corazon: '❤️❤', 'corazon-roto': '💔', crono: '⏱️⏱⏲️', trofeo: '🏆', moneda: '🪙', candado: '🔒', 'candado-abierto': '🔓', papelera: '🗑️🗑', lapiz: '✏️✏', escoba: '🧹',
-  grafico: '📊', disquete: '💾', repetir: '🔁🔄', mezclar: '🔀', apreton: '🤝', robot: '🤖', jugadores: '👥', calendario: '📅', mundo: '🌍🌎', cartas: '🃏', dados: '🎲',
+  grafico: '📊', disquete: '💾', repetir: '🔁🔄', mezclar: '🔀', apreton: '🤝', robot: '🤖', jugUno: '🧿', jugDos: '🪬', jugCpu: '🪧', jugadores: '👥', calendario: '📅', mundo: '🌍🌎', cartas: '🃏', dados: '🎲',
   'check': '✅✔',
   'x': '❌✖',
   'flecha': '➡',

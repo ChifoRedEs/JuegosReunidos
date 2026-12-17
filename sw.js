@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // La lista de archivos y VERSION se regeneran con:  python tools/generar_sw.py
-const VERSION = 'jr-74dd24f18d';
+const VERSION = 'jr-bcbfbfbd1b';
 const ARCHIVOS = [
 /*ARCHIVOS-INICIO*/
 './',
@@ -210,6 +210,7 @@ const ARCHIVOS = [
 './js/games/damas/damas.css',
 './js/games/damas/ia.js',
 './js/games/damas/index.js',
+'./js/games/damas/motor.js',
 './js/games/damas/reglas.js',
 './js/games/deslizadas/deslizadas.css',
 './js/games/deslizadas/index.js',
@@ -1459,6 +1460,9 @@ const EXTRA = [
 './img/ico/importar.webp',
 './img/ico/instalar.webp',
 './img/ico/joystick.webp',
+'./img/ico/jug-cpu.webp',
+'./img/ico/jug-dos.webp',
+'./img/ico/jug-uno.webp',
 './img/ico/maletin.webp',
 './img/ico/mapa.webp',
 './img/ico/mazo-subasta.webp',

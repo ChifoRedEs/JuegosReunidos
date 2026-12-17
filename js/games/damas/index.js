@@ -1,248 +1,134 @@
-import { $ } from '../../core/dom.js';
-import { REGLAS, tableroInicial, jugadas, aplicar, contar, clavePos, esRey, dueno, fichasIniciales } from './reglas.js';
-import { elegirPorRegla } from './ia.js';
-import { enSegundoPlano } from '../../core/ia/remoto.js';
-import { grupoTableroDN, coloresCasillas, grupoPersonaje, imgPersonaje } from '../../core/aspectos.js';
-import { gruposFichas, estilo, claro, oscuro, luz } from '../../core/fichas.js';
-import { FICHAS_JUG, gruposColorEstandar, hexFicha, variablesTexturas, variablesTintadas, hexDe, matDe, MATERIALES } from '../../core/tinte.js';
-const FICHAS_COL = { clasico: ['#FFFDF6', '#C21F2A'], oceano: ['#52C7F0', '#E26A00'], bosque: ['#56C94A', '#6B2FD1'], oro: ['#E0A800', '#161B33'] };
-const oscurecer = (hex, f) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
-const IA_URL = new URL('./ia.js', import.meta.url).href;
+// Damas sobre el motor de duelo (core/duelo.js): Modo (CPU / 2 jugadores), series, Inicio y Apariencia igual que Ajedrez, Cuatro en Línea y 3 en raya.
+import { crearDuelo } from '../../core/duelo.js';
+import { REGLAS, esRey, dueno, contar, fichasIniciales } from './reglas.js';
+import { R, estadoInicial, jugadas, aplicar, validarEstado, ia, lista } from './motor.js';
+import { grupoTableroDN, coloresCasillas } from '../../core/aspectos.js';
+import { estilo, claro, oscuro, luz } from '../../core/fichas.js';
+import { FICHAS_JUG, tituloJug, gruposColorEstandar, hexFicha, variablesTexturas, variablesTintadas, matDe, MATERIALES } from '../../core/tinte.js';
 
-const NIVEL = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
-let asp = null, C = null, api = null, sq = [], timer = null, pensando = false, rootEl = null, anim = null, nTab = 0, turnoIA = 0, pausado = false;
-const R = () => REGLAS[C.regla];
-const pos = p => p.join();
 const igual = (a, b) => a[0] === b[0] && a[1] === b[1];
+const pos = p => p.join();
+const lado = p => (dueno(p) === 'w' ? 1 : 2);
+const TEXTURAS = ['piedra', 'cuero', 'madera', 'marmol', 'terrazo', 'veta'];
 
-/* ---------- validación / migración ---------- */
-const coord = p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isInteger(v) && v >= 0 && v < 10);
-const tabN = (g, n) => Array.isArray(g) && g.length === n && g.every(r => Array.isArray(r) && r.length === n && r.every(v => [0, 'w', 'b', 'W', 'B'].includes(v)));
-export function validar(d) {
-  if (!d || typeof d !== 'object') return null;
-  const n = (REGLAS[Object.hasOwn(REGLAS, d.regla) ? d.regla : 'espanola']).n, tab8 = g => tabN(g, n);
-  if (!tab8(d.b) || !['w', 'b'].includes(d.turn)) return null;
-  const ult = d.ultimo && Array.isArray(d.ultimo.path) && d.ultimo.path.every(coord) && Array.isArray(d.ultimo.caps) && d.ultimo.caps.every(coord) ? { path: d.ultimo.path, caps: d.ultimo.caps } : null;
-  const hist = Array.isArray(d.hist) ? d.hist.filter(h => h && tab8(h.b) && ['w', 'b'].includes(h.turn) && Number.isInteger(h.sp)).slice(-10).map(h => ({ b: h.b, turn: h.turn, sp: h.sp, ultimo: h.ultimo && h.ultimo.path && h.ultimo.path.every(coord) && Array.isArray(h.ultimo.caps) && h.ultimo.caps.every(coord) ? h.ultimo : null })) : [];
-  const reps = {};
-  if (d.reps && typeof d.reps === 'object') for (const [k, v] of Object.entries(d.reps).slice(0, 400)) if (typeof k === 'string' && k.length < 80 && Number.isInteger(v) && v > 0 && v < 10) reps[k] = v;
-  return { b: d.b.map(r => r.slice()), turn: d.turn, regla: Object.hasOwn(REGLAS, d.regla) ? d.regla : 'espanola', nivel: Object.hasOwn(NIVEL, d.nivel) ? d.nivel : 'medio',
-    ultimo: ult, sp: Number.isInteger(d.sp) && d.sp >= 0 ? d.sp : 0, reps, hist, over: !!d.over, res: ['w', 'b', 'tablas'].includes(d.res) ? d.res : null, reg: !!d.reg };
-}
-// La versión 1 solo guardaba {b, turn} y usaba reglas tipo inglesa.
-export const migrarV1 = d => ({ b: d.b, turn: d.turn, regla: 'inglesa', nivel: 'medio' });
-const textoFin = res => res === 'w' ? '¡Ganaste!' : res === 'b' ? 'Perdiste' : 'Tablas';
-export function resumen(d) {
-  if (d.over && d.res) return { texto: `${textoFin(d.res)} · ${REGLAS[d.regla].nombre}`, fin: true };
-  const n = contar(d.b); return { texto: `${REGLAS[d.regla].nombre} · ${NIVEL[d.nivel]} · ${n.w} vs ${n.b}`, fin: false };
-}
+/* ---------- vista ---------- */
+let cont = null, cells = [], eAct = null, vAct = null, ruta = null, jug = [], ctxR = null, nTab = 0;
+const flipDe = ctx => ctx.modo() === 'cpu' && ctx.yo() === 2;
+const real = (dr, dc, n, flip) => (flip ? [n - 1 - dr, n - 1 - dc] : [dr, dc]);
 
-/* ---------- ciclo de vida ---------- */
-let marc = { w: 0, b: 0, t: 0 };
-export async function mount(root, a) {
-  api = a; rootEl = root; pensando = false; anim = null;
-  asp = api.aspecto([
-    grupoTableroDN('Tablero'),
-    { clave: 'casilla', titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: [['piedra', 'Piedra'], ['cuero', 'Cuero'], ['madera', 'Madera'], ['marmol', 'Mármol'], ['terrazo', 'Terrazo'], ['veta', 'Veta']].map(([id, nombre]) => ({ id, nombre, img: `img/casillas/${id}-c.webp` })) },
-    ...gruposColorEstandar({ clave: 'dm', lados: ['Blancas', 'Rojas'], defs: ['auto', 'auto'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${FICHAS_JUG[i].titulo} · ${o.nombre}` })),
-    { clave: 'dmmat', titulo: 'Material de las fichas', def: 'liso', opciones: MATERIALES },
-  ], () => { for (const k of sq.keys()) sq[k].dataset.k = ''; pintar(); });
-  await api.css(new URL('../../../css/fichas.css', import.meta.url)); await api.css(new URL('./damas.css', import.meta.url));
-  const g = api.cargar();
-  api.barra({
-    nueva: () => nueva(C.regla, C.nivel, true),
-    salir: () => { location.hash = '#/cat/tablero'; },
-    pausar: () => { pausado = true; },
-    reanudar: () => { pausado = false; if (C && !C.over && C.turn === 'b' && !pensando) programarCPU(); },
-    config: {
-      valores: () => ({ regla: C.regla, nivel: C.nivel }),
-      grupos: () => [{ clave: 'regla', titulo: 'Reglamento', opciones: Object.entries(REGLAS).map(([k, r]) => [k, r.corto || r.nombre]) }, { clave: 'nivel', titulo: 'Dificultad de la CPU', opciones: Object.entries(NIVEL) }],
-      aplicar: v => { pausado = false; nueva(v.regla, v.nivel, true); },
-    },
-  });
-  marc = api.pref('marc', null); if (!marc || ![marc.w, marc.b, marc.t].every(Number.isInteger)) marc = { w: 0, b: 0, t: 0 };
-  root.innerHTML = `
-    <div class="duM" id="dmMarc"></div>
-    <div class="mk-txt" id="dmMsg" role="status" aria-live="polite"></div>
-    <div class="ck" id="dmTab" role="group" aria-label="Tablero de damas"></div>
-    <div class="cnt" id="dmCnt"></div>
-    <div class="mk mka"><button class="btn" data-ac="undo">↶ Deshacer</button></div>
-    <p class="note" id="dmReg"></p>${api.barraHtml()}`;
-  const tab = $('#dmTab'); nTab = 0;
-  root.addEventListener('click', clic); tab.addEventListener('keydown', tecla);
-  api.menu([
-    { texto: 'Nueva partida', accion: () => nueva(C.regla, C.nivel) },
-    { texto: '🎨 Apariencia', accion: () => asp.abrir() },
-    { texto: 'Reiniciar', accion: async () => { if (!await api.confirmar('¿Reiniciar? El marcador vuelve a cero y empieza una partida nueva.')) return; marc = { w: 0, b: 0, t: 0 }; api.setPref('marc', marc); nueva(C.regla, C.nivel, true); }, peligro: true },
-    { texto: 'Reglamento', accion: reglamento },
-  ]);
-  if (g) { C = { ...g, ruta: null }; construirTablero(); C.jug = jugadas(C.b, C.turn, R()); if (!C.over) comprobarFin(); }
-  else { C = null; nueva(api.pref('regla', 'espanola'), api.pref('nivel', 'medio'), true); return; }
-  pintar();
-  if (!C.over && C.turn === 'b') programarCPU();
+function montar(c, ctx, v) {
+  cont = c; ctxR = ctx; eAct = null; ruta = null;
+  const n = nTab = R(v).n;
+  c.innerHTML = `<div class="ck${n === 10 ? ' n10' : ''}" id="dmTab" style="--n:${n}" role="group" aria-label="Tablero de damas">${Array.from({ length: n * n }, (_, k) => { const r = k / n | 0, q = k % n, d = (r + q) % 2 === 1; return `<div class="sq${d ? ' d' : ''}" data-r="${r}" data-c="${q}" ${d ? 'tabindex="0" role="button"' : ''}></div>`; }).join('')}</div>
+    <div class="mk-txt" id="dmAv"></div><div class="cnt" id="dmCnt"></div>`;
+  cells = [...c.querySelector('#dmTab').children];
+  c.onclick = ev => { const s = ev.target.closest('.sq'); if (s) tocar(+s.dataset.r, +s.dataset.c); };
+  c.onkeydown = ev => { if (ev.key !== 'Enter' && ev.key !== ' ') return; const s = ev.target.closest('.sq'); if (s) { ev.preventDefault(); tocar(+s.dataset.r, +s.dataset.c); } };
 }
-// Casillas del tablero (8×8 o 10×10). Se reutilizan entre jugadas para no perder el foco.
-function construirTablero() {
-  const n = R().n, tab = $('#dmTab'); if (!tab || nTab === n) return;
-  nTab = n; tab.style.setProperty('--n', n); tab.classList.toggle('n10', n === 10);
-  tab.innerHTML = Array.from({ length: n * n }, (_, k) => { const r = k / n | 0, c = k % n, d = (r + c) % 2 === 1; return `<div class="sq ${d ? 'd' : ''}" data-r="${r}" data-c="${c}" ${d ? 'tabindex="0" role="button"' : ''}></div>`; }).join('');
-  sq = [...tab.children];
-}
-export function unmount() {
-  clearTimeout(timer); timer = null; pensando = false; turnoIA++;
-  if (rootEl) rootEl.removeEventListener('click', clic);
-  C = null; sq = []; anim = null; pausado = false;
-}
-
-/* ---------- partida ---------- */
-const hayProgreso = () => C && !C.over && C.hist.length > 0;
-async function nueva(regla, nivel, forzar = false) {
-  if (!forzar && hayProgreso() && !await api.confirmar('¿Empezar una partida nueva? Perderás la actual.')) return;
-  clearTimeout(timer); pensando = false; anim = null; turnoIA++;
-  C = { b: tableroInicial(REGLAS[regla]), turn: 'w', regla, nivel, over: false, res: null, ultimo: null, sp: 0, reps: {}, hist: [], ruta: null, reg: false };
-  construirTablero(); C.reps[clavePos(C.b, 'w')] = 1; C.jug = jugadas(C.b, 'w', R());
-  api.setPref('regla', regla); api.setPref('nivel', nivel);
-  pintar(); guardar();
-}
-function comprobarFin() {
-  C.jug = jugadas(C.b, C.turn, R());
-  if (!C.jug.length) { C.over = true; C.res = C.turn === 'w' ? 'b' : 'w'; }
-  else if (C.sp >= 40) { C.over = true; C.res = 'tablas'; }
-  else if ((C.reps[clavePos(C.b, C.turn)] || 0) >= 3) { C.over = true; C.res = 'tablas'; }
-}
-function guardar() {
-  if (!C) return;
-  const d = { b: C.b, turn: C.turn, regla: C.regla, nivel: C.nivel, ultimo: C.ultimo, sp: C.sp, reps: C.reps, hist: C.hist, over: C.over, res: C.res, reg: C.reg };
-  const r = resumen(d); api.guardar(d, r.texto, r.fin);
-}
-function jugar(m) {
-  if (C.turn === 'w') { C.hist.push({ b: C.b, turn: C.turn, ultimo: C.ultimo, sp: C.sp }); if (C.hist.length > 10) C.hist.shift(); }
-  const [fr, fc] = m.path[0], peon = !esRey(C.b[fr][fc]);
-  C.b = aplicar(C.b, m); C.ultimo = { path: m.path, caps: m.caps };
-  C.sp = (m.caps.length || peon) ? 0 : C.sp + 1;
-  C.turn = C.turn === 'w' ? 'b' : 'w';
-  const k = clavePos(C.b, C.turn); C.reps[k] = (C.reps[k] || 0) + 1; C.ruta = null;
-  anim = { de: m.path[0], a: m.path[m.path.length - 1] };
-  comprobarFin();
-  api.sonido(m.caps.length ? 'captura' : 'mover'); api.vibrar(m.caps.length ? 25 : 8);
-  if (C.over && !C.reg) {
-    C.reg = true;
-    api.registrar({ res: C.res === 'w' ? 'victoria' : C.res === 'b' ? 'derrota' : 'tablas', variante: `${R().nombre} · ${NIVEL[C.nivel]}` });
-    marc[C.res === 'w' ? 'w' : C.res === 'b' ? 'b' : 't']++; api.setPref('marc', marc);
-    api.sonido(C.res === 'w' ? 'ganar' : C.res === 'b' ? 'perder' : 'ok');
-  }
-  pintar(); guardar();
-  if (!C.over && C.turn === 'b') programarCPU();
-}
-function programarCPU() {
-  pensando = true; pintarMsg();
-  clearTimeout(timer);
-  timer = setTimeout(async () => {
-    if (pausado) { pensando = false; return; }
-    if (!C || C.turn !== 'b' || C.over) { pensando = false; return; }
-    const tok = ++turnoIA, b0 = C.b;
-    // la IA corre en un Worker: la pantalla no se congela mientras piensa
-    const m = await enSegundoPlano(IA_URL, 'elegirPorRegla', [C.b, 'b', C.regla, C.nivel], elegirPorRegla);
-    if (!C || tok !== turnoIA || C.b !== b0) return;
-    pensando = false;
-    if (pausado) return;
-    if (m) { const real = C.jug.find(x => JSON.stringify(x.path) === JSON.stringify(m.path)); if (real) jugar(real); }
-  }, 450);
-}
-function deshacer() {
-  if (!C || pensando) return;
-  const h = C.hist.pop(); if (!h) { api.aviso('Nada que deshacer'); return; }
-  C.b = h.b; C.turn = h.turn; C.ultimo = h.ultimo; C.sp = h.sp; C.over = false; C.res = null; C.ruta = null; anim = null;
-  C.reps = { [clavePos(C.b, C.turn)]: 1 }; C.jug = jugadas(C.b, C.turn, R());
-  pintar(); guardar();
-}
-
-/* ---------- entrada: selección paso a paso (muestra el recorrido de las capturas) ---------- */
-const candidatas = () => C.jug.filter(m => m.path.length >= C.ruta.length && C.ruta.every((p, k) => igual(p, m.path[k])));
-function tocar(r, c) {
-  if (!C || C.over || C.turn !== 'w' || pensando || pausado) return;
-  const p = C.b[r][c];
-  if (C.ruta) {
-    const cands = candidatas(), n = C.ruta.length;
-    if (n === 1 && igual(C.ruta[0], [r, c])) { C.ruta = null; return pintar(); }
-    if (cands.some(m => m.path[n] && igual(m.path[n], [r, c]))) {      // siguiente casilla del recorrido
-      C.ruta.push([r, c]);
-      const fin = candidatas().find(m => m.path.length === C.ruta.length);
-      if (fin) return jugar(fin);
-      api.sonido('click'); return pintar();
+const candidatas = () => jug.filter(m => m.path.length >= ruta.length && ruta.every((p, k) => igual(p, m.path[k])));
+function jugarMov(m) { const i = jug.indexOf(m); if (i >= 0) ctxR.jugar(i); }
+function tocar(dr, dc) {
+  if (!ctxR || !eAct || !ctxR.puedeJugar()) return;
+  const n = R(vAct).n, [r, c] = real(dr, dc, n, flipDe(ctxR)), p = eAct.b[r][c];
+  if (ruta) {
+    const cands = candidatas(), k = ruta.length;
+    if (k === 1 && igual(ruta[0], [r, c])) { ruta = null; return repintar(); }
+    if (cands.some(m => m.path[k] && igual(m.path[k], [r, c]))) {            // siguiente casilla del recorrido
+      ruta.push([r, c]);
+      const fin = candidatas().find(m => m.path.length === ruta.length);
+      if (fin) return jugarMov(fin);
+      ctxR.sonido('click'); return repintar();
     }
     const dest = cands.filter(m => igual(m.path[m.path.length - 1], [r, c]));    // atajo: casilla final inequívoca
-    if (dest.length === 1) return jugar(dest[0]);
-    if (n > 1) { api.sonido('error'); return; }                         // a mitad de una cadena no se cancela por error
+    if (dest.length === 1) return jugarMov(dest[0]);
+    if (k > 1) { ctxR.sonido('error'); return; }                             // a mitad de una cadena no se cancela por error
   }
-  if (p && dueno(p) === 'w' && C.jug.some(m => igual(m.path[0], [r, c]))) { C.ruta = [[r, c]]; api.sonido('click'); }
-  else { C.ruta = null; if (p) api.sonido('error'); }
-  pintar();
+  if (p && lado(p) === eAct.turn && jug.some(m => igual(m.path[0], [r, c]))) { ruta = [[r, c]]; ctxR.sonido('click'); }
+  else { ruta = null; if (p) ctxR.sonido('error'); }
+  repintar();
 }
-function clic(e) {
-  const s = e.target.closest('.sq');
-  if (s) return tocar(+s.dataset.r, +s.dataset.c);
-  const b = e.target.closest('button'); if (!b || !C) return;
-  if (b.dataset.ac === 'nueva') nueva(C.regla, C.nivel);
-  else if (b.dataset.ac === 'undo') deshacer();
-  else if (b.dataset.ac === 'aspecto') asp.abrir();
-}
-function tecla(e) { if (e.key !== 'Enter' && e.key !== ' ') return; const s = e.target.closest('.sq'); if (s) { e.preventDefault(); tocar(+s.dataset.r, +s.dataset.c); } }
+const repintar = () => pintar(eAct, ctxR, vAct, true);
 
-/* ---------- pintado (las casillas se reutilizan; no se pierde el foco) ---------- */
-function mensaje() {
-  if (C.over) return C.res === 'w' ? '¡Has ganado!' : C.res === 'b' ? 'Has perdido. ¡Otra partida!' : `Tablas: ${C.sp >= 40 ? '20 jugadas por bando sin capturas ni peones' : 'posición repetida tres veces'}.`;
-  if (C.turn === 'b' || pensando) return 'Piensa la máquina…';
-  const cap = C.jug[0] && C.jug[0].caps.length;
-  if (C.ruta && C.ruta.length > 1) return 'Sigue el recorrido: toca la siguiente casilla.';
-  return cap ? `Tu turno: captura obligatoria${R().mayoria && cap > 1 ? ` (debes comer ${cap})` : ''}.` : 'Tu turno.';
-}
-function pintarMsg() { const m = $('#dmMsg'); if (m) { m.textContent = mensaje(); m.className = 'mk-txt' + (C.over && C.res === 'w' ? ' win' : C.over && C.res === 'b' ? ' err' : ''); } }
-// 🎨 Fichas: color de cada bando (variables --pw1/--pw2/--pwi y --pb1/--pb2/--pbi), tamaño y textura (css/fichas.css)
-function aplicarFichas() {
-  const e = estilo(asp.valores), r = rootEl; if (!r) return;
-  const cc = coloresCasillas(asp.valores.tablero), hW = hexFicha(asp.valores.dmcolor, cc, 'w'), hB = hexFicha(asp.valores.dmcolor2, cc, 'b');
-  r.style.setProperty('--dm-l', cc.l); r.style.setProperty('--dm-d', cc.d); r.style.setProperty('--dm-bd', cc.bd);   // casillas y fichas según el Tablero estándar (día / noche)
-  { const tx = ['piedra', 'cuero', 'madera', 'marmol', 'terrazo', 'veta'].includes(asp.valores.casilla) ? asp.valores.casilla : 'piedra';
+// Colores de casillas y fichas: variables --pw*/--pb* (bando 1 = blancas, 2 = rojas), textura del tablero y material de las fichas
+function aplicarFichas(ctx, va) {
+  const r = cont.closest('.juego-damas') || cont, e = estilo(va), cc = coloresCasillas(va.tablero), hW = hexFicha(va.dmcolor, cc, 'w'), hB = hexFicha(va.dmcolor2, cc, 'b');
+  r.style.setProperty('--dm-l', cc.l); r.style.setProperty('--dm-d', cc.d); r.style.setProperty('--dm-bd', cc.bd);
+  { const tx = TEXTURAS.includes(va.casilla) ? va.casilla : 'piedra';
     variablesTexturas(r, [['--cas-c', `img/casillas/${tx}-c.webp`, cc.l], ['--cas-o', `img/casillas/${tx}-o.webp`, cc.d]], [tx, cc.l, cc.d].join('|')); }
   const par = (h, a, b, i) => { if (!h) { for (const n of [a, b, i]) r.style.removeProperty(n); return; } r.style.setProperty(a, claro(h, .45)); r.style.setProperty(b, h); r.style.setProperty(i, luz(h) > .55 ? oscuro(h, .55) : claro(h, .85)); };
   par(hW, '--pw1', '--pw2', '--pwi'); par(hB, '--pb1', '--pb2', '--pbi'); r.style.setProperty('--fx-esc', e.esc);
-  { const v = asp.valores, m = matDe(v.dmmat), u = n => `img/fichas/n/${m}-${n}.webp`;
+  { const m = matDe(va.dmmat), u = k => `img/fichas/n/${m}-${k}.webp`;
     variablesTintadas(r, [['--dm-w', u('disco'), hW], ['--dm-wr', u('corona'), hW], ['--dm-b', u('disco'), hB], ['--dm-br', u('corona'), hB]], [m, hW, hB].join('|')); }
 }
-function pintar() {
-  aplicarFichas();
-  if (!C) return;
-  const ult = new Set(C.ultimo ? C.ultimo.path.map(pos) : []);
-  const rutaS = new Set(C.ruta ? C.ruta.map(pos) : []), sig = new Set();
-  if (C.ruta) candidatas().forEach(m => { const n = m.path[C.ruta.length]; if (n) sig.add(pos(n)); });
-  const n = R().n, emo = imgPersonaje(asp);      // «Personajes»: tus fichas (las de abajo) llevan tu personaje
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-    const p = C.b[r][c], k = pos([r, c]), s = sq[r * n + c];
-    const fl = (ult.has(k) ? 'l' : '') + (C.ruta && igual(C.ruta[0], [r, c]) ? 's' : rutaS.has(k) ? 'r' : '') + (sig.has(k) ? 't' : '');
-    const pj = !!(emo && p && dueno(p) === 'w'), key = (p || '') + '|' + fl + '|' + (pj ? emo : '');
+function pintar(e, ctx, v, mismo = false) {
+  if (!cont || !cells.length) return;
+  ctxR = ctx; vAct = v;
+  const n = R(v).n; if (cells.length !== n * n) montar(cont, ctx, v);
+  let anim = null;
+  if (!mismo && e !== eAct) {
+    if (eAct && e.n === eAct.n + 1 && e.ult) { anim = { de: e.ult.path[0], a: e.ult.path[e.ult.path.length - 1] }; if (e.ult.caps.length) ctx.sonido('captura'); }
+    eAct = e; ruta = null; jug = e.fin ? [] : lista(e, v);
+  }
+  aplicarFichas(ctx, ctx.valores());
+  const flip = flipDe(ctx), puede = ctx.puedeJugar();
+  const ult = new Set(e.ult ? e.ult.path.map(pos) : []), rutaS = new Set(ruta ? ruta.map(pos) : []), sig = new Set(), hint = new Set();
+  if (ruta) candidatas().forEach(m => { const q = m.path[ruta.length]; if (q) sig.add(pos(q)); });
+  if (ctx.pista != null && jug[ctx.pista]) jug[ctx.pista].path.forEach(q => hint.add(pos(q)));
+  for (let dr = 0; dr < n; dr++) for (let dc = 0; dc < n; dc++) {
+    const [r, c] = real(dr, dc, n, flip), p = e.b[r][c], k = pos([r, c]), s = cells[dr * n + dc];
+    const fl = (ult.has(k) ? 'l' : '') + (ruta && igual(ruta[0], [r, c]) ? 's' : rutaS.has(k) ? 'r' : '') + (sig.has(k) ? 't' : '') + (hint.has(k) ? 'h' : '');
+    const key = (p || '') + '|' + fl + '|' + flip;
     if (s.dataset.k === key) continue;
     s.dataset.k = key;
-    s.className = 'sq' + ((r + c) % 2 ? ' d' : '') + [...fl].map(x => ' ' + x).join('');
-    s.innerHTML = p ? `<div class="pc fx ${dueno(p)}${pj ? ' pj' : ''}${esRey(p) ? ' rey' : ''}">${pj ? `<img class="pji" src="${emo}" alt="">${esRey(p) ? '<b class="cr">♛\uFE0E</b>' : ''}` : esRey(p) ? '♛\uFE0E' : ''}</div>` : '';
-    if ((r + c) % 2) s.setAttribute('aria-label', `Fila ${r + 1}, columna ${c + 1}, ${p ? (dueno(p) === 'w' ? 'ficha blanca' : 'ficha roja') + (esRey(p) ? ' dama' : '') : 'vacía'}`);
+    s.className = 'sq' + ((dr + dc) % 2 ? ' d' : '') + [...fl].map(x => ' ' + x).join('');
+    s.innerHTML = p ? `<div class="pc fx ${dueno(p)}${esRey(p) ? ' rey' : ''}">${esRey(p) ? '♛\uFE0E' : ''}</div>` : '';
+    if ((dr + dc) % 2) s.setAttribute('aria-label', `Fila ${r + 1}, columna ${c + 1}, ${p ? (dueno(p) === 'w' ? 'ficha blanca' : 'ficha roja') + (esRey(p) ? ' dama' : '') : 'vacía'}`);
   }
   if (anim) {
-    const d = sq[anim.de[0] * n + anim.de[1]].getBoundingClientRect(), a = sq[anim.a[0] * n + anim.a[1]], pc = a.firstElementChild;
-    if (pc && pc.animate) { const ar = a.getBoundingClientRect(); pc.animate([{ transform: `translate(${d.left - ar.left}px,${d.top - ar.top}px)` }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); }
-    anim = null;
+    const a = cells[(flip ? n - 1 - anim.a[0] : anim.a[0]) * n + (flip ? n - 1 - anim.a[1] : anim.a[1])], d = cells[(flip ? n - 1 - anim.de[0] : anim.de[0]) * n + (flip ? n - 1 - anim.de[1] : anim.de[1])], pc = a.firstElementChild;
+    if (pc && pc.animate) { const dd = d.getBoundingClientRect(), ar = a.getBoundingClientRect(); pc.animate([{ transform: `translate(${dd.left - ar.left}px,${dd.top - ar.top}px)` }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); }
   }
-  const cn = contar(C.b), ini = fichasIniciales(R());
-  $('#dmMarc').innerHTML = `<div class="${!C.over && C.turn === 'w' ? 'turno' : ''}"><b>${marc.w}</b><small><i class="pdot w"></i> Tú</small></div><div><b>${marc.t}</b><small>Tablas</small></div><div class="${!C.over && C.turn === 'b' ? 'turno' : ''}"><b>${marc.b}</b><small><i class="pdot b"></i> CPU</small></div>`;
-  $('#dmCnt').innerHTML = `<b><i class="pdot w"></i>Tú ${cn.w}</b><span>te han comido ${ini - cn.w}</span><b><i class="pdot b"></i>CPU ${cn.b}</b><span>has comido ${ini - cn.b}</span>`;
-  $('#dmReg').innerHTML = `<b>${R().nombre}:</b> ${R().texto}`;
-  pintarMsg();
+  const cn = contar(e.b), ini = fichasIniciales(R(v)), cpu = ctx.modo() === 'cpu', yo = ctx.yo();
+  const fila = s => { const mia = s === yo, k = s === 1 ? cn.w : cn.b;
+    return `<b><i class="pdot ${s === 1 ? 'w' : 'b'}"></i>${cpu ? (mia ? 'Tú' : 'CPU') : (mia ? 'UNO' : 'DOS')} ${k}</b><span>${cpu ? (mia ? 'te han comido' : 'has comido') : 'comidas'} ${ini - k}</span>`; };
+  pintaCnt(fila(yo) + fila(3 - yo));
+  const av = cont.querySelector('#dmAv'), cap = !e.fin && puede && jug[0] && jug[0].caps.length;
+  av.textContent = ruta && ruta.length > 1 ? 'Sigue el recorrido: toca la siguiente casilla.' : cap ? `Captura obligatoria${R(v).mayoria && cap > 1 ? ` (debes comer ${cap})` : ''}.` : '';
+  av.style.minHeight = '1.2em';
 }
-function reglamento() {
-  api.modal('Damas · ' + R().nombre, `<ul>
-    <li>Juegas con las fichas de <b>abajo</b>. Las fichas se mueven en diagonal hacia delante y coronan al llegar a la última fila.</li>
-    <li>${R().texto}</li>
+function pintaCnt(h) { const c = cont.querySelector('#dmCnt'); if (c) c.innerHTML = h; }
+function reglasHTML(v) {
+  return `<ul>
+    <li>Las fichas se mueven en diagonal hacia delante y coronan al llegar a la última fila. Empiezan las blancas (de abajo).</li>
+    <li>${R(v).texto}</li>
     <li><b>Capturas múltiples</b>: toca tu ficha y luego cada casilla del recorrido; se marca el camino. También puedes tocar directamente la casilla final si solo hay un recorrido posible.</li>
     <li><b>Tablas</b>: 20 jugadas por bando solo con damas sin capturar, o la misma posición tres veces.</li>
-    <li>La última jugada se resalta. «Deshacer» devuelve tu último movimiento y la respuesta de la CPU.</li></ul>`);
+    <li>La última jugada se resalta. «Deshacer» devuelve tu último movimiento y la respuesta de la CPU.</li></ul>`;
 }
+
+/* ---------- juego ---------- */
+const VARIANTES = Object.fromEntries(Object.entries(REGLAS).map(([k, r]) => [k, { nombre: r.nombre, corto: r.corto || r.nombre }]));
+const duelo = crearDuelo({
+  id: 'damas', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./damas.css', import.meta.url)], iaModulo: new URL('./motor.js', import.meta.url).href,
+  variantes: VARIANTES, tituloV: 'Reglamento', nombres: ['Jugador UNO', 'Jugador DOS'], jugadores: ['Jugador UNO', 'Jugador DOS'],
+  chip: (n, va) => `<i class="pdot ${n === 1 ? 'w' : 'b'}"></i>`,
+  pares: [['dmcolor', 'dmcolor2']],
+  aspecto: [
+    grupoTableroDN('Tablero'),
+    { clave: 'casilla', titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: TEXTURAS.map((id, i) => ({ id, nombre: ['Piedra', 'Cuero', 'Madera', 'Mármol', 'Terrazo', 'Veta'][i], img: `img/casillas/${id}-c.webp` })) },
+    ...gruposColorEstandar({ clave: 'dm', lados: ['Blancas', 'Rojas'], defs: ['auto', 'auto'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${tituloJug(i)} · ${o.nombre}` })),
+    { clave: 'dmmat', titulo: 'Material de las fichas', def: 'liso', opciones: MATERIALES },
+  ],
+  estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, vista: { montar, pintar },
+});
+
+// Partidas guardadas con el formato anterior de Damas ({ b, turn:'w'|'b', regla, nivel, hist… }) → formato del motor de duelo
+const eV = (o, regla) => o && Array.isArray(o.b) && ['w', 'b'].includes(o.turn) ? { b: o.b, turn: o.turn === 'w' ? 1 : 2, n: 0, ult: o.ultimo || null, sp: o.sp | 0, reps: o.reps || {}, fin: null } : null;
+function convertir(d) {
+  const e = eV(d, d.regla); if (!e) return null;
+  if (d.over) e.fin = { w: d.res === 'w' ? 1 : d.res === 'b' ? 2 : 0 };
+  return { v: d.regla, modo: 'cpu', nivel: d.nivel, inicio: 'alterna', yo: 1, e, hist: (Array.isArray(d.hist) ? d.hist : []).map(h => eV(h)).filter(Boolean), reg: !!d.reg };
+}
+export const { mount, unmount, resumen } = duelo;
+export const validar = d => duelo.validar(d && d.regla && !d.v ? convertir(d) : d);
+export const migrarV1 = d => ({ b: d.b, turn: d.turn, regla: 'inglesa', nivel: 'medio' });
