@@ -47,7 +47,7 @@ function pintar(e, ctx, v) {
     const nuevo = val && i === e.ult && e.n === prevN + 1;
     b.className = 'tc' + (val ? ' l' : '') + (i === e.ult ? ' u' : '') + (linea.has(i) ? ' g' : '') + (viejo ? ' v' : '') + (ctx.pista === i ? ' p' : '')
       + ((cambio && nuevo) || (!cambio && b.classList.contains('n')) ? ' n' : '');
-    b.setAttribute('aria-label', `Fila ${(i / n | 0) + 1}, columna ${i % n + 1}, ${val ? (val === 1 ? 'X' : 'O') : 'vacía'}`);
+    b.setAttribute('aria-label', `Fila ${(i / n | 0) + 1}, columna ${i % n + 1}, ${val ? (val === 1 ? 'Jugador UNO' : 'Jugador DOS') : 'vacía'}`);
     if (val) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
   }
   tab.classList.toggle('on', ctx.puedeJugar());
@@ -57,12 +57,12 @@ function pintar(e, ctx, v) {
 }
 
 const duelo = crearDuelo({
-  id: 'tresenraya', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./tresenraya.css', import.meta.url)], iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['X', 'O'],
+  id: 'tresenraya', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./tresenraya.css', import.meta.url)], iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['Jugador UNO', 'Jugador DOS'], jugadores: ['Jugador UNO', 'Jugador DOS'],
   chip: n => `<i class="ch tr${n}"></i>`,
   aspecto: [grupoTableroDN('Tablero'),
     // «Fichas · Primer/Segundo jugador»: cada jugador elige su diseño (8 miniaturas, 2 filas de 4) y su color (11 colores + «Según el tablero») por separado
-    ...[['trdisco', 'Primer jugador'], ['trdisco2', 'Segundo jugador']].map(([clave, lado], i) => ({ clave, titulo: 'Fichas · ' + lado, etiqueta: 'Diseño', icono: '❌', forma: 'figura', def: i ? 'aro' : 'cruz', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/tresenraya/f-${id}.webp` })) })),
-    ...gruposColorEstandar({ clave: 'tr', lados: ['Primer jugador', 'Segundo jugador'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map((g, i) => ({ ...g, junto: ['trdisco', 'trdisco2'][i], etiqueta: 'Color' })),
+    ...[['trdisco', 'UNO'], ['trdisco2', 'DOS']].map(([clave, lado], i) => ({ clave, titulo: 'Fichas Jug. ' + (clave.endsWith('2') ? 'DOS' : 'UNO'), etiqueta: 'Diseño', icono: '❌', forma: 'figura', def: i ? 'aro' : 'cruz', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/tresenraya/f-${id}.webp` })) })),
+    ...gruposColorEstandar({ clave: 'tr', lados: ['Jug. UNO', 'Jug. DOS'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map((g, i) => ({ ...g, titulo: 'Fichas Jug. ' + ['UNO', 'DOS'][i], junto: ['trdisco', 'trdisco2'][i], etiqueta: 'Color' })),
   ],
   estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, vista: { montar, pintar },
 });

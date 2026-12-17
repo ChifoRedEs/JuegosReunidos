@@ -73,12 +73,12 @@ function pintar(e, ctx, v) {
 }
 
 const duelo = crearDuelo({
-  id: 'cuatroenlinea', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./cuatroenlinea.css', import.meta.url)], iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['Rojo', 'Amarillo'],
+  id: 'cuatroenlinea', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./cuatroenlinea.css', import.meta.url)], iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['Jugador UNO', 'Jugador DOS'], jugadores: ['Jugador UNO', 'Jugador DOS'],
   chip: n => `<i class="ch c4${n}"></i>`,
   aspecto: [grupoTableroDN('Tablero'),
     // «Fichas · Primer/Segundo jugador»: cada jugador elige su diseño (4 miniaturas en fila) y su color (11 colores + «Según el tablero») por separado
-    ...[['c4disco', 'Primer jugador'], ['c4disco2', 'Segundo jugador']].map(([clave, lado]) => ({ clave, titulo: 'Fichas · ' + lado, etiqueta: 'Diseño', icono: '🔴', forma: 'figura', def: 'anillo', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/c4/f-${id}.webp` })) })),
-    ...gruposColorEstandar({ clave: 'c4', lados: ['Primer jugador', 'Segundo jugador'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map((g, i) => ({ ...g, junto: ['c4disco', 'c4disco2'][i], etiqueta: 'Color' })),
+    ...[['c4disco', 'UNO'], ['c4disco2', 'DOS']].map(([clave, lado]) => ({ clave, titulo: 'Fichas Jug. ' + (clave.endsWith('2') ? 'DOS' : 'UNO'), etiqueta: 'Diseño', icono: '🔴', forma: 'figura', def: 'anillo', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/c4/f-${id}.webp` })) })),
+    ...gruposColorEstandar({ clave: 'c4', lados: ['Jug. UNO', 'Jug. DOS'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map((g, i) => ({ ...g, titulo: 'Fichas Jug. ' + ['UNO', 'DOS'][i], junto: ['c4disco', 'c4disco2'][i], etiqueta: 'Color' })),
   ],
   estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, vista: { montar, pintar },
 });

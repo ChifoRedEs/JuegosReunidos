@@ -92,7 +92,7 @@ export function ia(e, v, nivel, rapido = false) {
 }
 export function reglasHTML(v) {
   const V = VARIANTES[v];
-  return `<ul><li>Por turnos, cada jugador deja caer una ficha por una columna; cae hasta la casilla libre más baja. Empieza el rojo.</li>
+  return `<ul><li>Por turnos, cada jugador deja caer una ficha por una columna; cae hasta la casilla libre más baja. Empieza Jugador UNO.</li>
     <li>Gana quien alinee <b>${V.k}</b> fichas seguidas en horizontal, vertical o diagonal (tablero de ${V.cols}×${V.filas}).</li>
     <li>Si se llena el tablero sin ganador, hay tablas.</li>
     <li>Toca (o pulsa Intro sobre) una columna para soltar la ficha. En ordenador verás una ficha fantasma sobre la columna. Con el teclado: ← → para moverte.</li>

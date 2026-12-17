@@ -86,7 +86,7 @@ export function reglasHTML(v) {
   if (V.max) return `<ul><li>Cada jugador coloca una ficha por turno en el tablero de 3×3. Gana quien alinee <b>tres</b> en fila, columna o diagonal.</li>
     <li>Solo puedes tener <b>${V.max} fichas</b> a la vez: al colocar la cuarta, desaparece tu ficha más antigua (la verás atenuada y con borde discontinuo).</li>
     <li>No hay empates: ¡planifica qué ficha va a desaparecer!</li><li>💡 <b>Pista</b> te sugiere la mejor jugada.</li></ul>`;
-  return `<ul><li>Cada jugador coloca una ficha por turno. Empieza la X.</li>
+  return `<ul><li>Cada jugador coloca una ficha por turno. Empieza Jugador UNO.</li>
     <li>Gana quien alinee <b>${V.k}</b> fichas seguidas en fila, columna o diagonal en el tablero de ${V.n}×${V.n}.</li>
     <li>Si se llena el tablero sin ganador, hay tablas.</li>
     ${V.n === 3 ? '<li>En el 3×3 la CPU en <b>Difícil</b> juega perfecto: lo máximo que puedes conseguir es empatar.</li>' : ''}

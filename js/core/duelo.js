@@ -25,6 +25,9 @@ const SERIES = { 1: 'Partida suelta', 3: 'Al mejor de 3', 5: 'Al mejor de 5' };
 const serieVacia = n => ({ n, a: 0, b: 0, fin: 0 });
 
 export function crearDuelo(def) {
+  // Juegos con nombres propios de jugador (def.jugadores, p. ej. ['Jugador UNO','Jugador DOS']); el resto usa «Jugador 1/2»
+  const JN = n => def.jugadores ? def.jugadores[n - 1] : 'Jugador ' + n;
+  const PARA = n => def.jugadores ? JN(n) : 'el jugador ' + n, DEL = n => def.jugadores ? 'de ' + JN(n) : 'del jugador ' + n;
   const VARS = Object.keys(def.variantes);
   let S = null, api = null, root = null, timer = null, pensando = false, ctx = null, asp = null, turnoIA = 0, pausado = false;
   // La IA: en un Worker si el juego da su módulo; si no, en el hilo principal
@@ -55,7 +58,7 @@ export function crearDuelo(def) {
   }
   function resumen(d) {
     const nom = def.variantes[d.v].nombre, sr = d.serie;
-    if (sr && sr.fin) return { texto: `${nom} · ${sr.fin === 1 ? (d.modo === 'cpu' ? 'Ganaste la serie' : 'Serie para el jugador 1') : (d.modo === 'cpu' ? 'Perdiste la serie' : 'Serie para el jugador 2')} ${sr.a}-${sr.b}`, fin: true };
+    if (sr && sr.fin) return { texto: `${nom} · ${sr.fin === 1 ? (d.modo === 'cpu' ? 'Ganaste la serie' : `Serie para ${PARA(1)}`) : (d.modo === 'cpu' ? 'Perdiste la serie' : `Serie para ${PARA(2)}`)} ${sr.a}-${sr.b}`, fin: true };
     if (d.e.fin) return { texto: `${nom} · ${textoFin(d)}`, fin: true };
     return { texto: `${nom} · ${d.modo === 'cpu' ? NIVEL[d.nivel] : '2 jugadores'}`, fin: false };
   }
@@ -169,7 +172,7 @@ export function crearDuelo(def) {
     if (!S.e.fin) siguiente();
   }
   // Datos para la ventana de Fin de Partida: marcador de la sesión, Repetir (mismo bando) y Revancha (cambian los bandos)
-  const extraFin = () => ({ resumen: [{ v: `${S.marcador.p1}–${S.marcador.p2}`, t: S.modo === 'cpu' ? 'tú – CPU' : 'J1 – J2' }, ...(S.marcador.t ? [{ v: S.marcador.t, t: 'tablas' }] : [])],
+  const extraFin = () => ({ resumen: [{ v: `${S.marcador.p1}–${S.marcador.p2}`, t: S.modo === 'cpu' ? 'tú – CPU' : def.jugadores ? 'UNO – DOS' : 'J1 – J2' }, ...(S.marcador.t ? [{ v: S.marcador.t, t: 'tablas' }] : [])],
     repetir: () => nuevaPartida(true, false, 'igual'), revancha: { t: 'Revancha', fn: () => nuevaPartida(true, false, 'cambiar') } });
   function terminar() {
     const w = S.e.fin.w;
@@ -181,7 +184,7 @@ export function crearDuelo(def) {
       const meta = Math.ceil(sr.n / 2);
       if (sr.a >= meta || sr.b >= meta) {
         sr.fin = sr.a >= meta ? 1 : 2;
-        const txt = S.modo === 'cpu' ? (sr.fin === 1 ? '🏆 ¡Has ganado la serie!' : 'La CPU gana la serie') : `🏆 ¡${sr.fin === 1 ? 'Jugador 1' : 'Jugador 2'} gana la serie!`;
+        const txt = S.modo === 'cpu' ? (sr.fin === 1 ? '🏆 ¡Has ganado la serie!' : 'La CPU gana la serie') : `🏆 ¡${JN(sr.fin)} gana la serie!`;
         setTimeout(() => api && api.aviso(`${txt} (${sr.a}-${sr.b})`, 3200), 500);
       }
     }
@@ -259,11 +262,11 @@ export function crearDuelo(def) {
     const e = S.e, cpu = S.modo === 'cpu', s1 = S.yo, s2 = 3 - S.yo;
     const ds = $('#duSerie'), sr = S.serie;
     ds.hidden = sr.n === 1;
-    if (sr.n > 1) ds.innerHTML = `${SERIES[sr.n]}: <b>${sr.a} – ${sr.b}</b>${sr.fin ? ` · ${sr.fin === 1 ? (cpu ? '¡serie tuya!' : 'serie del jugador 1') : (cpu ? 'serie para la CPU' : 'serie del jugador 2')}` : ` · gana quien llegue a ${Math.ceil(sr.n / 2)}`}`;
+    if (sr.n > 1) ds.innerHTML = `${SERIES[sr.n]}: <b>${sr.a} – ${sr.b}</b>${sr.fin ? ` · ${sr.fin === 1 ? (cpu ? '¡serie tuya!' : `serie ${DEL(1)}`) : (cpu ? 'serie para la CPU' : `serie ${DEL(2)}`)}` : ` · gana quien llegue a ${Math.ceil(sr.n / 2)}`}`;
     const M = S.marcador;
-    $('#duMarc').innerHTML = `<div class="${!e.fin && e.turn === s1 ? 'turno' : ''}"><b>${M.p1}</b><small>${chip(s1)} ${cpu ? 'Tú' : 'Jugador 1'}</small></div>
+    $('#duMarc').innerHTML = `<div class="${!e.fin && e.turn === s1 ? 'turno' : ''}"><b>${M.p1}</b><small>${chip(s1)} ${cpu ? 'Tú' : JN(1)}</small></div>
       <div><b>${M.t}</b><small>Empates</small></div>
-      <div class="${!e.fin && e.turn === s2 ? 'turno' : ''}"><b>${M.p2}</b><small>${chip(s2)} ${cpu ? 'CPU' : 'Jugador 2'}</small></div>`;
+      <div class="${!e.fin && e.turn === s2 ? 'turno' : ''}"><b>${M.p2}</b><small>${chip(s2)} ${cpu ? 'CPU' : JN(2)}</small></div>`;
     pintarMsg();
     root.querySelector('[data-ac="undo"]').disabled = indiceDeshacer() < 0;
     root.querySelector('[data-ac="pista"]').disabled = !ctx.puedeJugar();
