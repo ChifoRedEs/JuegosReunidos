@@ -12,7 +12,7 @@
 .ck .sq.d.l::before{content:"";position:absolute;inset:0;background:var(--dm-last)}
 .ck .sq.s::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px var(--yel)}
 .ck .sq.r::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px #7FFFC8}
-.ck .sq.t::before{content:"";position:absolute;width:34%;height:34%;border-radius:50%;background:var(--yel);opacity:.95;animation:pdest 1s ease-in-out infinite alternate}
+.ck .sq.t::before{content:"";position:absolute;width:34%;height:34%;border-radius:50%;background:var(--tb-hi);box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 9px color-mix(in srgb,var(--tb-hi) 80%,transparent);opacity:1;animation:pdest 1s ease-in-out infinite alternate}
 @keyframes pdest{to{transform:scale(.7)}}
 .ck .sq:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 .pc{width:80%;height:80%;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(13px,4.8vw,22px);line-height:1;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 -3px 0 rgba(0,0,0,.14);z-index:1}
