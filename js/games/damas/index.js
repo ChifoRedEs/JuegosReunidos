@@ -114,7 +114,6 @@ const duelo = crearDuelo({
   aspecto: [
     grupoTableros(),
     grupoTableroDN(),
-    { clave: 'casilla', ocultarSi: { clave: 'tableros', distinto: 'personal' }, titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: TEXTURAS.map((id, i) => ({ id, nombre: ['Piedra', 'Cuero', 'Madera', 'Mármol', 'Terrazo', 'Veta'][i], img: `img/casillas/${id}-c.webp` })) },
     ...gruposColorEstandar({ clave: 'dm', lados: ['Blancas', 'Rojas'], defs: ['azar', 'azar'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${tituloJug(i)} · ${o.nombre}` })),
     { clave: 'dmmat', titulo: 'Material de las fichas', def: 'liso', opciones: MATERIALES },
   ],
