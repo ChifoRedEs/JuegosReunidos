@@ -754,7 +754,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .bd-p>*{flex:1 1 0;max-width:25px;min-width:0;height:24px;display:grid;place-items:center;overflow:visible}
 .bd-p .pzi{height:24px;max-height:24px;width:100%;object-fit:contain;filter:none;margin:0}
 .bd-p>*{contain:size}
-.bd-p .pc{width:22px;height:22px;flex:0 0 22px;margin:0}
+.juego-damas .bandeja .bd-p .pc{width:22px;height:22px;min-width:22px;flex:0 0 22px;margin:0;background-size:contain}
 /* Fila del turno («Tu turno»…) igual en Ajedrez y Damas: 30 px de alto, 10 px arriba y 10 abajo */
 .juego-ajedrez #duMsg,.juego-damas #duMsg{height:30px;min-height:30px;padding:0;box-sizing:border-box;line-height:1}
 .juego-damas #duMsg{margin:0 0 10px}
