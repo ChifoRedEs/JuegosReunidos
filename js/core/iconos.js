@@ -3,6 +3,7 @@ const MAPA = {
   estrella: '⭐', corazon: '❤️❤', 'corazon-roto': '💔', crono: '⏱️⏱⏲️', trofeo: '🏆', moneda: '🪙', candado: '🔒', 'candado-abierto': '🔓', papelera: '🗑️🗑', lapiz: '✏️✏', escoba: '🧹',
   grafico: '📊', disquete: '💾', repetir: '🔁🔄', mezclar: '🔀', apreton: '🤝', robot: '🤖', jugUno: '🧿', jugDos: '🪬', jugCpu: '🪧', jugadores: '👥', calendario: '📅', mundo: '🌍🌎', cartas: '🃏', dados: '🎲',
   'check': '✅✔',
+  'rellenar': '🔳',
   'x': '❌✖',
   'flecha': '➡',
   'flecha-arriba': '⬆',

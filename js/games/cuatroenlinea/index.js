@@ -41,7 +41,7 @@ function pintar(e, ctx, v) {
   est.hex ? raiz.style.setProperty('--r', est.hex) : raiz.style.removeProperty('--r'); est.hex2 ? raiz.style.setProperty('--y', est.hex2) : raiz.style.removeProperty('--y');
   raiz.style.setProperty('--fx-esc', est.esc);
   { const va = ctx.valores(), cc = coloresCasillas(va.tablero), tn = tinteTablero(va.tablero), dis = k => `img/c4/f-${DISENOS.some(d => d[0] === va[k]) ? va[k] : 'anillo'}.webp`,
-      u1 = dis('c4disco'), u2 = dis('c4disco2'), a = hexFicha(va.c4color, cc, 'w'), b = hexFicha(va.c4color2, cc, 'b');
+      u1 = dis('c4disco'), u2 = dis('c4disco2'), a = hexFicha(va.c4color, cc, 'w', va.c4color2), b = hexFicha(va.c4color2, cc, 'b', va.c4color);
     raiz.style.setProperty('--r', a); raiz.style.setProperty('--y', b);
     // variablesTintadas guarda UNA firma por elemento: todas las imágenes teñidas van en una sola llamada
     variablesTintadas(raiz, [['--c4-1', u1, a], ['--c4-2', u2, b], ['--c4-cell', 'img/c4/celda.webp', tn], ['--c4-pata', 'img/c4/pata.webp', tn]], [u1, u2, a, b, tn].join('|')); }
@@ -77,7 +77,7 @@ const duelo = crearDuelo({
   chip: n => `<i class="ch c4${n}"></i>`,
   pares: [['c4disco', 'c4disco2'], ['c4color', 'c4color2']],
   aspecto: [grupoTableroDN('Tablero'),
-    // «Fichas · Primer/Segundo jugador»: cada jugador elige su diseño (4 miniaturas en fila) y su color (11 colores + «Según el tablero») por separado
+    // «Fichas · Primer/Segundo jugador»: cada jugador elige su diseño (4 miniaturas en fila) y su color (11 colores + «Aleatorio») por separado
     ...[['c4disco', 'UNO'], ['c4disco2', 'DOS']].map(([clave, lado]) => ({ clave, ...FICHAS_JUG[clave.endsWith('2') ? 1 : 0], etiqueta: 'Diseño', forma: 'figura', def: 'anillo', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/c4/f-${id}.webp` })) })),
     ...gruposColorEstandar({ clave: 'c4', lados: ['Jug. UNO', 'Jug. DOS'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], junto: ['c4disco', 'c4disco2'][i], etiqueta: 'Color' })),
   ],

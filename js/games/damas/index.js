@@ -51,7 +51,7 @@ const repintar = () => pintar(eAct, ctxR, vAct, true);
 
 // Colores de casillas y fichas: variables --pw*/--pb* (bando 1 = blancas, 2 = rojas), textura del tablero y material de las fichas
 function aplicarFichas(ctx, va) {
-  const r = cont.closest('.juego-damas') || cont, e = estilo(va), cc = coloresCasillas(va.tablero), hW = hexFicha(va.dmcolor, cc, 'w'), hB = hexFicha(va.dmcolor2, cc, 'b');
+  const r = cont.closest('.juego-damas') || cont, e = estilo(va), cc = coloresCasillas(va.tablero), hW = hexFicha(va.dmcolor, cc, 'w', va.dmcolor2), hB = hexFicha(va.dmcolor2, cc, 'b', va.dmcolor);
   r.style.setProperty('--dm-l', cc.l); r.style.setProperty('--dm-d', cc.d); r.style.setProperty('--dm-bd', cc.bd);
   { const tx = TEXTURAS.includes(va.casilla) ? va.casilla : 'piedra';
     variablesTexturas(r, [['--cas-c', `img/casillas/${tx}-c.webp`, cc.l], ['--cas-o', `img/casillas/${tx}-o.webp`, cc.d]], [tx, cc.l, cc.d].join('|')); }
@@ -116,7 +116,7 @@ const duelo = crearDuelo({
   aspecto: [
     grupoTableroDN('Tablero'),
     { clave: 'casilla', titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: TEXTURAS.map((id, i) => ({ id, nombre: ['Piedra', 'Cuero', 'Madera', 'Mármol', 'Terrazo', 'Veta'][i], img: `img/casillas/${id}-c.webp` })) },
-    ...gruposColorEstandar({ clave: 'dm', lados: ['Blancas', 'Rojas'], defs: ['auto', 'auto'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${tituloJug(i)} · ${o.nombre}` })),
+    ...gruposColorEstandar({ clave: 'dm', lados: ['Blancas', 'Rojas'], defs: ['azar', 'azar'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${tituloJug(i)} · ${o.nombre}` })),
     { clave: 'dmmat', titulo: 'Material de las fichas', def: 'liso', opciones: MATERIALES },
   ],
   estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, vista: { montar, pintar },

@@ -35,7 +35,7 @@ function pintar(e, ctx, v) {
   const raiz = tab.closest('.juego-tresenraya') || tab;      // 🎨 Fichas: color de cada jugador (--tr-x / --tr-o) y tamaño
   raiz.style.setProperty('--fx-esc', est.esc);
   { const va = ctx.valores(), cc = coloresCasillas(va.tablero), tn = tinteTablero(va.tablero), dis = k => `img/tresenraya/f-${DISENOS.some(d => d[0] === va[k]) ? va[k] : k === 'trdisco' ? 'cruz' : 'aro'}.webp`,
-      u1 = dis('trdisco'), u2 = dis('trdisco2'), a = hexFicha(va.trcolor, cc, 'w'), b = hexFicha(va.trcolor2, cc, 'b');
+      u1 = dis('trdisco'), u2 = dis('trdisco2'), a = hexFicha(va.trcolor, cc, 'w', va.trcolor2), b = hexFicha(va.trcolor2, cc, 'b', va.trcolor);
     raiz.style.setProperty('--tr-x', a); raiz.style.setProperty('--tr-o', b);
     // variablesTintadas guarda UNA firma por elemento: todas las imágenes teñidas van en una sola llamada
     variablesTintadas(raiz, [['--tr-1', u1, a], ['--tr-2', u2, b], ['--tr-cell', 'img/tresenraya/celda.webp', tn]], [u1, u2, a, b, tn].join('|')); }
@@ -61,7 +61,7 @@ const duelo = crearDuelo({
   chip: n => `<i class="ch tr${n}"></i>`,
   pares: [['trdisco', 'trdisco2'], ['trcolor', 'trcolor2']],
   aspecto: [grupoTableroDN('Tablero'),
-    // «Fichas · Primer/Segundo jugador»: cada jugador elige su diseño (8 miniaturas, 2 filas de 4) y su color (11 colores + «Según el tablero») por separado
+    // «Fichas · Primer/Segundo jugador»: cada jugador elige su diseño (8 miniaturas, 2 filas de 4) y su color (11 colores + «Aleatorio») por separado
     ...[['trdisco', 'UNO'], ['trdisco2', 'DOS']].map(([clave, lado], i) => ({ clave, ...FICHAS_JUG[clave.endsWith('2') ? 1 : 0], etiqueta: 'Diseño', forma: 'figura', def: i ? 'aro' : 'cruz', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/tresenraya/f-${id}.webp` })) })),
     ...gruposColorEstandar({ clave: 'tr', lados: ['Jug. UNO', 'Jug. DOS'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], junto: ['trdisco', 'trdisco2'][i], etiqueta: 'Color' })),
   ],

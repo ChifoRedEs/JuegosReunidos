@@ -127,7 +127,7 @@ export function crearDuelo(def) {
       config: {
         valores: () => ({ v: S.v, modo: S.modo, nivel: S.nivel, serie: S.serie.n, inicio: S.inicio, ...(def.cfgExtra ? def.cfgExtra.valores() : {}) }),
         grupos: v => [
-          { clave: 'v', titulo: def.tituloV || 'Tablero', opciones: VARS.map(k => [k, def.variantes[k].corto]) },
+          { clave: 'v', titulo: def.tituloV || 'Tablero', visible: VARS.length > 1, opciones: VARS.map(k => [k, def.variantes[k].corto]) },
           { clave: 'modo', titulo: 'Modo', opciones: [['cpu', 'Contra CPU'], ['dos', '2 Jugadores']] },
           { clave: 'nivel', titulo: 'Dificultad CPU', visible: v.modo === 'cpu', opciones: Object.entries(NIVEL) },
           { clave: 'serie', titulo: 'Partidas', opciones: Object.entries(SERIES).map(([k, l]) => [+k, l]) },
@@ -175,7 +175,7 @@ export function crearDuelo(def) {
     if (!forzar && progreso() && !await api.confirmar('¿Empezar una partida nueva? Perderás la actual.')) return;
     clearTimeout(timer); pensando = false; turnoIA++;
     const termino = S.e && S.e.fin;
-    if (S.serie.fin || S.serie.n === 1) S.serie = serieVacia(S.serie.n);   // la serie terminada empieza de nuevo
+    if (S.serie.fin || S.serie.n === 1) { S.serie = serieVacia(S.serie.n); if (asp) asp.sortear(); }   // la serie terminada empieza de nuevo
     if (lado === 'cambiar') S.yo = 3 - S.yo; else if (lado === 'igual') { /* mismo bando */ } else if (S.inicio === 'tu') S.yo = 1; else if (S.inicio === 'cpu') S.yo = 2; else if (termino) S.yo = 3 - S.yo;
     S.e = def.estadoInicial(S.v); S.hist = []; S.reg = false; ctx.pista = null;
     if (remontar) montarTablero();
@@ -260,7 +260,8 @@ export function crearDuelo(def) {
   function guardar() {
     if (!S) return;
     const d = { v: S.v, modo: S.modo, nivel: S.nivel, inicio: S.inicio, yo: S.yo, e: S.e, hist: S.hist.slice(-40), marcador: S.marcador, reg: S.reg, serie: S.serie };
-    const r = resumen(d); api.guardar(d, r.texto, r.fin);
+    const r = resumen(d), empezada = S.hist.length > 0 || S.marcador.p1 + S.marcador.p2 + S.marcador.t > 0;   // sin ninguna jugada aún no consta como «partida en curso»
+    api.guardar(d, empezada || r.fin ? r.texto : null, r.fin);
   }
 
   /* ---------- pintado ---------- */

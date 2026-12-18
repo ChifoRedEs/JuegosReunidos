@@ -237,12 +237,12 @@ function crearApi(j, ent, mod, root) {
   let abrirAsp = null, defBarra = null;
   // Barra inferior común (Nuevo panel / Configurar / Apariencia / Pausa-Salir): cada juego la pide con api.barraHtml() al final de su pantalla de partida.
   const PANEL = ['sopaletras', 'crucigramas', 'elrosco', 'ruletamillonaria', 'encadenadas', 'numerosyletras', 'elahorcado'];
-  let celebrada = 0, cargadoFin = false;
+  let celebrada = 0, cargadoFin = false, terminada = false;   // terminada: la partida actual ya acabó (salió su ventana de Fin de Partida)
   function selloVictoria() { const T = stats.todas(); return { id, n: Object.values(T).reduce((a, s) => a + (s && s.victorias || 0), 0), juego: (JUEGOS.find(j => j.id === id) || {}).nombre || '' }; }
   // Ventana estándar de Fin de Partida (core/victoria.js): victoria, derrota y tablas. `x` = {tiempo, puntos, resumen, siguiente:{t,fn}, revancha:{t,fn}} que aporta el juego.
   function fin(tipo, x = {}) {
     if (cargadoFin || Date.now() - celebrada < 3000) return;
-    celebrada = Date.now();
+    celebrada = Date.now(); terminada = true;
     const animar = aj.ajustes().celebrar !== false;
     setTimeout(() => {
       if (!root.isConnected) return;
@@ -416,12 +416,13 @@ function crearApi(j, ent, mod, root) {
     const soltar = reanudar => { if (!medio || !seguirExt) return; const s = seguirExt; seguirExt = null; pausaExt = false; if (reanudar) s('aux'); };
     const p = el('div', { id: 'iniJuego', class: 'ini-juego' });
     const T = INICIOS[id] || {}, pasos = (T.p || []).map((x, i) => `<li><b>${i + 1}</b><span>${esc(x)}</span></li>`).join('');
+    const rs = store.getResumen(id), viva = !terminada && !!(rs && !rs.fin && rs.resumen);   // «Volver a la partida» solo con una partida empezada y sin terminar
     p.style.setProperty('--ij', j.color || '#2A8FD1');
     p.innerHTML = `<div class="ini-juego-c">
       <div class="ij-cab"><img class="ij-sello" src="img/sellos/${esc(id)}.webp" alt="" onerror="this.style.display='none'"><div><h2>${esc(j.nombre)}</h2><small>${esc(CATEGORIAS[j.categoria] || '')}</small></div><img class="ij-goli" src="img/goli/saludando.webp" alt=""></div>
       <div class="ij-card"><p>${esc(T.t || j.descripcion || '')}</p>${pasos ? `<h3>Cómo se juega</h3><ol class="ij-pasos">${pasos}</ol>` : ''}</div>
       <button class="btn on pm ij-jugar" data-ij="jugar">${imgIc('jugar', 26)} Jugar</button>
-      <div class="bar pie">${medio ? '<button class="btn" data-ij="volver">⬅️ Volver a la partida</button>' : ''}${defBarra && defBarra.podio ? `<button class="btn" data-ij="podio">${imgIc('podio', 22)} Podio</button>` : ''}<button class="btn" data-ij="aspecto">${imgIc('apariencia', 22)} Apariencia</button><button class="btn" data-ij="reglas">${imgIc('reglas', 22)} Reglas</button>${TUTORIALES[id] ? '<button class="btn" data-ij="tutorial">🎓 Tutorial</button>' : ''}</div></div>`;
+      <div class="bar pie">${medio && viva ? '<button class="btn" data-ij="volver">⬅️ Volver a la partida</button>' : ''}${defBarra && defBarra.podio ? `<button class="btn" data-ij="podio">${imgIc('podio', 22)} Podio</button>` : ''}<button class="btn" data-ij="aspecto">${imgIc('apariencia', 22)} Apariencia</button><button class="btn" data-ij="reglas">${imgIc('reglas', 22)} Reglas</button>${TUTORIALES[id] ? '<button class="btn" data-ij="tutorial">🎓 Tutorial</button>' : ''}</div></div>`;
     p.addEventListener('click', e => {
       const b = e.target.closest('[data-ij]'); if (!b) return; const a = b.dataset.ij;
       if (a === 'jugar') { if (hayConfig()) abrirConfig('inicio', ap => { if (ap) { quitar(); soltar(false); } }); else { quitar(); soltar(false); if (medio && defBarra && defBarra.nueva) defBarra.nueva(); } }
@@ -489,7 +490,7 @@ function crearApi(j, ent, mod, root) {
     id, root, tutorial: () => lanzarTutorial(), ofrecerTutorial, arranque() { return arranque(this); }, vigilarInicio,
     // Partida ya terminada que se reabre: no se vuelve a anotar ni a celebrar hasta que el juego guarde una partida en curso (nueva o con jugadas deshechas)
     cargar() { if (!ent) return null; try { const d = mod.validar(ent.datos) || null; cargadoFin = !!(d && ent.fin); return d; } catch { return null; } },
-    guardar: (datos, resumen = null, fin = false) => { if (!fin) cargadoFin = false; return store.setJuego(id, datos, resumen, fin); },
+    guardar: (datos, resumen = null, fin = false) => { if (!fin) { cargadoFin = false; if (Date.now() - celebrada > 1500) terminada = false; } else terminada = true; return store.setJuego(id, datos, resumen, fin); },
     borrar: () => store.borrarJuego(id),
     // r.silencio: anota la estadística sin abrir la ventana de victoria/derrota (juegos con muchas manos seguidas, como Blackjack)
     final: (res, x) => resultadoSuave(res, false, x),
@@ -564,18 +565,19 @@ function crearApi(j, ent, mod, root) {
       defs = defs.filter(g => g.opciones.some(o => !o.azar && !o.nada) || !g.opciones.some(o => o.azar));   // sin imágenes que sortear, el grupo se oculta
       // Grupos propios «Forma de las fichas» (enEstilos) se integran en el desplegable «Estilos de Fichas» si el juego lo tiene.
       // `junto: clave` = este grupo se une, como subgrupo, al desplegable de otro grupo (p. ej. los edificios 2D y 3D de Magnate).
-      defs.filter(g => g.junto).forEach(g => { const d = defs.find(x => x.clave === g.junto); if (d) { d.sub = d.sub || [d]; d.sub.push(g); g.oculto = true; } });
+      defs.filter(g => g.junto).forEach(g => { const d = defs.find(x => x.clave === g.junto); if (d) { d.sub = d.sub || [d]; if (!d.sub.includes(g)) d.sub.push(g); g.oculto = true; } });
       // «Tapete y Tablero»: el tapete (imagen de fondo) y el color del tablero (grupos marcados con `tt`) comparten un único desplegable.
       ocultarClasicas(defs, id);                                                         // opciones clásicas (fichas, dados, mazos…): ya no se muestran y quedan en su valor por defecto
       const tts = defs.filter(g => g.tt).sort((x, y) => (/tapete|mesa/.test(y.clave) ? 1 : 0) - (/tapete|mesa/.test(x.clave) ? 1 : 0));
       if (tts.length > 1) { tts.forEach(g => { if (!g.etiqueta) g.etiqueta = /tapete|mesa/.test(g.clave) ? 'Tapete' : 'Tablero'; }); tts[0].sub = tts; tts[0].titulo = tts[0].ttTitulo || 'Tapete y Tablero'; tts[0].icono = '🖼️'; tts.slice(1).forEach(g => { g.oculto = true; }); }
       const est = defs.find(g => g.sub && g.estilos);
-      if (est) defs.filter(g => g.enEstilos).forEach(g => { est.sub.splice(Math.min(1, est.sub.length), 0, g); g.oculto = true; });
+      if (est) defs.filter(g => g.enEstilos && !est.sub.includes(g)).forEach(g => { est.sub.splice(Math.min(1, est.sub.length), 0, g); g.oculto = true; });
       const gd = aj.pref(id, 'aspecto', {}) || {}, elec = {}, vals = {};
       const resolver = nuevo => defs.forEach(g => {
         if (elec[g.clave] !== 'azar') { vals[g.clave] = elec[g.clave]; return; }
-        if (!nuevo && vals[g.clave]) return;
-        const az = g.opciones.find(o => o.azar), l = g.opciones.filter(o => !o.azar && !o.nada && !o.clasico && (!az || !az.solo || az.solo.includes(o.id))), c = l.length > 1 ? l.filter(o => o.id !== vals[g.clave]) : l;   // distinta de la anterior
+        const usados = new Set((g.excluye || []).map(k => (elec[k] === 'azar' ? vals[k] : elec[k])).filter(Boolean));   // colores ya en el otro bando: el aleatorio no los repite
+        if (!nuevo && vals[g.clave] && !usados.has(vals[g.clave])) return;
+        const az = g.opciones.find(o => o.azar), l0 = g.opciones.filter(o => !o.azar && !o.nada && !o.clasico && (!az || !az.solo || az.solo.includes(o.id))), l = l0.filter(o => !usados.has(o.id)), c0 = l.length ? l : l0, c = c0.length > 1 ? c0.filter(o => o.id !== vals[g.clave]) : c0;   // distinta de la anterior
         vals[g.clave] = c[Math.random() * c.length | 0].id;
       });
       // Grupo con `sel` («Fondo de Tablero»): la imagen elegida va a --tapete-url y una regla de <style> la pone detrás del tablero del juego.
@@ -667,7 +669,7 @@ function crearApi(j, ent, mod, root) {
               [...lista.children].forEach(x => { const on = x.dataset.id === o.id; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
             };
             // `excluye: [claves]` = un color ya elegido en otro bando de este mismo juego no se puede repetir aquí
-            const marcaUsados = () => { const otros = new Set((g.excluye || []).map(k => elec[k]).filter(v => v && v !== 'auto')); [...lista.children].forEach(x => { const o = g.opciones.find(q => q.id === x.dataset.id), uso = !!o && otros.has(o.id) && o.id !== elec[g.clave]; x.disabled = uso; x.classList.toggle('dis', uso); if (o) x.title = o.nombre + (uso ? ' (ya en uso)' : ''); }); };
+            const marcaUsados = () => { const otros = new Set((g.excluye || []).map(k => elec[k]).filter(v => v && v !== 'auto' && v !== 'azar')); [...lista.children].forEach(x => { const o = g.opciones.find(q => q.id === x.dataset.id), uso = !!o && otros.has(o.id) && o.id !== elec[g.clave]; x.disabled = uso; x.classList.toggle('dis', uso); if (o) x.title = o.nombre + (uso ? ' (ya en uso)' : ''); }); };
             const abre = v => { if (v) marcaUsados(); lista.hidden = !v; btn.setAttribute('aria-expanded', String(v)); btn.classList.toggle('open', v); if (v) { const on = lista.querySelector('.on'); if (on) lista.scrollTop = Math.max(0, on.offsetTop - 60); } };
             btn.addEventListener('click', () => abre(lista.hidden));
             lista.addEventListener('click', e => { const x = e.target.closest('.ap-dd-o'); if (!x) return; elegir(g, x.dataset.id); pinta(); abre(false); btn.focus(); });

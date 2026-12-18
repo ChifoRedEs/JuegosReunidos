@@ -37,7 +37,7 @@ export async function mount(r, a) {
   asp = api.aspecto([
     grupoTableroDN('Tablero'),
     { clave: 'textura', titulo: 'Textura', icono: '🪵', def: 'liso', opciones: Object.entries(MATS).map(([id, nombre]) => ({ id, nombre })) },
-    ...gruposColorEstandar({ clave: 'dm', lados: ['Color'], defs: ['auto'], titulo: 'Color' }),
+    ...gruposColorEstandar({ clave: 'dm', lados: ['Color'], defs: ['azar'], titulo: 'Color' }),
   ], () => { aplicarAspecto(); if (S && $('#dmCad')) { medir(); pintar(); } });
   await api.css(new URL('./domino.css', import.meta.url));
   const c0 = api.pref('cfg', null); if (c0 && M.cfgOk(c0)) cfg = M.normalizar(c0);
@@ -102,6 +102,7 @@ function setup() {
     ${pieMenu({ ac: 'jugar', seguir: S && S.ganador === null ? 'volver' : null })}`;
 }
 function jugar() {
+  if (asp) asp.sortear();
   api.setPref('cfg', cfg); parar(); S = M.crear(cfg); pausado = false; registrada = false; anim = true; armar(); guardar();
 }
 

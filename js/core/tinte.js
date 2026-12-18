@@ -18,19 +18,19 @@ export const FICHAS_CPU = { titulo: 'Fichas CPU', icono: '🪧', lado: 2 };
 // Título del segundo bando según el Modo en curso (para los «rotulo» de las filas de color)
 export const tituloJug = i => (i ? (modoJug === 'dos' ? FICHAS_JUG[1].titulo : FICHAS_CPU.titulo) : FICHAS_JUG[0].titulo);
 // 🎨 «Fichas · bando» de Damas y Ajedrez: «Según el tablero» (por defecto: colores tenues que siguen al Tablero) + los 12 colores de la paleta en un desplegable en cuadrícula de 4 columnas
-export function gruposColorEstandar({ clave = 'f', lados = ['Color'], defs = ['auto'], titulo = 'Fichas', icono = '🎨' } = {}) {
-  // 12 opciones en 4×3: «Según el tablero» + 11 colores (sin el negro). El título de cada bando muestra el color elegido y un color no puede repetirse entre bandos.
+export function gruposColorEstandar({ clave = 'f', lados = ['Color'], defs = ['azar'], titulo = 'Fichas', icono = '🎨' } = {}) {
+  // 12 opciones en 4×3: «Aleatorio» + 11 colores (sin el negro). El título de cada bando muestra el color elegido y un color no puede repetirse entre bandos.
   const claves = lados.map((_, i) => clave + 'color' + (i ? i + 1 : ''));
-  return lados.map((lado, i) => ({ clave: claves[i], titulo: lados.length > 1 ? `${titulo} · ${lado}` : titulo, rotulo: o => `${titulo} · ${o.nombre}`, excluye: claves.filter((_, j) => j !== i), icono, def: defs[i] || 'auto', soloColor: true, desplegable: true, cuadricula: 4,
-    opciones: [{ id: 'auto', nombre: 'Según el tablero', sw: ['linear-gradient(135deg,#8FB1E8 50%,#EF7B5B 50%)'] }, ...PALETA.filter(c => c.id !== 'negro').map(c => ({ id: c.id, nombre: c.nombre, sw: [c.hex] }))] }));
+  return lados.map((lado, i) => ({ clave: claves[i], titulo: lados.length > 1 ? `${titulo} · ${lado}` : titulo, rotulo: o => `${titulo} · ${o.nombre}`, excluye: claves.filter((_, j) => j !== i), icono, def: defs[i] || 'azar', soloColor: true, desplegable: true, cuadricula: 4,
+    opciones: [{ id: 'azar', nombre: 'Aleatorio', azar: true, sw: ['linear-gradient(135deg,#EC8A72 33%,#A6C8A0 33% 66%,#B9A8D8 66%)'] }, ...PALETA.filter(c => c.id !== 'negro').map(c => ({ id: c.id, nombre: c.nombre, sw: [c.hex] }))] }));
 }
 // Grupos de 🎨 Apariencia (paleta corta): un grupo de color por bando. def: ids por defecto de cada bando.
 export function gruposColor({ clave = 'f', lados = ['Color'], defs = ['marfil'], titulo = 'Color de las fichas', icono = '🎨' } = {}) {
   return lados.map((lado, i) => ({ clave: clave + 'color' + (i ? i + 1 : ''), titulo: lados.length > 1 ? `${titulo} · ${lado}` : titulo, icono, def: defs[i] || defs[0], soloColor: true,
     opciones: PALETA.map(c => ({ id: c.id, nombre: c.nombre, sw: [c.hex] })) }));
 }
-// Color de un bando: «auto» = el tenue que sigue al Tablero (c = coloresCasillas(...), k = 'w' | 'b'); si no, el de la paleta
-export const hexFicha = (id, c, k) => (!id || id === 'auto' ? c[k] : hexDe(id));
+// Color de un bando: la paleta. «Aleatorio» (id 'azar') lo resuelve api.aspecto con un color al azar que NUNCA coincide con el del otro bando (excluye) y se vuelve a sortear en cada partida nueva (asp.sortear()).
+export const hexFicha = (id, c, k) => hexDe(id);
 // Texturas de casillas (img/casillas): se recolorean con el color de casilla del Tablero conservando el relieve (luminosidad relativa de cada píxel)
 const cacheTx = new Map();
 export function tintarTextura(url, hex) {

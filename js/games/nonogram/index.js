@@ -37,7 +37,7 @@ export async function mount(root, a) {
   api = a; rootEl = root;
   const tintar = () => { const v = (asp && asp.valores) || {}, hex = !v.ngcolor || v.ngcolor === 'auto' ? coloresTablero(v.tablero).acc : hexDe(v.ngcolor); variablesTintadas(root, [['--ng-img', 'img/celdas/c-bisel.webp', hex], ['--ng-img-ok', 'img/celdas/c-bisel.webp', '#0FB56A']], 'ng' + hex); };
   asp = api.aspecto([grupoTableroDN(),
-    ...gruposColorEstandar({ clave: 'ng', lados: ['Color'], defs: ['auto'], titulo: 'Colores' }),
+    ...gruposColorEstandar({ clave: 'ng', lados: ['Color'], defs: ['azar'], titulo: 'Colores' }),
     { clave: 'forma', titulo: 'Forma de las casillas rellenas', def: 'redondeado', opciones: [{ id: 'redondeado', nombre: '▢ Redondeada' }, { id: 'cuadrado', nombre: '■ Cuadrada' }, { id: 'circulo', nombre: '● Círculo' }, { id: 'estrella', nombre: '★ Estrella' }, { id: 'corazon', nombre: '♥ Corazón' }] }], tintar);
   tintar();
   modo = 'f'; ocupado = false; drag = null;
@@ -50,7 +50,7 @@ export async function mount(root, a) {
     ${mk([{ id: 'ngCrono', l: 'Tiempo', v: '0:00' }, { id: 'ngTam', l: 'Tamaño' }, { id: 'ngPin', l: 'Pintadas' }, { id: 'ngPis', l: 'Pistas', v: '0' }])}
     <div class="ngwrap"><div class="ng" id="ngTab"></div></div>
     <div class="msg" id="ngMsg" role="status" aria-live="polite"></div>
-    ${mkAcc([{ ac: 'm', ic: '⬛', t: 'Rellenar', pr: false }, { ac: 'undo', ic: '↶', t: 'Deshacer' }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'comprobar', ic: '✔', t: 'Comprobar' }], 'ngAcc')}${api.barraHtml()}`;
+    ${mkAcc([{ ac: 'm', ic: '🔳', t: 'Rellenar', pr: false }, { ac: 'undo', ic: '↶', t: 'Deshacer' }, { ac: 'pista', ic: '💡', t: 'Pista' }, { ac: 'comprobar', ic: '✔', t: 'Comprobar' }], 'ngAcc')}${api.barraHtml()}`;
   $('#ngAcc').addEventListener('click', e => { const b = e.target.closest('[data-ac]'); if (!b) return; e.stopPropagation(); if (b.disabled) return; const id = b.dataset.ac;
     if (id === 'm') { modo = modo === 'f' ? 'x' : 'f'; pintar(); } else if (id === 'undo') deshacer(); else if (id === 'pista') pista(); else if (id === 'comprobar') comprobar(); });
   root.addEventListener('click', clic);
@@ -188,7 +188,7 @@ function pintar() {
   }
   $('#ngTab').classList.toggle('ganado', N.done);
   pintarReto();
-  { const pad = $('#ngAcc'), bm = pad.querySelector('[data-ac="m"]'); mkAccPon(bm, modo === 'f' ? '⬛' : '❌', modo === 'f' ? 'Rellenar' : 'Marcar'); bm.classList.toggle('on', modo === 'x'); bm.setAttribute('aria-pressed', String(modo === 'x'));
+  { const pad = $('#ngAcc'), bm = pad.querySelector('[data-ac="m"]'); mkAccPon(bm, modo === 'f' ? '🔳' : '❌', modo === 'f' ? 'Rellenar' : 'Marcar'); bm.classList.toggle('on', modo === 'x'); bm.setAttribute('aria-pressed', String(modo === 'x'));
     ['undo', 'pista', 'comprobar'].forEach(k => { pad.querySelector(`[data-ac="${k}"]`).disabled = !!N.done; }); }
   const m = $('#ngMsg'); m.className = 'msg' + (N.done ? ' win' : '');
   m.textContent = N.done ? `¡Completado en ${fmtTiempo(N.t)}!${N.nombre ? ` Era: ${N.nombre}.` : ''}` : '';

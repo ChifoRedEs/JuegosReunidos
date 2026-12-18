@@ -114,9 +114,9 @@
 .juego-ajedrez #duMsg{padding:6px 10px;min-height:0}
 .juego-ajedrez .axw>.axrel:first-child{order:4}
 .juego-ajedrez .axtw{order:6}
-.juego-ajedrez>.bar{order:7;flex:1 1 0;margin:0 0 0 var(--ax-px);flex-wrap:nowrap}
+.juego-ajedrez>.bar{order:7;flex:2 1 0;margin:0 0 0 var(--ax-px);flex-wrap:nowrap}
 .juego-ajedrez>.bar .btn{flex:1 1 0;min-width:0;min-height:42px;padding:6px 8px}
-.juego-ajedrez .axw>.axjug{order:8;flex:0 0 auto;margin:0 var(--ax-px) 0 0;position:relative;padding:0;border:0;background:none;border-radius:0}
+.juego-ajedrez .axw>.axjugb{order:8;flex:1 1 0;min-width:0;margin:0 var(--ax-px) 0 0;min-height:42px;padding:6px 8px}
 .juego-ajedrez .axw>#axCapA{order:9}
 .juego-ajedrez .axw>#axCapB{order:10}
 .juego-ajedrez .axw>#axRelB{order:11}
@@ -131,3 +131,6 @@
 .axjug[open] summary{border-color:var(--purple)}
 .axjug .axpop{position:absolute;right:0;bottom:calc(100% + 6px);top:auto;z-index:30;width:min(calc(100vw - 32px),340px);max-height:55vh;overflow:auto;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:0 12px 28px rgba(0,0,0,.28)}
 .axjug .axpop .bar{margin:6px 0 0}
+
+.axpop-l{max-height:52vh;columns:1}
+.axpop-b .btn{flex:1 1 0;min-width:0;padding:6px 8px}

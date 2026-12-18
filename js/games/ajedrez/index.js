@@ -46,9 +46,10 @@ function montar(c, ctx) {
     <div class="axrel" id="axRelB" hidden></div>
     <div class="axest" id="axEst" aria-live="polite"></div>
     <div class="axrev" id="axRev" hidden><button type="button" class="btn" data-rv="ini" aria-label="Al principio">⏮</button><button type="button" class="btn" data-rv="ant" aria-label="Jugada anterior">◀</button><span id="axRevN"></span><button type="button" class="btn" data-rv="sig" aria-label="Jugada siguiente">▶</button><button type="button" class="btn" data-rv="fin" aria-label="Posición actual">⏭</button><button type="button" class="btn on" data-rv="salir">Volver</button></div>
-    <details class="axjug"><summary>📜 Jugadas</summary><div class="axpop"><ol class="axlista" id="axLista"></ol>
-      <div class="bar"><button type="button" class="btn" data-ax="revisar">🔍 Revisar</button><button type="button" class="btn" data-ax="pgn">📤 PGN</button><button type="button" class="btn" data-ax="importar">📥 Importar</button></div></div></details></div>`;
+    <ol id="axLista" hidden></ol><button type="button" data-ax="revisar" hidden></button></div>`;
   celdas = [...c.querySelectorAll('.sq')];
+  { const fila = c.closest('.juego-ajedrez')?.querySelector('.mka');          // «Jugadas»: tercera casilla de la fila Deshacer · Pista · Jugadas
+    if (fila && !fila.querySelector('[data-ax="jugadas"]')) { const bj = document.createElement('button'); bj.type = 'button'; bj.className = 'btn'; bj.dataset.ax = 'jugadas'; bj.textContent = '📜 Jugadas'; bj.addEventListener('click', abrirJugadas); fila.append(bj); } }
   const tab = c.querySelector('#axTab');
   tab.addEventListener('pointerdown', pDown); tab.addEventListener('pointermove', pMove);
   tab.addEventListener('pointerup', pUp); tab.addEventListener('pointercancel', pCancel);
@@ -99,6 +100,7 @@ function posicion(k) {                            // posición tras k jugadas (s
 function clicExtra(ev) {
   const b = ev.target.closest('button,[data-k]'); if (!b || !eAct) return;
   const d = b.dataset, api = apiRef;
+  if (d.ax === 'jugadas') return abrirJugadas();
   if (d.ax === 'revisar') {
     if (!eAct.movs) { if (api) api.aviso('Esta partida es de una versión anterior y no se puede revisar'); return; }
     if (!eAct.n) { if (api) api.aviso('Todavía no hay jugadas'); return; }
@@ -112,6 +114,21 @@ function clicExtra(ev) {
   if (d.k != null && b.closest('#axLista') && eAct.movs) { rev = +d.k; ctxR.sonido('click'); return repintar(); }
   if (d.ax === 'pgn') return exportarPGN();
   if (d.ax === 'importar') return importarPGN();
+}
+// «Jugadas»: ventana emergente centrada (con ✕) con el historial; desde ella se puede revisar la partida, exportarla en PGN o importar otra
+const ganador = w => { const cpu = ctxR.modo() === 'cpu', p = ctxR.yo() === w ? 1 : 2; return cpu ? (p === 1 ? 'Jugador UNO' : 'CPU') : (p === 1 ? 'Jugador UNO' : 'Jugador DOS'); };
+function abrirJugadas() {
+  const api = apiRef; if (!api || !eAct) return;
+  const lista = cont.querySelector('#axLista');
+  const m = api.modal('📜 Jugadas', `<ol class="axlista axpop-l">${lista.innerHTML || '<li class="vacio">Aún no hay jugadas.</li>'}</ol><div class="bar axpop-b"><button type="button" class="btn" data-ax="revisar">🔍 Revisar</button><button type="button" class="btn" data-ax="pgn">📤 PGN</button><button type="button" class="btn" data-ax="importar">📥 Importar</button></div>`, { x: true, boton: 'Cerrar' });
+  const rv = m.cuerpo.querySelector('[data-ax="revisar"]'); if (rv) rv.disabled = !eAct.movs || !eAct.n;
+  m.cuerpo.addEventListener('click', e => {
+    const b = e.target.closest('button,[data-k]'); if (!b) return;
+    if (b.dataset.k != null && eAct.movs) { m.cerrar(); rev = +b.dataset.k; ctxR.sonido('click'); repintar(); return; }
+    if (b.dataset.ax === 'revisar') { m.cerrar(); clicExtra({ target: { closest: () => cont.querySelector('[data-ax="revisar"]') } }); }
+    else if (b.dataset.ax === 'pgn') { m.cerrar(); exportarPGN(); }
+    else if (b.dataset.ax === 'importar') { m.cerrar(); importarPGN(); }
+  });
 }
 function exportarPGN() {
   const api = apiRef; if (!api) return;
@@ -207,7 +224,7 @@ function pintar(eReal, ctx) {
   if (rev != null && (!eAct.movs || rev > eAct.n)) rev = null;
   const revisando = rev != null && rev !== eAct.n, e = revisando ? posicion(rev) : eAct;   // en revisión se pinta la posición elegida
   flip = ctx.modo() === 'cpu' && ctx.yo() === 2; estiloPz = 'img';
-  { const v = ctx.valores(), set = v.pzset === 'mo' ? 'mo' : 'cl', mat = ['madera', 'piedra'].includes(v.pzmat) ? v.pzmat : 'liso', cc = coloresCasillas(v.tablero), hW = hexFicha(v.pzcolor, cc, 'w'), hB = hexFicha(v.pzcolor2, cc, 'b'), sig = [set, mat, hW, hB].join('|');
+  { const v = ctx.valores(), set = v.pzset === 'mo' ? 'mo' : 'cl', mat = ['madera', 'piedra'].includes(v.pzmat) ? v.pzmat : 'liso', cc = coloresCasillas(v.tablero), hW = hexFicha(v.pzcolor, cc, 'w', v.pzcolor2), hB = hexFicha(v.pzcolor2, cc, 'b', v.pzcolor), sig = [set, mat, hW, hB].join('|');
     if (sig !== pzSig) { pzSig = sig; prepararPiezas(set, mat, hW, hB, sig); } }
   const jq = e.fin && e.fin.motivo !== 'Jaque mate' ? -1 : jaque(e), marcas = true;   // las casillas posibles siempre se marcan
   const destinos = new Map(); if (sel != null) legal.filter(m => de(m) === sel).forEach(m => destinos.set(a(m), true));
@@ -226,7 +243,7 @@ function pintar(eReal, ctx) {
   });
   cont.querySelector('#axTab').classList.toggle('on', puede);
   { // color de cada bando (fichas de jugador y marcador)
-    const v = ctx.valores(), r = cont.closest('.juego-ajedrez') || cont, cc = coloresCasillas(v.tablero), hW = hexFicha(v.pzcolor, cc, 'w'), hB = hexFicha(v.pzcolor2, cc, 'b');
+    const v = ctx.valores(), r = cont.closest('.juego-ajedrez') || cont, cc = coloresCasillas(v.tablero), hW = hexFicha(v.pzcolor, cc, 'w', v.pzcolor2), hB = hexFicha(v.pzcolor2, cc, 'b', v.pzcolor);
     r.style.setProperty('--ax-l', cc.l); r.style.setProperty('--ax-d', cc.d); r.style.setProperty('--ax-bd', cc.bd);
     { const tx = ['piedra', 'cuero', 'madera', 'marmol', 'terrazo', 'veta'].includes(v.casilla) ? v.casilla : 'piedra'; variablesTexturas(r, [['--cas-c', `img/casillas/${tx}-c.webp`, cc.l], ['--cas-o', `img/casillas/${tx}-o.webp`, cc.d]], [tx, cc.l, cc.d].join('|')); }
     r.style.setProperty('--pzb', hW); r.style.setProperty('--pzb-l', oscuro(hW, .6)); r.style.setProperty('--pzn', hB); r.style.setProperty('--pzn-l', claro(hB, .8));
@@ -241,7 +258,7 @@ function pintar(eReal, ctx) {
   // estado
   const est = cont.querySelector('#axEst');
   est.className = 'axest' + (e.fin ? ' fin' : jq >= 0 ? ' jq' : '');
-  est.textContent = e.fin ? `${e.fin.motivo}${e.fin.w ? ` · ganan las ${e.fin.w === 1 ? 'blancas' : 'negras'}` : ' · tablas'}` : jq >= 0 ? '¡Jaque!' : e.n ? '' : 'Mueven las blancas';
+  est.textContent = e.fin ? `${e.fin.motivo}${e.fin.w ? ` · Gana ${ganador(e.fin.w)}` : ' · tablas'}` : jq >= 0 ? '¡Jaque!' : e.n ? '' : 'Mueven las blancas';
   // lista de jugadas
   const E = eAct, lista = cont.querySelector('#axLista'), base = E.n - E.san.length, marca = rev != null ? rev - 1 - base : E.san.length - 1;
   const html = [];
@@ -268,7 +285,7 @@ const duelo = crearDuelo({
   aspecto: [
     grupoTableroDN('Tablero'),
     { clave: 'casilla', titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: [['piedra', 'Piedra'], ['cuero', 'Cuero'], ['madera', 'Madera'], ['marmol', 'Mármol'], ['terrazo', 'Terrazo'], ['veta', 'Veta']].map(([id, nombre]) => ({ id, nombre, img: `img/casillas/${id}-c.webp` })) },
-    ...gruposColorEstandar({ clave: 'pz', lados: ['Blancas', 'Negras'], defs: ['auto', 'auto'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${tituloJug(i)} · ${o.nombre}` })),
+    ...gruposColorEstandar({ clave: 'pz', lados: ['Blancas', 'Negras'], defs: ['azar', 'azar'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${tituloJug(i)} · ${o.nombre}` })),
     { clave: 'pzset', titulo: 'Estilo de las piezas', def: 'cl', opciones: [{ id: 'cl', nombre: 'Clásicas' }, { id: 'mo', nombre: 'Modernas' }] },
     { clave: 'pzmat', titulo: 'Material de las piezas', def: 'liso', opciones: [{ id: 'liso', nombre: 'Lisas' }, { id: 'madera', nombre: 'Madera' }, { id: 'piedra', nombre: 'Piedra' }] },
   ],
