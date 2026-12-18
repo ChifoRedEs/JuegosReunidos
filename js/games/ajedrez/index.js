@@ -51,9 +51,7 @@ function montar(c, ctx) {
   { const fila = c.closest('.juego-ajedrez')?.querySelector('.mka');          // «Jugadas»: tercera casilla de la fila Deshacer · Pista · Jugadas
     if (fila && !fila.querySelector('[data-ax="jugadas"]')) { const bj = document.createElement('button'); bj.type = 'button'; bj.className = 'btn'; bj.dataset.ax = 'jugadas'; bj.textContent = '📜 Jugadas'; bj.addEventListener('click', abrirJugadas); fila.append(bj); } }
   const tab = c.querySelector('#axTab');
-  tab.addEventListener('pointerdown', pDown); tab.addEventListener('pointermove', pMove);
-  tab.addEventListener('pointerup', pUp); tab.addEventListener('pointercancel', pCancel);
-  tab.addEventListener('click', e => { if (e.detail === 0) { const b = e.target.closest('.sq'); if (b) tocar(casillaDe(+b.dataset.d)); } });   // teclado (Intro)
+  tab.addEventListener('click', e => { const b = e.target.closest('.sq'); if (b) tocar(casillaDe(+b.dataset.d)); });   // como Damas: solo tocar (sin arrastrar), así el tablero permite hacer scroll
   c.addEventListener('click', clicExtra);
   clearInterval(tic); tAnt = performance.now(); tic = setInterval(correReloj, 200);
   c.querySelector('#axProm').addEventListener('click', e => {
