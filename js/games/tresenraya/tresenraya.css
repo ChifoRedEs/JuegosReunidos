@@ -1,7 +1,7 @@
 /* 3.200: tablero de baldosas teñido con el Tablero de día/noche (img/tresenraya/celda.webp) y fichas grises teñidas con el color de cada jugador */
 .juego-tresenraya{--ec:#1F2F5C;--tr-x:#EC8A72;--tr-o:#E3BC62}
 .ch.tr1{background:var(--tr-1) center/contain no-repeat}.ch.tr2{background:var(--tr-2) center/contain no-repeat}
-.trb{filter:drop-shadow(0 10px 14px color-mix(in srgb,var(--tb-strong) 40%,transparent));position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));width:min(calc(100% + 8px),520px);aspect-ratio:1;margin:14px -4px 12px;box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.trb{filter:drop-shadow(0 10px 14px color-mix(in srgb,var(--tb-strong) 40%,transparent));position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));width:min(calc(100% + 8px),520px);aspect-ratio:1;margin:10px -4px 12px;box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .trb.t1{--ghost:var(--tr-1)}.trb.t2{--ghost:var(--tr-2)}
 .tc{position:relative;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;cursor:pointer;min-width:0;min-height:0}
 .tc:focus-visible{outline:3px solid var(--ok);outline-offset:-3px;z-index:5}

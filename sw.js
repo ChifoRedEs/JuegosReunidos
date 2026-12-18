@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // La lista de archivos y VERSION se regeneran con:  python tools/generar_sw.py
-const VERSION = 'jr-edc03fc23b';
+const VERSION = 'jr-96dc4231c6';
 const ARCHIVOS = [
 /*ARCHIVOS-INICIO*/
 './',
@@ -79,6 +79,7 @@ const ARCHIVOS = [
 './js/core/apuesta.js',
 './js/core/arrastrar.js',
 './js/core/aspectos.js',
+'./js/core/bandeja.js',
 './js/core/barajasol.js',
 './js/core/cartas.js',
 './js/core/cronometro.js',
@@ -718,6 +719,12 @@ const EXTRA = [
 './img/c4/ranura.webp',
 './img/c4/tablero.webp',
 './img/c4/tablero3d.webp',
+'./img/cajas/caja-1.webp',
+'./img/cajas/caja-2.webp',
+'./img/cajas/caja-3.webp',
+'./img/cajas/caja-4.webp',
+'./img/cajas/caja-5.webp',
+'./img/cajas/caja-6.webp',
 './img/camino/ceda.webp',
 './img/camino/corona.webp',
 './img/camino/cruce.webp',
@@ -3445,7 +3452,7 @@ const DICC_TODO = [
 './data/diccionario/lemas-1f6f9c6b.txt'
 /*DICC-FIN*/
 ];
-const DESCARGA_MB = /*MB*/44/*MB-FIN*/;
+const DESCARGA_MB = /*MB*/45/*MB-FIN*/;
 // Tipografías de Google Fonts (Fraunces, Baloo 2, Chewy y Nunito): se guardan en una caché aparte que NO se borra al actualizar la app,
 // para que sin conexión los textos se vean igual que con internet. Debe ser la MISMA dirección que en index.html.
 const FUENTES = 'jr-fuentes', CARTAS = 'jr-cartas', DICC = 'jr-diccionario';      // cachés que se conservan entre versiones

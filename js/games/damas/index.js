@@ -1,5 +1,6 @@
 // Damas sobre el motor de duelo (core/duelo.js): Modo (CPU / 2 jugadores), series, Inicio y Apariencia igual que Ajedrez, Cuatro en Línea y 3 en raya.
 import { crearDuelo } from '../../core/duelo.js';
+import { bandejaHTML, pintaBandeja, iconoAbajo, iconoArriba } from '../../core/bandeja.js';
 import { REGLAS, esRey, dueno, contar, fichasIniciales } from './reglas.js';
 import { R, estadoInicial, jugadas, aplicar, validarEstado, ia, lista } from './motor.js';
 import { grupoTableroDN, coloresCasillas } from '../../core/aspectos.js';
@@ -20,7 +21,7 @@ function montar(c, ctx, v) {
   cont = c; ctxR = ctx; eAct = null; ruta = null;
   const n = nTab = R(v).n;
   c.innerHTML = `<div class="ck${n === 10 ? ' n10' : ''}" id="dmTab" style="--n:${n}" role="group" aria-label="Tablero de damas">${Array.from({ length: n * n }, (_, k) => { const r = k / n | 0, q = k % n, d = (r + q) % 2 === 1; return `<div class="sq${d ? ' d' : ''}" data-r="${r}" data-c="${q}" ${d ? 'tabindex="0" role="button"' : ''}></div>`; }).join('')}</div>
-    <div class="mk-txt" id="dmAv"></div><div class="cnt" id="dmCnt"></div>`;
+    <div class="dmav" id="dmAv"></div>${bandejaHTML()}`;
   cells = [...c.querySelector('#dmTab').children];
   c.onclick = ev => { const s = ev.target.closest('.sq'); if (s) tocar(+s.dataset.r, +s.dataset.c); };
   c.onkeydown = ev => { if (ev.key !== 'Enter' && ev.key !== ' ') return; const s = ev.target.closest('.sq'); if (s) { ev.preventDefault(); tocar(+s.dataset.r, +s.dataset.c); } };
@@ -89,14 +90,11 @@ function pintar(e, ctx, v, mismo = false) {
     if (pc && pc.animate) { const dd = d.getBoundingClientRect(), ar = a.getBoundingClientRect(); pc.animate([{ transform: `translate(${dd.left - ar.left}px,${dd.top - ar.top}px)` }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); }
   }
   const cn = contar(e.b), ini = fichasIniciales(R(v)), cpu = ctx.modo() === 'cpu', yo = ctx.yo();
-  const fila = s => { const mia = s === yo, k = s === 1 ? cn.w : cn.b;
-    return `<b><i class="pdot ${s === 1 ? 'w' : 'b'}"></i>${cpu ? (mia ? 'Tú' : 'CPU') : (mia ? 'UNO' : 'DOS')} ${k}</b><span>${cpu ? (mia ? 'te han comido' : 'has comido') : 'comidas'} ${ini - k}</span>`; };
-  pintaCnt(fila(yo) + fila(3 - yo));
+  const comidas = col => { const k = col === 1 ? cn.w : cn.b; return `<i class="bd-s"><div class="pc fx ${col === 1 ? 'w' : 'b'}"></div></i>`.repeat(Math.max(0, ini - k)); };   // fichas de ese color que ya no están: las ha comido el otro
+  pintaBandeja(cont, [{ icono: iconoArriba(cpu, yo), html: comidas(yo) }, { icono: iconoAbajo(cpu, yo), html: comidas(3 - yo) }]);
   const av = cont.querySelector('#dmAv'), cap = !e.fin && puede && jug[0] && jug[0].caps.length;
   av.textContent = ruta && ruta.length > 1 ? 'Sigue el recorrido: toca la siguiente casilla.' : cap ? `Captura obligatoria${R(v).mayoria && cap > 1 ? ` (debes comer ${cap})` : ''}.` : '';
-  av.style.minHeight = '1.2em';
 }
-function pintaCnt(h) { const c = cont.querySelector('#dmCnt'); if (c) c.innerHTML = h; }
 function reglasHTML(v) {
   return `<ul>
     <li>Las fichas se mueven en diagonal hacia delante y coronan al llegar a la última fila. Empiezan las blancas (de abajo).</li>

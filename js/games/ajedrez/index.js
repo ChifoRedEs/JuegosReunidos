@@ -1,5 +1,6 @@
 import { crearDuelo } from '../../core/duelo.js';
 import { esc } from '../../core/dom.js';
+import { bandejaHTML, pintaBandeja, iconoAbajo, iconoArriba } from '../../core/bandeja.js';
 import { gruposFichas, estilo, claro, oscuro, luz } from '../../core/fichas.js';
 import { VARIANTES, estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, rendirse, jaque, de, a, coronacion, NOMBRE_PIEZA, aPGN, dePGN } from './reglas.js';
 import { grupoTableroDN, coloresCasillas } from '../../core/aspectos.js';
@@ -39,10 +40,9 @@ function montar(c, ctx) {
   relojCfg = apiRef ? apiRef.pref('reloj', 'no') : 'no'; if (!RELOJES[relojCfg]) relojCfg = 'no';
   c.innerHTML = `<div class="axw">
     <div class="axrel" id="axRelA" hidden></div>
-    <div class="axcap" id="axCapA"></div>
     <div class="axtw"><div class="axtab" id="axTab" role="grid" aria-label="Tablero de ajedrez">${Array.from({ length: 64 }, (_, d) => `<button type="button" class="sq" data-d="${d}"><span class="cr"></span><span class="cf"></span><span class="pc"></span></button>`).join('')}</div>
       <div class="axprom" id="axProm" hidden></div></div>
-    <div class="axcap" id="axCapB"></div>
+    ${bandejaHTML()}
     <div class="axrel" id="axRelB" hidden></div>
     <div class="axest" id="axEst" aria-live="polite"></div>
     <div class="axrev" id="axRev" hidden><button type="button" class="btn" data-rv="ini" aria-label="Al principio">⏮</button><button type="button" class="btn" data-rv="ant" aria-label="Jugada anterior">◀</button><span id="axRevN"></span><button type="button" class="btn" data-rv="sig" aria-label="Jugada siguiente">▶</button><button type="button" class="btn" data-rv="fin" aria-label="Posición actual">⏭</button><button type="button" class="btn on" data-rv="salir">Volver</button></div>
@@ -251,14 +251,13 @@ function pintar(eReal, ctx) {
   // piezas capturadas y ventaja de material
   const cuenta = [[0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0]], mat = [0, 0];
   e.b.forEach(p => { if (p) { cuenta[p >> 3][p & 7]++; mat[p >> 3] += VALOR[p & 7]; } });
-  const comidas = s => [5, 4, 3, 2, 1].map(t => (GLIFO[t] ? (estiloPz === 'img' ? imgPz(t, s) : `<span class="pz ${s ? 'n' : 'b'}">${GLIFO[t]}</span>`).repeat(Math.max(0, INICIALES[t] - cuenta[s][t])) : '')).join('');
-  const abajo = flip ? 1 : 0, arriba = abajo ^ 1, dif = mat[abajo] - mat[arriba];
-  cont.querySelector('#axCapA').innerHTML = comidas(abajo) + (dif < 0 ? `<b>+${-dif}</b>` : '');
-  cont.querySelector('#axCapB').innerHTML = comidas(arriba) + (dif > 0 ? `<b>+${dif}</b>` : '');
+  const comidas = s => [5, 4, 3, 2, 1].map(t => (GLIFO[t] ? `<i class="bd-s">${estiloPz === 'img' ? imgPz(t, s) : `<span class="pz ${s ? 'n' : 'b'}">${GLIFO[t]}</span>`}</i>`.repeat(Math.max(0, INICIALES[t] - cuenta[s][t])) : '')).join('');
+  const abajo = flip ? 1 : 0, arriba = abajo ^ 1, cpuM = ctx.modo() === 'cpu', yoM = ctx.yo();
+  pintaBandeja(cont, [{ icono: iconoArriba(cpuM, yoM), html: comidas(abajo) }, { icono: iconoAbajo(cpuM, yoM), html: comidas(arriba) }]);
   // estado
   const est = cont.querySelector('#axEst');
   est.className = 'axest' + (e.fin ? ' fin' : jq >= 0 ? ' jq' : '');
-  est.textContent = e.fin ? `${e.fin.motivo}${e.fin.w ? ` · Gana ${ganador(e.fin.w)}` : ' · tablas'}` : jq >= 0 ? '¡Jaque!' : e.n ? '' : 'Mueven las blancas';
+  est.textContent = e.fin ? `${e.fin.motivo}${e.fin.w ? ` · Gana ${ganador(e.fin.w)}` : ' · tablas'}` : jq >= 0 ? '¡Jaque!' : '';
   // lista de jugadas
   const E = eAct, lista = cont.querySelector('#axLista'), base = E.n - E.san.length, marca = rev != null ? rev - 1 - base : E.san.length - 1;
   const html = [];

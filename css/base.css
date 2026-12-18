@@ -129,8 +129,10 @@ details li{margin:3px 0}
 .mk-c b{font:800 clamp(15px,5.2vw,22px)/1 'Baloo 2',system-ui,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mk-c b.l{font-size:15px}
 .mk-c small{font-size:11px;line-height:1;color:var(--mut);font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ESTÁNDAR VISUAL (3.205): todo juego empieza a 24 px del menú (main 8 + 6 + 10 del nav) y deja 10 px bajo sus casillas superiores */
+.juego>.mk:first-child{margin:6px 0 10px}
 .mk-c.on{border-color:var(--purple);box-shadow:0 0 0 3px color-mix(in srgb,var(--purple) 30%,transparent)}
-.duM{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:6px 0}
+.duM{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:6px 0 10px}
 .duM>div{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:0 2px;background:var(--card);border:2px solid var(--line);border-radius:16px;text-align:center}
 .duM b{font:800 clamp(15px,5.2vw,22px)/1 'Baloo 2',system-ui,sans-serif}
 .duM small{font-size:11px;line-height:1;color:var(--mut);font-weight:800;display:flex;gap:5px;align-items:center;justify-content:center;max-width:100%;white-space:nowrap}
@@ -171,7 +173,7 @@ details li{margin:3px 0}
 .logro b{font-size:13.5px;line-height:1.15}
 .logro small{font-size:11.5px;color:var(--mut);line-height:1.2}
 /* reto del día (juegos de lógica y palabras) */
-.reto{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--yel) 30%,var(--card)),var(--card));border:2px solid color-mix(in srgb,var(--yel) 60%,var(--line))}
+.reto{display:flex;align-items:center;gap:10px;margin:6px 0 10px;padding:10px 12px;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--yel) 30%,var(--card)),var(--card));border:2px solid color-mix(in srgb,var(--yel) 60%,var(--line))}
 .reto>span{font-size:26px}
 .reto>div{flex:1;font-size:13.5px;line-height:1.3}
 .reto b{display:block;font-family:'Baloo 2',system-ui,sans-serif;font-size:17px}
@@ -742,3 +744,16 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 @keyframes kburb{0%{transform:scale(1.25)}100%{transform:none}}
 @keyframes ksacude{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .klpop .klprob{margin:4px 0 8px}
+
+/* Bandeja de piezas comidas (js/core/bandeja.js): mismo ancho que el tablero; 12 px al tablero y 12 px a los botones. Cambiar de modelo: --bd-img (img/cajas/caja-1…6.webp) */
+.bandeja{position:relative;width:100%;aspect-ratio:1086/216;box-sizing:border-box;background:var(--bd-img,url(../img/cajas/caja-4.webp)) 0 0/100% 100% no-repeat}
+.bd-l{position:absolute;left:2.2%;right:3%;height:38%;display:flex;align-items:center}
+.bd-l:first-child{top:9%}.bd-l:last-child{top:52%}
+.bd-i{height:92%;width:auto;flex:none;margin-right:7px;pointer-events:none}
+.bd-p{display:flex;align-items:center;gap:2px;flex:1;min-width:0}
+.bd-p>*{flex:1 1 0;max-width:25px;min-width:0;height:24px;display:grid;place-items:center;overflow:visible}
+.bd-p .pzi{height:100%;width:100%;object-fit:contain;filter:none;margin:0}
+.bd-p .pc{width:22px;height:22px;flex:0 0 22px;margin:0}
+/* Fila del turno («Tu turno»…) igual en Ajedrez y Damas: 30 px de alto, 10 px arriba y 10 abajo */
+.juego-ajedrez #duMsg,.juego-damas #duMsg{height:30px;min-height:30px;padding:0;box-sizing:border-box;line-height:1}
+.juego-damas #duMsg{margin:0 0 10px}

@@ -41,7 +41,7 @@ export async function mount(r, a) {
   ], cambioAspecto);
   await api.css(new URL('./daleotravez.css', import.meta.url));
   const g = api.cargar(); S = g ? { ...g } : null;
-  root.innerHTML = `<div class="mk" id="dvMk"></div>div class="mk-txt" id="dvLinea"></div>
+  root.innerHTML = `<div class="mk" id="dvMk"></div><div class="mk-txt" id="dvLinea"></div>
     <div class="dv-plato" id="dvPlato">
       <div class="dv-p dv-yo"><div class="dv-bub" id="dvBubYo" hidden></div><img id="dvImgYo" alt=""><small id="dvNomYo"></small></div>
       <div class="dv-centro"><img id="dvIcono" alt=""><b id="dvTema"></b><span id="dvCuenta" class="mut"></span></div>
