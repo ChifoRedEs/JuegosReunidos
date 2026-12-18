@@ -55,7 +55,7 @@ function guardar() {
 }
 
 /* ---------- ciclo de vida ---------- */
-const DEFS_ASPECTO = [...grupoDado(), grupoTableroDN('Tablero')];
+const DEFS_ASPECTO = [...grupoDado(), grupoTableroDN()];
 export async function mount(root, a) {
   api = a; rootEl = root; rodando = false; ultFoco = '';
   asp = api.aspecto(DEFS_ASPECTO, () => {

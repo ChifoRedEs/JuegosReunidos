@@ -60,7 +60,7 @@ const duelo = crearDuelo({
   id: 'tresenraya', css: [new URL('../../../css/fichas.css', import.meta.url), new URL('./tresenraya.css', import.meta.url)], iaModulo: new URL('./reglas.js', import.meta.url).href, variantes: VARIANTES, nombres: ['Jugador UNO', 'Jugador DOS'], jugadores: ['Jugador UNO', 'Jugador DOS'],
   chip: n => `<i class="ch tr${n}"></i>`,
   pares: [['trdisco', 'trdisco2'], ['trcolor', 'trcolor2']],
-  aspecto: [grupoTableroDN('Tablero'),
+  aspecto: [grupoTableroDN(),
     // «Fichas · Primer/Segundo jugador»: cada jugador elige su diseño (8 miniaturas, 2 filas de 4) y su color (11 colores + «Aleatorio») por separado
     ...[['trdisco', 'UNO'], ['trdisco2', 'DOS']].map(([clave, lado], i) => ({ clave, ...FICHAS_JUG[clave.endsWith('2') ? 1 : 0], etiqueta: 'Diseño', forma: 'figura', def: i ? 'aro' : 'cruz', opciones: DISENOS.map(([id, nombre]) => ({ id, nombre, img: `img/tresenraya/f-${id}.webp` })) })),
     ...gruposColorEstandar({ clave: 'tr', lados: ['Jug. UNO', 'Jug. DOS'], defs: ['coral', 'mostaza'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], junto: ['trdisco', 'trdisco2'][i], etiqueta: 'Color' })),

@@ -62,7 +62,7 @@ export function resumen(d) {
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
   api = a; root = r; vivo = true; jugando = false; pendiente = null;
-  asp = api.aspecto([{ ...grupoTableroDN('Tablero') }], () => { PAL = paleta(); temaDado(); if (G && root.querySelector('#mtJug')) { tokensFig(); pintar(); } else if (!G) setup(); });
+  asp = api.aspecto([{ ...grupoTableroDN() }], () => { PAL = paleta(); temaDado(); if (G && root.querySelector('#mtJug')) { tokensFig(); pintar(); } else if (!G) setup(); });
   PAL = paleta();
   await api.css(new URL('./magnateurbano.css', import.meta.url));
   const c0 = api.pref('cfg', null);

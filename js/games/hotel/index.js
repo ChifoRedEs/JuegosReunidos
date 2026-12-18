@@ -78,7 +78,7 @@ export function resumen(d) {
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
   api = a; root = r; vivo = true; bloqueado = false; V = null; sel = null; plan = {}; ses++;
-  asp = api.aspecto([{ ...grupoTableroDN('Tablero') }, ...grupoDado()], () => { if (D3) D3.estilo(asp.valores); });
+  asp = api.aspecto([{ ...grupoTableroDN() }, ...grupoDado()], () => { if (D3) D3.estilo(asp.valores); });
   await api.css(new URL('./hotel.css', import.meta.url));
   const c0 = api.pref('cfg', null);
   if (c0 && Array.isArray(c0.jug) && c0.jug.length === 4) cfg = { ...cfg, ...c0, vel: VELOCIDAD[c0.vel] ? c0.vel : 'normal', nivel: [1, 2, 3].includes(c0.nivel) ? c0.nivel : 2, jug: c0.jug.map(([n, t]) => [String(n).slice(0, 14), ['h', 'c', 'n'].includes(t) ? t : 'c']), fich: Array.isArray(c0.fich) ? c0.fich : null };

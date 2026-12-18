@@ -30,7 +30,7 @@ export function resumen(d) {
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
   api = a; root = r; anim = false; vis = {}; dadosVis = null; msgEvento = '';
-  asp = api.aspecto([...grupoDado(), grupoTableroDN('Tablero'), ...gruposFichas({ titulo: 'Fichas', icono: '🪿', color: false, formas: false })], () => { if (D3) D3.estilo(asp.valores); if (!S) return; pintar(); });
+  asp = api.aspecto([...grupoDado(), grupoTableroDN(), ...gruposFichas({ titulo: 'Fichas', icono: '🪿', color: false, formas: false })], () => { if (D3) D3.estilo(asp.valores); if (!S) return; pintar(); });
   await api.css(new URL('../../../css/fichas.css', import.meta.url));
   await api.css(new URL('./juegodelaoca.css', import.meta.url));
   const c0 = api.pref('cfg', null);

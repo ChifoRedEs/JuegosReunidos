@@ -35,7 +35,7 @@ export function resumen(d) {
 export async function mount(r, a) {
   api = a; root = r; pausado = false; sel = null; pista = null; clearTimeout(tim); tim = 0;
   asp = api.aspecto([
-    grupoTableroDN('Tablero'),
+    grupoTableroDN(),
     { clave: 'textura', titulo: 'Textura', icono: '🪵', def: 'liso', opciones: Object.entries(MATS).map(([id, nombre]) => ({ id, nombre })) },
     ...gruposColorEstandar({ clave: 'dm', lados: ['Color'], defs: ['azar'], titulo: 'Color' }),
   ], () => { aplicarAspecto(); if (S && $('#dmCad')) { medir(); pintar(); } });

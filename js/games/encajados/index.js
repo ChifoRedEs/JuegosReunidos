@@ -50,7 +50,7 @@ export function resumen(d) { return { texto: `${titulo(d)} · ${d.done ? `resuel
 export async function mount(r, a) {
   api = a; root = r; ocupado = false; andando = null;
   asp = api.aspecto([
-    grupoTableroDN('Tablero'),
+    grupoTableroDN(),
     { clave: 'estilo', titulo: 'Escenario', icono: '🧱', def: 'ladrillo', opciones: Object.entries(ESTILOS).map(([id, nombre]) => ({ id, nombre })) },
     { clave: 'marca', titulo: 'Marca de meta', icono: '🚧', ventana: true, forma: 'figura', def: 'cinta', opciones: Object.entries(MARCAS).map(([id, nombre]) => ({ id, nombre, img: `img/encajados/marca/${id}.webp` })) },
     { clave: 'cajas', titulo: 'Cajas', icono: '📦', ventana: true, forma: 'figura', def: 'caja', opciones: Object.entries(CAJAS).map(([id, nombre]) => ({ id, nombre, img: `img/encajados/caja${id === 'caja' ? '' : '-' + id}.webp` })) },

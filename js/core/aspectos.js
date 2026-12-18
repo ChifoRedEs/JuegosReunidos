@@ -22,7 +22,14 @@ export const PALETAS_DN = [
   { id: 'neon4', nombre: 'Coral suave', sw: ['#EF7B5B', '#241512'], sec: 'Noche', modo: 'oscuro' },
 ];
 // Los colores de día solo se pueden usar con la app en modo Claro y los de noche solo en modo Nocturno (def = el de cada modo al cambiar)
-export const grupoTableroDN = (titulo = 'Tablero') => ({ clave: 'tablero', titulo, def: 'dia1', defModo: { claro: 'dia1', oscuro: 'neon1' }, opciones: PALETAS_DN });
+export const grupoTableroDN = (titulo = 'Paleta de color') => ({ clave: 'tablero', titulo, def: 'dia1', defModo: { claro: 'dia1', oscuro: 'neon1' }, opciones: PALETAS_DN });
+// «Tableros» (Ajedrez y Damas): estilos preconfigurados = marco + mesa + texturas de casilla (css/base.css, img/tableros/). «Personalizado» = Paleta de color + Textura de siempre.
+export const grupoTableros = () => ({ clave: 'tableros', titulo: 'Tableros', icono: '♟️', ventana: true, forma: 'tapete', def: 'personal', defModo: { claro: 'personal', oscuro: 'personal' }, opciones: [
+  { id: 'personal', nombre: 'Personalizado', icono: '🎛️' },
+  ...[['madera', 'Torneo de madera'], ['marmol', 'Mármol clásico'], ['mapa', 'Mapa antiguo'], ['piedra', 'Castillo de piedra'], ['jardin', 'Jardín']].map(([id, nombre]) => ({ id, nombre, img: `img/tableros/mini-${id}.webp`, sec: 'Día', modo: 'claro' })),
+  ...[['ebano', 'Ébano y latón'], ['pizarra', 'Pizarra nocturna']].map(([id, nombre]) => ({ id, nombre, img: `img/tableros/mini-${id}.webp`, sec: 'Noche', modo: 'oscuro' })) ] });
+// Variante (1-4) de la textura de cada casilla: fija por posición, repartida sin patrón visible
+export const variante = i => (Math.imul(i + 3, 2654435761) >>> 13) % 4 + 1;
 // Colores derivados de la paleta de Tablero para teñir las casillas de imagen (Akari, Futoshiki): cel, luz, dado, muro, acc
 const mezcla = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 // Damas y Ajedrez: colores de las casillas claras (l) y oscuras (d) y del marco (bd) a partir de la paleta estándar de Tablero (día / noche)

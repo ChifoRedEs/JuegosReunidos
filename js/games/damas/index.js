@@ -3,7 +3,7 @@ import { crearDuelo } from '../../core/duelo.js';
 import { bandejaHTML, pintaBandeja, iconoAbajo, iconoArriba } from '../../core/bandeja.js';
 import { REGLAS, esRey, dueno, contar, fichasIniciales } from './reglas.js';
 import { R, estadoInicial, jugadas, aplicar, validarEstado, ia, lista } from './motor.js';
-import { grupoTableroDN, coloresCasillas } from '../../core/aspectos.js';
+import { grupoTableroDN, grupoTableros, variante, coloresCasillas } from '../../core/aspectos.js';
 import { estilo, claro, oscuro, luz } from '../../core/fichas.js';
 import { FICHAS_JUG, tituloJug, gruposColorEstandar, hexFicha, variablesTexturas, variablesTintadas, matDe, MATERIALES } from '../../core/tinte.js';
 
@@ -81,7 +81,7 @@ function pintar(e, ctx, v, mismo = false) {
     const key = (p || '') + '|' + fl + '|' + flip;
     if (s.dataset.k === key) continue;
     s.dataset.k = key;
-    s.className = 'sq' + ((dr + dc) % 2 ? ' d' : '') + [...fl].map(x => ' ' + x).join('');
+    s.className = 'sq v' + variante(dr * n + dc) + ((dr + dc) % 2 ? ' d' : '') + [...fl].map(x => ' ' + x).join('');
     s.innerHTML = p ? `<div class="pc fx ${dueno(p)}${esRey(p) ? ' rey' : ''}">${esRey(p) ? '♛\uFE0E' : ''}</div>` : '';
     if ((dr + dc) % 2) s.setAttribute('aria-label', `Fila ${r + 1}, columna ${c + 1}, ${p ? (dueno(p) === 'w' ? 'ficha blanca' : 'ficha roja') + (esRey(p) ? ' dama' : '') : 'vacía'}`);
   }
@@ -112,8 +112,9 @@ const duelo = crearDuelo({
   chip: (n, va) => `<i class="pdot ${n === 1 ? 'w' : 'b'}"></i>`,
   pares: [['dmcolor', 'dmcolor2']],
   aspecto: [
-    grupoTableroDN('Tablero'),
-    { clave: 'casilla', titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: TEXTURAS.map((id, i) => ({ id, nombre: ['Piedra', 'Cuero', 'Madera', 'Mármol', 'Terrazo', 'Veta'][i], img: `img/casillas/${id}-c.webp` })) },
+    grupoTableros(),
+    grupoTableroDN(),
+    { clave: 'casilla', ocultarSi: { clave: 'tableros', distinto: 'personal' }, titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: TEXTURAS.map((id, i) => ({ id, nombre: ['Piedra', 'Cuero', 'Madera', 'Mármol', 'Terrazo', 'Veta'][i], img: `img/casillas/${id}-c.webp` })) },
     ...gruposColorEstandar({ clave: 'dm', lados: ['Blancas', 'Rojas'], defs: ['azar', 'azar'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${tituloJug(i)} · ${o.nombre}` })),
     { clave: 'dmmat', titulo: 'Material de las fichas', def: 'liso', opciones: MATERIALES },
   ],

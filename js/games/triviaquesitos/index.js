@@ -21,7 +21,7 @@ export function resumen(d) {
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
   api = a; root = r; rodando = false; vuelo = false;
-  asp = api.aspecto([grupoTableroDN('Tablero')], () => { if (S) pintar(); });
+  asp = api.aspecto([grupoTableroDN()], () => { if (S) pintar(); });
   await api.css(new URL('./triviaquesitos.css', import.meta.url));
   const c0 = api.pref('cfg', null); if (c0 && ['opciones', 'escribir'].includes(c0.modo) && T.NIVEL[c0.nivel] && Array.isArray(c0.jug) && c0.jug.length === 4) cfg = { ...c0, fich: Array.isArray(c0.fich) ? c0.fich.slice(0, 4) : null, banco: T.BANCOS[c0.banco] ? c0.banco : 'mix', jug: c0.jug.map(([n, t]) => [String(n).slice(0, 14), ['h', 'c', 'n'].includes(t) ? t : 'c']) };
   paleta();

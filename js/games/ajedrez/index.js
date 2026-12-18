@@ -3,7 +3,7 @@ import { esc } from '../../core/dom.js';
 import { bandejaHTML, pintaBandeja, iconoAbajo, iconoArriba } from '../../core/bandeja.js';
 import { gruposFichas, estilo, claro, oscuro, luz } from '../../core/fichas.js';
 import { VARIANTES, estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, rendirse, jaque, de, a, coronacion, NOMBRE_PIEZA, aPGN, dePGN } from './reglas.js';
-import { grupoTableroDN, coloresCasillas } from '../../core/aspectos.js';
+import { grupoTableroDN, grupoTableros, variante, coloresCasillas } from '../../core/aspectos.js';
 import { FICHAS_JUG, tituloJug, gruposColorEstandar, hexFicha, variablesTexturas, tintarTodas, hexDe } from '../../core/tinte.js';
 
 const GLIFO = ['', '♟', '♞', '♝', '♜', '♛', '♚'].map(g => g && g + '\uFE0E');   // \uFE0E: forzar el dibujo de texto (no emoji)
@@ -230,7 +230,7 @@ function pintar(eReal, ctx) {
   const puede = ctx.puedeJugar() && !revisando;
   celdas.forEach((c, d) => {
     const sq = casillaDe(d), r = sq >> 3, f = sq & 7, p = e.b[sq];
-    const cls = 'sq ' + ((r + f) & 1 ? 'osc' : 'cla') + (ult.includes(sq) ? ' ult' : '') + (sel === sq ? ' sel' : '') + (destinos.has(sq) && marcas ? (p || (e.ep === sq && (e.b[sel] & 7) === 1) ? ' dcap' : ' dest') : '')
+    const cls = 'sq v' + variante(d) + ' ' + ((r + f) & 1 ? 'osc' : 'cla') + (ult.includes(sq) ? ' ult' : '') + (sel === sq ? ' sel' : '') + (destinos.has(sq) && marcas ? (p || (e.ep === sq && (e.b[sel] & 7) === 1) ? ' dcap' : ' dest') : '')
       + (destinos.has(sq) && !marcas ? ' dsin' : '') + (jq === sq ? ' jaque' : '') + (sq === pd || sq === pa ? ' pista' : '') + (puede && p && color(p) === e.turn ? ' mia' : '');
     if (c.className !== cls) c.className = cls;
     const pc = c.lastElementChild, k = String(p);
@@ -280,8 +280,9 @@ const duelo = crearDuelo({
   chip: n => `<i class="ch axch${n}">${GLIFO[6]}</i>`,
   pares: [['pzcolor', 'pzcolor2']],
   aspecto: [
-    grupoTableroDN('Tablero'),
-    { clave: 'casilla', titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: [['piedra', 'Piedra'], ['cuero', 'Cuero'], ['madera', 'Madera'], ['marmol', 'Mármol'], ['terrazo', 'Terrazo'], ['veta', 'Veta']].map(([id, nombre]) => ({ id, nombre, img: `img/casillas/${id}-c.webp` })) },
+    grupoTableros(),
+    grupoTableroDN(),
+    { clave: 'casilla', ocultarSi: { clave: 'tableros', distinto: 'personal' }, titulo: 'Textura', icono: '🪵', ventana: true, forma: 'tapete', def: 'piedra', opciones: [['piedra', 'Piedra'], ['cuero', 'Cuero'], ['madera', 'Madera'], ['marmol', 'Mármol'], ['terrazo', 'Terrazo'], ['veta', 'Veta']].map(([id, nombre]) => ({ id, nombre, img: `img/casillas/${id}-c.webp` })) },
     ...gruposColorEstandar({ clave: 'pz', lados: ['Blancas', 'Negras'], defs: ['azar', 'azar'], titulo: 'Fichas' }).map((g, i) => ({ ...g, ...FICHAS_JUG[i], rotulo: o => `${tituloJug(i)} · ${o.nombre}` })),
     { clave: 'pzset', titulo: 'Estilo de las piezas', def: 'cl', opciones: [{ id: 'cl', nombre: 'Clásicas' }, { id: 'mo', nombre: 'Modernas' }] },
     { clave: 'pzmat', titulo: 'Material de las piezas', def: 'liso', opciones: [{ id: 'liso', nombre: 'Lisas' }, { id: 'madera', nombre: 'Madera' }, { id: 'piedra', nombre: 'Piedra' }] },

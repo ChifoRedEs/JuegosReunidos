@@ -710,7 +710,7 @@ function crearApi(j, ent, mod, root) {
           return det;
         });
         // `ocultarSi: { clave, empieza }`: la sección se oculta mientras el valor de ese otro grupo empiece así (p. ej. «Tablero» no se usa con un Tapete de imagen)
-        const ajustarOcultas = () => detOculto.forEach(([g, d]) => { d.hidden = String(vals[g.ocultarSi.clave] || '').startsWith(g.ocultarSi.empieza); if (d.hidden) d.open = false; });
+        const ajustarOcultas = () => detOculto.forEach(([g, d]) => { const v = String(vals[g.ocultarSi.clave] || ''); d.hidden = g.ocultarSi.distinto != null ? v !== g.ocultarSi.distinto : v.startsWith(g.ocultarSi.empieza); if (d.hidden) d.open = false; });   // `distinto`: se oculta si el valor NO es ese
         ajustarOcultas();
         const secciones_ = secciones; if (secciones.length === 1) secciones[0].open = true;
         const wrap = el('div', { class: 'ap-acordeon' }, ...secciones);
