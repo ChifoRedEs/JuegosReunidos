@@ -64,3 +64,23 @@
 .flpasa p{color:var(--mut);margin:0 0 16px}
 .fllog{list-style:none;padding:0;margin:10px 0;font-size:13px;color:var(--mut)}
 .fllog li:first-child{color:var(--ink);font-weight:800}
+/* 3.211: pestañas Mar enemigo / Tu flota, último disparo, apuntar y ¡Fuego!, palabra grande y ventana de tu flota */
+.fltabs{display:flex;gap:8px;margin:6px 0 10px}
+.fltabs .btn{flex:1;min-height:44px;position:relative;display:flex;align-items:center;justify-content:center;gap:6px}
+.flnuevo{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#E0243A;color:#fff;font:800 12px/20px Nunito,sans-serif;text-align:center}
+.flult{height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px;padding:0 8px;background:var(--card);border:2px solid var(--line);border-radius:12px;font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden}
+#flTurno{height:30px;min-height:30px;box-sizing:border-box;margin:10px 0;padding:0;line-height:1;white-space:nowrap}
+.fltab .cel.mira::before{content:"";position:absolute;inset:8%;background:url(../../../img/naval/objetivo.webp) center/contain no-repeat;z-index:3;pointer-events:none}
+.fltab .cel.mira{box-shadow:inset 0 0 0 3px var(--yel);z-index:2}
+/* palabra grande, 0,5 s */
+.flpal{position:fixed;left:50%;top:46%;z-index:120;pointer-events:none;white-space:nowrap;font-size:clamp(54px,24vw,118px);line-height:1;letter-spacing:.01em;-webkit-text-stroke:calc(.06em) var(--bd);paint-order:stroke fill;text-shadow:0 .05em 0 var(--bd),0 .09em .18em rgba(0,0,0,.45);transform:translate(-50%,-50%) rotate(var(--giro));animation:flpal .5s ease-out forwards}
+@keyframes flpal{0%{transform:translate(-50%,-50%) rotate(var(--giro)) scale(.3);opacity:0}22%{transform:translate(-50%,-50%) rotate(var(--giro)) scale(1.18);opacity:1}65%{transform:translate(-50%,-50%) rotate(var(--giro)) scale(1);opacity:1}100%{transform:translate(-50%,-50%) rotate(var(--giro)) scale(1.06);opacity:0}}
+@media (prefers-reduced-motion:reduce){.flpal{animation:flpalr .5s linear forwards}@keyframes flpalr{0%,80%{opacity:1}100%{opacity:0}}}
+/* ventana con tu flota: centrada, con el mismo margen por los cuatro lados */
+.flpop{position:fixed;inset:0;z-index:110;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(10,18,40,.62)}
+.flpopc{width:100%;max-width:440px;max-height:100%;overflow:auto;box-sizing:border-box;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.flpopc h3{margin:0 0 2px;font:800 19px 'Baloo 2',system-ui,sans-serif;color:var(--ink)}
+.flpopc p{margin:0 0 8px;color:var(--mut);font-size:14px}
+.flpopc .btn{width:100%;margin-top:12px;min-height:46px}
+.flpopc .fltab.grande{width:100%}
+.flpal.tocado,.flpal.hundido{font-size:clamp(44px,16.5vw,88px)}
