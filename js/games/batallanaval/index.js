@@ -18,7 +18,7 @@ export function validar(d) {
 export const migrarV1 = d => d;
 export function resumen(d) {
   const s = d.s, nom = F.nombres(s);
-  if (s.fase === 'fin') return { texto: s.modo === 'cpu' ? (s.ganador === 0 ? '¡Ganaste!' : 'Ganó la CPU') : `Ganó ${nom[s.ganador]}`, fin: true };
+  if (s.fase === 'fin') return { texto: `Ganó ${nom[s.ganador]}`, fin: true };
   if (s.fase === 'colocar' || !F.completa(s, 0) || !F.completa(s, 1)) return { texto: `${F.FLOTAS[s.flota].nombre} · colocando barcos`, fin: false };
   return { texto: `${F.FLOTAS[s.flota].nombre} · quedan ${F.quedan(s, 1).length} barcos rivales${s.modo === 'dos' ? '' : ` · ${F.NIVEL[s.nivel]}`}`, fin: false };
 }
@@ -40,7 +40,7 @@ export async function mount(r, a) {
     salir: () => { clearTimeout(timer); api.borrar(); location.hash = '#/cat/tablero'; },
     pausar: () => clearTimeout(timer),
     reanudar: () => { if (S && S.fase !== 'fin') bucle(); },
-    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['cpu', 'Contra CPU'], ['dos', '2 jugadores']] }, { clave: 'nivel', titulo: 'Dificultad', visible: v.modo === 'cpu', opciones: Object.entries(F.NIVEL) }, { clave: 'flota', titulo: 'Flota', opciones: Object.entries(F.FLOTAS).map(([k, f]) => [k, f.nombre]) }, { clave: 'tocar', titulo: 'Barcos juntos', opciones: [[false, 'No se tocan'], [true, 'Pueden tocarse']] }, { clave: 'repetir', titulo: 'Al acertar', opciones: [[true, 'Vuelves a disparar'], [false, 'Pasa el turno']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
+    config: { valores: () => ({ ...cfg }), grupos: v => [{ clave: 'modo', titulo: 'Modo', opciones: [['cpu', 'Contra la CPU'], ['dos', '2 Jugadores']] }, { clave: 'nivel', titulo: 'Dificultad', visible: v.modo === 'cpu', opciones: Object.entries(F.NIVEL) }, { clave: 'flota', titulo: 'Flota', opciones: Object.entries(F.FLOTAS).map(([k, f]) => [k, f.nombre]) }, { clave: 'tocar', titulo: 'Barcos juntos', opciones: [[false, 'No se tocan'], [true, 'Pueden tocarse']] }, { clave: 'repetir', titulo: 'Al acertar', opciones: [[true, 'Vuelves a disparar'], [false, 'Pasa el turno']] }], aplicar: v => { Object.assign(cfg, v); empezar(); } } });
   api.menu([{ texto: 'Nueva partida', accion: nuevaSetup }, { texto: '🎨 Apariencia', accion: () => asp.abrir() }, { texto: '📖 Reglas', accion: reglas }]);
   if (S) { armar(); pintar(); bucle(); } else setup();
 }
@@ -52,7 +52,7 @@ function setup() {
   S = null; clearTimeout(timer); quitaPop();
   const seg = (k, ops) => `<div class="seg">${ops.map(([v, l]) => `<button class="btn ${cfg[k] === v ? 'on' : ''}" data-cfg="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   root.innerHTML = `<p class="note">Coloca tu flota en secreto y dispara por coordenadas al mar enemigo. Gana quien hunda antes todos los barcos del rival.</p>
-    <div class="bar"><span class="lbl">Modo</span>${seg('modo', [['cpu', 'Contra CPU'], ['dos', '2 jugadores']])}</div>
+    <div class="bar"><span class="lbl">Modo</span>${seg('modo', [['cpu', 'Contra la CPU'], ['dos', '2 Jugadores']])}</div>
     ${cfg.modo === 'cpu' ? `<div class="bar"><span class="lbl">Dificultad</span>${seg('nivel', Object.entries(F.NIVEL))}</div>` : ''}
     <div class="bar"><span class="lbl">Flota</span>${seg('flota', Object.entries(F.FLOTAS).map(([k, f]) => [k, f.nombre]))}</div>
     <p class="note">${F.FLOTAS[cfg.flota].desc}</p>
@@ -81,7 +81,7 @@ function tablero(id, p, tipo, opts = {}) {
   const mios = tipo === 'propio' ? S.barcos[p] : (opts.revelar ? S.barcos[rival] : []);
   const enBarco = new Map(); mios.forEach((b, k) => b.celdas && b.celdas.forEach((c, j) => enBarco.set(c, { k, j, len: b.len, nombre: b.nombre, v: b.len > 1 && b.celdas[1] - b.celdas[0] === n })));
   const ult = S.ultimo && (tipo === 'propio' ? S.ultimo.p === rival : S.ultimo.p === p) ? S.ultimo.i : -1;
-  let h = `<div class="fltab ${tipo} ${opts.clase || ''}" id="${id}" style="--n:${n}" role="grid" aria-label="${tipo === 'propio' ? 'Tu flota' : 'Mar enemigo'}"><span class="esq"></span>`;
+  let h = `<div class="fltab ${tipo} ${opts.clase || ''}" id="${id}" style="--n:${n}" role="grid" aria-label="${tipo === 'propio' ? 'Flota propia' : 'Flota enemiga'}"><span class="esq"></span>`;
   for (let c = 0; c < n; c++) h += `<span class="cab">${c + 1}</span>`;
   for (let f = 0; f < n; f++) {
     h += `<span class="cab">${F.LETRAS[f]}</span>`;
@@ -111,45 +111,45 @@ function aplicarFichas() {
 function pintar() {
   aplicarFichas();
   if (!S || !$('#flCuerpo')) return;
-  const nom = F.nombres(S), cuerpo = $('#flCuerpo'), msg = $('#flMsg');
+  const nom = F.nombres(S), largo = F.nombresLargos(S), cuerpo = $('#flCuerpo'), msg = $('#flMsg');
   if (S.fase === 'colocar') {
     const p = S.colocando, B = S.barcos[p];
     if (B[sel] && B[sel].celdas && B.some(b => !b.celdas)) sel = B.findIndex(b => !b.celdas);
-    msg.innerHTML = `<b>${S.modo === 'dos' ? esc(nom[p]) + ': c' : 'C'}oloca tu flota.</b> Elige un barco y toca la casilla de su proa. Toca un barco ya colocado para moverlo.`;
+    msg.innerHTML = `<b>${esc(nom[p])}: coloca tu flota.</b> Elige un barco y toca la casilla de su proa. Toca un barco ya colocado para moverlo.`;
     cuerpo.innerHTML = `${tablero('flPropio', p, 'propio', { clase: 'grande colocando', marcado: sel })}
       <div class="flpaleta">${B.map((b, k) => `<button type="button" class="flb ${k === sel ? 'sel' : ''} ${b.celdas ? 'puesto' : ''}" data-barco="${k}" aria-label="${b.nombre} de ${b.len}${b.celdas ? ', colocado' : ''}"><span>${'<i></i>'.repeat(b.len)}</span><small>${b.nombre}</small></button>`).join('')}</div>
       <div class="mk mka"><button class="btn" data-ac="girar">${vertical ? '↕️ Vertical' : '↔️ Horizontal'}</button><button class="btn" data-ac="azar">🎲 Al azar</button><button class="btn" data-ac="limpiar">🧹 Quitar</button><button class="btn on" data-ac="listo" ${F.completa(S, p) ? '' : 'disabled'}>✔ ¡Listo!</button></div>`;
   } else if (S.fase === 'pasar') {
     const sig = S.siguiente, u = S.ultimo;
     msg.innerHTML = '';
-    cuerpo.innerHTML = `<div class="flpasa"><div class="ico">📱</div><h3>Pasa el móvil a ${esc(nom[sig.p])}</h3>
+    cuerpo.innerHTML = `<div class="flpasa"><div class="ico">📱</div><h3>Pasa el móvil a ${esc(largo[sig.p])}</h3>
       <p>${u && sig.tipo === 'jugar' ? `Último disparo de ${esc(nom[u.p])}: ${F.nombreCasilla(S.n, u.i)} → <b>${u.res}</b>.` : sig.tipo === 'colocar' ? `${esc(nom[sig.p])} coloca ahora su flota. ¡Que no mire nadie!` : '¡Empieza la batalla!'}</p>
-      <button class="btn on" data-ac="continuar">Soy ${esc(nom[sig.p])}, continuar</button></div>`;
+      <button class="btn on" data-ac="continuar">Soy ${esc(largo[sig.p])}, continuar</button></div>`;
   } else {
     const yo = S.modo === 'cpu' ? 0 : S.turno, rival = 1 - yo, fin = S.fase === 'fin', miTurno = !fin && (S.modo === 'dos' || S.turno === 0);
     const c = S.cuenta[yo], pct = c.t ? Math.round(c.a / c.t * 100) : 0;
     const cuantos = t => t.filter(x => x >= 1 && x <= 3).length, nuevos = Math.max(0, cuantos(S.tiros[rival]) - vistoCPU);
     if (vista === 'propio') vistoCPU = cuantos(S.tiros[rival]);
     msg.innerHTML = '';
-    let turno;   // texto de turno estándar (debajo del tablero, como Cuatro en Línea o Damas)
-    if (fin) turno = S.modo === 'cpu' ? (S.ganador === 0 ? '🏆 <b>¡Has hundido toda la flota enemiga!</b>' : '💥 <b>La CPU ha hundido tu flota.</b>') : `🏆 <b>¡${esc(nom[S.ganador])} gana!</b>`;
-    else if (!miTurno) turno = '🎯 La CPU está apuntando…';
-    else turno = `${S.modo === 'dos' ? `<b>${esc(nom[yo])}</b>: tu turno` : '<b>Tu turno</b>'} · toca una casilla del mar enemigo`;
+    let turno;   // texto de turno, integrado en la caja inferior (borde discontinuo estándar)
+    if (fin) turno = `🏆 <b>¡Gana ${esc(nom[S.ganador])}!</b>`;
+    else if (!miTurno) turno = `🎯 Turno de <b>${esc(nom[S.turno])}</b>: apuntando…`;
+    else turno = `🎯 Turno de <b>${esc(nom[yo])}</b>: elige una casilla`;
     const u = S.ultimo, ico = { agua: '💧', tocado: '💥', hundido: '☠️' };
-    const ultTxt = !u ? 'Empieza la batalla' : `${ico[u.res]} ${S.modo === 'cpu' ? (u.p === 0 ? 'Disparaste a' : 'La CPU disparó a') : esc(nom[u.p]) + ' disparó a'} <b>${F.nombreCasilla(S.n, u.i)}</b>: <b>${u.res === 'agua' ? 'agua' : u.res === 'tocado' ? '¡tocado!' : '¡hundido!'}</b>`;
-    const pestanas = `<div class="fltabs"><button type="button" class="btn ${vista === 'rival' ? 'on' : ''}" data-ac="vista" data-v="rival">🎯 Mar enemigo</button><button type="button" class="btn ${vista === 'propio' ? 'on' : ''}" data-ac="vista" data-v="propio">⚓ ${S.modo === 'cpu' ? 'Tu flota' : 'Flota de ' + esc(nom[yo])}${vista === 'rival' && nuevos ? `<span class="flnuevo" aria-label="${nuevos} disparos nuevos">${nuevos}</span>` : ''}</button></div>`;
-    const filaTurno = `<div class="mk-txt duMsg" id="flTurno" role="status" aria-live="polite">${turno}</div>`;
+    const ultTxt = !u ? '⚓ Empieza la batalla' : `${ico[u.res]} <b>${esc(nom[u.p])}</b> disparó a <b>${F.nombreCasilla(S.n, u.i)}</b>: <b>${u.res === 'agua' ? 'agua' : u.res === 'tocado' ? '¡tocado!' : '¡hundido!'}</b>`;
+    const pestanas = `<div class="fltabs">${[0, 1].map(k => { const propio = k === yo; return `<button type="button" class="btn ${(vista === 'propio') === propio ? 'on' : ''}" data-ac="vista" data-v="${propio ? 'propio' : 'rival'}">${propio ? '⚓' : '🎯'} Flota ${esc(nom[k])}${propio && vista === 'rival' && nuevos ? `<span class="flnuevo" aria-label="${nuevos} disparos nuevos">${nuevos}</span>` : ''}</button>`; }).join('')}</div>`;
+    const filaTurno = `<div class="msg flcaja" id="flTurno" role="status" aria-live="polite"><div>${ultTxt}</div><div>${turno}</div></div>`;
     if (vista === 'propio') {
-      cuerpo.innerHTML = `${pestanas}<div class="flult">${ultTxt}</div>
-        <div class="flcab"><b>⚓ ${S.modo === 'cpu' ? 'Tu flota' : `Flota de ${esc(nom[yo])}`}</b>${listaBarcos(rival, yo)}</div>
+      cuerpo.innerHTML = `${pestanas}
+        <div class="flcab"><b>⚓ Flota ${esc(nom[yo])}</b>${listaBarcos(rival, yo)}</div>
         ${tablero('flPropio', yo, 'propio', { clase: 'grande' })}${filaTurno}`;
     } else {
       if (apunta >= 0 && (!miTurno || S.tiros[yo][apunta] !== 0)) apunta = -1;
       const apuntada = apunta >= 0;
-      cuerpo.innerHTML = `${pestanas}<div class="flult">${ultTxt}</div>
-        <div class="flcab"><b>🎯 Mar enemigo</b><span>Disparos ${c.t} · aciertos ${pct} %</span></div>
+      cuerpo.innerHTML = `${pestanas}
+        <div class="flcab"><b>🎯 Flota ${esc(nom[rival])}</b><span>Disparos ${c.t} · aciertos ${pct} %</span></div>
         ${tablero('flRival', yo, 'rival', { clase: `grande ${miTurno ? 'activo' : ''}`, revelar: fin })}${filaTurno}
-        <div class="flcab"><span>Barcos de ${S.modo === 'cpu' ? 'la CPU' : esc(nom[rival])}:</span>${listaBarcos(yo, rival)}</div>
+        <div class="flcab"><span>Barcos de ${esc(nom[rival])}:</span>${listaBarcos(yo, rival)}</div>
         ${fin ? '' : `<div class="mk mka"><button class="btn" data-ac="pista" ${miTurno ? '' : 'disabled'}>💡 Pista</button><button class="btn on" data-ac="fuego" ${miTurno && apuntada ? '' : 'disabled'}>🔥 ${apuntada ? `¡Fuego! · ${F.nombreCasilla(S.n, apunta)}` : 'Apunta primero'}</button></div>`}`;
     }
   }
@@ -228,8 +228,8 @@ function palabra(res) {
 function abrePop() {
   if (!S || !pop || !root) return;
   const yo = S.modo === 'cpu' ? 0 : S.turno, d = document.createElement('div');
-  d.className = 'flpop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Tu flota');
-  d.innerHTML = `<div class="flpopc"><h3>${pop.res === 'hundido' ? '☠️ ¡Te han hundido el ' + esc((pop.barco || 'barco').toLowerCase()) + '!' : '💥 ¡La CPU te ha tocado!'}</h3>
+  d.className = 'flpop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Flota ' + F.nombres(S)[yo]);
+  d.innerHTML = `<div class="flpopc"><h3>${pop.res === 'hundido' ? `☠️ ¡${esc(F.nombres(S)[1 - yo])} ha hundido el ${esc((pop.barco || 'barco').toLowerCase())} de ${esc(F.nombres(S)[yo])}!` : `💥 ¡${esc(F.nombres(S)[1 - yo])} ha tocado un barco de ${esc(F.nombres(S)[yo])}!`}</h3>
     <p>Disparo en <b>${F.nombreCasilla(S.n, S.ultimo.i)}</b></p>${tablero('flPop', yo, 'propio', { clase: 'grande' })}
     <button type="button" class="btn on" data-ac="cerrarpop">Continuar</button></div>`;
   (root.closest('.juego') || root).appendChild(d); d.querySelector('[data-ac=cerrarpop]').focus({ preventScroll: true });
@@ -280,7 +280,7 @@ function teclado(e) {
 function reglas() {
   api.modal('Batalla Naval', `<ul><li>Cada jugador coloca su flota en secreto en su tablero. Los barcos van en horizontal o vertical${cfg.tocar ? '' : ' y, si eliges «No se tocan», no pueden tocarse ni en diagonal'}.</li>
     <li><b>Colocar</b>: elige un barco abajo, decide ↔️/↕️ y toca la casilla de la proa (si no cabe así, se prueba girado). Toca un barco colocado para moverlo, o usa 🎲 Al azar.</li>
-    <li><b>Disparar</b>: toca una casilla del mar enemigo. Verás <b>agua</b> (punto), <b>tocado</b> (🔥) o <b>hundido</b> (barco a la vista). Con «Vuelves a disparar», si aciertas sigues tirando.</li>
+    <li><b>Disparar</b>: toca una casilla de la flota rival. Verás <b>agua</b> (punto), <b>tocado</b> (🔥) o <b>hundido</b> (barco a la vista). Con «Vuelves a disparar», si aciertas sigues tirando.</li>
     <li>Cuando hundes un barco y no se pueden tocar, sus casillas vecinas se marcan solas como agua.</li>
     <li>Debajo ves los barcos que le quedan al rival y los tuyos; los hundidos aparecen tachados.</li>
     <li>💡 <b>Pista</b> marca la casilla con más probabilidad de esconder un barco (con lo que tú sabes, sin trampas).</li>

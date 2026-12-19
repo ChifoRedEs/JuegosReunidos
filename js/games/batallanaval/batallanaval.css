@@ -66,10 +66,12 @@
 .fllog li:first-child{color:var(--ink);font-weight:800}
 /* 3.211: pestañas Mar enemigo / Tu flota, último disparo, apuntar y ¡Fuego!, palabra grande y ventana de tu flota */
 .fltabs{display:flex;gap:8px;margin:6px 0 10px}
-.fltabs .btn{flex:1;min-height:44px;position:relative;display:flex;align-items:center;justify-content:center;gap:6px}
+.fltabs .btn{white-space:nowrap;font-size:14px;padding-left:6px;padding-right:6px;flex:1;min-height:44px;position:relative;display:flex;align-items:center;justify-content:center;gap:6px}
 .flnuevo{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#E0243A;color:#fff;font:800 12px/20px Nunito,sans-serif;text-align:center}
+.flcaja{margin:10px 0;padding:6px 10px;min-height:56px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:2px;font-size:13.5px;line-height:1.25}
+.flcaja>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .flult{height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px;padding:0 8px;background:var(--card);border:2px solid var(--line);border-radius:12px;font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden}
-#flTurno{height:30px;min-height:30px;box-sizing:border-box;margin:10px 0;padding:0;line-height:1;white-space:nowrap}
+
 .fltab .cel.mira::before{content:"";position:absolute;inset:8%;background:url(../../../img/naval/objetivo.webp) center/contain no-repeat;z-index:3;pointer-events:none}
 .fltab .cel.mira{box-shadow:inset 0 0 0 3px var(--yel);z-index:2}
 /* palabra grande, 0,5 s */

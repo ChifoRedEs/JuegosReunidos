@@ -71,11 +71,12 @@ export function crear({ flota = 'espanola', modo = 'cpu', nivel = 'medio', tocar
   if (S.modo === 'cpu') alAzar(S, 1);
   return S;
 }
-export const nombres = S => (S.modo === 'cpu' ? ['Tú', 'CPU'] : ['Jugador UNO', 'Jugador DOS']);
+export const nombres = S => (S.modo === 'cpu' ? ['Jug. UNO', 'CPU'] : ['Jug. UNO', 'Jug. DOS']);
+export const nombresLargos = S => (S.modo === 'cpu' ? ['Jugador UNO', 'Contra la CPU'] : ['Jugador UNO', 'Jugador DOS']);
 const log = (S, t) => { S.log.unshift(t); if (S.log.length > 6) S.log.length = 6; };
 export function listo(S, p) {
   if (S.fase !== 'colocar' || S.colocando !== p || !completa(S, p)) return false;
-  if (S.modo === 'cpu') { S.fase = 'jugar'; S.turno = 0; log(S, '¡Empieza la batalla! Dispara al mar enemigo.'); }
+  if (S.modo === 'cpu') { S.fase = 'jugar'; S.turno = 0; log(S, '¡Empieza la batalla! Dispara a la flota de la CPU.'); }
   else if (p === 0) { S.fase = 'pasar'; S.siguiente = { tipo: 'colocar', p: 1 }; }
   else { S.fase = 'pasar'; S.siguiente = { tipo: 'jugar', p: 0 }; log(S, '¡Empieza la batalla!'); }
   return true;
@@ -103,7 +104,7 @@ export function disparar(S, p, i) {
   }
   S.ultimo = { p, i, res };
   log(S, `${nom}: ${nombreCasilla(S.n, i)} → ${res === 'agua' ? 'agua' : res === 'tocado' ? '¡tocado!' : `¡hundido! (${barco.toLowerCase()})`}`);
-  if (S.barcos[rival].every(b => hundido(S, rival, b))) { S.fase = 'fin'; S.ganador = p; log(S, `¡${nom} ${S.modo === 'cpu' && p === 0 ? 'hundes' : 'hunde'} toda la flota!`); return { res, barco, fin: true }; }
+  if (S.barcos[rival].every(b => hundido(S, rival, b))) { S.fase = 'fin'; S.ganador = p; log(S, `¡${nom} hunde toda la flota!`); return { res, barco, fin: true }; }
   if (res === 'agua' || !S.repetir) {
     if (S.modo === 'dos') { S.fase = 'pasar'; S.siguiente = { tipo: 'jugar', p: rival }; } else S.turno = rival;
   }
