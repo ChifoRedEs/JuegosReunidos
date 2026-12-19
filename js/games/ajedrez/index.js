@@ -3,7 +3,7 @@ import { esc } from '../../core/dom.js';
 import { bandejaHTML, pintaBandeja, iconoAbajo, iconoArriba } from '../../core/bandeja.js';
 import { gruposFichas, estilo, claro, oscuro, luz } from '../../core/fichas.js';
 import { VARIANTES, estadoInicial, jugadas, aplicar, validarEstado, ia, reglasHTML, rendirse, jaque, de, a, coronacion, NOMBRE_PIEZA, aPGN, dePGN } from './reglas.js';
-import { grupoTableroDN, grupoTableros, variante, coloresCasillas } from '../../core/aspectos.js';
+import { grupoTableroDN, grupoTableros, mosaico, coloresCasillas } from '../../core/aspectos.js';
 import { FICHAS_JUG, tituloJug, gruposColorEstandar, hexFicha, variablesTexturas, tintarTodas, hexDe } from '../../core/tinte.js';
 
 const GLIFO = ['', '♟', '♞', '♝', '♜', '♛', '♚'].map(g => g && g + '\uFE0E');   // \uFE0E: forzar el dibujo de texto (no emoji)
@@ -228,9 +228,10 @@ function pintar(eReal, ctx) {
   const destinos = new Map(); if (sel != null) legal.filter(m => de(m) === sel).forEach(m => destinos.set(a(m), true));
   const pd = ctx.pista != null ? de(ctx.pista) : -1, pa = ctx.pista != null ? a(ctx.pista) : -1, ult = e.ult || [];
   const puede = ctx.puedeJugar() && !revisando;
+  const mos = mosaico(8, ctx.valores().tableros);
   celdas.forEach((c, d) => {
     const sq = casillaDe(d), r = sq >> 3, f = sq & 7, p = e.b[sq];
-    const cls = 'sq v' + variante(d) + ' ' + ((r + f) & 1 ? 'osc' : 'cla') + (ult.includes(sq) ? ' ult' : '') + (sel === sq ? ' sel' : '') + (destinos.has(sq) && marcas ? (p || (e.ep === sq && (e.b[sel] & 7) === 1) ? ' dcap' : ' dest') : '')
+    const cls = 'sq v' + mos[d].v + ' o' + mos[d].o + ' ' + ((r + f) & 1 ? 'osc' : 'cla') + (ult.includes(sq) ? ' ult' : '') + (sel === sq ? ' sel' : '') + (destinos.has(sq) && marcas ? (p || (e.ep === sq && (e.b[sel] & 7) === 1) ? ' dcap' : ' dest') : '')
       + (destinos.has(sq) && !marcas ? ' dsin' : '') + (jq === sq ? ' jaque' : '') + (sq === pd || sq === pa ? ' pista' : '') + (puede && p && color(p) === e.turn ? ' mia' : '');
     if (c.className !== cls) c.className = cls;
     const pc = c.lastElementChild, k = String(p);

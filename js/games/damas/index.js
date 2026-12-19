@@ -3,7 +3,7 @@ import { crearDuelo } from '../../core/duelo.js';
 import { bandejaHTML, pintaBandeja, iconoAbajo, iconoArriba } from '../../core/bandeja.js';
 import { REGLAS, esRey, dueno, contar, fichasIniciales } from './reglas.js';
 import { R, estadoInicial, jugadas, aplicar, validarEstado, ia, lista } from './motor.js';
-import { grupoTableroDN, grupoTableros, variante, coloresCasillas } from '../../core/aspectos.js';
+import { grupoTableroDN, grupoTableros, mosaico, coloresCasillas } from '../../core/aspectos.js';
 import { estilo, claro, oscuro, luz } from '../../core/fichas.js';
 import { FICHAS_JUG, tituloJug, gruposColorEstandar, hexFicha, variablesTexturas, variablesTintadas, matDe, MATERIALES } from '../../core/tinte.js';
 
@@ -75,13 +75,14 @@ function pintar(e, ctx, v, mismo = false) {
   const ult = new Set(e.ult ? e.ult.path.map(pos) : []), rutaS = new Set(ruta ? ruta.map(pos) : []), sig = new Set(), hint = new Set();
   if (ruta) candidatas().forEach(m => { const q = m.path[ruta.length]; if (q) sig.add(pos(q)); });
   if (ctx.pista != null && jug[ctx.pista]) jug[ctx.pista].path.forEach(q => hint.add(pos(q)));
+  const mos = mosaico(n, ctx.valores().tableros);
   for (let dr = 0; dr < n; dr++) for (let dc = 0; dc < n; dc++) {
     const [r, c] = real(dr, dc, n, flip), p = e.b[r][c], k = pos([r, c]), s = cells[dr * n + dc];
     const fl = (ult.has(k) ? 'l' : '') + (ruta && igual(ruta[0], [r, c]) ? 's' : rutaS.has(k) ? 'r' : '') + (sig.has(k) ? 't' : '') + (hint.has(k) ? 'h' : '');
     const key = (p || '') + '|' + fl + '|' + flip;
     if (s.dataset.k === key) continue;
     s.dataset.k = key;
-    s.className = 'sq v' + variante(dr * n + dc) + ((dr + dc) % 2 ? ' d' : '') + [...fl].map(x => ' ' + x).join('');
+    s.className = 'sq v' + mos[dr * n + dc].v + ' o' + mos[dr * n + dc].o + ((dr + dc) % 2 ? ' d' : '') + [...fl].map(x => ' ' + x).join('');
     s.innerHTML = p ? `<div class="pc fx ${dueno(p)}${esRey(p) ? ' rey' : ''}">${esRey(p) ? '♛\uFE0E' : ''}</div>` : '';
     if ((dr + dc) % 2) s.setAttribute('aria-label', `Fila ${r + 1}, columna ${c + 1}, ${p ? (dueno(p) === 'w' ? 'ficha blanca' : 'ficha roja') + (esRey(p) ? ' dama' : '') : 'vacía'}`);
   }

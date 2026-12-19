@@ -26,9 +26,30 @@ export const grupoTableroDN = (titulo = 'Paleta de color') => ({ clave: 'tablero
 // «Tableros» (Ajedrez y Damas): estilos preconfigurados = marco + mesa + texturas de casilla (css/base.css, img/tableros/), o «Aleatorio» (uno distinto en cada partida nueva).
 export const grupoTableros = () => ({ clave: 'tableros', titulo: 'Tableros', icono: '♟️', ventana: true, forma: 'tapete', def: 'azar', opciones: [
   { id: 'azar', nombre: 'Aleatorio', azar: true, icono: '🎲' },
-  ...[['madera', 'Torneo de madera'], ['marmol', 'Mármol clásico'], ['mapa', 'Mapa antiguo'], ['piedra', 'Castillo de piedra'], ['jardin', 'Jardín'], ['ebano', 'Ébano y latón'], ['pizarra', 'Pizarra nocturna']].map(([id, nombre]) => ({ id, nombre, img: `img/tableros/mini-${id}.webp` })) ] });
-// Variante (1-4) de la textura de cada casilla: fija por posición, repartida sin patrón visible
-export const variante = i => (Math.imul(i + 3, 2654435761) >>> 13) % 4 + 1;
+  ...[['madera', 'Madera de torneo'], ['marmol', 'Mármol'], ['cuero', 'Cuero y latón'], ['piedra', 'Piedra de castillo'], ['mapa', 'Pergamino'], ['metal', 'Chapa de metal'], ['hielo', 'Hielo y cristal']].map(([id, nombre]) => ({ id, nombre, img: `img/tableros/mini-${id}.webp` })) ] });
+// Tableros con imagen: cada casilla lleva una de las imágenes del estilo (clase vN) y un giro de la hoja (clase oN).
+// nv = imágenes por color; no = giros usables (madera: 4, para conservar las vetas horizontales)
+const MOSAICO = { madera: { nv: 3, no: 4 }, metal: { nv: 1, no: 8 } };
+const _mos = new Map();
+export function mosaico(n, estilo) {
+  const { nv, no } = MOSAICO[estilo] || { nv: 3, no: 8 }, k = n + '|' + nv + '|' + no;
+  if (_mos.has(k)) return _mos.get(k);
+  let s = 20261219; const R = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = (t + Math.imul(t ^ t >>> 7, 61 | t)) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const res = [], cnt = {};
+  for (let i = 0; i < n * n; i++) {
+    const r = i / n | 0, c = i % n, col = (r + c) & 1;
+    // casillas del mismo color ya asignadas a su alrededor: no se repite imagen+giro con ninguna
+    const veci = [[r - 1, c - 1], [r - 1, c + 1], [r, c - 2], [r - 2, c]].filter(([a, b]) => a >= 0 && b >= 0 && b < n).map(([a, b]) => res[a * n + b]);
+    let best = null, bs = 1e9;
+    for (let v = 1; v <= nv; v++) for (let o = 0; o < no; o++) {
+      if (veci.some(q => q.v === v && q.o === o)) continue;
+      const key = col + '.' + v + '.' + o, sc = (cnt[key] || 0) + R() * .5;
+      if (sc < bs) { bs = sc; best = { v, o, key }; }
+    }
+    cnt[best.key] = (cnt[best.key] || 0) + 1; res.push({ v: best.v, o: best.o });
+  }
+  _mos.set(k, res); return res;
+}
 // Colores derivados de la paleta de Tablero para teñir las casillas de imagen (Akari, Futoshiki): cel, luz, dado, muro, acc
 const mezcla = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 // Damas y Ajedrez: colores de las casillas claras (l) y oscuras (d) y del marco (bd) a partir de la paleta estándar de Tablero (día / noche)
