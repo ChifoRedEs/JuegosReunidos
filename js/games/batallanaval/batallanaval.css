@@ -86,3 +86,4 @@
 .flpopc .btn{width:100%;margin-top:12px;min-height:46px}
 .flpopc .fltab.grande{width:100%}
 .flpal.tocado,.flpal.hundido{font-size:clamp(44px,16.5vw,88px)}
+.flmsg:empty{display:none}

@@ -141,19 +141,16 @@ function pintar() {
     const filaTurno = `<div class="msg flcaja" id="flTurno" role="status" aria-live="polite"><div>${ultTxt}</div><div>${turno}</div></div>`;
     if (vista === 'propio') {
       cuerpo.innerHTML = `${pestanas}
-        <div class="flcab"><b>⚓ Flota ${esc(nom[yo])}</b>${listaBarcos(rival, yo)}</div>
         ${tablero('flPropio', yo, 'propio', { clase: 'grande' })}${filaTurno}`;
     } else {
       if (apunta >= 0 && (!miTurno || S.tiros[yo][apunta] !== 0)) apunta = -1;
       const apuntada = apunta >= 0;
       cuerpo.innerHTML = `${pestanas}
-        <div class="flcab"><b>🎯 Flota ${esc(nom[rival])}</b><span>Disparos ${c.t} · aciertos ${pct} %</span></div>
         ${tablero('flRival', yo, 'rival', { clase: `grande ${miTurno ? 'activo' : ''}`, revelar: fin })}${filaTurno}
-        <div class="flcab"><span>Barcos de ${esc(nom[rival])}:</span>${listaBarcos(yo, rival)}</div>
         ${fin ? '' : `<div class="mk mka"><button class="btn" data-ac="pista" ${miTurno ? '' : 'disabled'}>💡 Pista</button><button class="btn on" data-ac="fuego" ${miTurno && apuntada ? '' : 'disabled'}>🔥 ${apuntada ? `¡Fuego! · ${F.nombreCasilla(S.n, apunta)}` : 'Apunta primero'}</button></div>`}`;
     }
   }
-  $('#flLog').innerHTML = S.log.map(l => `<li>${esc(l)}</li>`).join('');
+  $('#flLog').innerHTML = '';   // los textos de turno y disparo viven solo en la caja discontinua
   efecto = null;
 }
 
