@@ -769,7 +769,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .juego[data-tableros]{--tbs-borde:10px}
 .juego[data-tableros] .axtab,.juego[data-tableros] .ck{border:var(--tbs-borde) solid transparent;border-image:var(--tbs-marco) 12 / var(--tbs-borde) stretch;border-radius:0}
 .juego[data-tableros] .axtw,.juego-damas[data-tableros] #duTab{position:relative;isolation:isolate}
-.juego[data-tableros] .axtw::before,.juego-damas[data-tableros] #duTab::before{content:"";position:absolute;inset:-8px -14px;z-index:-1;border-radius:16px;background:var(--tbs-mesa);box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),inset 0 0 40px rgba(0,0,0,.35);pointer-events:none}
+.juego[data-tableros] .axtw::before,.juego-damas[data-tableros] #duTab::before{content:"";position:absolute;inset:-8px;z-index:-1;border-radius:16px;background:var(--tbs-mesa);box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),inset 0 0 40px rgba(0,0,0,.35);pointer-events:none}
 .juego[data-tableros] :is(.axtab .sq.cla,.ck .sq:not(.d)){background:var(--tbs-c1) center/cover}
 .juego[data-tableros] :is(.axtab .sq.osc,.ck .sq.d){background:var(--tbs-o1) center/cover}
 
@@ -779,4 +779,5 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .juego[data-tableros] :is(.axtab .sq.osc,.ck .sq.d).v3{background-image:var(--tbs-o3)}
 .juego[data-tableros] :is(.axtab .sq.cla,.ck .sq:not(.d)).v4{background-image:var(--tbs-c4)}
 .juego[data-tableros] :is(.axtab .sq.osc,.ck .sq.d).v4{background-image:var(--tbs-o4)}
+.juego-damas[data-tableros] #duTab::before{bottom:auto;height:0;padding-bottom:calc(100% + 16px);box-sizing:content-box}   /* la mesa rodea solo el tablero, no la bandeja de piezas comidas */
 /* === fin TABLEROS === */
