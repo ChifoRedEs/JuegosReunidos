@@ -87,3 +87,6 @@
 .flpopc .fltab.grande{width:100%}
 .flpal.tocado,.flpal.hundido{font-size:clamp(44px,16.5vw,88px)}
 .flmsg:empty{display:none}
+
+/* 3.211.4: miniaturas de los barcos en la bandeja de colocación */
+.flb img{display:block;width:calc(var(--len) * 17px);max-width:100%;height:24px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));pointer-events:none}
