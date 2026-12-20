@@ -62,7 +62,7 @@ function setup() {
     ${pieMenu({})}`;
 }
 function armar() {
-  root.innerHTML = `<div class="flmsg" id="flMsg" role="status" aria-live="polite"></div>
+  root.innerHTML = `<div class="flmsg msg flcaja" id="flMsg" role="status" aria-live="polite"></div>
     <div id="flCuerpo"></div><ul class="fllog" id="flLog"></ul>
     ${api.barraHtml()}`;
 }
@@ -115,7 +115,7 @@ function pintar() {
   if (S.fase === 'colocar') {
     const p = S.colocando, B = S.barcos[p];
     if (B[sel] && B[sel].celdas && B.some(b => !b.celdas)) sel = B.findIndex(b => !b.celdas);
-    msg.innerHTML = `<b>${esc(nom[p])}: coloca tu flota.</b> Elige un barco y toca la casilla de su proa. Toca un barco ya colocado para moverlo.`;
+    msg.innerHTML = `<div><b>${esc(nom[p])}: coloca tu flota.</b></div><div>Elige un barco y toca la casilla de su proa.</div><div>Toca un barco ya colocado para moverlo.</div>`;
     cuerpo.innerHTML = `${tablero('flPropio', p, 'propio', { clase: 'grande colocando', marcado: sel })}
       <div class="flpaleta">${B.map((b, k) => `<button type="button" class="flb ${k === sel ? 'sel' : ''} ${b.celdas ? 'puesto' : ''}" data-barco="${k}" aria-label="${b.nombre} de ${b.len}${b.celdas ? ', colocado' : ''}"><span>${'<i></i>'.repeat(b.len)}</span><small>${b.nombre}</small></button>`).join('')}</div>
       <div class="mk mka"><button class="btn" data-ac="girar">${vertical ? '↕️ Vertical' : '↔️ Horizontal'}</button><button class="btn" data-ac="azar">🎲 Al azar</button><button class="btn" data-ac="limpiar">🧹 Quitar</button><button class="btn on" data-ac="listo" ${F.completa(S, p) ? '' : 'disabled'}>✔ ¡Listo!</button></div>`;
