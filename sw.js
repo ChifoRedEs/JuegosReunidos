@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // La lista de archivos y VERSION se regeneran con:  python tools/generar_sw.py
-const VERSION = 'jr-9266fb34e7';
+const VERSION = 'jr-def799fc8a';
 const ARCHIVOS = [
 /*ARCHIVOS-INICIO*/
 './',
@@ -676,23 +676,38 @@ const EXTRA = [
 './img/bombardeo/estrella.webp',
 './img/bombardeo/explosion.webp',
 './img/bombardeo/interrogante.webp',
+'./img/bombardeo/mini-alpes.webp',
+'./img/bombardeo/mini-campo.webp',
+'./img/bombardeo/mini-desierto.webp',
+'./img/bombardeo/mini-isla.webp',
+'./img/bombardeo/mini-puerto.webp',
+'./img/bombardeo/mini-ruinas.webp',
+'./img/bombardeo/mini-volcanico.webp',
 './img/bombardeo/ok.webp',
 './img/bombardeo/radar.webp',
 './img/bombardeo/suelo.webp',
 './img/bombardeo/area/arena-abierta.webp',
+'./img/bombardeo/area/arena-noche.webp',
 './img/bombardeo/area/arena.webp',
 './img/bombardeo/area/cesped-abierta.webp',
+'./img/bombardeo/area/cesped-noche.webp',
 './img/bombardeo/area/cesped.webp',
 './img/bombardeo/area/hielo.webp',
 './img/bombardeo/area/losas-abierta.webp',
 './img/bombardeo/area/losas.webp',
 './img/bombardeo/area/musgo-abierta.webp',
+'./img/bombardeo/area/musgo-noche.webp',
 './img/bombardeo/area/musgo.webp',
 './img/bombardeo/area/nieve-abierta.webp',
+'./img/bombardeo/area/nieve-noche.webp',
 './img/bombardeo/area/nieve.webp',
+'./img/bombardeo/area/playa-noche.webp',
+'./img/bombardeo/area/playa.webp',
 './img/bombardeo/area/rocas-abierta.webp',
+'./img/bombardeo/area/rocas-noche.webp',
 './img/bombardeo/area/rocas.webp',
 './img/bombardeo/area/tablas-abierta.webp',
+'./img/bombardeo/area/tablas-noche.webp',
 './img/bombardeo/area/tablas.webp',
 './img/bombardeo/area/tierra-abierta.webp',
 './img/bombardeo/area/tierra.webp',
@@ -3479,6 +3494,20 @@ const CARTAS_TODO = [
 './img/cartas/tapetes/arcoiris.webp',
 './img/cartas/tapetes/azul-claro.webp',
 './img/cartas/tapetes/azul-oscuro.webp',
+'./img/cartas/tapetes/bombardeo-alpes-noche.webp',
+'./img/cartas/tapetes/bombardeo-alpes.webp',
+'./img/cartas/tapetes/bombardeo-campo-noche.webp',
+'./img/cartas/tapetes/bombardeo-campo.webp',
+'./img/cartas/tapetes/bombardeo-desierto-noche.webp',
+'./img/cartas/tapetes/bombardeo-desierto.webp',
+'./img/cartas/tapetes/bombardeo-isla-noche.webp',
+'./img/cartas/tapetes/bombardeo-isla.webp',
+'./img/cartas/tapetes/bombardeo-puerto-noche.webp',
+'./img/cartas/tapetes/bombardeo-puerto.webp',
+'./img/cartas/tapetes/bombardeo-ruinas-noche.webp',
+'./img/cartas/tapetes/bombardeo-ruinas.webp',
+'./img/cartas/tapetes/bombardeo-volcanico-noche.webp',
+'./img/cartas/tapetes/bombardeo-volcanico.webp',
 './img/cartas/tapetes/ladrillos.webp',
 './img/cartas/tapetes/madera.webp',
 './img/cartas/tapetes/marmol.webp',
@@ -3546,7 +3575,7 @@ const DICC_TODO = [
 './data/diccionario/lemas-1f6f9c6b.txt'
 /*DICC-FIN*/
 ];
-const DESCARGA_MB = /*MB*/45/*MB-FIN*/;
+const DESCARGA_MB = /*MB*/47/*MB-FIN*/;
 // Tipografías de Google Fonts (Fraunces, Baloo 2, Chewy y Nunito): se guardan en una caché aparte que NO se borra al actualizar la app,
 // para que sin conexión los textos se vean igual que con internet. Debe ser la MISMA dirección que en index.html.
 const FUENTES = 'jr-fuentes', CARTAS = 'jr-cartas', DICC = 'jr-diccionario';      // cachés que se conservan entre versiones

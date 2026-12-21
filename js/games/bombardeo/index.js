@@ -9,9 +9,24 @@ const RETO = 'medio';
 const IMG = n => `<img class="em" src="img/bombardeo/${n}.webp" alt="" draggable="false">`;
 let S = null, nivel = 'medio', api = null, asp = null, root = null, crono = null, cel = [], cache = crearCache(), modo = 'abrir', pst = null, pstT = null, press = null, onKey = null, pulsando = false, ultLargo = 0;
 
-/* ---------- Apariencia · Área (imagen de las casillas ocultas; el CSS la aplica por data-area) ---------- */
-const AREAS = [['cesped', 'Césped'], ['tablas', 'Tablas'], ['losas', 'Losas'], ['rocas', 'Rocas'], ['tierra', 'Tierra'], ['arena', 'Arena'], ['nieve', 'Nieve'], ['musgo', 'Musgo']];
-const grupoArea = () => ({ clave: 'area', titulo: 'Área', icono: '🧱', ventana: true, forma: 'figura', def: 'cesped', opciones: AREAS.map(([id, nombre]) => ({ id, nombre, img: `img/bombardeo/area/${id}.webp` })) });
+/* ---------- Apariencia · Tableros (fondo + Área de las casillas, de día y de noche) ----------
+   Cada tablero = un fondo (img/cartas/tapetes/bombardeo-<id>[-noche].webp) + un Área (img/bombardeo/area/<área>[-noche].webp).
+   El día/noche lo marca el modo de la app. El fondo y el Área son grupos ocultos que se rellenan solos al elegir el tablero (sinc). */
+const TABLEROS = [['campo', 'Campo', 'cesped'], ['desierto', 'Desierto', 'arena'], ['volcanico', 'Volcán', 'rocas'], ['isla', 'Isla', 'playa'], ['puerto', 'Puerto', 'tablas'], ['ruinas', 'Ruinas', 'musgo'], ['alpes', 'Alpes', 'nieve']];
+const AREA_DE = Object.fromEntries(TABLEROS.map(([id, , ar]) => [id, ar]));
+const grupoTablerosBm = () => ({ clave: 'tableros', titulo: 'Tableros', icono: '🗺️', ventana: true, forma: 'tapete', def: 'azar', opciones: [
+  { id: 'azar', nombre: 'Aleatorio', azar: true, icono: '🎲' }, ...TABLEROS.map(([id, nombre]) => ({ id, nombre, img: `img/bombardeo/mini-${id}.webp` }))] });
+const grupoArea = () => ({ clave: 'area', titulo: 'Área', oculto: true, forma: 'figura', def: 'cesped',
+  opciones: TABLEROS.flatMap(([, , ar]) => [ar, ar + '-noche'].map(id => ({ id, nombre: id, img: `img/bombardeo/area/${id}.webp` }))) });
+// Pone el fondo y el Área que corresponden al tablero elegido y al modo (día / noche)
+function sinc() {
+  if (!asp || !root) return;
+  const b = asp.valores.tableros; if (!AREA_DE[b]) return;
+  const n = modoOscuro() ? '-noche' : '', t = `t-bombardeo-${b}${n}`, ar = AREA_DE[b] + n;
+  if (asp.valores.tapete !== t) asp.elegir('tapete', t);
+  if (asp.valores.area !== ar) asp.elegir('area', ar);
+  root.dataset.bm = b; root.dataset.bmn = n ? '1' : '';
+}
 
 /* ---------- validación / resumen ---------- */
 export function validar(d) {
@@ -42,11 +57,10 @@ export function resumen(d) {
 /* ---------- ciclo de vida ---------- */
 export async function mount(r, a) {
   api = a; root = r; modo = 'abrir'; pst = null; press = null; pulsando = false;
-  // Tapetes de día solo en modo Claro y los «-noche» solo en modo Nocturno (como los colores de tablero); «Aleatoria» incluida
-  const gF = { ...grupoFondo('#bmTab'), def: 't-n-campo-bombardeo', defModo: { claro: 't-n-campo-bombardeo', oscuro: 't-n-campo-bombardeo-noche' } };
-  gF.opciones = gF.opciones.map(o => o.img ? { ...o, modo: /-noche$/.test(o.id) ? 'oscuro' : 'claro' } : o.azar ? { ...o, solo: { includes: id => /-noche$/.test(id) === modoOscuro() } } : o);   // «Aleatoria» sortea solo entre los tapetes del modo actual (día en Claro, noche en Nocturno)
-  asp = api.aspecto([gF, { ...grupoTableroDN(), ocultarSi: { clave: 'tapete', empieza: 't-' } }, grupoArea()],
-    () => { cel.forEach(b => { b.dataset.k = ''; }); pintar(); });
+  const gF = { ...grupoFondo('#bmTab'), oculto: true, def: 't-bombardeo-campo' };
+  asp = api.aspecto([grupoTablerosBm(), gF, { ...grupoTableroDN(), oculto: true }, grupoArea()],
+    () => { sinc(); cel.forEach(b => { b.dataset.k = ''; }); pintar(); });
+  sinc();
   await api.css(new URL('./bombardeo.css', import.meta.url));
   const g = api.cargar();
   nivel = g ? g.nivel : (Object.hasOwn(LVL, api.pref('nivel', 'medio')) ? api.pref('nivel', 'medio') : 'medio');
@@ -91,6 +105,7 @@ async function nueva(niv, forzar = false, reto = false) {
   if (!forzar && hayProgreso() && !await api.confirmar('¿Empezar una partida nueva? Perderás la actual.')) return;
   nivel = niv; if (!reto) api.setPref('nivel', niv);
   if (crono) crono.detener();
+  if (asp) { asp.sortear(); sinc(); }   // «Aleatorio»: un tablero distinto en cada partida nueva
   S = { ...nuevo(niv, dims()), nivel: niv, t: 0, pistas: 0, reg: false, sa: reto ? true : api.pref('sa', true), reto: reto ? api.reto.fecha() : null }; cache = crearCache(); pst = null;
   if (reto) {                                       // el reto: minas fijas para todos y se empieza abriendo el centro
     const centro = (S.h >> 1) * S.w + (S.w >> 1);

@@ -184,6 +184,16 @@
    "archivo": "tapetes/n-almacen-neon.webp"
   },
   {
+   "id": "t-bombardeo-alpes",
+   "nombre": "Alpes",
+   "archivo": "tapetes/bombardeo-alpes.webp"
+  },
+  {
+   "id": "t-bombardeo-alpes-noche",
+   "nombre": "Alpes Noche",
+   "archivo": "tapetes/bombardeo-alpes-noche.webp"
+  },
+  {
    "id": "t-amarillo",
    "nombre": "Amarillo",
    "archivo": "tapetes/amarillo.webp"
@@ -229,14 +239,64 @@
    "archivo": "tapetes/n-billar-verde.webp"
   },
   {
+   "id": "t-bombardeo-campo",
+   "nombre": "Campo",
+   "archivo": "tapetes/bombardeo-campo.webp"
+  },
+  {
    "id": "t-n-campo-bombardeo",
-   "nombre": "Campo de Minas",
+   "nombre": "Campo bombardeo",
    "archivo": "tapetes/n-campo-bombardeo.webp"
   },
   {
+   "id": "t-n-campo-bombardeo-desierto",
+   "nombre": "Campo bombardeo desierto",
+   "archivo": "tapetes/n-campo-bombardeo-desierto.webp"
+  },
+  {
+   "id": "t-n-campo-bombardeo-desierto-noche",
+   "nombre": "Campo bombardeo desierto noche",
+   "archivo": "tapetes/n-campo-bombardeo-desierto-noche.webp"
+  },
+  {
+   "id": "t-n-campo-bombardeo-infierno",
+   "nombre": "Campo bombardeo infierno",
+   "archivo": "tapetes/n-campo-bombardeo-infierno.webp"
+  },
+  {
+   "id": "t-n-campo-bombardeo-infierno-noche",
+   "nombre": "Campo bombardeo infierno noche",
+   "archivo": "tapetes/n-campo-bombardeo-infierno-noche.webp"
+  },
+  {
+   "id": "t-n-campo-bombardeo-isla",
+   "nombre": "Campo bombardeo isla",
+   "archivo": "tapetes/n-campo-bombardeo-isla.webp"
+  },
+  {
+   "id": "t-n-campo-bombardeo-isla-noche",
+   "nombre": "Campo bombardeo isla noche",
+   "archivo": "tapetes/n-campo-bombardeo-isla-noche.webp"
+  },
+  {
+   "id": "t-n-campo-bombardeo-lago",
+   "nombre": "Campo bombardeo lago",
+   "archivo": "tapetes/n-campo-bombardeo-lago.webp"
+  },
+  {
+   "id": "t-n-campo-bombardeo-lago-noche",
+   "nombre": "Campo bombardeo lago noche",
+   "archivo": "tapetes/n-campo-bombardeo-lago-noche.webp"
+  },
+  {
    "id": "t-n-campo-bombardeo-noche",
-   "nombre": "Campo de Minas Noche",
+   "nombre": "Campo bombardeo noche",
    "archivo": "tapetes/n-campo-bombardeo-noche.webp"
+  },
+  {
+   "id": "t-bombardeo-campo-noche",
+   "nombre": "Campo Noche",
+   "archivo": "tapetes/bombardeo-campo-noche.webp"
   },
   {
    "id": "t-n-casino-amarillo",
@@ -289,14 +349,14 @@
    "archivo": "tapetes/n-papel-cuaderno-noche-2.webp"
   },
   {
-   "id": "t-n-campo-bombardeo-desierto",
+   "id": "t-bombardeo-desierto",
    "nombre": "Desierto",
-   "archivo": "tapetes/n-campo-bombardeo-desierto.webp"
+   "archivo": "tapetes/bombardeo-desierto.webp"
   },
   {
-   "id": "t-n-campo-bombardeo-desierto-noche",
+   "id": "t-bombardeo-desierto-noche",
    "nombre": "Desierto Noche",
-   "archivo": "tapetes/n-campo-bombardeo-desierto-noche.webp"
+   "archivo": "tapetes/bombardeo-desierto-noche.webp"
   },
   {
    "id": "t-n-escritorio-codigo",
@@ -314,39 +374,19 @@
    "archivo": "tapetes/n-hotel-noche.webp"
   },
   {
-   "id": "t-n-campo-bombardeo-infierno",
-   "nombre": "Infierno",
-   "archivo": "tapetes/n-campo-bombardeo-infierno.webp"
-  },
-  {
-   "id": "t-n-campo-bombardeo-infierno-noche",
-   "nombre": "Infierno Noche",
-   "archivo": "tapetes/n-campo-bombardeo-infierno-noche.webp"
-  },
-  {
-   "id": "t-n-campo-bombardeo-isla",
+   "id": "t-bombardeo-isla",
    "nombre": "Isla",
-   "archivo": "tapetes/n-campo-bombardeo-isla.webp"
+   "archivo": "tapetes/bombardeo-isla.webp"
   },
   {
-   "id": "t-n-campo-bombardeo-isla-noche",
+   "id": "t-bombardeo-isla-noche",
    "nombre": "Isla Noche",
-   "archivo": "tapetes/n-campo-bombardeo-isla-noche.webp"
+   "archivo": "tapetes/bombardeo-isla-noche.webp"
   },
   {
    "id": "t-ladrillos",
    "nombre": "Ladrillos",
    "archivo": "tapetes/ladrillos.webp"
-  },
-  {
-   "id": "t-n-campo-bombardeo-lago",
-   "nombre": "Lago Helado",
-   "archivo": "tapetes/n-campo-bombardeo-lago.webp"
-  },
-  {
-   "id": "t-n-campo-bombardeo-lago-noche",
-   "nombre": "Lago Helado Noche",
-   "archivo": "tapetes/n-campo-bombardeo-lago-noche.webp"
   },
   {
    "id": "t-madera",
@@ -434,9 +474,29 @@
    "archivo": "tapetes/n-plato-concurso-neon.webp"
   },
   {
+   "id": "t-bombardeo-puerto",
+   "nombre": "Puerto",
+   "archivo": "tapetes/bombardeo-puerto.webp"
+  },
+  {
+   "id": "t-bombardeo-puerto-noche",
+   "nombre": "Puerto Noche",
+   "archivo": "tapetes/bombardeo-puerto-noche.webp"
+  },
+  {
    "id": "t-rojo",
    "nombre": "Rojo",
    "archivo": "tapetes/rojo.webp"
+  },
+  {
+   "id": "t-bombardeo-ruinas",
+   "nombre": "Ruinas",
+   "archivo": "tapetes/bombardeo-ruinas.webp"
+  },
+  {
+   "id": "t-bombardeo-ruinas-noche",
+   "nombre": "Ruinas Noche",
+   "archivo": "tapetes/bombardeo-ruinas-noche.webp"
   },
   {
    "id": "t-n-sala-bingo-1",
@@ -487,6 +547,16 @@
    "id": "t-verde",
    "nombre": "Verde",
    "archivo": "tapetes/verde.webp"
+  },
+  {
+   "id": "t-bombardeo-volcanico",
+   "nombre": "Volcán",
+   "archivo": "tapetes/bombardeo-volcanico.webp"
+  },
+  {
+   "id": "t-bombardeo-volcanico-noche",
+   "nombre": "Volcán Noche",
+   "archivo": "tapetes/bombardeo-volcanico-noche.webp"
   }
  ],
  "fondos": [

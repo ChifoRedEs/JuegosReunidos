@@ -125,7 +125,7 @@ export const CLASICOS = ['t-amarillo', 't-arcoiris', 't-azul-claro', 't-azul-osc
 const FAMILIAS = {
   casino: /^t-n-casino/, filete: /^t-n-tapete-/, viajero: /^t-0-/, mesajuegos: /^t-n-mesa-juegos/, cuaderno: /^t-n-papel-cuaderno/, maderamarmol: /^t-n-mesa-(madera|marmol)-palabras/,
   plato: /^t-n-plato/, billar: /^t-n-billar/, bingo: /^t-n-sala-bingo/, mahjong: /^t-n-mahjong/, ciudad: /^t-n-ciudad/, hotel: /^t-n-hotel/, almacen: /^t-n-almacen/,
-  bombardeo: /^t-n-campo-bombardeo/, escritorio: /^t-n-escritorio/, taberna: /^t-n-taberna/,
+  bombardeo: /^t-bombardeo-/, escritorio: /^t-n-escritorio/, taberna: /^t-n-taberna/,
 };
 const CARTAS = { f: ['casino', 'filete', 'viajero'], c: true }, MESA = { f: ['mesajuegos', 'viajero'], c: true }, TABLERO = { f: ['taberna', 'mesajuegos', 'viajero'], c: true };
 export const TAPETES_JUEGO = {
