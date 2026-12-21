@@ -126,7 +126,7 @@ def dorsos(carpeta='dorsos', pref='i-'):
         n, e = os.path.splitext(f)
         if e not in EXTS:
             continue
-        nom = nombres.get(n) if isinstance(nombres.get(n), str) else bonito(n)
+        nom = nombres.get(n) if isinstance(nombres.get(n), str) else bonito(re.sub(r'^n-', '', n))   # sin la «n-» de los archivos (familia nueva)
         salida.append({'id': pref + slug(n), 'nombre': nom[:30], 'archivo': carpeta + '/' + f})
     # los archivos que empiezan por «0-» van los primeros (tapetes viajeros); el resto, ordenado por nombre (agrupa por color en la lista de la app)
     salida.sort(key=lambda d: (not os.path.basename(d['archivo']).startswith('0-'), d['nombre'].lower()))
