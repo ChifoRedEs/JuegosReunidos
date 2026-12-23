@@ -1,448 +1,460 @@
-# Mi guía de GTA 6
+# JugamiGO 3.213.0
 
-Guía personal, no oficial, para completar GTA 6 al 100 %. Funciona sin conexión una vez instalada y guarda el progreso en cada dispositivo.
+55 juegos (40 fichas, con once parejas y dos tríos agrupados) en 5 categorías: Sudoku, Nonogram, Bombardeo, Calcudoku, CruciSumas, Encajados, Deslizadas, Código Cifrado, Puentes Hashi, Match-Up (Lógica) · Damas, Ajedrez, Batalla Naval, Rummy Tile, Juego de la Oca, Partxis, Aeropuerto, Hotel (tablero 3D), 3 en raya, Cuatro en Línea, Dominó, ¿Qué cara tienes? (Estrategia) · BlackJack, Klondike, Spider y Carta Blanca (Solitarios), Texas Hold'em, Póker cubierto, Corazones, Brisca, Chinchón, Mus, Cinquillo, Hijoputa, Continental (Cartas) · Sopa de letras, Crucigramas, El Ahorcado, Ruleta Millonaria, El Rosco, Encadenadas, Números y Letras, Palabras Cruzadas, Trivia Quesitos (Palabras) · Serpiente, Vuela Alto, Quantix, Bloques, Rompe-Ladrillos, Air Hockey, Billar, Guerra de Orugas, Catapulta, Bingo Live y Bingo Mobile (Arcade).
 
-**Versión actual: 1.27.0** (23/12/2026)
+Con estadísticas, 🏅 logros, 📅 reto del día, 🏆 podio de los 10 mejores en los arcade, compartir resultado, ajustes, sonido, tema claro/oscuro, copia de seguridad y modo sin conexión (PWA). Sin compilación: JavaScript con módulos nativos.
+
+## Probarla en local
+Los módulos JS **no funcionan con doble clic** (`file://`). En esta carpeta:
+
+    python -m http.server 8000
+
+y abre http://localhost:8000. (Cualquier otro servidor estático vale.)
+
+## Publicarla en GitHub Pages
+1. Crea un repositorio y sube **el contenido** de esta carpeta a la raíz.
+2. Settings → Pages → Deploy from a branch → `main` / `/ (root)`.
+3. Antes de cada publicación ejecuta `python tools/generar_sw.py` (actualiza la caché sin conexión).
+
+## Estructura
+    index.html · manifest.webmanifest · sw.js
+    css/        base.css (global) · cartas.css (para juegos de cartas)
+    img/cartas/ imágenes de barajas (espanola/ · francesa/) y dorsos (dorsos/) para 🎨 Apariencia; ver img/cartas/LEEME.md
+    icons/      iconos de la app (icon-192, icon-512 e icon-maskable-512, que lleva margen de seguridad para Android)
+    js/app.js        rutas (#/cat/<categoría>, #/juego/<id>, #/stats, #/ajustes), menú superior, estadísticas por categoría, logros, ajustes, importar/exportar
+    js/registry.js   LISTA DE JUEGOS: aquí se da de alta cada juego nuevo
+    js/core/         aspectos (apariencia), dom, storage, ajustes, stats, sonido, undo, cronometro, cartas, teclado (teclado emergente arrastrable),
+                     duelo (controlador de juegos de 2 jugadores: marcador, series, CPU, deshacer, pista, guardado),
+                     ia/minimax + ia/remoto + ia/trabajador (la IA piensa en un Worker sin congelar la pantalla),
+                     logros, semilla (reto del día con el mismo tablero para todos), historial (manos y partidas de los juegos de cartas), arrastrar
+    js/games/<id>/   index.js + (reglas/generador/ia) + <id>.css de cada juego
+    js/games/plantilla/   punto de partida para un juego nuevo
+    data/diccionario/ diccionario español para los juegos de palabras (lo genera tools/generar_diccionario.py; ver su LEEME.md)
+    data/nonogramas/ fuentes.txt (dibujos hechos a mano) → pixelart.json (lo genera tools/verificar_nonogramas.mjs)
+    tools/           generar_sw.py · generar_barajas.py · optimizar_imagenes.py · verificar_nonogramas.mjs
+    tests/motores.mjs   pruebas de los motores:  node tests/motores.mjs
+    docs/            ANADIR-JUEGO.md · MEJORAS-INCLUIDAS.md · HOJA-DE-RUTA.md · AUDITORIA.md
+
+## Guardado
+Una clave de localStorage por juego (`jr2:juego:<id>`, versión 2), más `jr2:indice` (resumen ligero de cada partida para el Inicio), `jr2:stats`, `jr2:ajustes`, `jr2:logros`, `jr2:retos` y `jr2:podio:<id>`. Todo entra en la copia de seguridad. Si el almacenamiento se llena, la app avisa. Tus partidas de la versión 1 (`juegos-reunidos-save`) se migran solas la primera vez; la clave antigua no se borra. Los archivos .json exportados de la versión 1 también se pueden importar.
+
+## Barajas e imágenes de cartas
+En 🎨 Apariencia de los juegos de cartas se puede elegir una baraja de imágenes (española: Brisca, Chinchón, Mus, Cinquillo · francesa: BlackJack, Klondike, Hold'em, Continental) un dorso de imagen y un tapete (fondo de mesa). En 🎨 Apariencia de todos los juegos cada categoría (Tapetes, Dorsos, Escenario, Cajas, Personaje…) es un enlace que abre su propia ventana con las opciones; solo los ajustes de dos opciones (sí/no) se quedan a la vista. Por defecto son aleatorios (🎲): cambian al abrir el juego y en cada partida nueva. Ver «Apariencia: reglas actuales».
+Sube las imágenes a `img/cartas/espanola/<MAZO>/`, `img/cartas/francesa/<MAZO>/` o `img/cartas/dorsos/` (nombres y formato en `img/cartas/LEEME.md`).
+GitHub Actions regenera solo `img/cartas/barajas.json` y `sw.js`; en local: `python tools/generar_barajas.py && python tools/generar_sw.py`.
+Las imágenes van a 240 px de ancho en WebP calidad 78 (`tools/optimizar_imagenes.py`). En segundo plano solo se guardan sin conexión las barajas y el dorso elegidos (y nunca con «Ahorro de datos»); el resto se guarda al usarlo.
+
+## Apariencia: reglas actuales
+Todo lo que se elige en 🎨 Apariencia sale de **imágenes IA** (tapetes, fondos, dorsos, barajas, avatares, enemigos, concursantes, mesas) salvo los colores de tablero y de panel (`grupoTablero()`: Pasaporte, Cielo, Menta…) y unos pocos ajustes funcionales (marcar casillas, nombre bajo la imagen, calidad 3D…).
+- **Tapetes por juego** (`TAPETES_JUEGO` en `js/core/aspectos.js`): cada juego ofrece solo los tapetes de su estilo, que se reconocen por el nombre del archivo en `img/cartas/tapetes/`: casino y filete (cartas), viajeros, mesa de juegos, cuaderno, madera/mármol de palabras, plató, billar, bingo, Mahjong, ciudad, hotel, almacén, campo de bombardeo, escritorio y taberna. 🎲 Aleatoria sortea solo entre ellos. Un juego nuevo con tapetes necesita una entrada en `TAPETES_JUEGO`.
+- **Clásicos**: en los juegos de cartas, mesa, tableros, Match-Up, ¿Qué Cara Tienes? y arcade, al final de la lista de Tapete hay un desplegable «Clásicos (11)» con los 11 tapetes lisos anteriores (`CLASICOS`: amarillo, arcoíris, azul claro, azul oscuro, ladrillos, madera, mármol, morado, rojo, turquesa, verde). No entran en 🎲 Aleatoria.
+- **Opciones clásicas retiradas** (`OCULTAS` en `js/core/aspectos.js`): color, forma, material y estilo de fichas y piezas, estilos de dado, mazos y disco de Air Hockey, bandas/bolas/taco de Billar, parábola, colores de la ruleta y del rosco, trazo de Quantix, subrayado y estilos de número y letra. El grupo sigue existiendo en el código y toma siempre su valor por defecto; para volver a mostrar uno basta con quitarlo de `OCULTAS`.
+- Las miniaturas de tapete van de 4 en 4 y las fichas de las páginas de categoría miden 137 px de alto (`css/base.css`, al final: `grid-auto-rows` y `height` de `.ficha`, a la vez).
+
+## Comodines (Continental y Chinchón)
+Al repartir hay un check «Jugar con comodines». Continental: 3 comodines con 2 o 3 jugadores, 4 con 4 (activado por defecto). Chinchón: 2 con 2 o 3 jugadores, 3 con 4 (desactivado por defecto).
+El comodín usa la imagen `00` de la baraja elegida (si existe en `img/cartas/...`) y, si no, se dibuja.
+
+**Cumbre Blanca (código `hotel`, antes «Hotel»):** `hotel/datos.js` (8 hoteles de montaña con precios propios, camino de 42 casillas en un tablero 7×13 con lago helado central, terrenos y anclajes de edificios; imágenes en `img/cumbre/`), `motor.js` (reglas puras: estado JSON, `decidir(S, decisión)` que devuelve eventos para animar, `legales(S)` y `cpuDecide(S)`) y `vista2d.js` (SVG con casillas 5:4, fichas teñidas y hoteles por fases; el dado 3D va en HTML sobre el lago). Las 20 fichas de nieve (`img/fichas/c/`, `FIGURAS_CUMBRE` en `core/figuras.js`) son figuras grises que se tiñen con el color elegido en 🎨 Fichas. Las pruebas (`node tests/hotel.mjs`) simulan partidas completas de CPU y comprueban invariantes. Simplificaciones: no se implementa el «robo» de entradas a un hotel opuesto y el trazado del camino es propio.
+
+**Aeropuerto · 🎨 Apariencia:** «Tablero» (mismos colores que Lógica: marcos, líneas, botones y dados) ; las fichas (figura con peana y color) las elige cada jugador con el botón «Fichas» junto a su nombre en la pantalla de inicio.
+
+**🎨 Apariencia · Fondo de Tablero y Personajes:** los juegos que no son de cartas tienen «Fondo de Tablero» (los tapetes de su estilo, ver «Apariencia: reglas actuales», o 🎲 aleatorio; por defecto «Sin fondo»). Los juegos de canvas (Air Hockey, Ladrillos, Bloques, Serpiente) pintan el tapete con `imagenTapete` + `pintarTapete` (`js/core/cartas.js`); el resto lo pone una regla CSS detrás del tablero (`grupoFondo('selector')` en `js/core/aspectos.js`). «Personajes» (los de Encajados, `js/core/personajes.js`) está en Serpiente (cabeza), Rompe-Ladrillos (bola), Air Hockey (tu mazo), Partxis, Oca, Damas, Cuatro en Línea, 3 en raya y Trivia Quesitos (tus fichas), Encajados y Magnate.
+
+**Palabras Cruzadas:** tablero de 15 × 15 y las 100 fichas del Palabras Cruzadas en español (CH, LL y RR son una ficha; no hay K ni W; 2 comodines). De 2 a 4 jugadores, contra la CPU (3 niveles) o entre personas en el mismo móvil (las fichas se tapan entre turnos). Las palabras se comprueban con el diccionario común en un Worker (`js/games/palabrascruzadas/trabajador.js`), que también calcula la jugada de la CPU y la 💡 Pista. 🎨 Apariencia: Fondo de Tablero (todos los tapetes, 🎲 aleatorio por defecto), 6 tableros, 7 colores de fichas y rótulos de las casillas de premio. Motor sin DOM en `motor.js` (con pruebas en `tests/motores.mjs`).
+
+**Billar:** la mesa tiene tamaño fijo y cabe de alto en la pantalla, con margen a los lados para hacer scroll fuera de ella; los controles de tiro (giro fino, fuerza y Tirar) flotan y se arrastran desde su asa a una zona sin bolas (la posición se recuerda); debajo de la mesa está la caja de bolas metidas y, en Pool 8, cada jugador lleva el icono de su grupo (lisas o rayadas) desde la primera bola que entra.
+
+**Guerra de Orugas (Arcade, juego 40):** dos ejércitos de gusanos por turnos, de 3, 6, 9 o 12 por equipo, contra la CPU (3 niveles) o 2 jugadores en el mismo dispositivo. Terreno 100 % destructible (cuatro mapas: Colinas, Montañas, Cuevas e Islas), viento, agua que sube a partir de la ronda 9 y cajas de suministros con paracaídas (vida o armas). Se anda por relieve, se salta hacia delante y hacia arriba, y hay **Cuerda Gancho** (colgarse, balancearse, subir y bajar) y **Teletransporte** (limitado). Armas: Lanzamisiles, Escopeta, Granadas (Explosiva, de Racimo y Sagrada), Dinamita, Ataque Aéreo. Al morir un gusano deja una **tumba** en su sitio que también se destruye. Cámara con zoom y arrastre, controles táctiles y de teclado, guardado de partida (solo la semilla del mapa y la lista de cráteres). 🎨 Apariencia: **Escenario** (los 8 tapetes de Guerra de Orugas, que además colorean el terreno) y **Personajes** para cada equipo. Motor en `motor.js` y CPU en `ia.js` (sin DOM, probados con `node tests/guerraorugas.mjs`).
+
+**Billar · 🎨 Apariencia:** solo el tapete de imagen (los 5 fieltros de billar de `img/cartas/tapetes/`). Bandas, bolas y taco toman su valor por defecto (en Snooker los colores son los del reglamento).
+
+## Créditos
+- **Caras de «¿Qué cara tienes?»**: 60 ilustraciones propias de JugamiGO, creadas con IA (`img/quecaratienes/`, rasgos en `js/games/quecaratienes/caras.js`).
+
+## Versión
+La versión está en `js/version.js` y se ve al pie de ⚙️ Ajustes. Al publicar cambios, sube el número allí y añade una línea aquí; la primera línea de este README se actualiza sola al ejecutar `python3 tools/generar_sw.py`.
+Formato MAYOR.MENOR.PARCHE: MAYOR = cambios grandes en toda la app · MENOR = juegos o funciones nuevas · PARCHE = arreglos.
 
 ## Historial de versiones
-
-### 1.27.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Sección nueva «Encuentros», en Explorar: 93 encuentros con personajes, con sitio, hora, qué hacer y qué dan. Diez llevan pasos. Avisa de los que se pierden.
-- La misma sección reúne 16 encuentros que estaban en Huevos de Pascua. Lo marcado vale en los dos sitios.
-- Los encuentros salen también en «Por zonas» y en el buscador.
-- 14 secundarias con pasos, tras cruzar la lista con otras tres guías. Pasan de 81 a 95:
-  - Capítulo 1: arreglar la casa, compra, flores, collar, peluquería, ropa de Lucía, tocar la campana y visita a Kenton.
-  - Capítulo 2: regalo de Moses.
-  - Capítulo 3: conseguir un coche, regalo de Tyrone y soplos de Tyrone.
-  - Capítulo 4: regalos de Felipe y de Dre'Quan.
-- La sirena del streamer: cómo mejora la concentración.
-
-### 1.26.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Coches especiales: revisadas las categorías que quedaban. Sitio más exacto, herramienta necesaria o condición en 114.
-- Código del garaje de Anthony's Auto Repair (Emancipator Stallion): 120113.
-- Vehículos únicos: aviso en la Sánchez Bandolero y sitio del Vamos de Martha y del Windsor Abuelita Sexy.
-
-**Corregido**
-- Blue Silk Walton: está en Rockridge, no en Balsero.
-- Royal Sanchez: el contenedor está junto a una casa en ruinas, no en el patio de trenes.
-- Blazin' Phoenix: el que robas en la misión no cuenta; vale el de Coastal Auto Care.
-- Red Apple Orchard Rancher: está en la carretera, no en el garaje.
-
-### 1.25.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Coches especiales: sitio más exacto o condición para que salgan en 98 de los 242. Avisa de cuáles pueden no estar y salen guardando y cargando.
-- Código del garaje de Red Apple Orchard: 360782.
-- Cellerica Caddy: ya tiene sitio. Era el único que faltaba.
-
-**Corregido**
-- Raul's Tempesta: es el regalo de Randy al acabar su lista.
-- Vice Vinyl Coquette: pasa de Stockyard a la isla Vespucci, donde lo sitúan más guías.
-- Dragon Gate Furia: marcado como perdible.
-
-### 1.24.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Coches especiales: los 43 que faltaban, con su zona y su sitio. Pasan de 199 a 242; el resto está en «Vehículos únicos» y en los de Wyman.
-- Armas únicas: cómo conseguir las tres que no tenían sitio (Dumpster K17 MCD, Midlife Crisis VF5 y el bate de Los Santos Corkers).
-
-**Corregido**
-- Coches especiales: sitio más exacto en 14, casi todos en el condado de Lummox y alrededores.
-- Bareback Cypher: pasa de La Perle a Crosstown, donde lo sitúan más guías.
-
-### 1.23.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`, `LICENCIAS-FUENTES.txt` (nuevo)
-
-**Cambiado**
-- Las tipografías Figtree y Righteous van dentro de la app. Se ve igual con y sin internet, y ya no se pide nada a Google.
-- `sw.js` ya no guarda las fuentes de Google y borra las que tenía guardadas.
-
-### 1.22.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Yasmani: cuatro secundarias con pasos: préstamos rápidos, robo del Blammer dorado, bancos pequeños y furgón de seguridad. Con el orden para no saltarse ninguna.
-- Trucos: de 17 a 61, con código y cómo se abre cada uno.
-- Operaciones ilegales: qué hay que coger en cada una de las 40 para que cuente.
-- Código de la segunda caja de «Comercio ilegal de zapatillas»: 4124.
-- Garajes: plazas de casi todos, zona de los que no la tenían y misión que da los gratuitos.
-- 100 %: qué cuenta como «Tareas opcionales» y cuántas llevas marcadas de ese tipo.
-
-**Corregido**
-- Garaje Store n' Bolt: cuesta 21.000 $. Los 16.800 $ eran el precio con descuento.
-- Garaje Bonita Court: 42.500 $, en Isla Washington. Los 34.000 $ eran el precio con descuento.
-- Trofeo «Little Boxes»: solo cuentan los 8 garajes en venta.
-- Truco del clima: se abre al descubrir todo el mapa, no al acabar la historia.
-- El truco que salía como «Subir el nivel de búsqueda» era otro. Ahora están los dos.
-- Trabajos de cajeros y dos de los trabajos nuevos de Yasmani: marcados como perdibles.
-
-**Revisado**
-- Estilos de ropa: 13 de Jason, 15 de Lucía y 17 tatuajes. No faltaba ninguno.
-
-### 1.21.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Caza de Bret: partes 7 a 15, con pasos. Ya están las 15 listas, que cuentan para el 100 %.
-- Animales únicos: 9 más, con zona, arma y pago. Son 11.
-- Trofeos: requisito de los 6 ocultos que faltaban y el trofeo del 100 %. Son 54 más el platino.
-- Otros secretos: 45 nuevos en Huevos de Pascua (19 con recompensa, 4 coches de cine y 22 curiosidades). Los más importantes llevan pasos.
-- Coches y barcos especiales: 199, por condados.
-- Cuatro códigos: cabaña Evergreen, garaje de Nancy, búnker de Frampton y caseta de Stone Hills.
-- Zonas: salen también los secretos y los coches especiales.
-- El contador «Target Decks de Bret» del 100 % se rellena solo al marcar las listas.
-
-**Corregido**
-- Trofeos «Let's Go Bowling» y «Ten Pin»: tenían mal el requisito.
-- «Esta es una llamada gratuita de...» (Shayna): marcada como perdible.
-- Escopeta CPD Moreland 850: cómo se consigue.
-
-### 1.20.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Armas únicas: 82 más. Pasan de 49 a 131, con un grupo nuevo para las 28 que se compran en tiendas concretas.
-- Cromos: los 15 que faltaban. Ya están los 480 con su sitio.
-- Relojes de lujo: los 11 que faltaban. Ya están los 34.
-- WAiNK: punto exacto en 75 ubicaciones.
-- Meditaciones: referencia en los 9 sitios y qué pasa si te saltas la primera.
-- Seis códigos: almacén de Black Eagle (puerta y caja), puesto del valle del Pelican, hangar de Pete, hotel Marbelle y yate de Belpoint.
-- Avisos de cosas que se pueden perder: la pistola de DWNPLY, los dos 556 de Raúl, el KZ-59 de Pete y el reloj de Gene.
-
-**Corregido**
-- Cromo dorado de Anthony Herndon: la caja se fuerza, no lleva código.
-
-### 1.19.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Cromos: sitio de 126 de los 141 que faltaban. Van 465 de 480 con ubicación, en las 18 colecciones.
-- Los 15 que siguen sin sitio ya tienen al menos su nombre.
-- Código de la caja fuerte del 24/7 de Ocean Beach: 1739.
-
-**Corregido**
-- Universo ED Comics: el cromo 16 es el Dr. Placebo azul y el Cirujano general azul es el 4. Estaban mezclados.
-
-### 1.18.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Revisado**
-- Capítulo 4: releídas las 6 últimas misiones. Con esto termina la relectura de las misiones de los capítulos 1 a 4.
-
-**Añadido**
-- Flamencos: los 125, uno a uno y con su ficha. Antes solo salía cuántos había por zona.
-- Arte de Ahol: las 112 obras, con calle y referencia.
-- Canastas: las 100, con el sitio de la canasta y, en casi todas, el del balón.
-- Descubrimientos submarinos: orientación en el mapa para los 33.
-- Código de la caja fuerte del cromo dorado de Maleek Rivers: 02605.
-- Por zonas: ahora salen también flamencos de Vice-Dale, arte de Ahol y canastas. Zonas nuevas: isla Starfish e isla Washington.
-- Más detalle en «Monitoreo», «Cabezas de cartel», «Robo en el AIVC», «Ocaso» y «A pedir de boca».
-
-### 1.17.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Revisado**
-- Capítulo 4: releídas otras 19 misiones, de «Ocean Beach» a «Método de entrega».
-
-**Añadido**
-- «Se va notando»: qué cambia si aceptas o rechazas los esteroides.
-- «Pruebas dantescas»: cómo rodear al tigre las dos veces y el camino completo por la mansión.
-- Más detalle en otras 13 misiones del capítulo 4.
-
-### 1.16.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Revisado**
-- Capítulo 3 releído entero (las 16 misiones que quedaban).
-- «Empezar de cero», del capítulo 4.
-
-**Corregido**
-- «De dudosa procedencia»: Halifax deja el reloj como garantía si NO entregas la estatua. Estaba al revés. Lo recomendado sigue siendo entregarla.
-
-**Añadido**
-- «Empezar de cero»: el camino completo, con el puente, el cambio de coche y el almacén.
-- «Comprobación de crédito»: cuándo usar la bomba, cuándo cambiar de personaje y cómo huir de cada banco.
-- «Fardo a fardo»: el recorrido por el edificio.
-- «Trabajos de joyerías de Yasmani»: orden en cada tienda y cuándo cambiarse de ropa.
-- Más detalle en otras misiones del capítulo 3.
-
-### 1.15.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Revisado**
-- Capítulo 2 releído entero (10 misiones y las secundarias de sus páginas).
-- Capítulo 3: releídas 10 de sus 26 misiones.
-
-**Añadido**
-- «Palabra de seguridad»: el robo de la mansión, que no estaba. Solo salía la práctica de la caja fuerte.
-- «El eslabón perdido»: la misión completa. Solo salían la pistola y el aviso del interrogatorio.
-- «De dudosa procedencia»: qué misiones hacer durante la espera y cuándo llamar.
-- «Hora de salida»: atracos recomendados antes de irte de Port Gellhorn.
-- Más detalle en otras once misiones de los capítulos 2 y 3.
-
-### 1.14.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Revisado**
-- Capítulo 1 releído con todo el detalle. Quedan sin releer el prólogo, «Feng Shui», «Construyendo una vida» y «Recalibración», que son muy cortas.
-
-**Añadido**
-- «Cielos despejados»: el rescate de Donnie en la nave, que no estaba.
-- «Trampa para turistas»: la parte del centro de visitantes.
-- «Don Desaparecido»: los seis objetos de la bolsa y dónde están.
-- «Atención no deseada»: ruta de entrada, botiquín gratis, gancho de la grúa y cómo dejar de ser reconocido.
-- Más detalle en otras seis misiones del capítulo 1.
-
-### 1.13.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Capítulo 5: pasos en las 6 misiones que faltaban. Ya están las 93 misiones de historia.
-- Pasos en las 20 secundarias pendientes: Kirk, Dr. Merle, Kenton, Freddie, Cal, Moses, Dunk, Kyle, Alvan, Bret, Tyrone y Randy.
-- Misión que no estaba: «Disputas marítimas», el final de Kenton.
-- Cacerías de Bret: pasos en las 5 que había y parte 6 nueva.
-- Inicio → Finales: requisitos y resultados. Perfil criminal ampliado en Consejos.
-- Enlace a la web original debajo de «Ficha». Sin conexión no se muestra.
-- Objetos de cada tesoro de Kenton y más detalle en los coches de Randy y en los laboratorios.
-- Vehículos únicos: SFB 1000 de KD y La Fortuna de la Parca.
-
-**Corregido**
-- Códigos que faltaban en la lista: caja del Delights (2008) y garaje del Vamos para Moses (2727).
-- Dinero que faltaba: «Aplicación aérea» 400 $, «Materiales peligrosos» 1.000 $ y «Acelera, ataca y atraca» 2.000 $.
-
-### 1.12.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Capítulo 4: pasos en las 21 misiones de historia que faltaban. Ya están las 26.
-- Capítulo 4: pasos en 7 secundarias, entre ellas la fiesta de Eddie Acosta y «¡Mal conductor!».
-- «Dispara a la cámara»: la moto que regala Dre'Quan en La Perle.
-
-**Corregido**
-- El cromo dorado de Maleek Rivers remitía a Vandal para ver un código. Ahora sale como incompleto hasta tenerlo.
-
-### 1.11.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Capítulo 3: pasos en las 13 misiones de historia que faltaban. Ya están las 26.
-- Capítulo 3: pasos en 30 secundarias más: Yago, Papa AudaCity, Pete, Billy, Andy, Dodos Rising, Vanessa, los cajeros de Yasmani y los laboratorios de Tyrone.
-- Aviso antes de cerrar el capítulo 3: terminar los laboratorios y «Spin On This».
-
-**Corregido**
-- «Spin On This» y las 8 misiones de Papa AudaCity salen ahora como perdibles.
-- «Correr o morir»: lo que hay que decir es que las zapatillas, no las llaves, son para tu sobrino.
-
-### 1.10.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Encargos de Shirley (ron y scooter), paso a paso y con su fecha límite.
-- Capítulo 2: pasos en las 10 misiones de historia y en 9 secundarias.
-- Capítulo 3: pasos en 7 misiones más, hasta «Trabajos de joyerías de Yasmani», y en 4 secundarias.
-
-**Corregido**
-- «Materiales peligrosos»: los 3.000 $ son lo que pagas, no lo que ganas.
-
-### 1.9.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Una ficha individual para cada uno de los 2.594 elementos: datos, pasos, cómo se hace, zona, lo relacionado y botones de anterior y siguiente.
-- Pasos en las 23 misiones de historia del capítulo 1 y en 4 de sus secundarias.
-- Inicio → Estado de las fichas: cuáles están incompletas y qué les falta.
-
-**Cambiado**
-- Los enlaces de los elementos abren la ficha de la app, no una web. La web original queda al pie de la ficha, solo como fuente.
-- Al volver de una ficha, la lista sigue en el mismo punto, con el mismo grupo abierto o la misma búsqueda.
-
-### 1.8.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Sección nueva: Explorar → Vehículos, armas y animales, con casillas.
-  - 277 vehículos en 18 clases, con marca y zonas donde más se han visto.
-  - 66 armas normales, con precio o cómo se consiguen.
-  - 255 animales, con el sitio donde es más fácil verlos.
-- Los tres requisitos del 100 % se rellenan solos con estas listas.
-
-**Corregido**
-- La guía decía que armas y animales se escanean. Las armas basta con tenerlas una vez y los animales se estudian con prismáticos.
-
-### 1.7.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Las 397 acrobacias una a una, con su casilla y dónde están: 130 saltos, 202 vuelos bajo puentes, 40 vuelos a cuchillo y 25 saltos base.
-- Salen en Retos → Actividades, en la búsqueda y en la vista por zonas.
-
-**Cambiado**
-- Los 12 contadores de acrobacias pasan a listas con casillas. Si ya habías sumado alguna a mano, el número se conserva.
-
-### 1.6.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- «Ver pasos» en 12 misiones más:
-  - Capítulo 1: «Con los pies en la tierra», «Terreno pantanoso» y «Hora del alta».
-  - Capítulo 2: «Hora de salida».
-  - Capítulo 3: «Fardo a fardo».
-  - Capítulo 4: «Aventuras de canguro», «Monitoreo», «Cabezas de cartel», «Robo en el AIVC» y «Ocaso».
-  - Capítulo 5: «Operación Bestia Gloriosa» y «Custodia preventiva».
-- Dos pasos más en «Propiedad de la empresa».
-- Ruta: apartado «Si te atascas en una misión», con las ayudas del juego.
-
-### 1.5.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Pasos del golpe perfecto, en «Ver pasos», en cinco misiones del capítulo 3: «Propiedad de la empresa», «Palabra de seguridad», «El eslabón perdido», «Costes explosivos» y «El golpe del cártel».
-- Aviso de practicar la cámara antes de cerrar el capítulo 3.
-
-**Corregido**
-- Botín del golpe: son 10 bloques de un millón, no «más de 9 millones». Añadido lo que cobras: 150.000 $ si es perfecto.
-
-### 1.4.1 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Corregido**
-- En la vista por zonas, el laboratorio del aeropuerto salía en Puerto de Vice City. Ahora sale en Aeropuerto de Vice City.
-
-### 1.4.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md`
-
-**Añadido**
-- Los 15 laboratorios de Tyrone («Limpia la arena de gato»), con su ubicación, en Retos → Operaciones y atracos y en la vista por zonas.
-- Código del laboratorio de Balsero (1999).
-- Zona nueva: Aeropuerto de Vice City.
-
-### 1.3.0 · 23/12/2026
-Archivos: `index.html`, `sw.js`, `README.md` (nuevo)
-
-**Añadido**
-- Atracos uno a uno, con zona y botín: 14 bancos pequeños, 8 bancos grandes, 8 cámaras acorazadas, 7 locales de préstamos, 15 casas de empeño y 20 joyerías.
-- Lista de 107 tiendas para los atracos a mano armada.
-- Pasos para entrar en una cámara acorazada.
-- Código de la joyería Donovan Banks (0104).
-- Todos estos atracos, también en la vista por zonas y en el buscador.
-- Este README, con el historial de cambios.
-
-**Cambiado**
-- La sección Atracos se abre por grupos.
-- Los contadores de atracos del 100 % se calculan solos a partir de las listas.
-
-### 1.2.0 · 22/12/2026
-Archivos: `index.html`, `sw.js`
-
-**Añadido**
-- Vista por zonas (Explorar → Por zonas): 68 zonas agrupadas por condado, con progreso, códigos y todo lo que hay en cada una.
-
-### 1.1.0 · 22/12/2026
-Archivos: `index.html`, `sw.js`
-
-**Añadido**
-- Menú de cinco casillas con desplegable: Inicio, Ruta, Explorar, Retos y Equipo.
-- Barra de búsqueda fija debajo del menú, con resultados mientras se escribe.
-- Acceso directo a cada capítulo desde el menú.
-- Capítulo y porcentaje en la cabecera.
-
-**Cambiado**
-- Imagen de la cabecera a menos de la mitad de alto.
-
-**Quitado**
-- Menú horizontal largo y sección Buscar aparte.
-
-### 1.0.0 · 22/12/2026
-Archivos: todos
-
-**Primera versión instalable (PWA)**
-- Funciona sin conexión y se instala en el móvil.
-- Copiar, importar y guardar el progreso en un archivo.
-- «Abrir la ruta» lleva directamente a la misión que toca.
-
-**Contenido de partida**
-- Ruta de 5 capítulos con 93 misiones, 76 secundarias y opcionales, y avisos de lo que se pierde.
-- Coleccionables, armas únicas, huevos de Pascua, desafíos, actividades, operaciones ilegales, vehículos, trucos, códigos, trofeos y consejos.
-
-## Pendiente
-
-**Por hacer**
-- Coches especiales: todos tienen sitio, pero unos pocos sin calle exacta, como el Gentrifier Comet o el Beer Nuts Yosemite.
-
-- Encuentros aleatorios: hay 93 más 16 que ya tenían ficha. El juego tiene más de 1.000 y ninguna guía los reúne todos.
-
-**Datos dudosos**
-- Encuentros: muchos salen de una o dos webs. Los importes, las horas y los sitios pueden cambiar. No se han comprobado en el juego.
-- Encuentros y las 14 secundarias nuevas: los nombres en español son traducción propia. En el juego pueden llamarse de otra forma.
-- Recados de «De vuelta a casa»: unas guías dicen que se pierden al llegar Lucía y otras que duran algo más. Marcados como perdibles por precaución.
-- Dodos Rising: no está claro si se pierden del todo al acabar el capítulo 3 o vuelven mucho más tarde. Marcadas como perdibles por precaución.
-- «Atención no deseada»: la página de Vandal daba error. Los pasos y los encargos de Shirley salen de otras guías.
-- Animales: parte de los nombres en español son traducción propia, porque Vandal no los tiene todos.
-- Vehículos: las zonas son avistamientos, y de la mayoría no hay ninguna publicada.
-- Acrobacias: los nombres están en inglés; falta comprobar cómo salen en el juego en español. Seis saltos base no tienen barrio confirmado y 40 acrobacias no salen en la vista por zonas porque ninguna zona de la guía les corresponde.
-- Esteroides de Lucía: unas guías dicen que el cambio es permanente y otras que se pasa en el capítulo 5. Tampoco coinciden en si suben el máximo de fuerza de 4 a 5.
-- Flamencos 37, 49, 100 y 122: la guía consultada da la misma indicación que al flamenco anterior. Hay que buscar dos en el mismo sitio.
-- Submarinos: «Velero naufragado» 01 y 02 y «Esqueleto de Cayo Lince» 01 y 02 salen sin saber cuál es cuál.
-- Canastas: el número es de esta guía, no del juego.
-- Cromos: en Leyendas de Ratface, Right Wing y ED Comics, PowerPyx usa otro orden. Se han emparejado por nombre y color.
-- 24/7 de Ocean Beach: la mayoría da el código 1739, pero algún jugador ha visto otro.
-- Armas únicas: las guías cuentan de 117 a 130, y aquí hay 131. Pueden sobrar o repetirse una o dos. La página de Vandal solo tiene 49.
-- Midlife Crisis VF5: una guía dice que primero hay que destruir la avioneta cuando despega.
-- Coches especiales en los que las guías no coinciden: Anarchist Dominator, Bareback Cypher, Vice Vinyl Coquette, Pink Licorice Astron, Oxygen Zombie Bobber, Venomous Marshall y el Hustler de tracción dura.
-- Cellerica Caddy: solo una guía dice que sale en la misión de Andy. La llama «Peach!» y aquí se ha emparejado con «¡Cuqui!».
-- Dragon Gate Furia: una guía dice que solo sale en el capítulo 4 y otras que desde ese capítulo. Marcado como perdible por precaución.
-- Los dos 556 de Raúl y la K17 de DWNPLY: marcadas como perdibles por precaución. Ninguna guía dice si salen después.
-- Reloj de Halifax: Vandal dice que lo deja si NO entregas la estatua; otra guía, que lo da a cambio de ella. No cuenta entre los 34.
-- Meditaciones: Vandal cuenta la de la cima dos veces y no cuenta la del capítulo 1. PowerPyx, al revés. Las dos llegan a 18.
-- Armas de las listas 7 a 12 de Bret: salen de la regla general (W-22 para animales pequeños, SM-69 para grandes). El juego te dice cuál usar al estudiar al animal.
-- Fuera de las 11 fichas de animales, el desafío del juego habla de 8 animales únicos.
-- Coches especiales: los sitios salen casi todos de una sola base de datos.
-- Barco fantasma: las guías no coinciden en la hora.
-- Pete el piloto: Vandal lo pone en el capítulo 3 y otras guías en el 4.
-- Puesto del valle del Pelican: una guía da el código 0212 y otra 0072.
-- Golpe del cártel: Vandal dice que si quedan unos 50 segundos al abrir la cámara es que algo ha fallado; otras guías dan 50 o 55 segundos como lo normal. La app sigue a estas últimas.
-- Golpe imperfecto: 100.000 $ según GameSpot y VGC, y hasta 130.000 $ según Vandal.
-- Laboratorios de Tyrone: 15 según Vandal y 20 en el mapa de gta6map.io.
-- Tiendas: el juego cuenta 91 y la lista tiene 107. No se sabe cuáles sobran.
-- Trucos: 44 de los 61 códigos salen de una sola web (tracker.gg). Los otros 17 los dan varias.
-- Trucos: algunos requisitos cambian según la guía, como el de 250.000 $ o el de concentración ilimitada.
-- Cajeros de Yasmani: 1.000 a 1.500 $ cada uno según Vandal; 30.000 a 40.000 $ en total según otra guía.
-- Garaje McClane: una guía dice que solo sale si rechazas el trato de Méndez.
-- Garaje Scuttlebutt Drive: una guía lo nombra sin dar datos. No está en la lista.
-- Zona exacta sin publicar: Gibson Brothers Bank, Druthers State Bank, Payline Loans 247 y Cash Flow.
-
-## Cómo actualizar la app
-
-1. Sube a la raíz del repositorio los archivos del ZIP y sustituye los que haya.
-2. Abre la app con conexión. El pie de página debe mostrar la versión nueva.
-3. Si sigue saliendo la anterior, cierra la app y vuelve a abrirla.
-
-El progreso no se pierde al actualizar. Aun así, conviene guardar una copia de vez en cuando en Inicio → Mis notas.
-
-## Archivos
-
-| Archivo | Para qué sirve |
-|---|---|
-| `index.html` | La app completa: diseño, datos y funciones |
-| `sw.js` | Uso sin conexión. Su número de versión cambia en cada entrega |
-| `manifest.webmanifest` | Nombre, colores e iconos al instalarla |
-| `icons/` | Iconos de la app |
-| `LICENCIAS-FUENTES.txt` | Licencias de las dos tipografías |
-| `README.md` | Este documento |
-
-## Numeración
-
-- **1.X.0:** contenido o funciones nuevas.
-- **1.0.X:** correcciones pequeñas.
-
-## Fuentes
-
-Datos resumidos de Vandal, 3DJuegos, Vidaextra, Red Bull, GameSpot, VGC, KeenGamer, OpenLeonida, MagGTA, TimeSaver, Tracker.gg, PowerPyx, GTA6Guides, GTA6Karte, HeistAtlas, Rockstar Report, VI Field Guide, AllGTAWorld, TheClick, LibertyCity y Vice Tally. Listas de flamencos, canastas, arte de Ahol y submarinos: PowerPyx, Metaforge, GTA Culture, Neon Lights Media, Games.gg, Conquest Capped, GTAside, Everything Edinburgh, Fextralife, DamnModz, GTA6 Tours, The Games Wiki y GTA Culture. Los enlaces a cada guía están dentro de la app.
+| Versión | Fecha | Cambios |
+|---|---|---|
+| **3.9.2** | 24/10/2026 | 🏨 **Hotel**: tablero recortado a la zona usada y sin el cinturón de árboles, así ocupa casi todo el ancho de la pantalla (cámara más cenital); casillas rediseñadas con colores sólidos, icono grande y rótulo (COMPRA, OBRAS, ENTRADA, FASE, SALIDA) también en la vista 2D; nueva **📖 Leyenda de casillas** en ventana emergente (botón en la barra y en el panel de turno, que indica en qué casilla estás; al tocar una casilla del tablero se abre resaltando su tipo). |
+| **3.10.0** | 24/10/2026 | 🧊 **Mejoras medias en 3D**: **Sokoban** con almacén en 3D (muros de ladrillo, cajas con textura según estilo, personaje con salto; desliza para mover o toca para caminar); **Rummy** con la mesa en 3D y fichas con relieve (bisel y grosor) que se deslizan al reorganizar; **Texas Hold'em** y **Póker cubierto** con mesa 3D compartida (`core/mesacartas3d.js`: cartas con grosor, fichas apiladas, botón D, carteles de jugador; en el descarte se tocan las cartas); **Worms** con explosiones mejoradas (destello, bola de fuego, escombros con estela, brasas, humo y onda de polvo). Todas con «Vista 3D / 2D clásica» y respaldo 2D sin WebGL. |
+| **3.10.1** | 24/10/2026 | 🃏 La mesa 3D de **Texas Hold'em**, **Póker cubierto** y el tapete 3D de **Rummy** respetan lo elegido en 🎨 Apariencia: baraja (francesa de imagen), dorso y tapete, igual que en 2D. |
+| **3.11.0** | 24/10/2026 | 🔲 **Todos los juegos empiezan en 2D**. Nuevo **botón flotante «🧊 Ver en 3D / 🔲 Ver en 2D»** en la parte superior de los juegos con vista 3D para cambiar al instante. En 🎨 Apariencia la opción pasa a llamarse «3D» (sin «Three.js»). |
+| **3.13.0** | 24/10/2026 | 🔴 **Mastermind** (juego 43, Lógica): descifra el código con clavijas negras ⚫ y blancas ⚪. Modo **Tú adivinas** (4 niveles: Fácil, Clásico, Súper, Experto, o «A tu gusto» con 3–6 bolas, 4–8 colores, repetir sí/no y 6–15 intentos) y modo **Tú pones el código** (la máquina intenta descifrarlo). 💡 Pista (cuenta las combinaciones posibles), récords por variante, estadísticas. 🎨 Apariencia: tablero, colores, estilo de las bolas (con símbolos para daltonismo), fondo y vista 2D/3D. **Tapetes y fondos de pantalla separados:** los 8 escenarios de Worms (Bosque, Ciudad, Estadio, Desierto, Espacio, Infierno, Lago, Medieval) pasan a la carpeta `img/cartas/fondos/` y solo se ofrecen en juegos de Arcade (Worms, Serpiente, Bloques, Rompe-Ladrillos, Air Hockey); los juegos de cartas y de tablero solo ofrecen los 12 tapetes lisos. |
+| **3.14.0** | 24/10/2026 | 🧰 **Barra de partida unificada** en los 43 juegos: bajo el tablero, 4 botones genéricos — **Nuevo panel / Nueva partida**, **Configurar partida** (nivel, tamaño, jugadores… se eliminan las barras de niveles de arriba), **Apariencia** (siempre en secciones desplegables) y **Pausa / Salir** (pausa y pregunta «¿Salir de la partida?»). 🖼️ Separados **Tapete** (colores y materiales, todas las categorías) y **Fondo de Pantalla** (escenas, solo Arcade y Ahorcado). **Bloques** ya tiene su Apariencia y menú en pantalla. Nuevo contrato `api.barra` / `api.barraHtml` (docs/ANADIR-JUEGO.md). |
+| **3.14.1** | 24/10/2026 | 🖼️ Arreglo: el **Tapete** de Apariencia solo lleva ya los tapetes (colores y materiales). **Galaxia** pasa a **Fondo de Pantalla** junto a Bosque, Ciudad, Deportivo, Desierto, Espacio, Infierno, Lago y Medieval. |
+| **3.14.2** | 24/10/2026 | 🖼️ Entrega con la carpeta `img/cartas/tapetes/` completa (11 tapetes, sin Galaxia) y `img/cartas/fondos/galaxia.webp`, para sustituir la carpeta antigua. |
+| **3.14.3** | 24/10/2026 | 🎱 **Billar**: su Apariencia usa la sección común **Tapete** (se eliminan «Tapete de imagen» y «Color del tapete»). |
+| **3.15.0** | 25/10/2026 | 🏆 **Celebración al ganar** (común a todos los juegos): al ganar aparece un mensaje al azar («¡Enhorabuena!», «¡Felicidades!», «¡Victoria!»…) con una animación al azar (fuegos artificiales, confeti, globos, lluvia de monedas, ramo de flores, trofeo…) y, debajo, el botón **Nueva partida** / **Nuevo panel**. Se activa sola con `api.registrar({ res: 'victoria' })`; los modos de 2 jugadores llaman a `api.victoria()`. Nuevo ajuste **Victorias → Celebrar al ganar**. Animaciones GIF recomprimidas a WebP (9,8 MB → 1,7 MB) en `img/victoria/`. |
+| **3.15.1** | 25/10/2026 | 🔴 **Mastermind**: panel de colores **flotante y arrastrable** (como el de Billar). Se puede subir junto a la fila que se está jugando y el tablero ya no se desplaza solo al pulsar un color. |
+| **3.15.2** | 25/10/2026 | 🗂️ **Trivial** pasa a la categoría **Palabras**. **BlackJack** entra en la ficha desplegable **Poker & BlackJack** (con Texas Hold'em y Póker cubierto): Cartas muestra ahora 8 fichas. |
+| **3.16.0** | 25/10/2026 | 🃏 **Memorama** (juego 44, Lógica): encuentra las parejas de imágenes. Modos **Un jugador** (movimientos, tiempo, ⭐ y 👁️ Vistazo, récord por tablero), **2 jugadores** y **contra la máquina** (memoria Fácil/Media/Difícil); aciertas → repites turno. 6 tamaños (12–48 cartas) y bancos de imágenes: Frutas y verduras, Coches, Pokémon o todo mezclado. Cartas con giro 3D; 🎨 Apariencia: tapete, dorso, color y forma de las cartas, nombres. Los bancos se regeneran con `tools/generar_matchup.py`. |
+| **3.17.0** | 25/10/2026 | 🁣 **Dominó** (juego 45, Tablero): 4 modos — **Clásico con pozo**, **Bloqueo**, **De a cinco** (puntúan los extremos múltiplos de 5) y **Por parejas** (2 contra 2) —, de 2 a 4 jugadores contra la máquina (3 niveles; en Difícil recuerda lo que no tienen los rivales), fichas doble 6 o doble 9 y partida a una mano o a 50/100/200 puntos. Cadena en serpiente, elegir extremo, 💡 pista y estadísticas. 🎨 Apariencia: **Tapete** y **Fichas** (más de 60 colores, 8 texturas, 5 formas, 3 tamaños y 6 estilos de puntos). |
+| **3.18.0** | 25/10/2026 | 🎨 **Apariencia de fichas** en Sokoban (cajas), Klotski (fichas, en 2D y 3D), Bloques, Rompe-Ladrillos y Worms (terreno destruible): **color** (más de 45; en Klotski y Bloques se reparte en tonos para distinguir las piezas), **textura** (mármol, madera, granito, fibra de carbono, metal cepillado, cristal…), **forma** (redondeada, cuadrada, píldora, biselada, con marco) y **tamaño**, tanto en la vista 2D como en la 3D. Por defecto todo es «Original». Nuevo módulo común `js/core/fichas.js` + `css/fichas.css` (docs/ANADIR-JUEGO.md). |
+| **3.19.0** | 25/10/2026 | 🎨 **Apariencia de fichas (fase 2)** en Ajedrez, Damas, 3 en raya, Conecta 4, Parchís, Oca, Rummy, Magnate, Hotel y Batalla Naval, en 2D y 3D: **color** de cada bando o jugador (más de 45), **textura** (mármol, madera, granito, metal, cristal…) y **tamaño**. Texturas solo donde se pueden dibujar bien (Parchís y los coches de Hotel las muestran en 3D). Núcleo común: `js/core/fichas.js`. |
+| **3.19.1** | 25/10/2026 | 🎨 Se quita el **color** de la Apariencia de fichas en Sokoban, Klotski, Bloques y Rompe-Ladrillos (sus piezas necesitan colores propios para jugar); conservan textura, forma y tamaño. En **Dominó** y **Worms** el color pasa a una paleta reducida (18 colores) que se muestra solo con la muestra de color, sin nombre. |
+| **3.19.2** | 25/10/2026 | 🎨 En Ajedrez, Damas, 3 en raya, Conecta 4, Parchís, Oca, Rummy, Magnate, Hotel y Batalla Naval, el color de las fichas usa la misma paleta reducida que Dominó y Worms (18 colores, solo muestras sin nombre). |
+| **3.20.0** | 25/10/2026 | 🕷️ **Solitario Spider** (Cartas): 104 cartas, 10 columnas, 1, 2 o 4 palos; las series K→A del mismo palo salen solas a las bases, 5 repartos (no se reparte con columnas vacías), arrastrar o tocar para mover, pista, deshacer ilimitado y puntos. Misma Apariencia que el resto de Cartas (tapete, dorso y baraja). **Klondike** y Spider se agrupan en una sola ficha **«Solitarios»** con ventana para elegir (Cartas sigue mostrando 8 fichas). |
+| **3.21.0** | 25/10/2026 | 🃏 **Carta Blanca (FreeCell)** (Cartas): 8 columnas, 4 casillas libres y 4 bases, todas las cartas a la vista; mueve filas ordenadas según casillas y columnas libres, sube sola las cartas seguras a las bases (un solo Deshacer revierte la jugada), **siempre con solución** (buscador en segundo plano) y 💡 Pista calculada por el buscador. Misma Apariencia que el resto de Cartas. Entra en la ficha **«Solitarios»** junto a Klondike y Spider. |
+| **3.25.0** | 25/10/2026 | 🧐 **¿Qué cara tienes?** (juego 48, Tablero): el «Quién es quién». Cada jugador elige en secreto una cara; por turnos se pregunta por un rasgo (sí/no, la respuesta la da la app) y se tumban las caras descartadas hasta arriesgar. **Contra la CPU** (Fácil, Medio, Difícil) o **2 jugadores** en el mismo móvil (con pantalla de «pasa el móvil»), tableros de 12, 20, 24 (clásico) o 30 caras, **30 caras por defecto** o caras aleatorias nuevas cada partida, y reglas opcionales (fallar al arriesgar: pierdes la partida o solo el turno; tumbado a mano o automático). 48 preguntas: sexo, pelo, sombreros, lazo/diadema, ojos, gafas, barba, bigote, perilla, pecas, pendientes, sonrisa, piel y ropa. Apariencia: tapete, dorsos de cartas, color de las cartas y nombres. 🎨 Caras dibujadas con **Vue Color Avatar de LeoKu (MIT)** más **12 piezas nuevas** en el mismo estilo (bigote, perilla, barba, gafas de sol, pecas, pelo rizado, entradas, gorra, sombrero de ala y de copa, lazo y diadema). Créditos en Ajustes, en las reglas del juego y en `LICENSE-vue-color-avatar.txt`. Nuevos: `tools/generar_piezas.py`, `tools/generar_caras_quecara.mjs`, `tests/quecaratienes.mjs`. |
+| **3.26.0** | 25/10/2026 | 🐦 **Vuela Alto** (juego 49, Arcade): estilo Flappy Bird. El personaje **sube mientras mantienes pulsada** la pantalla (o Espacio/↑) y **baja al soltar**. **24 niveles** cada vez más largos (de 700 a casi 2.800 m) en 8 escenarios (día, atardecer, noche, nieve, desierto, selva, volcán, espacio), con tubos móviles, pájaros, dobles huecos y hélices; 1-3 ★ por monedas y niveles que se desbloquean (o todos abiertos). Modo **Infinito** con podio. Se configura la **dificultad** (hueco y velocidad), la **afluencia de obstáculos**, la velocidad, el tipo de control y los peligros. 🎨 Apariencia: **Personaje** (los de Sokoban), Escenario, Fondo y Fondo de pantalla. Generación repetible y comprobada con un piloto automático en los 24 niveles. |
+| **3.27.0** | 25/10/2026 | 💠 **Quantix** (juego 50, Arcade): estilo Qix/Volfied con **cuadrados**. Pulsas junto a una zona ya descubierta y **deslizas**: el cuadrado crece hacia tu dedo y, al soltar, descubre una imagen oculta (los escenarios de Worms). Si un jefe toca el cuadrado mientras crece, pierdes una vida; las zonas que quedan sin jefe se descubren solas. **12 niveles** con jefes rebotadores, errantes y cazadores (1-3 por nivel), estrellas y desbloqueo. Se ajusta la **IA del jefe** (Dócil, Normal, Astuto, Maestro), el objetivo, las vidas y la velocidad de crecimiento. 🎨 Apariencia: Imagen oculta, Jefe (los Personajes), color del trazo y estilo del panel. |
+| **3.28.0** | 25/10/2026 | 🛠️ **Vuela Alto y Quantix**: se elimina la opción «Niveles» de la configuración; los niveles **se desbloquean al superarlos** y los bloqueados permanecen **ocultos** (no se sabe cuántos hay). **Tableros más grandes y fijos**: ocupan todo el ancho y todo el alto libre sin hacer scroll, sin zoom ni doble toque. **Quantix pasa a 20 niveles** (4 grupos de 1 a 4 jefes × 5 velocidades: lenta, moderada, media, rápida y muy rápida), con jefes mucho más rápidos (hasta el doble); además se recoloca al jefe si alguna vez quedara dentro de lo descubierto. |
+| **3.29.0** | 25/10/2026 | 🎯 **Quantix: dificultad rehecha**. Nueva sección **Velocidad** de los jefes (Lenta, Media +20 %, Rápida +40 %, Supersónica +60 %). **IA del jefe** solo de comportamiento: Dócil (rebota al azar), Normal (rebota y empieza a perseguir tu cuadrado), Astuto (te persigue bastante) y Maestro (detecta con precisión dónde estás, también por tu dedo, y te persigue sin descanso). **Objetivo**: Fácil 60 %, Normal 75 %, Exigente 90 %. «Crecimiento del cuadrado» pasa a Pequeño, Mediano y Grande. |
+| **3.30.0** | 25/10/2026 | 🧭 **Cabecera y logros**. El título **Juegos Reunidos** queda fijo en la cabecera, con el logo a ambos lados, y no cambia al cambiar de categoría ni de pantalla. Se quita el número de fichas junto al nombre de cada categoría (queda solo «N en curso»). El botón de volver pasa de «‹» a un botón pequeño **‹ Atrás**. **50 logros** en total (los 20 anteriores se conservan y se añaden 30 más difíciles): 500 y 1.000 partidas, 100/250/500 victorias, racha de 20, completar cada categoría, victorias por categoría, especialistas, porcentaje de victorias, tiempos récord, 60 días de retos… |
+| **3.31.0** | 25/10/2026 | 🧠 **Pulido de Lógica**. **Sudoku**: 4 botones iguales (Notas, Deshacer, Pista, Comprobar) en una fila. **Nonogram**: cada toque rellena → ✕ → limpia; menú flotante (Rellenar, Marcar X, Deshacer, Pista), sin texto ni botón sobrantes y con margen derecho igual. **Buscaminas**: menú flotante (Abrir, Bandera, Pista). **KenKen**: 4 botones en una fila. **Kakuro**: combinaciones bajo los botones, en un hueco fijo que no mueve la pantalla. **Sokoban**: sin «Niveles»; 4 flechas en una fila y Deshacer/Pista/Reiniciar debajo con el mismo ancho. **Mastermind**: sin «Reglas» en Configuración. **Cabecera**: dentro de cada juego muestra su nombre entre los logos. Nuevo `core/flotante.js` (menú flotante reutilizable). |
+| **3.31.1** | 25/10/2026 | ✏️ **Magnate Tecnológico** pasa a llamarse **Magnate Urbano** y **Hundir la Flota**, **Batalla Naval**. Nuevo `docs/AUDITORIA-LEGAL.md`: revisión de riesgos de propiedad intelectual de cara a Google Play. |
+| **3.31.2** | 25/10/2026 | 🃏 **Memorama con 12 categorías nuevas** (Animales, Banderas del mundo, Comida y bebida, Naturaleza y clima, Transportes, Lugares y edificios, Deportes y juegos, Música y espectáculos, Objetos y herramientas, Ropa y accesorios, Caritas, Fiestas y fantasía; 748 imágenes con nombre en español) además de Frutas y verduras. Se eliminan los bancos Pokémon y Coches. Las imágenes se regeneran desde **Noto Color Emoji** (Apache 2.0) porque las del ZIP eran de Apple. Ver `img/matchup/LEEME.md`. |
+| **3.32.0** | 25/10/2026 | ⚖️ **Renombres por propiedad intelectual**: KenKen → **Calcudoku**, Worms → **Guerra de Orugas** (Granada Nuclear, Cuerda Gancho), Mastermind → **Código Cifrado**, Conecta 4 → **Cuatro en Línea**, Scrabble → **Palabras Cruzadas**, Trivial → **Trivia Quesitos**, Ruleta de la Suerte → **Ruleta Millonaria**, Cifras y Letras → **Números y Letras**, Pasapalabra → **Paso la Cabra** (El Rosco), Sokoban → **Encajados**, Parchís → **Party’s**, Buscaminas → **Bombardeo**. **Hotel** sin referencias a Milton Bradley y con hoteles, casillas, dinero y tarifas propios. Ver `docs/AUDITORIA-LEGAL.md`. |
+| **3.32.1** | 25/10/2026 | 🧩 **Pulido**: Kakuro (la caja de combinaciones se ajusta sola para ver todas sin scroll, calculada con la casilla que más tiene del panel); **menús flotantes** arrastrables desde cualquier punto (un toque corto sigue pulsando el botón); **Memorama**: «Imágenes» es ahora un desplegable; **cabecera**: los logos quedan fijos (el texto reserva el ancho de «Palabras Cruzadas») y «Atrás» pasa a ser una flecha (`icons/flecha-atras.png`). |
+| **3.32.2** | 26/10/2026 | ✏️ Renombres: Party’s → **Partxis**, Memorama → **Match-Up**, Klotski → **Deslizadas**, Suma Total (antes Kakuro), Rummy de fichas → **Rummy Tile**. En ⚙️ Ajustes, junto a la versión, la fecha se sustituye por «by ChifoRedEs». |
+| **3.33.0** | 26/10/2026 | 🖼️ **Banner en la cabecera**: los dos logos se sustituyen por un banner 8:1 (`img/banner-cabecera.webp`) con el logo JR en cada extremo; el nombre del juego va encima, en azul con halo blanco, y «Atrás» pasa a un botón azul con la flecha sobre el banner. |
+| **3.33.1** | 26/10/2026 | 🚪 **«Pausa/Salir» unificado**: en todos los juegos, «Sí, salir» lleva al menú de su categoría (antes unos salían y otros iban a la pantalla de creación de partida). Se elimina el botón/flecha «Atrás» de la cabecera. |
+| **3.33.2** | 26/10/2026 | 🖼️ Nuevo banner de cabecera (`img/banner-cabecera.webp`, 8:1). |
+| **3.33.3** | 26/10/2026 | 🔤 Título de la cabecera en **Chewy** (Google Fonts). El tamaño se calcula para que «Palabras Cruzadas», el nombre más largo, ocupe justo la zona clara del banner (50 % del ancho); los demás caben siempre. |
+| **3.33.4** | 26/10/2026 | 📱 **Iconos de instalación**: en Android salía el logo en negro porque seguían el `icon-maskable-512.png` antiguo y el `icon.svg` trazado en negro. Se regenera el maskable a partir del logo nuevo (con margen de seguridad) y se quita el SVG del manifiesto y de la cabecera. |
+| **3.33.5** | 26/10/2026 | ✏️ Se comprueban de nuevo los nombres Partxis, Match-Up, Deslizadas, Suma Total y Rummy Tile en todo el código; se mantiene «Dominó y Rummy Tile». |
+| **3.33.6** | 26/10/2026 | ✏️ **Suma Total** pasa a llamarse **CruciSumas** (Kakuro). |
+| **3.33.7** | 26/10/2026 | 📱 El nombre del icono instalado en Android pasa de «Juegos» a «Juegos Reunidos» (`short_name` del manifiesto). |
+| **3.33.8** | 26/10/2026 | 🎨 **Título de la cabecera en color**: «Juegos» en amarillo y «Reunidos» en azul (los del logo, algo más oscuros); el nombre de cada juego sale de un color al azar entre 10 con buen contraste sobre blanco (nunca el mismo dos veces seguidas). |
+| **3.34.0** | 26/10/2026 | 🎲 **Pulido de TABLERO**: dado 3D común (`core/dado3d.js`) en Partxis, Oca, Magnate Urbano (2 dados) y Hotel — el propio dado es el botón de tirar; configuración unificada con la pantalla inicial en Oca y Hotel; Reglas fuera de la pantalla de juego (Rummy, Batalla Naval, Oca, Magnate, Hotel); Ajedrez con «Jugadas» plegado; Apariencia sin colores de fichas/piezas/barcos/tablero redundantes; 3 en Raya «Color Ficha X / O»; Rummy con registros duplicados (jugador/CPU); ¿Qué cara tienes? con el panel bajo el tablero. |
+| **3.34.1** | 26/10/2026 | 🛠️ ¿Qué cara tienes?: Preguntar y Arriesgar al 50 % cada uno y Pasar turno a todo el ancho · **Damas**: marcador de partidas ganadas/tablas/perdidas arriba (se conserva entre sesiones; «Reiniciar marcador» en el menú) · **Rummy Tile** pasa a llamarse **Rummy**. |
+| **3.34.2** | 27/10/2026 | ✏️ Los juegos agrupados usan « & » en vez de «y» (Partxis & Oca, Ajedrez & Damas, Bombardeo & Deslizadas, 3 en Raya & Cuatro en Línea, Dominó & Rummy, Sopa & Crucigramas), como Poker & BlackJack. |
+| **3.34.3** | 27/10/2026 | 👆 **Deslizar para cambiar de pantalla**: a izquierda/derecha se avanza/retrocede en el orden del menú superior (Lógica → Tablero → Cartas → Palabras → Arcade → Estadísticas → Ajustes); dentro de una partida solo cuenta si el gesto empieza en el fondo, no sobre tableros, botones ni lienzos · «¿Qué Cara Tienes?» con mayúsculas. |
+| **3.34.4** | 27/10/2026 | ✏️ La ficha agrupada pasa a «Cuatro en Línea & Tres en Raya», cada juego en su renglón. |
+| **3.34.5** | 27/10/2026 | 🎲 **Apariencia · Dado** en Partxis, Oca, Magnate Urbano y Hotel: «Dado · Estilo» (color del jugador, marfil, negro, casino, cristal, oro, jade) y «Dado · Puntos» (redondos, cuadrados, rombos, estrellas); `core/dado3d.js` exporta `grupoDado()`. |
+| **3.34.6** | 27/10/2026 | 🎨 **Una sola sección «Color de Fichas/Piezas»** en Ajedrez, Damas, 3 en Raya, Cuatro en Línea, Partxis, Oca, Magnate Urbano y Hotel: leyenda de quién es cada color (Jugador 1, CPU / Jugador 2…) y una paleta única en la que un color elegido por un bando no se puede repetir en otro. `gruposFichas` agrupa los bandos (`multi`, `leyenda`, `tituloColor`). |
+| **3.34.7** | 27/10/2026 | 🗂️ Apariencia más compacta: «Estilos de Dados» (estilo + puntos) y «Estilos de Fichas/Piezas…» (textura, forma y tamaño) en un único desplegable cada uno, con sus rótulos dentro. |
+| **3.34.8** | 27/10/2026 | 🗂️ «Forma de las fichas» (Partxis, Damas, Cuatro en Línea) pasa dentro de «Estilos de Fichas», junto a Textura y Tamaño. |
+| **3.35.0** | 27/10/2026 | 🎨 **Apariencia unificada en los juegos de Tablero**: «Tapete y Tablero» en un solo desplegable (Ajedrez, Damas, 3 en Raya, Cuatro en Línea, Partxis, Oca, Dominó, Rummy, Batalla Naval, Magnate Urbano y Hotel, con sección de color de tablero nueva en Dominó, Rummy y Hotel); miniaturas de tapetes y dorsos más pequeñas; se quita «Vista 2D/3D» de Apariencia (queda el botón de la esquina); «Estilos de Fichas» incluye también los símbolos de 3 en Raya y las formas/puntos del Dominó; «Estilo de Edificios» (2D+3D) en Magnate; **Partxis**: doble toque en el tablero para ampliarlo (Todo → Grande → Muy grande), sin «Colores de los jugadores» (cada jugador toma el color de su ficha); Batalla Naval: «Color de Barcos» y tablero 3D centrado; Rummy sin la sección «Fichas» que no funcionaba. |
+| **3.35.1** | 27/10/2026 | 🏠 **Nueva pantalla de inicio**: el logo corporativo de fondo con transparencia y las 5 categorías («Juegos de Lógica», «de Tablero»…) a todo el alto de la pantalla. La pantalla de inicio y las de cada categoría **no se desplazan**: las fichas se ajustan al alto disponible. |
+| **3.35.2** | 27/10/2026 | 🖼️ Pantalla de inicio con el nuevo fondo `img/fondo-inicio.webp` y fichas de categoría translúcidas (efecto cristal). |
+| **3.35.3** | 27/10/2026 | 🏠 Fichas de categoría del inicio con la transparencia de la 3.35.1 (menos transparentes). |
+| **3.35.4** | 28/10/2026 | 🖼️ Las pantallas de categoría llevan de fondo `fondo-inicio` muy difuminado: hacia blanco en el tema claro y hacia el azul oscuro de base en el oscuro. |
+| **3.35.5** | 28/10/2026 | 🖼️ Fondo algo menos difuminado en categorías (claro y oscuro) y el mismo fondo en Estadísticas y Ajustes. |
+| **3.35.6** | 28/10/2026 | 🎨 Tarjetas de Estadísticas y Ajustes con degradado morado → azul de la cabecera, casi blanquecino en el tema claro y muy oscuro en el oscuro. |
+| **3.35.7** | 28/10/2026 | 📊 **Estadísticas por fichas**: cada categoría muestra fichas pequeñas de sus juegos y al pulsar una se abre su estadística en una ventana (cambiar de categoría ya no salta arriba). 🔧 **Saltos de scroll**: (1) las pantallas de los juegos ya no vuelven arriba al terminar de cargar si el jugador ha bajado; (2) Ajustes y Estadísticas conservan la posición al repintarse; (3) los cambios pequeños de alto del navegador móvil (barra de direcciones al desplazar) ya no disparan el «resize» de los juegos. |
+| **3.35.8** | 28/10/2026 | 🖼️ La ventana de estadísticas de cada juego lleva de fondo `img/fondo-ventana.webp` con el mismo velo claro/oscuro que las pantallas. |
+| **3.35.9** | 28/10/2026 | 🖼️ Las ventanas de estadísticas tienen tamaño fijo (el de la imagen de fondo + un poco más de alto) y hacen scroll interno si hay más contenido. |
+| **3.35.10** | 28/10/2026 | 🖼️ En las ventanas de estadísticas el nombre del juego y el botón Cerrar quedan fijos; solo hacen scroll los datos. |
+| **3.36.0** | 28/10/2026 | 🧪 PRUEBA de diseño: las pantallas de categoría usan el estilo de la Página Principal (fondo sin velo y fichas translúcidas; en oscuro, fondo más oscuro y colores más intensos). Para volver atrás, quitar el bloque «3.36.0» al final de `css/base.css`. |
+| **3.36.1** | 28/10/2026 | 🧪 Prueba de categorías: el fondo se ajusta completo a la zona bajo el menú y las fichas son algo más transparentes. |
+| **3.36.2** | 28/10/2026 | 🧪 Prueba de categorías: fondo con velo intermedio (blanco en claro, azul oscuro en oscuro) y fichas más opacas. |
+| **3.36.3** | 28/10/2026 | 🧪 Estadísticas y Ajustes (tema claro) con el fondo de las categorías; la etiqueta de categoría lleva degradado amarillo→azul del logo. |
+| **3.36.4** | 28/10/2026 | 🎨 Las fichas de juegos (categorías y Estadísticas) toman al azar, en cada cambio de pantalla, uno de 8 colores fijos: azul cian, amarillo, magenta, morado, naranja, turquesa, dorado y verde. |
+| **3.36.5** | 28/10/2026 | 🎨 Paleta de fichas: dorado→azul marino, verde→verde oscuro y turquesa algo más azulado. |
+| **3.36.6** | 28/10/2026 | 🎨 Las fichas de Estadísticas usan 12 colores al azar sin repetir (los 8 anteriores + rosa claro, marrón, rojo ferrari y aguamarina). |
+| **3.36.7** | 28/10/2026 | 🖼️ La ventana de juegos agrupados («Partxis & Oca»…) lleva el banner de fondo: velo blanco 50 % en claro y el velo oscuro habitual en oscuro. |
+| **3.36.8** | 28/10/2026 | 🖼️ La ventana de juegos agrupados usa la imagen cuadrada `img/fondo-ventana-cuadrada.webp`. |
+| **3.37.0** | 28/10/2026 | 🧪 PRUEBA «volumen 3D» con CSS (según el Laboratorio 3D): pestañas tipo tecla, botones pulsadores, segmentos como interruptores, paneles de bandeja hundida, ventanas de cristal y fichas con aro. Para volver atrás, borrar el bloque «3.37.0» al final de `css/base.css`. |
+| **3.37.1** | 28/10/2026 | 🎨 Estadísticas y Ajustes en tema oscuro usan el mismo fondo que las categorías (imagen completa bajo el menú y velo azul oscuro). |
+| **3.37.2** | 28/10/2026 | 🎨 Los paneles de Estadísticas (Logros, Retos del día) y de Ajustes tienen un 10 % de transparencia. |
+| **3.37.3** | 28/10/2026 | 🎨 Categorías, Estadísticas y Ajustes usan el mismo encuadre de fondo que la Página Principal (pantalla completa); cada tema mantiene su velo. |
+| **3.37.4** | 28/10/2026 | 📌 Fondo fijo en todas las pantallas: la imagen está en una capa fija a nivel de página y no se mueve al hacer scroll. |
+| **3.37.5** | 28/10/2026 | 📌 El fondo fijo usa la altura de pantalla grande (100lvh): ya no se desplaza ni hace zoom cuando las barras del navegador móvil se ocultan al hacer scroll. |
+| **3.37.6** | 28/10/2026 | 📌 Estadísticas y Ajustes hacen scroll dentro de la página (no de la ventana): el navegador móvil ya no oculta sus barras ni mueve el fondo. |
+| **3.38.0** | 28/10/2026 | 🖼️ Las páginas de los juegos tienen el mismo fondo con velo por tema y hacen scroll dentro de la página (el navegador móvil no oculta sus barras y el fondo no se mueve). Ajustados Quantix, Vuela Alto y Billar, que medían o desplazaban la ventana. |
+| **3.38.1** | 28/10/2026 | 🔤 Contraste: los textos sueltos sobre el fondo (Estadísticas, Ajustes, páginas de juegos y categorías) se ven en negro nítido en tema claro y blanco nítido en oscuro, con un halo suave. |
+| **3.38.2** | 01/11/2026 | 🔙 El botón «Atrás» del móvil cierra la ventana emergente abierta (Apariencia, Reglas, Pausa…) en vez de salir del juego. |
+| **3.39.0** | 01/11/2026 | 🪃 Juego nuevo: **Catapulta** (Arcade). Tirachinas con física real (Matter.js): madera, piedra y hielo que se rompen por impactos, cerdos piratas, 4 pájaros con habilidad (normal, divisible, acelerador y bomba), estrellas y 5 niveles. Logro «Completista» ahora pide los 51 juegos. |
+| **3.40.0** | 02/11/2026 | 🪃 **Catapulta**, nueva versión: **círculo táctil en un menú flotante** para apuntar (dirección y fuerza) con botones ✨ Habilidad y 🚀 Lanzar; **🎨 Apariencia** con *Fondo de Pantalla*, *Avatar* (Pájaros, Acuáticos, Minerales, Piratas, Objetos y Vegetales: 24 proyectiles) y *Personaje* de los enemigos; catapulta animada, texturas de madera, piedra, hielo y el nuevo **hierro**, escombros, humo y explosiones con imágenes; menús y pantallas iguales a los demás juegos de Arcade (podio de la campaña incluido). **6 fondos de pantalla nuevos** (Pradera, Huerto, Isla pirata, Cueva de cristales, Fondo marino y Valle de montaña) disponibles en todos los juegos de Arcade y el Ahorcado, y también en Guerra de Orugas (con su terreno a juego). `core/flotante.js` admite un control central. Herramienta nueva: `tools/procesar_catapulta.py`. |
+| **3.41.0** | 02/11/2026 | 🪃 Catapulta: **los proyectiles divisibles se parten en 3 imágenes distintas** al activar la habilidad (nuevas imágenes agrupadas y 3 piezas por temática, cortadas por `tools/procesar_catapulta.py`); el círculo de puntería pasa a ser un **cuarto de círculo de 0° a 90°**, más grande, con marcas de ángulo; **avatares y enemigos al 200 %** (con hitbox un 50 % mayor para que no se solapen con las estructuras); **los proyectiles hacen más daño**, y el Rayo (acelerador) arrasa al activar su habilidad (daño ×2,5); estrellas recalibradas. |
+| **3.24.0** | 25/10/2026 | 🗂️ **Tres fichas nuevas agrupadas** (como Parchís y Oca): **Buscaminas y Klotski** (Lógica), **3 en raya y Conecta 4** y **Dominó y Rummy** (Tablero). Cada juego conserva su partida, estadísticas y apariencia; Inicio pasa de 40 a 37 fichas. |
+| **3.23.0** | 25/10/2026 | 🧭 **Fuera el menú ⋯ de la cabecera**: «Reglas» (o «Reglamento» / «Cómo se juega») pasa a la barra inferior junto a Apariencia, que ahora tiene **5 botones en una sola fila** (Nueva · Configurar · Apariencia · Reglas · Pausa/Salir). El resto de funciones del antiguo menú (Historial, Pista, Podio, Compartir resultado…) se abren desde **Pausa / Salir → ⋯ Más opciones del juego**. |
+| **3.22.0** | 25/10/2026 | 🃏 Los 3 **Solitarios** (Klondike, Spider y Carta Blanca) se pueden jugar con las **2 barajas francesas** (52 cartas) o las **2 españolas** (40 cartas: A–7, sota, caballo y rey) desde 🎨 Apariencia › Barajas («Aleatoria» sortea solo entre las francesas). Las reglas se adaptan: Klondike y Carta Blanca alternan «color» (oros y copas contra espadas y bastos), Spider usa 8 series de 10 cartas con 4 repartos. Cambiar de familia empieza una partida nueva (con confirmación si hay una en curso). Módulo común: `js/core/barajasol.js`. |
+| **3.12.0** | 24/10/2026 | 🧩 **Klotski** (juego 42, Lógica): **fichas de colores** (bloques deslizantes con el bloque grande ★ que debe llegar a la salida; la solución mínima se calcula al crear el puzle y da ⭐ al terminar) y **fichas con números** (puzle de ordenar con hueco). Tableros 4×4, 4×5 clásico, 5×5 y 5×6 en colores; 3×3, 3×4, 4×4, 4×5 y 5×5 en números; 4 niveles. Toca o arrastra, ↶ deshacer, ↺ reiniciar, 💡 pista, récords por tablero. 🎨 Apariencia: marco del tablero, colores y estilo de las fichas (clásicas, madera, cristal, planas), fondo y vista 2D/3D. Los juegos con vista 3D reservan un hueco arriba para el botón flotante 2D/3D. |
+| **3.9.1** | 24/10/2026 | 🐱 En las vistas 3D de **Oca, Parchís, Damas y Magnate**, si eliges un personaje en 🎨 Apariencia, la ficha ya no es un peón genérico con el emoji encima: se ve solo el avatar elegido sobre una peana fina del color del jugador (las coronas de las damas siguen marcadas con un aro dorado). Sin personaje, las fichas son las de siempre. |
+| **3.9.0** | 24/10/2026 | 🏨 **Hotel rehecho con las reglas del juego de mesa real (Milton Bradley, 1986)**. La versión anterior era en la práctica otro Monopoly; esta es distinta: 8 hoteles (Fujiyama, Boomerang, L'Etoile, President, Royal, Waikiki, Taj Mahal y Safari) con los precios de la edición de 1986; **camino sinuoso de 48 casillas** con aparcamiento, Banco y Ayuntamiento; compra de **terrenos** junto al camino (compra obligatoria a mitad de precio si el terreno rival sigue vacío), **permisos de obras** con dado de permiso (concedido, denegado, gratis, doble precio), edificio principal + ampliaciones + **instalación de ocio**, **entradas** que se compran al pasar por el Ayuntamiento, casillas de entrada libre y de fase libre, **estancias** (noches × tarifa del hotel), **subastas** de hoteles para pagar deudas (o derribo si nadie puja) y quiebra. Gana el último jugador en pie (o el de más patrimonio en partidas de 40/80 rondas). Tablero 3D con los hoteles en 8 estilos, entradas, coches y dado que rueda, con 🎨 «Vista del tablero: 3D / 2D» (respaldo SVG sin WebGL). CPU de 3 niveles. Archivos nuevos: `hotel/{datos,motor,vista3d,vista2d}.js`; se retira el motor antiguo (partidas guardadas de la versión anterior se descartan). |
+| **3.8.0** | 23/10/2026 | 🧊 **Vista 3D (Three.js) en 9 juegos clásicos**, con opción «Vista del tablero: 3D / 2D» en 🎨 Apariencia (por defecto 3D; si el dispositivo no tiene WebGL se usa solo la vista 2D de siempre): **Ajedrez** y **Damas** (piezas torneadas, fichas en las 4 formas, casillas y destinos resaltados), **Parchís** (tablero en cruz, fichas con las 4 formas, dado 3D que rueda sobre el tablero, casillas de destino con 💥), **Juego de la Oca** (espiral con casillas en relieve y peones), **Magnate Urbano** (anillo de 40 casillas con edificios por nivel y 4 estilos), **Batalla Naval** (mar con barcos 3D, chapoteos, fuego y barcos hundidos), **Billar** (mesa con bandas, bolas que ruedan con su número, taco 3D y guía de apuntado sobre el tapete; apuntas tocando la mesa) y **Ruleta de la Suerte** (rueda con grosor, clavos y puntero; tócala para girar). Módulos comunes nuevos: `js/core/escena3d.js` (escena, cámara orbital, toques, botones de cámara), `js/core/mesa3d.js` (tableros cuadrados) y `js/core/anillo3d.js` (tableros en anillo; antes `hotel/vista3d.js`). Arreglo: en la Ruleta la barra «Cancelar / Comprobar solución» se veía siempre. |
+| **3.7.0** | 23/10/2026 | 🏨 **Hotel** (juego 41, Tablero): compra destinos turísticos y levanta hoteles piso a piso (1 a 5 estrellas) en un **tablero 3D con Three.js** (r160, `js/vendor/`, se carga solo al abrir el juego): cámara orbital (arrastrar, pellizcar, girar, vista cenital), fichas y dados 3D, 4 estilos de hotel, 2 a 4 jugadores, CPU de 3 niveles, subastas, hipotecas y tratos. Motor propio sin DOM (`js/games/hotel/motor.js`) con `tests/hotel.mjs`. |
+| **3.6.0** | 23/10/2026 | 🎨 **Marca y menús unificados**: nueva capa `css/marca.css` (botones, tarjetas, tipografías y menú de partida iguales en todos los juegos; guía en `docs/MARCA.md`), logo en Inicio y filas de jugador comunes. 🗂️ **Juegos agrupados**: Parchís + Oca, Ajedrez + Damas, Texas Hold'em + Póker cubierto y Sopa de letras + Crucigramas son una sola ficha en Inicio con ventana para elegir (cada juego conserva su partida y sus estadísticas). Worms con el mismo menú que el resto. |
+| **3.42.0** | 02/11/2026 | 🪃 Catapulta: **20 pantallas** (15 nuevas, de dificultad creciente y con todos los materiales y pájaros), **enemigos al 70 %** de su tamaño (imagen y hitbox) para que quepan en las estructuras, **menú de lanzamiento más pequeño** (ya no tapa el menú inferior; ángulo y fuerza se leen dentro del propio círculo) y **pantalla de juego más ancha**. Estrellas recalibradas con el simulador. |
+| **3.43.0** | 02/11/2026 | Arcade vuelve a 8 fichas (2×4): **Serpiente & Vuela Alto** se agrupan en una ficha con ventana emergente, como Partxis & Oca. 🪃 Catapulta: marcador superior más compacto (Nivel, Puntos y Enemigos) para que quepan 5–6 iconos de Disparos, y menú de disparo con el cuarto de círculo a la izquierda y Habilidad / Lanzar apilados a la derecha (el menú flotante admite ahora solo botones del lado derecho). |
+| **3.43.1** | 02/11/2026 | 🪃 Catapulta: nueva imagen del enemigo del tema Piratas (esqueleto pirata), recortada con el mismo proceso que el resto. |
+| **3.44.0** | 02/11/2026 | 🪃 Catapulta: **10 pantallas nuevas (21–30), ya son 30** (meta: 50, que se ordenarán por dificultad al completarlas), calibradas con el simulador. El menú de Disparo queda fijo bajo la zona de juego y el Menú Inferior al final de la pantalla, como en el resto de juegos. |
+| **3.45.0** | 02/11/2026 | 🪃 Catapulta: **50 pantallas** (20 nuevas) **ordenadas por dificultad**; el progreso, el nivel elegido y la partida guardada se recolocan solos. En el menú, los niveles van en **5 desplegables de 10** (Principiante, Iniciado, Normal, Avanzado y Experto) que se muestran y desbloquean al avanzar; «Configurar partida» los agrupa igual. Imagen de los enemigos un 10 % más pequeña. |
+| **3.46.0** | 02/11/2026 | 🪃 Catapulta: los niveles se desbloquean de uno en uno (arreglo tras reordenarlos) y «Configurar partida» abre la misma pantalla de desplegables por dificultad. Apariencia: «Personaje (enemigos)» pasa a **Enemigos** y nueva sección **Parábola** (color de los puntos de la trayectoria, paleta de colores de los demás juegos). 🪱 Guerra de Orugas: nuevo panel de disparo como el de Catapulta (Fuego y Pasar turno a la izquierda del cuarto de ángulo, que también sirve para apuntar hacia abajo y para acortar/alargar la cuerda), arma y localizador pequeños arriba a la izquierda, casilla **Zoom** (− / +) sobre la pantalla de juego y movimiento abajo a la izquierda. Apariencia: las dos secciones de Personajes se sustituyen por **Avatar** (equipo rojo) y **Enemigos** (equipo azul o CPU) de Catapulta. |
+| **3.47.0** | 02/11/2026 | 🪱 Guerra de Orugas · Apariencia: miniaturas de Avatar y Enemigos mucho más pequeñas (rejilla de 4); **Avatar** ofrece las 24 imágenes sueltas, sin categorías, y el **Gusano** de siempre es una imagen más (la predeterminada) en lugar de la casilla «Gusano original»; **Enemigos** también incluye el gusano (equipo azul). Imágenes nuevas `av-gusano` y `en-gusano`. |
+| **3.48.0** | 02/11/2026 | 🪱 Guerra de Orugas: el menú de Disparo lleva ahora un **círculo pequeño de 360°** (se toca o se arrastra hacia donde se quiere disparar; el gusano se gira solo hacia la izquierda o la derecha) en lugar del cuarto de círculo, con botones más pequeños. Colgado de la cuerda, arriba del círculo la acorta y abajo la alarga. |
+| **3.48.1** | 03/11/2026 | 📄 El título del README lleva la versión completa y se actualiza solo al ejecutar `tools/generar_sw.py`. |
+| **3.49.0** | 03/11/2026 | 🪱 Guerra de Orugas · menú de Disparo: **Pasar turno** pasa arriba a la derecha, junto al localizador; **Fuego** es un botón cuadrado más pequeño; y el movimiento lateral es una **tira que se desliza** (el dedo a un lado u otro del centro anda hacia ese lado, sin soltarlo). Botones de movimiento más grandes. |
+| **3.50.0** | 03/11/2026 | 🪱 Guerra de Orugas: tiempo por turno elegible entre **30, 45, 60, 90 y 120 segundos**, los cinco botones en una sola fila (antes 20, 30, 45 y 60; una partida guardada con 20 s pasa a 30 s). |
+| **3.51.0** | 03/11/2026 | **Magnate & Hotel** se agrupan en una sola ficha con ventana emergente (como Partxis & Oca). Tablero queda en 7 fichas y deja un hueco para la futura ficha «Bingo's». |
+| **3.52.0** | 03/11/2026 | 🎱 Juego nuevo: **Bingo Live** (Tablero), primera mitad de la futura ficha «Bingo's». Bingo de 90 bolas para sala con cartones de papel: bombo y tablero 3D, la bola sale del bombo, rueda por el carril y se enciende en el tablero mientras la voz del dispositivo la canta (apodos de tómbola o solo número). Botón «Comprobar cartón» (3 filas × 5 números) que valida línea y bingo. Apariencia: apodos, voz, sacar bola con botón o automático (5–30 s), premios (bingo / línea y bingo / dos líneas y bingo) y calidad 3D. Núcleo compartido en `js/core/bingo/` (motor, voz, apodos, vista 3D) y `tests/bingo.mjs`. |
+| **3.53.0** | 03/11/2026 | 🎱 **Bingo Live** mejorado: «Configurar partida» abre su propia ventana (apodos, voz, sacar bola, tiempo, premios) y 🎨 Apariencia queda para lo visual: **Tapete** del panel, **Bolas · Color** (Clásicas, Pastel, Neón), **Texturas** de la bola grande de arriba y Calidad 3D. El tablero ocupa todo el panel (a los lados y hacia abajo, respetando el bombo) y se ve más nítido a distancia. **Comprobar cartón** ya no se escribe: mini-panel táctil 1–90; Línea comprueba solo sus 5 números y Bingo los 15 del cartón. |
+| **3.54.0** | 03/11/2026 | **Bingo Live**: los botones «Sacar bola» y «Comprobar» pasan a estar uno encima del otro, sobre el panel y a la derecha del bombo (arriba a la derecha en vertical), para que en pantalla completa todo quede a la vista. |
+| **3.55.0** | 03/11/2026 | 📱 Juego nuevo: **Bingo Mobile** (Tablero) y nace la ficha **«Bingo's»** (Bingo Live + Bingo Mobile, con ventana emergente). Bingo de 90 bolas en el móvil: bombo, carril y tablero 3D, **tus cartones en 3D** (1–6, toca para marcar o marcado automático), hasta **8 jugadores CPU** que cantan línea y bingo unos segundos después de completarlos, **fichas y apuestas** (cada cartón cuesta lo que apuestes, el bote se reparte entre premios: solo bingo, línea y bingo o dos líneas y bingo; la banca te presta 500 si te quedas sin fichas), la voz canta las bolas y Apariencia con tapete, color y texturas de bolas, color de las marcas y calidad 3D. Lógica en `js/core/bingo/partida.js`, cartones en `cartones3d.js` y pruebas en `tests/bingomobile.mjs`. |
+| **3.56.0** | 03/11/2026 | **Bingo Mobile**: «Sacar bola», «¡Línea!» y «¡Bingo!» pasan a la derecha del bombo, uno encima del otro. El bombo es más pequeño y el panel más alto, así que las bolas del tablero se ven más grandes. |
+| **3.57.0** | 03/11/2026 | **Bingo Mobile**: los botones ya no se salen del panel. En vertical siguen a la derecha del bombo; en horizontal y tablet van arriba a la izquierda, uno encima del otro, y el bombo pasa abajo a la izquierda (el tablero gana espacio). |
+| **3.58.0** | 03/11/2026 | **Bingo Mobile**: los botones se reparten por el hueco libre del panel (calculado según el tamaño real de la pantalla): «Sacar bola» ancho arriba y «¡Línea!» y «¡Bingo!» lado a lado debajo, siempre dentro del margen. El carril acaba antes para no pasar por debajo de los botones. |
+| **3.59.0** | 06/11/2026 | 🃏 Juego nuevo: **Hijoputa** (Cartas), el Mau-Mau con baraja española de 40 cartas contra 1–3 CPU (3 niveles). Se juega carta del mismo palo o número; **sota** = comodín con selector de palo, **2** = +2 acumulable, **as** = el siguiente roba 1 y pierde el turno, **rey** = repites turno. Con una sola carta hay que pulsar **¡HIJOPUTA!** (si no, +5 cartas) y puedes **acusar** a las CPU que no griten. Mano en abanico, indicador de palo activo y castigo, avisos, pantalla final con estadísticas y Apariencia (tapete, dorso y baraja de imagen). Motor en `motor.js` y pruebas en `tests/hijoputa.mjs`. |
+| **3.60.0** | 07/11/2026 | **Cinquillo & Corazones** pasan a ser una sola ficha en Cartas, con ventana emergente para elegir juego (las partidas guardadas y las estadísticas de cada uno se conservan). |
+| **3.61.0** | 07/11/2026 | **Encajados & Código Cifrado** pasan a ser una sola ficha en Lógica, con ventana emergente para elegir juego (las partidas guardadas y las estadísticas de cada uno se conservan). |
+| **3.62.0** | 07/11/2026 | **Crystalogic** (Lógica, con tutorial de 4 niveles que se abre la primera vez): programa a tu avatar con fichas de colores en un pergamino para recoger los cristales y llegar al portal. Mapas en grafo con caminos rojo/verde/azul, de un sentido y de bucle; condiciones (¿llevo N cristales?, troll naranja/morado) y bucles. 50 niveles verificados en 5 tramos, niveles aleatorios y reto del día siempre con solución, pistas, 3 estrellas, ejecución paso a paso, editor con código para compartir y Apariencia (avatar, cristales, colores de caminos, fondo). |
+| **3.63.0** | 07/11/2026 | **Tutoriales guiados paso a paso en los 54 juegos** (Crystalogic ya tenía el suyo): ejercicios interactivos con «👀 Muéstrame», se ofrecen las primeras veces y siempre desde 📖 Reglas → «🎓 Hacer el tutorial». Motor común `js/core/tutorial.js` + `css/tutorial.css` + `js/tutoriales/<id>.js`. |
+| **3.63.1** | 07/11/2026 | **Encadenadas**: arreglado el fondo (la palabra inicial de la cadena usaba la clase `ini`, que pinta el fondo de la pantalla de inicio por encima de todo y dejaba solo las letras a la vista). **Tutoriales**: los 38 juegos que solo tenían texto y preguntas ganan un paso «Así se juega» con una mini-partida animada (⏮ ⏸ ⏭), en `js/tutoriales/demos.js`. |
+| **3.63.2** | 08/11/2026 | **Tutoriales**: arreglado «No se pudo abrir el tutorial» en los 38 juegos con demostración animada. Causa: el archivo se llamaba `_demos.js` y GitHub Pages (Jekyll) ignora los archivos que empiezan por `_`, así que daba 404. Renombrado a `demos.js`, añadido `.nojekyll` y, si la demostración fallara, el tutorial se abre igualmente sin ese paso. **Borrar del repositorio `js/tutoriales/_demos.js`**. |
+| **3.64.0** | 08/11/2026 | **Puentes Hashi** (Lógica) sustituye a **Crystalogic**, que se retira por completo (el id `crystalogic` desaparece; las partidas guardadas de ese juego quedan sin usar). Une las islas con puentes rectos sin cruzarlos hasta formar una sola red: 5 niveles (Fácil 7×7 a Maestro 15×15), todos los puzles con solución única comprobada (los tres primeros se resuelven solo por deducción), toque en dos islas, arrastre o toque en el hueco, puente doble, 🛟 boyas, deshacer/rehacer, 💡 pista lógica, ✔ comprobar, errores al instante, reto del día, cronómetro y estadísticas. Imágenes propias (islas, puente, mar, marco, boya y adornos animados) en `js/games/puenteshashi/img/`, con aspecto configurable. Tutorial de 6 pasos con 4 ejercicios y demostración animada. |
+| **3.65.0** | 08/11/2026 | **Puentes Hashi: 6 temas de islas** (Tropical, Helada, Volcánica, Desierto, Otoño y Navidad; 3 dibujos cada uno) elegibles en 🎨 Apariencia → Islas, más «Mezcladas» (un tema distinto por puzle, por defecto) y «Revueltas» (todos a la vez). El tema **Navidad solo sale solo en diciembre y enero**; fuera de esos meses solo se ve si se elige a mano. La isla «Rocas» tropical se sustituye por una versión redonda. |
+| **3.66.0** | 08/11/2026 | **Puentes Hashi: 7 adornos marinos nuevos** (manta raya, delfín, tiburón ballena, banco de peces, paddle-surfista y 2 buzos) que se suman al barco, la tortuga y las gaviotas. Cada puzle sortea 3 adornos de los 10 (o 1 con «Pocos adornos»), con tamaño, velocidad, dirección y trayectoria propios; algunos ondulan al nadar. En 🎨 Apariencia → Adornos del mar: Con adornos, Pocos adornos o Sin adornos. Con «reducir movimiento» del sistema no se muestran. |
+| **3.67.0** | 10/11/2026 | **Nueva identidad JugamiGO · «Pasaporte»**: la app pasa a llamarse JugamiGO (cabecera, título, manifiesto, iconos con el sello GO). Paleta nueva en **modo claro** (papel, tinta azul, coral) y **modo oscuro** (noche con neón lima y violeta) que heredan todos los juegos; fondo de papel; cabecera con banner de pasaporte; las cinco categorías con su sello; fichas y botones con borde de tinta y sombra dura. Archivos nuevos: `css/pasaporte.css`, `img/marca/*` (sello, portada, Goli, adornos, banner, fondo) |
+| **3.68.0** | 10/11/2026 | **Modo oscuro «Pasaporte de noche»** (fondo de cuero azul con detalles dorados, tarjetas azul marino con borde dorado, banner nocturno) y **✈️ Modo avión → «Descargar todo»** en Ajustes: baja con barra de progreso las imágenes, todas las barajas y el diccionario (≈18 MB) para jugar sin conexión con todo su dibujo; se puede cancelar, terminar más tarde o quitar. Se guardan en la instalación inicial las imágenes de marca imprescindibles y la tipografía Fraunces. Se retiran las imágenes antiguas `img/banner-cabecera.webp`, `fondo-inicio.webp`, `fondo-ventana.webp` y `fondo-ventana-cuadrada.webp` |
+| **3.68.1** | 10/11/2026 | Fondo de papel del modo claro nuevo (brújulas y globos más visibles, `img/marca/fondo-papel.webp`) y velo más ligero para que se aprecie |
+| **3.68.2** | 10/11/2026 | El sello de la ruta Palabras lleva las letras J-U-G en sus fichas (`img/marca/ruta-palabras.webp`) |
+| **3.69.0** | 10/11/2026 | **Diario de viaje**: Estadísticas como pasaporte (destinos sellados, sellos por ruta, sello en cada ficha ganada), Ajustes con cabecera de pasaporte y paneles con línea discontinua, sello al ganar una partida, pantalla de bienvenida (una vez por sesión) y nombre JugamiGO completo |
+| **3.70.0** | 11/11/2026 | **Pasaporte, segunda parte**: pestañas del Diario con los sellos de ruta; fichas del Diario como casillas de pasaporte (sellada / sin sellar, con fecha); **favoritos** (★ en cada ficha y pantalla «Favoritos»); **buscador** y atajos en el inicio (Continuar, Reto de hoy, Al azar); **compartir** el sello de una victoria y el pasaporte como imagen (`js/core/imagen.js`); aviso para **instalar** la app y aviso de **versión nueva** (se recarga sola fuera de una partida); **accesibilidad** en Ajustes (tamaño del texto, contraste alto, sin animaciones) |
+| **3.71.0** | 11/11/2026 | **Juegos de Lógica con el estilo pasaporte**: nueva paleta de tablero «Pasaporte» (papel y tinta en claro, azul noche y oro en oscuro) que es la de serie en todos los juegos que usan «Colores del tablero» (la azul «Cielo» sigue disponible); selectores de modo/nivel con la opción activa en coral; Nonogram rellena con el color de acento |
+| **3.72.0** | 11/11/2026 | **Diseño común de la pantalla de cada juego**: el texto de presentación pasa a ser un «billete» con filete coral; las etiquetas del menú de partida (Modo, Nivel…) en versalitas con línea discontinua; la barra inferior (Nueva partida, Configurar, Apariencia, Reglas, Pausa) como una sola pieza con «Nueva» en coral; las pastillas de 4 opciones ya no se cortan en pantallas estrechas |
+| **3.73.0** | 12/11/2026 | **Dentro de la partida**: marcador (`.info`) como tira de papel y mensajes (`.msg`) como tira discontinua en todos los juegos; **Serpiente**: el modo Obstáculos arranca ya con rocas y suma una cada 3 manzanas (antes empezaba vacío y parecía el Clásico); nueva guía `docs/ESTRUCTURA.md` con la estructura común de pantallas |
+| **3.74.0** | 12/11/2026 | **Nombres coherentes**: los identificadores, carpetas y archivos de cada juego (`js/games/<id>/`, `js/tutoriales/<id>.js`, `tests/<id>.mjs`, `img/<id>/`, clases `.juego-<id>`) pasan a llamarse igual que su nombre público (`deslizadas`, `codigocifrado`, `puenteshashi`, `matchup`, `bombardeo`, `calcudoku`, `crucisumas`, `encajados`, `cartablanca`, `guerraorugas`, `partxis`…). Nuevo `js/core/migrar_ids.js`: traslada una sola vez las partidas, estadísticas, podios, retos y favoritos guardados a los nuevos identificadores, y traduce las copias de seguridad antiguas al importarlas. `_plantilla` → `plantilla`. |
+| **3.75.0** | 12/11/2026 | **Menús y marcadores unificados**: nuevo componente `js/core/pie.js` (`pieMenu`) que da a los 35 menús de partida el mismo pie: botón principal «▶️ Jugar» (o «▶️ Continuar partida» + «🆕 Nueva partida» si hay una en curso) y debajo «🏆 Podio · 🎨 Apariencia · 📖 Reglas». «Reglas» se añade a Código Cifrado, Encajados, Serpiente, Vuela Alto, Quantix, Catapulta, Rompe-Ladrillos, Air Hockey, Partxis, Texas Hold'em y Póker cubierto. Las tiras de estado de Brisca, Chinchón, Mus, Hijoputa, Cinquillo, Continental, Match-Up, Código Cifrado, Dominó, Serpiente, Vuela Alto, Quantix, El Ahorcado y BlackJack adoptan el aspecto común de `.info`. **Arreglo del renombrado 3.74.0**: Ruleta Millonaria, Batalla Naval (selector de flota), El Rosco y Juego de la Oca habían cambiado por error claves internas (`ruleta`, `flota`, `rosco`, `oca`); vuelven a su valor original. |
+| **3.76.0** | 12/11/2026 | **Primeras imágenes con IA**: nuevo fondo oscuro en una sola imagen (`fondo-noche-vertical` en móvil y `fondo-noche-horizontal` en pantallas anchas, sin mosaico ni corte visible); banners claro y oscuro nuevos; separador de ruta de vuelo (`.sep-ruta`, en Diario y Ajustes); ilustraciones de estado vacío (favoritos sin juegos, pasaporte en blanco, panel Modo avión); 6 tapetes «viajeros» (cuero azul noche, papel kraft, fieltro con puntada, mapa antiguo, baúl de madera, lona turquesa) que salen los primeros en la lista de tapetes (archivos `0-…` en `img/cartas/tapetes/`). Se mantienen los 11 tapetes y los 15 fondos de pantalla anteriores. Se elimina `img/marca/fondo-noche.webp` (el mosaico antiguo). |
+| **3.77.0** | 13/11/2026 | **Emblemas de los 55 juegos y revisión de calidad**: cada juego tiene su emblema ilustrado (`img/sellos/<id>.webp`, 320 px sobre disco crema). Se ve dentro del sello del Diario (en gris hasta que lo consigues), en el sello de la pantalla de victoria y en la imagen para compartir. **Arreglo en Deslizadas**: la pista del modo números podía quedarse sin resolver en tableros grandes (4×5 y 5×5 daban vueltas); ahora calcula un plan completo, lo sigue paso a paso (también tras deshacer) y, si la búsqueda no llega, repite con una más voraz. Revisión: los 55 juegos abren y arrancan sin errores ni imágenes rotas y las 93 + 22 pruebas automáticas pasan. |
+| **3.77.1** | 13/11/2026 | **«JugamiGO» de la cabecera es un enlace a la pantalla de inicio** (la que ves al abrir la app, tras la portada de arranque): funciona desde Diario, Ajustes y las categorías. Dentro de un juego la cabecera sigue mostrando el nombre del juego. |
+| **3.78.0** | 13/11/2026 | **Segunda y tercera tanda de imágenes con IA**: 6 emblemas rehechos con letras y números (Bingo Live, Bingo Mobile, El Rosco, Encadenadas, Números y Letras y Palabras Cruzadas); **50 medallas de logros** (`img/medallas/<id logro>.webp`, en gris hasta conseguirlas, en el Diario); **18 iconos ilustrados** (`img/iconos`: Jugar, Continuar, Nueva partida, Podio, Apariencia y Reglas en el pie de todos los menús; Ajustes, Retos del día, Favoritos, Buscar y Compartir); **oro, plata y bronce** en los podios (`img/podio`); **12 poses de Goli** (`img/goli`; ya salen en la victoria, en la búsqueda sin resultados y en el error de carga); y los **emblemas de cada juego** sustituyen a los emojis en las fichas de inicio, las categorías y los resultados de búsqueda. |
+| **3.79.0** | 13/11/2026 | **Favoritos en las fichas fusionadas**: las fichas de grupo (Ajedrez & Damas, Partxis & Oca, Bingo's…) tienen su ★, que añade o quita todos los juegos que contienen (queda activa si todos son favoritos), y cada juego de la ventana emergente de la ficha tiene su ★ propia. **El nombre del juego en la cabecera es un enlace a su categoría.** |
+| **3.80.0** | 13/11/2026 | **Diario más vivo y Goli en más sitios**: nuevo panel «Hoy» (días seguidos, partidas de hoy, gráfica de 14 días, juegos más jugados, reto del día y Continuar); los logros bloqueados muestran su barra de progreso; Goli aparece al perder, empatar, sellar un juego nuevo, quedarte sin conexión y en el tutorial; los botones de Pista, Deshacer, Podio, Apariencia y Reglas usan los iconos nuevos; aviso suave de copia de seguridad (≥ 14 días y ≥ 10 partidas) y fecha de la última copia en Ajustes; imágenes recomprimidas (≈ 0,8 MB menos) |
+| **3.81.0** | 13/11/2026 | **Auditoría gráfica y Magnate Urbano temático**: la barra inferior de los juegos y las pestañas usan iconos ilustrados (Nueva partida, Apariencia, Reglas ya; Configurar, Pausa, Diario, Ajustes y Ver en 3D/2D llevan respaldo con emoji hasta que lleguen sus imágenes: `img/iconos/configurar|pausa|diario|ajustes|ver3d|ver2d.webp`); Magnate Urbano pasa a calles inventadas agrupadas por temas (insectos, animales acuáticos, aves, animales terrestres, dinosaurios, gemas, plantas y árboles, planetas) sin marcas reales; misma jugabilidad |
+| **3.81.1** | 14/11/2026 | **Goli con el logo**: en la gorra de las 12 poses de Goli y en `img/marca/goli.webp` la estrella se sustituye por el logo JugamiGO de la cabecera (Jugami en azul marino y GO en el sello coral) |
+| **3.82.0** | 14/11/2026 | **Oleada 1 de imágenes**: iconos nuevos de Configurar, Pausa, Diario, Ajustes y Ver en 3D/2D en la barra de los juegos y en las pestañas; Ajedrez con piezas ilustradas (opción «Estilo de piezas»: Ilustradas por defecto o Clásicas con colores propios); Damas y Cuatro en Línea con fichas ilustradas (nueva forma «Ilustrada» por defecto, las anteriores siguen disponibles); añadidos `img/marcos` (6 marcos de tablero, aún sin uso) e `img/fichas` (10 fichas) |
+| **3.82.1** | 14/11/2026 | **Tipografías locales**: Fraunces (700, 900), Baloo 2 (600, 800), Nunito (500, 700, 800) y Chewy (400), en `fonts/` + `css/fuentes.css` (latin y latin-ext, ≈ 280 KB). Se quita Google Fonts de `index.html` y del service worker: la app se ve igual sin conexión |
+| **3.82.2** | 15/11/2026 | **Portada**: los títulos de las fichas de categoría («Juegos de Palabras»…) ocupan siempre una sola línea y con el mismo tamaño; el texto se ajusta al ancho disponible con las tipografías locales |
+| **3.83.0** | 15/11/2026 | **Apariencia más sobria**: se quitan *Personajes* y *Texturas* de todos los juegos. Damas, Ajedrez y Cuatro en Línea usan solo las fichas ilustradas (sin formas ni piezas clásicas); las fichas recoloreables llegarán con las nuevas imágenes neutras |
+| **3.84.0** | 16/11/2026 | **Color de fichas con paleta elegante**: nuevo `js/core/tinte.js` (11 colores suaves: marfil, grafito, burdeos, denim, rosa, lavanda, salvia, mostaza, coral, aguamarina y turquesa) que tiñe en el momento las piezas dibujadas en gris. Ajedrez: color independiente para blancas y negras, 2 estilos (clásicas y modernas) y 3 materiales (lisas, madera y piedra). Damas y Cuatro en Línea: color por jugador y material. Imágenes nuevas en `img/ajedrez/n` y `img/fichas/n`; se retiran las piezas antiguas de color fijo |
+| **3.85.0** | 16/11/2026 | **Batalla Naval y Air Hockey con ilustraciones nuevas**: Batalla Naval estrena 4 mares (día, olas, noche y noche con olas), barcos ilustrados (uno por clase, que se giran en vertical) y marcadores de agua, tocado, hundido, mina y pista; se retira la opción de color de barcos. Air Hockey estrena 6 mesas ilustradas (3 clásicas y 3 neón), 8 colores de mazo (tuyo y del rival por separado) y 4 discos. Arreglo: si dos fotogramas llegaban con la misma marca de tiempo, el mazo de la CPU podía desaparecer. |
+| **3.86.0** | 17/11/2026 | **Oleadas 2-5 de imágenes, primera integración**: 41 fondos/tapetes nuevos (papel de cuaderno, mesas de madera y mármol, plató, casino, billar, bingo, almacén, campo de bombardeo, ciudad, hotel, taberna…) elegidos como fondo por defecto en muchos juegos; Serpiente (cabeza, cuerpo, cola y frutas ilustradas, campos, color por paleta); Bloques (7 estilos de bloque teñidos); Rompe-Ladrillos (pala, bola, ladrillos y cápsulas); El Ahorcado (dibujos Esqueleto y Momia con 9 fases); Vuela Alto (pajarito, avión de papel, globo y libélula + moneda); y los emojis más usados (⭐❤️🏆🪙💡🔒…) se muestran ahora como iconos ilustrados en toda la app (`js/core/iconos.js`). |
+| **3.87.0** | 18/11/2026 | **Nuevo juego: Akari** (Lógica). Ilumina todas las casillas con bombillas sin que se vean entre sí y respetando los números de los muros. 3 niveles (Fácil sin adivinar), 4 tamaños (5×5, 7×7, 10×10 y 12×12), todos con solución única; reto del día, notas con marcas ✖, pistas, comprobar, deshacer, tutorial y estadísticas. Casillas ilustradas en 4 estilos (crema y azul, lisas, madera y piedra) con color elegible. Motor en `js/games/akari/motor.js` con pruebas en `tests/motores.mjs`. |
+| **3.88.0** | 18/11/2026 | **Nuevo juego: Futoshiki** (Lógica). Sudoku con desigualdades: rellena del 1 al N sin repetir y respeta las flechas entre casillas. 3 niveles (Fácil sin adivinar), 5 tamaños (4×4 a 8×8), solución única garantizada, notas, pistas, comprobar, deshacer, reto del día, tutorial y estadísticas. Casillas y flechas ilustradas en 4 estilos (crema y dorado, lisas, madera y piedra) con color elegible. Motor en `js/games/futoshiki/motor.js`. |
+| **3.89.0** | 18/11/2026 | **Nuevo juego: Mahjong** (Cartas), el solitario de fichas. Quita parejas de fichas libres (sin nada encima y con un lado despejado) hasta despejar el tablero; las 4 flores y las 4 estaciones casan entre sí. 3 distribuciones (Tortuga de 144 fichas, Pirámide de 104 y Mini de 44), repartos siempre con solución, 💡 pista, ↶ deshacer, 🔀 mezclar (sigue siendo resoluble) y reto del día. Fichas ilustradas (círculos, bambúes, caracteres, vientos con brújula o con letras, dragones, flores y estaciones), 3 mesas nuevas como tapetes (`jade`, `dorada` y `ciruela`) y opción de fichas grandes con desplazamiento. Motor en `js/games/mahjong/motor.js`. |
+| **3.90.0** | 18/11/2026 | **Nuevo juego: Dale Otra Vez** (Palabras), concurso de turnos contra la CPU. Sale un tema (25: frutas, países, deportes, animales…) y os turnáis para decir respuestas sin repetir y antes de que se acabe el tiempo; pierdes la ronda si repites, te quedas sin tiempo o dices algo que no es del tema. Reconoce plurales, sinónimos, tildes y una errata en palabras largas; 2 «Otra vez» por ronda para palabras que no reconoce. 3 niveles (la CPU conoce más o menos respuestas y tarda menos o más), al mejor de 3, 5 o 7 rondas, 12 concursantes y 2 platós (Apariencia), tutorial, estadísticas y sello. Ilustraciones propias en `img/daleotravez/`. |
+| **3.91.0** | 18/11/2026 | **Nuevo juego: Pinball** (Arcade). Mantén «Lanzar» para tensar el muelle y suéltalo; mueve las aletas con ◀ ▶ (o flechas / Z y M del teclado). 5 bumpers de 100 puntos, gomas laterales, puerta de una vía en el carril, luces y multiplicador hasta ×5 (al encender los 5 bumpers: +1.000), bola salvada gratis una vez por bola, 3 o 5 bolas, 2 mesas (Mapamundi y Espacio) y 2 bolas (acero y oro) en Apariencia, podio, récords y tutorial. Física propia (`js/games/pinball/motor.js`, sin DOM) con paso fijo de 1/240 s. Además **Dale Otra Vez** tiene ya Pausa (el reloj del turno se detiene). |
+| **3.91.1** | 18/11/2026 | **Fichas individuales en las categorías.** Se quitan las fichas compartidas (Solitarios, Partxis & Oca, Poker & BlackJack…): cada juego tiene su propia ficha. Las categorías pasan a rejilla de 2 columnas, todas las fichas con la misma altura y con desplazamiento (scroll); la pantalla de Inicio sigue fija. |
+| **3.91.2** | 18/11/2026 | **Título de categoría fijo.** En las categorías el nombre queda centrado y fijo bajo la cabecera mientras haces scroll; es un enlace que, al pulsarlo, sube al principio de la página. Se quita el aviso «N en curso». |
+| **3.91.3** | 18/11/2026 | **Categorías con título fijo.** El nombre de la categoría queda en una franja fija justo bajo el menú (sin la barra naranja) y solo se desplazan las fichas, dentro de su propia zona, sin montarse sobre el título. Al pulsar el nombre, las fichas suben al principio. |
+| **3.91.4** | 18/11/2026 | **Banners de categoría.** El nombre de cada categoría va ahora sobre su propio banner (Lógica, Tablero, Cartas, Palabras y Arcade), con versión de día y de noche según el tema, con la proporción 8:1 del banner de la cabecera. Imágenes en `img/marca/cat-<categoría>-dia|noche.webp`. |
+| **3.91.5** | 18/11/2026 | **El banner de cada categoría pasa a la cabecera.** En las páginas de categoría el banner de JugamiGO se sustituye por el de la categoría (día/noche) y el título es «Lógica GO», «Cartas GO»… con el sello GO; es un enlace a la pantalla principal. Se quita la segunda franja con el nombre: las fichas ocupan todo el espacio bajo el menú y siguen desplazándose por su cuenta. |
+| **3.91.6** | 18/11/2026 | **Texto de las fichas.** La descripción de cada ficha puede ocupar hasta 3 renglones en el móvil (antes 2) y las palabras ya no se cortan con guion entre renglones. Las fichas pasan de 136 a 150 px de alto para que quepan títulos de dos líneas, y se acortan las descripciones largas (Dominó, Akari, Futoshiki, Mahjong, Pinball, Bingos, Hotel…) para que ninguna se corte, ni en móviles estrechos de 340 px. |
+| **3.91.7** | 18/11/2026 | 🧐 **¿Qué cara tienes?** estrena **60 caras propias** (ilustraciones nuevas) en lugar de los dibujos de Vue Color Avatar, que desaparecen del juego, de «Acerca de» y del código (sin créditos de terceros). «Aleatorias» elige entre las 60; 3 preguntas nuevas (sorprendido, triste, nervioso). Fichas de categoría a 136 px con menos margen inferior (8 fichas exactas a la vista). |
+| **3.91.8** | 18/11/2026 | 🐞 **Match-Up**: con el tamaño «Gigante» (24 parejas) los temas Fiestas y Música no tenían imágenes suficientes y el tablero quedaba incompleto; ahora se completa con imágenes de otros temas. Auditoría completa del proyecto (informe aparte). |
+| **3.91.9** | 18/11/2026 | 🖼️ **Tapetes por juego**: cada juego ofrece solo los tapetes de su estilo (cartas: casino, filete y viajeros; lógica: cuaderno; palabras: madera y mármol; concursos: plató; billar, bingo, Mahjong, Hotel, Magnate, Encajados, Bombardeo y Código Cifrado: los suyos) y «Aleatoria» sortea solo entre ellos. Las miniaturas de tapete son más pequeñas (4 por fila) y, en los juegos de cartas, mesa, tableros y arcade, aparece al final un desplegable **Clásicos** con los 11 tapetes lisos antiguos (no entran en «Aleatoria»). |
+| **3.91.10** | 18/11/2026 | 🎨 **Apariencia sin opciones clásicas**: se dejan solo tapetes, fondos, colores de tablero/panel y las opciones de imágenes IA; color, forma y material de fichas, dados, mazos, bandas, parábola y estilos de número/letra dejan de mostrarse y quedan en su valor por defecto (en `OCULTAS`). Fichas de categoría a 137 px. README con la sección «Apariencia: reglas actuales». |
+| **3.91.11** | 18/11/2026 | 🖼️ **Imágenes de las oleadas en Bombardeo, Magnate Urbano y Hotel**: Bombardeo (césped, suelo, bomba, explosión, bandera, cráter, caritas) sin emojis ni opciones minas/banderas/estilo; Magnate Urbano (casas y hotel, iconos de esquinas, nubes, redes, noticias/tendencias, insignias de las 8 temáticas de calle; se elimina el grupo clásico «Estilo de Edificios»); Hotel (casillas, banco, ayuntamiento, 8 hoteles, piscina, coches, botones y leyenda; también en la vista 3D). Nueva herramienta `tools/cortar_lamina.py`. |
+| **3.91.12** | 19/11/2026 | 🎨 **Fichas de juegos con 14 colores fijos que no se repiten**: rojo, naranja, ámbar, lima, verde, turquesa, aguamarina, azul, limón, violeta, magenta, rosa, marrón y pizarra. Cada pantalla los baraja y los reparte sin repetir (hasta 14 fichas) y evitando tonos parecidos en fichas seguidas; los colores claros llevan texto oscuro. |
+| **3.91.13** | 19/11/2026 | 🎨 Fichas de juegos sin el rectángulo redondeado detrás del subtexto (ni en «Continuar» ni con contraste alto); con contraste alto el subtexto se refuerza con una sombra suave. |
+| **3.91.14** | 19/11/2026 | 🏆 **Todos los juegos pueden ganarse**: Hotel registra victoria/derrota (gana el jugador humano que termina primero), Bingo Live cuenta como victoria cantar bingo, Pinball al encender las 5 luces, Serpiente al llenar el tablero o comer 15 manzanas y Rompe-Ladrillos al despejar 2 niveles; así muestran la ventana de victoria y cuentan para los logros. «Completista» pasa a pedir los 60 juegos. Se corrige además el cierre que faltaba en `serpiente/index.js`. |
+| **3.91.15** | 19/11/2026 | 🏅 **60 logros**: 10 nuevos con medalla propia (`dias14` Quincena de hierro, `dias100` Cien jornadas, `maraton` Maratoniano, `equilibrio` Equilibrista, `maestro` Maestro absoluto —ganar en los 60 juegos—, `invicto` Invicto, `arcade3` Tres coronas, `tiempos15` Cronometrista, `triplete` Triplete y `semana7` Semana perfecta), todos con barra de progreso. Arreglo del Diario: una medalla que no cargaba estiraba en vertical todas las de su fila; ahora las medallas miniatura tienen tamaño fijo y no muestran texto alternativo. |
+| **3.91.16** | 19/11/2026 | 👑 **Los «Reyes» de cada categoría**: nuevo logro **Rey de los VideoJuegos** (25 victorias en juegos Arcade, medalla `arcade25`) en lugar de «Triplete» (se elimina `img/medallas/triplete.webp`), y los otros cuatro pasan a llamarse **Rey de la Sabiduría** (Lógica), **Rey de los Tableros**, **Rey de la Baraja** (Cartas) y **Rey del Lenguaje** (Palabras). Siguen siendo 60 logros. |
+| **3.91.17** | 19/11/2026 | 👑 Medallas nuevas con corona para Rey de la Sabiduría, Rey de los Tableros, Rey de la Baraja y Rey del Lenguaje (`logica25`, `tablero25`, `cartas25`, `palabras25`), a juego con Rey de los VideoJuegos. |
+| **3.91.18** | 19/11/2026 | 🧩 **Figuras de ficha** (36 imágenes: 12 neutras, 12 animales, 12 vehículos, teñidas con el color de cada jugador) como fichas en **Partxis, Juego de la Oca, Trivia Quesitos, Magnate Urbano y Hotel** (2D, 3D y paneles); se quitan las fichas clásicas (formas SVG y emojis) que sustituyen. Partxis: nidos, casillas seguras, salidas y marca de captura con imágenes. Quantix: 12 aspectos de jefe con imágenes. |
+| **3.92.0** | 20/11/2026 | 🖼️ **Integración de las oleadas de imágenes** (≈470 piezas nuevas cortadas con `tools/cortar_auto.py`): **Personajes** ahora son ilustraciones (gente, oficios, fantasía, animales de cara y de cuerpo entero, vehículos y objetos, por secciones) y se usan como cabeza de la Serpiente, bola del Rompeladrillos, mazo del Air Hockey, personaje de Vuela Alto, marca del 3 en Raya y 4 en Línea, ficha de Damas, Partxis, Trivia, Oca y Magnate, y jugador de Encajados (con sprites por dirección); **Oca** con casillas ilustradas; **Dados** con caras ilustradas (liso/madera/piedra, teñidas); **Dominó** y **Rummy** con fichas ilustradas teñidas; **Código Cifrado** con bolas, símbolos y clavijas de imagen; **3 en Raya** con cruces/aros y parejas de objetos; **4 en Línea** con casillas e ilustraciones de ficha; **Palabras Cruzadas** con casillas de premio ilustradas; **El Rosco** con letras ilustradas; **Trivia** con quesitos e iconos de categoría; **Ajedrez y Damas** con texturas de casilla; ~120 iconos nuevos (emojis sustituidos por imágenes en toda la app: caras, objetos, apariencia, comida…). Arreglo: **Serpiente** no arrancaba (llave `}` dentro de un comentario). |
+| **3.92.1** | 20/11/2026 | 🖼️ Más imágenes integradas: **Solitario (Klondike y Spider)** con huecos ilustrados (vacío, reciclar, palos, selección); **Nonograma** con casillas rellenas ilustradas; **Encadenadas** con eslabones; **Números y Letras** con fichas y operaciones ilustradas; **Sopa de Letras** con subrayadores ilustrados; y más emojis sustituidos por imágenes (ruleta, bingo, celebración, mano/puño…). |
+| **3.93.0** | 20/11/2026 | 🎯 Primera tanda de «sacar punta»: **Sudoku, Nonograma y Bombardeo** con nuevos *Colores de Tablero* (4 pares claros de día y 4 neón de noche). **Sudoku** y **Nonograma** sin Tapete (panel más grande). **Nonograma**: sin 20×20, límite de números por línea (3 fácil, 4 medio, 5 difícil) y panel de tamaño fijo por tamaño ocupando todo el ancho. **Bombardeo**: Tapete sin «Aleatoria», casillas vacías abiertas al 50 % para ver el camino, tapetes renombrados «Campo de Minas» y «Campo de Minas noche», «Personalizar» con desplegables de Ancho, Alto y Minas. |
+| **3.93.1** | 20/11/2026 | 🎯 «Sacar punta» 2: **Tablero** (antes «Colores de tablero») sin la palabra «neón» y **bloqueado por modo**: los colores de día solo en modo Claro y los de noche solo en modo Nocturno (se recuerda el elegido en cada modo). **Sudoku** y **Calcudoku** (ahora sin Tapete, con el mismo diseño) con la opción **Colores**: cada número con su color. **Nonograma**: opción **Colores** (desplegable de 10 colores para las casillas) y panel 15×15 un poco mayor. **Bombardeo**: tapete «Campo de Minas Noche», «Personalizar» en una línea y «Tipo de campo» con explicación. |
+| **3.94.0** | 20/11/2026 | 🤫 **Mus con señas**: botón «Hacer una seña» con los 6 gestos (No tengo nada, 31, 3 pitos, 3 cerdos, solomillo, duples). El compañero CPU la recibe en secreto y la usa para envidar; los rivales CPU solo pillan ≈15 % de tus señas y tú pillas ≈25 % de las suyas (el icono aparece un instante en el asiento). Compañero y rivales también se hacen señas. **Vacas**: bolitas junto al marcador (1, 2, 3) y nueva opción «Mejor de 5». 🧹 **Imágenes sin uso eliminadas** (camino, billar y las extras de bingo, ruleta, celdas, cartas-UI, dados, dominó y mus): 139 archivos menos. |
+| **3.94.1** | 20/11/2026 | 🔧 **Bombardeo**: los tapetes se llaman por fin «Campo de Minas» y «Campo de Minas Noche» (el nombre se fija en `img/cartas/tapetes/nombres.json`, que es lo que lee GitHub al regenerar `barajas.json`). Con un Tapete de imagen elegido, la opción **Tablero** se oculta; con «Sin tapete» aparece para elegir color. |
+| **3.95.0** | 20/11/2026 | 🎨 **Estándar Sudoku** en Calcudoku, Akari, Futoshiki y CruciSumas: sin Tapete, opción **Tablero** (4 colores de día / 4 de noche según el modo) y opción **Colores** para los números. Arreglado: en Calcudoku «Colores» no cambiaba nada (las variables de color solo existían en Sudoku; ahora están en `base.css`). **Nonograma**: «Rellenar» y «Marcar» fusionados en un solo botón que alterna el modo, y el hueco lo ocupa **Comprobar** (marca en rojo los errores). |
+| **3.95.1** | 20/11/2026 | 🔧 **Akari y Futoshiki**: vuelven sus casillas de imagen (la 3.95.0 las había sustituido por casillas lisas sin que se pidiera). Ahora esas imágenes se **tiñen con el color de Tablero** elegido (4 de día / 4 de noche), igual que el resto de ajustes del estándar; «Colores» de los números sigue funcionando. |
+| **3.95.2** | 20/11/2026 | 🔧 **Futoshiki**: números legibles en la casilla seleccionada (modo Oscuro y Día) y colores de «Colores» más oscuros en modo Día para contrastar con el tablero; casillas fijas más claras. **Bombardeo**: se vuelven a incluir las imágenes del césped y del suelo (`img/bombardeo/cesped.webp`, `suelo.webp`, `crater.webp`) por si faltaban en el repositorio. |
+| **3.95.3** | 21/11/2026 | 🎯 **Selector de casilla unificado** en Sudoku, Calcudoku, Futoshiki, CruciSumas y Akari: usa el color de selección del **Tablero** elegido y deja ver el número. En Futoshiki ya no tapa el número. El número de la casilla marcada se pone claro u oscuro según el color (p. ej. blanco sobre el violeta de Coral). |
+| **3.95.4** | 21/11/2026 | 🎨 **Selectores de casilla complementarios**: cada color de Tablero tiene el selector de su color complementario (Cielo→naranja, Menta→rojo, Coral→azul turquesa, Lila→amarillo, Cian→rojo, Magenta→lima, Lima→rojo rosado, Naranja→azul), con el número en claro u oscuro según el contraste. Afecta a Sudoku, Calcudoku, Futoshiki, CruciSumas, Akari y Crucigramas. 🔧 **Menú flotante** (Nonogram y demás): los botones tienen siempre el mismo ancho, así que «Rellenar»/«Marcar» ya no desplazan a los demás. |
+| **3.96.0** | 21/11/2026 | 🁣 **Dominó con fichas y puntos ilustrados**: 6 diseños de ficha (Lisa, Biselada, Punteada, Doble filete, Chaflán, Cojín) × 3 materiales (Lisas, Madera, Piedra) y 6 estilos de punto (Domo, Plano, Hueco, Anillo, Gema, Perla), todos en gris y teñidos con el color elegido (ficha y puntos por separado). Los puntos se colocan siempre dentro del margen, sin tocarse, y **giran con la ficha** (el 6 son 2 columnas de 3 en vertical y 3 columnas de 2 en horizontal); funciona con doble 6 y doble 9. Nueva opción «Estilo de punto». |
+| **3.97.0** | 21/11/2026 | 🁣 **Dominó con un único diseño de ficha**: las 21 láminas de la IA variaban en colores, formas y tamaño de punto, así que ahora hay **un solo cuerpo de ficha por material** (Lisas, Madera —3 vetas— y Piedra —3 granos—) y **un solo punto**, y los puntos se colocan sobre una cuadrícula exacta (1 a 9, doble 6 y doble 9, en horizontal y en vertical; el 6 gira con la ficha y nunca se tocan). Apariencia queda con 3 opciones: **Tapete** (con Tablero), **Fichas** (lisas, madera o piedra) y **Color** (marfil, blanco, negro y los colores básicos del resto de juegos). Se eliminan Diseño, Tamaño y Estilo/Color de puntos (los puntos se ponen solos en claro u oscuro según la ficha). |
+| **3.97.1** | 21/11/2026 | 🪟 **Confirmaciones con el diseño de la app**: al lanzar «Nueva partida», «Abandonar», «Borrar estadísticas», etc. ya no sale la ventana del navegador («chiforedes.github.io dice…») sino una hoja propia con los botones Cancelar / Aceptar. Cambio común a todos los juegos (api.confirmar ahora devuelve una promesa y cada juego la espera). |
+| **3.98.0** | 21/11/2026 | 🧹 **Menús, 3D y cabecera**: **Nonogram** y **Bombardeo** pierden el menú flotante y usan, como Sudoku y el resto, la fila de botones bajo el panel y sobre la barra de Apariencia. **Se elimina la vista 3D** de todos los juegos que la tenían (botón flotante «Ver en 3D», opción «Vista» de Apariencia y estilo de edificios 3D de Magnate): todo se ve en 2D y ya no se descarga Three.js. La **cabecera** (banner + fichas de categorías) usa el mismo fondo que el resto de la pantalla, en modo Día y en modo Noche, con las fichas de categoría adaptadas a cada modo. |
+| **3.98.1** | 21/11/2026 | 🎨 La **cabecera** (banner y fichas de categorías) recupera su fondo azul marino oscuro, igual en modo Día y en modo Noche. |
+| **3.99.0** | 22/11/2026 | 🧩 **Nonogram**: panel rediseñado. El recuadro ocupa todo el ancho de la pantalla con márgenes mínimos, las casillas son más grandes en los tres tamaños (5×5, 10×10 y 15×15) y se ven como baldosas con un hueco algo mayor cada 5. Las pistas van en tiras regulares con una píldora por número, pegadas a los márgenes, y **se ponen en verde** cuando esa fila o columna ya está bien. Apariencia, tablero, colores y formas siguen igual. |
+| **3.99.1** | 22/11/2026 | 🧩 **Nonogram**: el panel se ajusta al máximo de números de cada tamaño y dificultad (5×5: 2 · 10×10: 3 · 15×15: 3 en Fácil y Medio, 4 en Difícil), sin huecos vacíos y con las casillas lo más grandes posible. Todas las casillas, filas y columnas miden exactamente lo mismo (píxeles enteros), con un hueco algo mayor entre bloques de 5 que no cambia su tamaño. Las pistas no crecen en exceso en el 5×5. Los paneles aleatorios respetan esos máximos; de los dibujos del banco solo salen los que caben en el panel. |
+| **3.99.2** | 22/11/2026 | 🧩 **Nonogram**: entre los bloques de 5 casillas (paneles de 10×10 y 15×15) hay ahora una línea del color del tema del tablero. Al completar una fila o columna (la pista se pone en verde), las casillas vacías que le queden se marcan solas con ✕; un solo «Deshacer» revierte el toque y esas ✕. |
+| **3.99.3** | 22/11/2026 | 🧩 **Nonogram**: las líneas entre bloques de 5 son más suaves y se cortan unos píxeles antes del cruce (ya no forman una cruz). Una fila o columna solo se pone en verde, y solo se rellena con ✕ automáticas, cuando sus casillas rellenas coinciden con la solución; si hay casillas erróneas no ocurre ninguna de las dos cosas. |
+| **3.99.4** | 22/11/2026 | 🧩 **Nonogram**: se quitan las líneas entre bloques de 5. Ahora cada bloque de 5×5 (10×10 y 15×15) va sobre una placa con una sombra muy sutil, y los tonos de las placas se alternan entre bloques vecinos; el hueco extra entre bloques se mantiene. |
+| **3.99.5** | 22/11/2026 | 🎯 La **casilla seleccionada** de Sudoku, Calcudoku, Crucigramas y CruciSumas ya no usa el color complementario: es el color del Tablero elegido, algo más oscuro que la zona resaltada que genera. Tutorial de **Nonogram**: arreglado el solapamiento de la primera columna con los números de las filas (todas las casillas y pistas miden igual y tienen el mismo hueco). |
+| **3.99.6** | 22/11/2026 | 🎨 Los **desplegables de Apariencia** (Colores de Nonogram, Color de Dominó) dejan de usar la ventana nativa del móvil: ahora son un desplegable propio, con el diseño del juego, y cada opción lleva una miniatura del color junto al nombre. |
+| **3.99.7** | 22/11/2026 | 🎨 Todos los **desplegables del sistema** que quedaban (Imágenes de Match-Up; Ancho, Alto y Minas de Bombardeo en «Configurar partida») usan ahora el desplegable propio de la app, con las mismas opciones y el mismo comportamiento. Componente nuevo reutilizable: `js/core/desplegable.js`. |
+| **3.99.8** | 22/11/2026 | 🔊 **Sonidos** elegidos en el Laboratorio de sonidos: Click («Burbuja»), Mover («Clac doble»), Error («Uh-oh»), Victoria («Fanfarria») y Tic («Metrónomo»). El resto de sonidos se mantienen. |
+| **3.99.9** | 22/11/2026 | 🚫 Los **botones, fichas, menús, enlaces y rótulos de control** ya no se pueden seleccionar (ya no aparece el selector de texto ni el menú «Copiar / Buscar» al mantener pulsado). Los textos de lectura (reglas, notas…) siguen siendo seleccionables. |
+| **3.100.0** | 22/11/2026 | 💣 **Bombardeo**: 4 tapetes nuevos con versión de día y de noche (Desierto, Lago Helado, Infierno, Isla); los de día solo en modo Claro y los de noche solo en modo Nocturno, como los colores de tablero. Nueva opción **Área** en Apariencia: imagen de las casillas ocultas (Césped, Tablas, Losas, Rocas, Hielo, Tierra, Arena, Nieve, Musgo). **Bandera**: al mantener pulsada una casilla aparece y se queda al soltar (el móvil lanzaba además el menú contextual, que la quitaba). |
+| **3.100.1** | 22/11/2026 | 💣 **Bombardeo · Área**: el Césped tiene ahora la misma forma, ángulo y contorno que el resto de casillas, y se retira «Hielo» (quedan 8 opciones). |
+| **3.100.2** | 22/11/2026 | 💣 **Bombardeo · Área**: nuevo diseño de las 8 casillas ocultas y **casillas abiertas a juego** con cada Área (Césped, Tablas, Losas, Rocas, Tierra, Arena, Nieve, Musgo). Las abiertas llevan algo de transparencia (80 %; las vacías 50 %) para leer bien los números y dejar ver el tapete. |
+| **3.100.3** | 22/11/2026 | 💣 **Bombardeo**: los números de las casillas abiertas llevan un contorno (blanco en colores de día, azul oscuro en los de noche) para que se lean bien sobre cualquier imagen de Área. |
+| **3.101.0** | 22/11/2026 | 📦 **Encajados**: se quita el *Tapete* (el panel recupera todo el ancho); **escenarios en 4 pares Día/Noche** (Almacén, Jardín, Desierto, Hielo; los de día solo en modo Claro y los de noche en modo Nocturno); nueva opción **Cajas** con 10 imágenes (Madera, Cartón, Cuerdas, Hielo, Madera vieja, Metal, Militar, Piedra, Roja, Tecnológica; en meta brillan en verde con ✓); **Personaje** solo con los del almacén: se retira el Explorador y se añaden 8 de cuerpo entero (4 hombres y 4 mujeres, algo más pequeños que la caja) junto a los 6 vistos desde arriba. Provisional: los 8 nuevos usan la imagen de frente en las 4 direcciones hasta tener sus vistas de espalda y de perfil. |
+| **3.101.1** | 22/11/2026 | 📦 **Encajados**: los 8 personajes nuevos ya giran de verdad: vistas de frente, de espalda y de perfil (la izquierda es el reflejo de la derecha), a la misma escala y alineadas por los pies. |
+| **3.101.2** | 23/11/2026 | 📦 **Encajados**: el título «Escenario» pierde el texto entre paréntesis; las **cajas** quedan en 8, todas cuadradas (Madera, Metal, Tecnológica y las nuevas Cartón, Cuerdas, Hielo, Piedra y Blindada); se retiran los personajes «Vistos desde arriba» (quedan los 8 de cuerpo entero, por Hombres y Mujeres). |
+| **3.102.0** | 23/11/2026 | 📦 **Encajados**: nuevas **texturas de escenario** (muros y suelos con imagen, en gris, que se tiñen con el color de cada escenario Día/Noche): opción «Estilo del escenario» con Ladrillo, Piedra y Metal industrial (muro + 2 suelos cada uno). Las **metas** dejan de ser puntos de colores: ahora son una **marca pintada en el suelo** con el perímetro de la casilla (opción «Marca de meta» con 7 estilos: cinta de seguridad, roja y blanca, amarilla, de avisos, esquinas, línea discontinua y puntos), con brillo suave en los escenarios nocturnos. Las cajas se dibujan algo más pequeñas para que se vea la marca alrededor. |
+| **3.102.1** | Encajados: 8.ª marca «Esquinas rojas»; escenarios de noche renombrados (Turno de noche, Luciérnagas, Dunas de luna, Aurora) con colores más vivos y borde neón. |
+| **3.102.2** | Encajados: «Tablero» (colores, mismo formato que Sudoku) y «Escenario» (textura); fichas Día/Noche del mismo ancho en todos los juegos; noches Cian/Lima/Naranja/Magenta; Esquinas blancas junto a Esquinas rojas. |
+| **3.102.3** | Bombardeo: nombres de tapete sin el prefijo «Campo de Minas» (salvo los dos primeros) y opción «Aleatoria» (solo del modo actual); Encajados: Magenta nocturno más suave (solo el neón es vivo). |
+| **3.102.4** | Encajados: campaña de 60 niveles en 3 tramos (20 fácil pequeño 1-2 cajas, 20 medio 3 cajas, 20 difícil 4-5 cajas), ordenados por empujes; los 20 antiguos se reubican por tamaño. |
+| **3.102.5** | Encajados: niveles en 5 por fila y ocultos los aún no desbloqueados; ventana de Victoria y sello solo al acabar cada tramo (3 sellos) y cada 10 niveles generados. Deslizadas: sin Tapete, Tablero con 4 colores de día y 4 de noche, modos sin iconos. |
+| **3.102.6** | Encajados: el botón «Niveles» de la pantalla de nivel resuelto vuelve a la rejilla de niveles de la Campaña. |
+| **3.102.7** | Encajados: campaña rehecha con más dificultad. Fácil: 10 de 1-2 cajas + 10 de 3 cajas; Medio: 10 de 3 y 10 de 4 cajas; Difícil: 10 de 4 y 10 de 5 cajas. Niveles nuevos con obstáculos y soluciones largas (hasta 53 empujes mínimos). |
+| **3.102.8** | Código Cifrado: filas de 10+ intentos alineadas con las demás (número de fila de ancho fijo); los 8 colores caben siempre en una sola línea del panel flotante; hueco al final de la página del alto del panel para que no tape el menú. |
+| **3.102.9** | Código Cifrado: Apariencia solo con Tablero (4 colores de día y 4 de noche); sin Tapete ni Bolas y clavijas; 8 clavijas fijas (Coral, Azul, Amarillo, Morado, Blanco, Turquesa, Granate, Negro); hueco final ajustado a lo que tapa el panel. |
+| **3.102.10** | Código Cifrado: niveles Fácil/Medio/Difícil/Experto/Personal con «Repetir colores» en todos; configuración con el mismo estilo en todas las opciones (también en el menú Configurar partida de los demás juegos); hueco inferior de alto fijo para el panel movible; tablero de noche con marco oscuro y filo neón (también en Deslizadas). |
+| **3.102.11** | Código Cifrado: la tapa del código secreto se dibuja con CSS (placa, presillas y cerradura) en vez de la imagen estirada. |
+| **3.102.12** | Deslizadas: opciones de Tablero en Configurar partida con la misma estructura de dos renglones en los dos modos (medida arriba, descripción abajo). |
+| **3.102.13** | Puentes Hashi: Islas con nombres cortos y dos grupos (Mezcla de temas / Un tema fijo), todas las opciones del mismo tamaño; Adornos reducido a Con adornos / Sin adornos. |
+| **3.102.14** | Puentes Hashi: Islas «Aleatorias» (un tema por puzle) y «Mezcladas» (varios temas en el tablero); eliminado el nivel Maestro (15×15); la isla por la que empezar se resalta con un anillo dorado hasta el primer puente. |
+| **3.102.15** | Puentes Hashi, Adornos del mar: salen todos los adornos, de uno en uno y al azar (sin repetir hasta haber salido todos), con la misma velocidad; la manta raya lleva dos mantas pequeñas a los lados de la cola y la tortuga marina dos tortuguitas detrás. |
+| **3.103.0** | Match-Up: opciones de Configurar partida del mismo tamaño y sin iconos en Modo (tamaños en 2 filas de 3); arreglada la máquina (ahora elige también la segunda carta); Tapete sustituido por el Tablero de día y noche (noche oscura con neón); «Dorsos de Cartas» sustituido por «Cartas» con 8 dorsos cuadrados nuevos (4 paisajes y 4 patrones, o aleatorio); «Nombre bajo la imagen» pasa a «Nombre de Imagen». |
+| **3.104.0** | Código Cifrado: nueva opción «Jugadores» (Un jugador / Contra la CPU / Dos personas) en sus dos modos: en «Tú adivinas» es un duelo por turnos sobre el código de la máquina; en «Tú pones el código» son dos rondas con los papeles cambiados (gana quien use menos intentos). «Repetir colores» en No por defecto en todos los niveles. |
+| **3.104.1** | Código Cifrado: «Jugadores» queda en Un jugador (adivinas el código de la máquina, con pistas) y Dos jugadores (al pulsar Jugar una ventana pide el nombre de cada uno y el modo: Duelo por turnos o Dos rondas). Quitadas las opciones de la CPU y el modo «Tú pones el código» para un jugador. |
+| **3.105.0** | 24/11/2026 | La categoría **Tablero** pasa a llamarse **Estrategia** (inicio, categorías, buscador, Pasaporte y logros); su identificador interno y las opciones «Tablero» de Apariencia no cambian. **Bingo Live** y **Bingo Mobile** pasan a la categoría **Arcade**. |
+| **3.106.0** | 24/11/2026 | 🧭 **Menú superior reestructurado.** Las 5 categorías ocupan toda la fila (ya cabe «Estrategia») y **Diario** y **Ajustes** pasan a una ficha **Usuario/Entrar** a la derecha del banner. Nueva pantalla **Usuario** (`#/usuario`): perfil de invitado, botón Registro/Login (aún sin cuentas), acceso a **Diario** (con candado y vista previa difuminada si no hay Premium) y **Ajustes** (siempre visibles). Interruptor temporal «Modo prueba · Simular Premium». Nuevo `js/core/usuario.js` con `usuarioActual()` y `esPremium()`. |
+| **3.106.1** | 24/11/2026 | Menú superior: la ficha **Usuario/Entrar** vuelve a ser la **sexta ficha** de la misma fila, alineada con las demás, y el banner recupera todo su ancho. Texto de las fichas ajustado para que «Estrategia» quepa entero (probado en 320 y 360 px). |
+| **3.107.0** | 24/11/2026 | 🧼 **Diario y Ajustes más minimalistas.** **Ajustes**: una lista de filas finas (icono, nombre y valor actual); cada ajuste —Apariencia, Sonido y vibración, Victorias, Accesibilidad, Copia de seguridad, Modo avión y Acerca de— se abre en su propio panel. **Diario**: pestañas **Resumen** (racha, reto del día y pasaporte), **Sellos** (por categoría), **Logros**, **Estadísticas** (actividad, más jugados, reinicio) y **Millas** (reservada). Tarjetas con borde suave. |
+| **3.108.0** | 27/11/2026 | ✈️ **Magnate Urbano pasa a ser «Aeropuerto».** Rehecho entero: pantallas y Configuración de Partida como los juegos de Lógica (hasta 4 jugadores, personas y CPU), tablero de 36 casillas con destinos de todo el mundo, terminales, servicios e impuestos, mejoras de vuelo (Billete → Jet Privado) con límite de banco, hipotecas, subastas y Negociar. **Apariencia**: «Tablero» (colores de Lógica, también en marcos, líneas, botones y dados). **Fichas**: botón junto al nombre de cada jugador para elegir su figura con peana y su color. **Prisión Aduanera**: visita libre al caer de paso; solo el Control de Seguridad envía allí. Dos tarjetas «sal de la Prisión» (una por mazo, 13 cartas en Souvenirs y 13 en Retrasos): se guardan, se negocian o se venden y vuelven al final de su mazo al usarse. Nuevas imágenes en `img/aeropuerto/` (se elimina `img/magnate/`). |
+| **3.108.1** | 27/11/2026 | 🧩 **Fichas del Aeropuerto por jugador y recortes limpios.** El nombre se acorta y a su derecha hay un botón **Fichas** (figura y color de ese jugador); desaparecen de Apariencia las 4 fichas, para que cada uno solo cambie la suya. Se eliminan restos de otras figuras que quedaban en los bordes de **Pick-up**, **Lancha** y **Raya** (`img/fichas/`), lo que mejora todos los juegos que usan esas fichas. |
+| **3.108.2** | 27/11/2026 | ⚡ **Ventana «Fichas» más rápida y sin huecos.** La rejilla de figuras usa las imágenes neutras al instante y solo se tiñe la vista previa grande (antes se teñían las 24 figuras en cada cambio de color y tardaban en aparecer, dejando casillas vacías). Mientras una ficha se tiñe en el tablero o en la pantalla de inicio se ve la figura neutra, nunca un hueco. |
+| **3.108.3** | 27/11/2026 | ✈️ **Insignias de mejora de vuelo más grandes.** En las casillas del tablero la pegatina de la mejora (Turista → Jet) se amplía y centra dentro del mismo círculo, con mucho menos blanco. En la ventana emergente de cada destino los iconos de mejora pasan de 20 a 46 px. |
+| **3.109.0** | 28/11/2026 | ✈️ **Aeropuerto: mejoras con «Aceptar», enlaces dentro del tablero y mejora gratis que se guarda.** **Mis destinos** ahora es una cuadrícula de 4 columnas con todas tus tarjetas; al tocar una se abre su tarjeta con la insignia de categoría grande y ＋ / － / **Aceptar**: no se paga ni se cobra nada hasta aceptar (se acabó perder dinero pulsando ＋ y － una y otra vez). La carta «Bufanda artesanal» guarda una **mejora gratis** que se gasta en la siguiente mejora. «Mis destinos» y «Negociar» pasan a ser dos casillas de 5:4 al 200 % dentro del tablero (imágenes nuevas `enlace-destinos` y `enlace-negociar`), así que todo cabe en pantalla sin scroll. Los dorsos de Souvenirs y Retrasos llevan su nombre en blanco, con la misma letra y tamaño. |
+| **3.110.0** | 28/11/2026 | 🃏 **Aeropuerto: destinos por colores, Negociar con miniaturas y ventanas de los mazos.** **Mis destinos** agrupa las miniaturas por color de zona (y terminales / servicios aparte). **Negociar** muestra miniaturas en 3 columnas a cada lado, agrupadas por color, que se marcan con un ✓ al tocarlas (también las tarjetas «sal de la Prisión»). Los dorsos de **Souvenirs** y **Retrasos** son ahora enlaces: abren una ventana con su imagen arriba, el **historial de cartas de cada jugador** (se toca una carta para verla) y, abajo del todo, las **tarjetas de beneficio guardadas** (sal de la Prisión y mejora gratis). El historial se guarda con la partida. |
+| **3.111.0** | 28/11/2026 | ⚙️ **Estándar de «Configurar partida» en todos los juegos** y mejoras de Aeropuerto. Los ajustes se agrupan en **secciones desplegables** (con resumen cuando están cerradas) y cada opción es una **casilla con marco** que se resalta al pulsarla; los textos ya no se salen del margen y el botón de empezar queda fijo abajo. **Aeropuerto:** nuevas reglas opcionales (Embarque doble al caer justo, 1000 M por sacar dos unos, mejoras de vuelo libres/asimétricas); el historial de Souvenirs y Retrasos solo muestra tus cartas; al tocar un jugador y en el Billete Dorado los destinos salen en cuadrículas (en el Billete, con el dueño debajo y sin Impuestos, Control, Prisión ni Retrasos). |
+| **3.112.0** | 28/11/2026 | 🚪 **Entrada unificada en todos los juegos.** Al abrir un juego **sin partida guardada** aparece la ventana nueva de **Configurar partida** (secciones y casillas con marco), la misma que el menú inferior; al pulsar «Jugar» en la pantalla de inicio se abre también esa ventana. Los juegos que tenían dos ventanas de ajustes (¿Qué Cara Tienes?, Vuela Alto, Serpiente, Match-Up, Dominó…) ya solo usan esta: sus filas antiguas se ocultan y la pantalla de inicio muestra un resumen de lo elegido. Si **hay una partida guardada**, al volver a entrar sale **«Partida en curso» con Continuar / Nueva partida**. **Aeropuerto:** quitado el botón «Tirar» (los dados se tiran tocando el centro del tablero; un texto indica de quién es el turno). |
+| **3.113.0** | 28/11/2026 | 👥 **Configurar partida con jugadores.** La ventana común tiene ahora una sección **Jugadores** (nombre, Persona/CPU/Nadie y, en Aeropuerto, botón Fichas) y la usan **Aeropuerto, Hotel, Juego de la Oca, Parchís, Trivia Quesitos, Ruleta Millonaria y Guerra de Orugas** (el segundo jugador es Persona o CPU, con nombre propio). **Catapulta** también pasa a esta ventana (Dificultad y Nivel en casillas). Hotel, Oca y Catapulta ya no tienen ventana de ajustes distinta. Las pantallas de inicio solo muestran un resumen y el botón Jugar. |
+| **3.114.0** | 29/11/2026 | 🔙 **Botón Atrás del móvil más fiable.** Antes, si una ventana se cerraba y se abría otra enseguida (p. ej. Configurar → empezar → oferta de tutorial), el historial se desincronizaba y la siguiente vez «Atrás» sacaba del juego dejando la ventana abierta. Ahora hay una sola entrada de historial mientras haya ventanas abiertas: «Atrás» cierra la de encima y solo sale del juego cuando no queda ninguna. Vale también para las ventanas propias de Aeropuerto y Hotel, la tarjeta de victoria y el tutorial. **Aeropuerto:** quitados los dos iconos verdes (dado y reloj de arena) del estado de turno en el centro del tablero; ahora es solo texto. |
+| **3.115.0** | 29/11/2026 | ✈️ **Aeropuerto: ventanas de Embarque y premios.** Al pasar por Embarque («ganas 200 M»), caer justo («¡el doble! 400 M») o sacar dobles de unos («1000 M y vuelves a tirar») sale una tarjeta con Aceptar que explica el motivo; las CPU la ven unos instantes y sigue sola. Las reglas del juego mencionan las tres opciones nuevas. Los nombres de jugador quedan solo para juegos de 3–4 jugadores. |
+| **3.116.0** | 01/12/2026 | 🏔️ **Hotel pasa a ser Cumbre Blanca** (el código sigue siendo `hotel`): hoteles de montaña con nombres propios (Torre de la Cumbre, Palacio Alpino, Ladera del Sol, Gran Chalé del Lago, Casa del Esquiador, Posada del Abeto, Aldea de los Pinos, Cabaña del Pastor), **tablero nuevo de 7×13 con 42 casillas** y un lago helado en el centro donde caen los dados, Taquilla de forfaits (cobras al cruzarla), Oficina de Montaña (compras accesos), permiso de obras con dado de Alud / cuadrilla gratis / temporal ×2, y todas las imágenes nuevas (`img/cumbre/`, 56 piezas). **20 fichas de nieve** coloreables (moto de nieve, trineo de lobos, esquiador, snowrider, bobsled, beluga, pingüino, reno, lobo ártico, oso polar, zorro ártico, foca, morsa, búho nival, liebre ártica, narval, ballena boreal, pisanieves, helicóptero, hockey) con el botón 🎨 Fichas (figura + color RGB) como en Aeropuerto. Las decisiones salen en un cajón inferior y el historial en su ventana. Se quita la vista 3D del tablero. **Precios a escala 2/3** (dinero inicial 12.000 €, salario 2.000 €, puja mínima 100 €); las partidas guardadas de la versión anterior no se pueden continuar. Arreglo: el juego se quedaba en pausa tras «Jugar» en Configurar partida. Se borran `img/hotel/` y `js/games/hotel/vista3d.js`. |
+| **3.117.0** | 01/12/2026 | ✈️ **Aeropuerto: toques más seguros y Embarque sin ventana doble.** «Mis destinos», «Negociar» y los dorsos de Souvenirs y Retrasos ya no se abren al primer toque: se resaltan con neón del color del tema y se abren al pulsar otra vez (el neón se apaga solo a los 3 s). Al caer justo en Embarque solo sale la ventana de su premio (400 M con «Embarque doble», 200 M sin ella) y no también la de la casilla; al pasar de largo sigue saliendo la de 200 M. |
+| **3.117.1** | 01/12/2026 | 🗼 **Aeropuerto: nueva imagen de París**, vista semiaérea con la Torre Eiffel, el Sena, los Campos Elíseos, el Arco del Triunfo, el Louvre, Notre-Dame y el Sacré-Cœur, en el mismo estilo fino que Venecia y Viena (`img/aeropuerto/d-paris.webp`). |
+| **3.118.0** | 01/12/2026 | 🏁 **Pantalla de inicio «Jugar» en todos los juegos.** Al entrar a un juego sin partida guardada ya no salta Configurar partida: se ve primero su pantalla de inicio (explicación, Jugar, Apariencia, Reglas y Tutorial) y al pulsar «Jugar» se abre Configurar partida. Los juegos que ya tenían pantalla propia (Aeropuerto, Cumbre Blanca…) la conservan; al resto se les pone una común (`pantallaInicio` en `js/app.js`, estilos en `css/config.css`) que se quita al empezar la partida. |
+| **3.119.0** | 2026-12-01 | Pantalla de inicio individual y elaborada para 58 juegos (emblema, explicación, «Cómo se juega» en pasos y botón Jugar grande que abre Configurar partida). Aeropuerto y Cumbre Blanca conservan la suya. |
+| **3.119.1** | 2026-12-02 | Cumbre Blanca: Apariencia con los colores de día y noche (el dado toma el color elegido), dado el doble de grande, texto del lago siempre oscuro, y ventanas de Hoteles (cuadrícula de 4) y Leyenda (cuadrícula de 3 con ventana explicativa) al estilo de Mis Destinos. |
+| **3.119.2** | 2026-12-02 | Cumbre Blanca: el turno («Jugador · Tira el dado · Ronda») pasa del lago a una banda propia sobre el tablero, con texto a tamaño normal; el lago queda solo para el dado, sin cortes ni solapes. |
+| **3.119.3** | 2026-12-02 | Cumbre Blanca, Leyenda: la Pista tiene dibujo propio (ladera con huellas y pino) y color más oscuro para que se lea; se quita «Bandera del dueño». |
+| **3.120.0** | 2026-12-02 | Cumbre Blanca: la casilla de salida es la Taquilla de forfaits (desaparece el Valle y el icono entre casillas). Funciona como Embarque de Aeropuerto: al pasar de largo cobras 2.000 €; al caer encima, el doble (4.000 €). |
+| **3.120.1** | 2026-12-02 | Cumbre Blanca: el dado es siempre del color de la ficha del jugador al que le toca; ya no cambia al repintar ni al cambiar la paleta de Apariencia. |
+| **3.121.0** | 2026-12-02 | Cumbre Blanca: al pedir un permiso de obras, el dado de permiso (cubo con sus 6 caras: concedido ×3, Alud, Cuadrilla, Temporal) rueda en el lago y se para en el resultado antes de mostrarse el aviso. |
+| **3.121.1** | 2026-12-02 | Cumbre Blanca: el edificio principal del Palacio Alpino ocupa ahora las 4 casillas (2×2), igual de grande que los de los demás hoteles. |
+| **3.122.0** | 2026-12-02 | CruciSumas rehecho: ahora tiene dos Modos, **Ecuaciones** (filas y columnas que suman su total) y **Cuadro de sumas** (1…n² una sola vez, con totales de filas, columnas y diagonal). 3 tamaños y 3 niveles por modo, Apariencia y Configurar partida como Sudoku/Calcudoku, reto del día y tutorial nuevo. Los textos de Inicio de CruciSumas y Deslizadas indican que tienen dos Modos. |
+| **3.122.1** | 2026-12-02 | CruciSumas: arreglado «Error al abrir el juego» cuando había ajustes guardados del CruciSumas antiguo (tamaño o nivel que ya no existen); ahora se ignoran y se usan los valores por defecto. |
+| **3.123.0** | 2026-12-03 | Nuevas paletas del Tablero estándar (elegidas con el artefacto de paletas): Día = Azul eléctrico, Lila, Coral, Turquesa; Noche = tonos pastel (Aguamarina, Azul polvo, Lavanda, Coral suave) en lugar del neón; números de colores en pastel en modo noche. Los ids guardados se conservan. |
+| **3.124.0** | 2026-12-03 | Damas y Ajedrez: Apariencia sin «Tapete»; «Tablero» usa los colores estándar de Día y Noche (también en 3D); «Textura de las casillas» pasa a llamarse «Textura»; nueva sección «Fichas» (Blancas / Rojas o Negras) con todos los colores estándar; en Ajedrez se elimina «Marcar las casillas posibles» (siempre se marcan). |
+| **3.124.1** | 2026-12-03 | Damas y Ajedrez, «Fichas»: vuelven los 11 colores de la paleta estándar más uno nuevo (Negro suave), mostrados en un desplegable en cuadrícula de 4 columnas × 3 filas (solo el color, con el nombre como ayuda). Nueva opción `cuadricula` en los desplegables de Apariencia. |
+| **3.125.0** | 2026-12-03 | Ajedrez: zona de juego compacta y sin scroll. Marcadores más pequeños arriba con el desplegable «Jugadas» a su derecha (se abre como ventana flotante), tablero debajo y los botones Deshacer y Pista pegados bajo el tablero; las piezas comidas pasan debajo para que el tablero no se desplace; corregidas las barras vacías de reloj que ocupaban espacio. |
+| **3.126.0** | 2026-12-03 | Damas y Ajedrez: texturas de casillas (Piedra por defecto y en primer lugar; sin «Solo color») recoloreadas con los colores del Tablero estándar; las fichas siguen al Tablero (colores tenues automáticos: pastel claro del color y pastel complementario) y en «Fichas» aparece «Según el tablero» como primera opción, además de los 12 colores. |
+| **3.127.0** | 2026-12-04 | Ajedrez: marcadores como en Damas, tablero a todo el ancho de la pantalla y el desplegable «Jugadas» a la derecha de Pista (se abre hacia arriba). Apariencia: las opciones con puntos de color (Tablero) alinean el texto a la izquierda para que los puntos queden en vertical. |
+| **3.128.1** | 2026-12-07 | Vuelta a los tableros de 3.127.0 (se retiran todos los cambios de scroll y de tamaño de tablero). Se mantiene solo: arreglo de Serpiente y Cuatro en Línea (`gruposColor`) y Menú Inferior de Guerra de Orugas en el pie de página. |
+| **3.129.0** | 2026-12-07 | Marcador común de tarjetas (una sola fila, mismo alto, ancho repartido) en la categoría Lógica: Sudoku, Nonogram, Calcudoku, Akari, Futoshiki, CruciSumas, Puentes Hashi, Encajados, Deslizadas, Código Cifrado y Match-Up. Bombardeo queda pendiente de decisión. |
+| **3.130.0** | 2026-12-07 | Marcador de tarjetas en Estrategia: 3 en raya, Cuatro en Línea, Ajedrez y Damas con el mismo alto y estilo; Dominó, Rummy y Juego de la Oca pasan a una fila de tarjetas. Match-Up: marcadores de jugadores y datos en una sola fila, sin tarjeta de Modo. |
+| **3.131.0** | 2026-12-07 | Ventana de estado en una esquina (desaparece sola, al tocarla o con 3 toques) en lugar de la línea de turno bajo las tarjetas: 3 en raya, Cuatro en Línea, Ajedrez, Damas y Dominó. Dominó: una tarjeta por jugador (puntos y fichas), sin miniaturas, mesa cuadrada 1:1. Ajedrez: tablero al tamaño y laterales de Damas. |
+| **3.132.0** | 2026-12-07 | Apariencia de Fichas (Ajedrez, Damas): sin el Negro suave (12 opciones en 4×3), el título de cada bando muestra el color elegido y un color no puede repetirse entre bandos. Dominó: mismas opciones que Damas/Ajedrez (Tablero con los colores estándar de día y noche, Textura, Color con «Según el tablero» + 11 colores, sin tapetes) y puntos de las fichas con el color que más contrasta. |
+| **3.133.0** | 2026-12-07 | Línea de texto bajo las tarjetas (turno o dato relevante, estilo Match-Up) en los juegos que la necesitan; Cartas: una única fila de 3–5 tarjetas en Klondike, Spider, Carta Blanca, Mahjong, Blackjack, Brisca, Chinchón, Mus, Hijoputa, Cinquillo, Continental, Corazones, Hold'em y Póker Cubierto. Se elimina `js/core/estado.js`. |
+| **3.134.0** | 2026-12-08 | Aeropuerto: el turno sale bajo las tarjetas de jugadores con el mismo estilo y tamaño que Cumbre Blanca (se quita el cuadro central); el texto «Toca el tablero para tirar» se lee mejor (oscuro sobre fondo translúcido). |
+| **3.135.0** | 2026-12-08 | Aeropuerto: filas del tablero de altura fija (evita casillas de distinto tamaño y huecos grises); Blackjack: la ventana de victoria/derrota solo sale al quedarte sin fichas; Klondike: el indicador del analizador (🟢 100 %) va fijo bajo el tablero. |
+| **3.136.0** | 2026-12-08 | Estándar de Cartas: carta de mano 58 px, de mesa 42 px y de rivales 30 px (proporción 5:7 también en la baraja española), tableros de 520 px de alto y margen lateral de 6 px (el de Klondike); las manos van en una sola fila y se solapan lo justo si no caben (nuevo `js/core/solapar.js`). Spider y Carta Blanca con el mismo margen que Klondike. Zoom 🔍 (1×, 1,5×, 2×) en Klondike, Spider, Carta Blanca y Mahjong (nuevo `js/core/zoom.js`). |
+| **3.137.0** | 2026-12-08 | Zoom por doble toque como Partxís (Grande → Muy grande → Todo) en Klondike, Spider, Carta Blanca y Mahjong, sin botón; el tablero se mueve con un dedo en el fondo o con dos dedos en cualquier sitio. Tableros de Cartas de 450 px de alto con zonas recolocadas (Cinquillo, Continental y Corazones compactados; mensajes de turno bajo las tarjetas). |
+| **3.138.0** | 2026-12-08 | Hijoputa: la mano deja el abanico y va en línea horizontal con las cartas solapadas, como en Continental. |
+| **3.139.0** | 2026-12-08 | Tarjetas de datos en una fila (mismo diseño) en todos los juegos de Palabras (Sopa de Letras, Crucigramas, El Ahorcado, Dale Otra Vez, El Rosco, Encadenadas, Números y Letras, Palabras Cruzadas, Trivia Quesitos, Ruleta Millonaria) y Arcade (Serpiente, Vuela Alto, Pinball, Quantix, Bloques, Catapulta, Rompe-Ladrillos, Air Hockey, Billar, Guerra de Orugas, Bingo Live, Bingo Mobile); línea de texto de turno bajo las tarjetas donde hace falta; se retira el botón ⏸️ del marcador (queda «Pausa / Salir» abajo). |
+| **3.140.0** | 2026-12-08 | Cartas: revisadas las 15 partidas; Hijoputa ya no abre la ventana de Nueva partida al acabar (usa su panel de resultado). El resto solo la muestra al terminar la partida completa. |
+| **3.141.0** | 2026-12-08 | Tableros estables: Vuela Alto, Quantix, Air Hockey, Catapulta, Guerra de Orugas y Pinball ya no cambian de tamaño entre partidas (se miden con un alto de pantalla fijo, no con la barra del navegador ni el scroll). |
+| **3.142.0** | 2026-12-08 | Lógica: ayudas y acciones bajo el tablero (Deshacer, Pista, Comprobar, Notas…) pasan a tarjetas-botón con el mismo diseño que las de datos (12 juegos). La barra común de abajo no cambia. |
+| **3.143.0** | 2026-12-08 | Cartas: ayudas, acciones y mandos bajo el tablero (Deshacer, Pista, Última baza, Sugerir, Mus/Envido…, Pedir/Plantarse…) pasan a tarjetas-botón del mismo diseño que las de datos (15 juegos). Nuevo core/tarjetas.js. La barra común no cambia. |
+| **3.143.1** | 2026-12-08 | Quitadas las tarjetas/botones «Reglas» sueltos de 12 juegos (Reglas ya está en la barra inferior). |
+| **3.143.2** | 2026-12-08 | Deslizar a los lados ya no cambia de categoría dentro de un juego; solo funciona en las pantallas de categorías. |
+| **3.144.0** | 2026-12-08 | Texas Hold'em y Póker Cubierto: nuevo menú de apuestas «cajón» (Retirarse · Pasar/Igualar · Subir…; al abrir: fichas 5/10/50/100/500, ½ bote, Bote, All-in, Borrar). Fichas con colores de casino y amarillo dorado para la de 5 (también en Blackjack). Nuevo core/apuesta.js. |
+| **3.145.0** | 2026-12-08 | Estrategia: Deshacer, Pista, Robar, lados del dominó, preguntar/arriesgar (¿Qué Cara Tienes?), Batalla Naval y Leyenda/Hoteles/Historial (Cumbre Blanca) pasan a tarjetas bajo el tablero. |
+| **3.146.0** | 2026-12-08 | Fichas de apuesta: 5 turquesa, 10 rojo, 50 verde, 100 morado, 500 dorado. BlackJack usa el mismo menú de apuestas desplegable que Póker y Hold'em (con ficha de 5). |
+| **3.147.0** | 2026-12-08 | Palabras: Pista, Comprobar, Letra, Palabra, Teclado, Girar, Vocal, Resolver, Responder, Jugar, Mezclar, Cambiar, Pasar, Zoom… pasan a tarjetas bajo el tablero (El Ahorcado pierde el 🎨 duplicado de la barra inferior). |
+| **3.148.0** | 2026-12-08 | Arcade: Recolocar controles (Billar) y botones del editor de niveles (Rompeladrillos) pasan a tarjetas. | 
+| **3.149.0** | 2026-12-08 | Menú inferior: se elimina «Configurar partida»; «Nueva partida / Nuevo panel» abre la pantalla de Inicio del juego (Jugar → opciones → partida nueva) con «Volver a la partida». Inicio también en Aeropuerto y Cumbre Blanca. Bingo Live y Bingo Mobile usan las opciones estándar. |
+| **3.150.0** | 2026-12-08 | «Configurar partida» pasa a ventana estándar: centrada, tamaño fijo (520 px), bajo el banner y las pestañas, con cabecera y botones fijos y opciones con scroll. Opciones: 4 en una fila de 4, 5-6 en 2 filas de 3, más de 6 en desplegable. «Nivel» → «Dificultad» (y «Dificultad de la CPU»); «Nivel» solo para niveles numerados. |
+| **3.151.0** | 2026-12-08 | Encajados: una sola ventana de Configurar partida. Campaña = 3 desplegables (Fácil, Medio, Difícil) con su rejilla de 5×4 niveles; los bloqueados, en gris y sin función. Se elimina la segunda pantalla de niveles. |
+| **3.152.0** | 2026-12-09 | Ventana estándar de Fin de Partida (victoria, derrota y tablas) con la animación mientras está abierta y sin autocierre: Repetir (misma configuración), Nueva partida (Inicio) y Menú de la categoría, resumen, Ver tablero y Compartir; botones opcionales «Siguiente…» y «Revancha» (`api.fin`). Encajados: ventana en cada nivel resuelto y fuera «Niveles»/«Otro nivel» en línea. |
+| **3.153.0** | 2026-12-09 | **Fin de Partida estándar en los juegos**: la ventana (Repetir · Nueva partida · Menú · Ver tablero) sustituye a los botones propios «Otra partida», «Cambiar opciones», «Nuevo torneo», «Niveles», «Otra vez»… de unos 30 juegos; solo quedan «Siguiente mano/ronda» dentro de las partidas. Nueva ventana neutra «¡Fin de la partida!» para finales sin ganador (arcade, puntuaciones). Botón **Revancha** (cambian los bandos, con marcador de la sesión) en los duelos contra CPU (Damas, Ajedrez, Tres en Raya, etc.). Arcade (Quantix, Vuela Alto, Catapulta): «Nivel N+1» desde la ventana. |
+| **3.154.0** | 2026-12-09 | **Nuevas animaciones de victoria con Goli** (baile, cañón de confeti y lanzar la gorra; webp animado con fondo transparente, 5 s) en la ventana de Fin de Partida, en lugar de los 8 GIF antiguos, las flores y la Goli quieta. Con «reducir animaciones» se muestra Goli estática. |
+| **3.155.0** | 2026-12-10 | Nuevas animaciones de Goli (webp con fondo transparente, 5 s) en la ventana de Fin de Partida: victoria 6 (salto, trofeo y podio además de las 3 anteriores), derrota 3 (tormenta, mareada, bandera blanca) y tablas 2 (hombros, choque de manos). Tablas/Fin de la partida usan las de tablas. |
+| **3.155.1** | 2026-12-10 | Tercera animación de tablas (choque de manos, apretón y pulgar). |
+| **3.156.0** | 2026-12-10 | **Goli en el juego** (`js/core/goli.js`): burbuja «Pensando…» cuando la CPU decide su turno (Damas, Ajedrez, Tres en Raya y demás duelos, cartas, dominó, Oca, Parchís…; `api.pensando()`), burbuja «Pista» al pulsar un botón de pista, «Ánimo» tras 3 fallos en 45 s y Goli saludando en el Inicio de cada juego. Capa sin toques que se retira sola; con «reducir animaciones» no se mueve. |
+| **3.157.0** | 2026-12-10 | **«Pensando» de Goli en Aeropuerto, Cumbre Blanca y Dale Otra Vez** (turnos de la CPU). Auditoría de la ventana de Fin de Partida: los 60 juegos registran su final en ella. |
+| **3.158.0** | 2026-12-10 | **Ventanas estándar**: Apariencia, Reglas, Pausa/Salir, Más opciones y las ventanas de texto usan el diseño de Configurar partida (centradas, con margen inferior). «Marcar errores al instante» pasa de ⋯ a Configurar partida en Sudoku, Crucigramas, Puentes (Hashi), Futoshiki, Crucisumas, Akari y Calcudoku. |
+| **3.158.1** | 2026-12-10 | **Configurar partida** también ajusta su alto al contenido (máximo 520 px), igual que el resto de ventanas estándar. |
+| **3.158.2** | 2026-12-10 | **Arreglo grave**: (1) el título de la ventana de Fin de Partida cortaba las letras con cola (g, p, y). (2) Una partida ya terminada que se reabría (Futoshiki, Akari, Calcudoku, Mahjong) volvía a anotar la victoria y a abrir la ventana cada vez; ahora cada juego recuerda que está resuelta y la app no anota ni celebra una partida cargada ya terminada. |
+| **3.159.0** | 2026-12-10 | **Pausa/Salir**: «Reiniciar el tablero» pasa a ser un botón propio de Pausa/Salir. «Más opciones del juego» solo aparece si el juego tiene extras útiles (Historial, Podio, Pista…); ya no cuentan Reto del día, Compartir resultado, Comprobar ni Revelar (están en el tablero o en Fin de Partida). Arreglo: el botón «Reglas» no encontraba las reglas en los juegos con «📖 Reglas». |
+| **3.159.1** | 2026-12-10 | **Arreglo «Sí, salir»**: al salir desde Pausa/Salir la app retrocedía en el historial y devolvía al juego; ahora sale a la categoría. Mahjong: las fichas ya no se pintan por encima de las ventanas. El aviso de tutorial y «Partida en curso» usan la ventana estándar. Quitados de «Más opciones»: Borrar casillas (Nonogram) y Pista (Bombardeo). |
+| **3.160.0** | 2026-12-10 | **Lógica sin «Más opciones»**: quitadas las opciones sobrantes de Encajados (Campaña/Generado, ya en Configurar), Deslizadas, Código Cifrado y Match-Up. Match-Up: «Vistazo» vuelve como pestaña pequeña centrada bajo el tablero (solo en Un jugador), dura 2,2 s y avisa si hay una carta levantada. |
+| **3.161.0** | 2026-12-10 | **Estrategia sin «Más opciones»**: quitadas Deshacer/Pista (Damas, Dominó, 3 en Raya, Cuatro en Línea, Ajedrez; ya son botones bajo el tablero) y Mis destinos/Negociar/Hoteles (Aeropuerto, Cumbre Blanca). Pausa/Salir muestra ahora todos los «Reiniciar…» del juego (marcador, tablero, puzle, banca, empezar de cero) y «Abandonar la partida» en Ajedrez. |
+| **3.162.0** | 2026-12-10 | **Cartas sin «Más opciones»**: «📊 Estadísticas» (historial de la partida + partidas anteriores) como pestaña bajo el tablero en Chinchón, Mus, Cinquillo, Continental, Corazones y Brisca. Última baza (Brisca, Corazones) se despliega bajo el tablero con las cartas y la baraja del juego. Póker Cubierto y Hold'em: sin «Levantarse»; bajo las apuestas, texto a la izquierda y Estadísticas/Ranking apilados a la derecha; «Consejos y probabilidades» pasa a Configurar partida. Quitadas las copias del menú en Spider, Carta Blanca, Klondike y Blackjack; «Poner a cero la banca Vegas» → «Reiniciar banca Vegas». Bingo: el dedo puede desplazar la pantalla sobre el tablero de bolas. |
+| **3.163.0** | 2026-12-10 | «Reiniciar» unificado en Pausa/Salir de todos los juegos; Analizador común (mismo aspecto) en Klondike, Carta Blanca, Spider y Mahjong, con solvers nuevos para Spider y Mahjong. |
+| **3.164.0** | 2026-12-12 | Palabras sin «Más opciones»: Sopa de Letras (subrayado por colores del sistema, Pista en el tablero, «Abandonar y ver soluciones» en Pausa/Salir), El Ahorcado (2 jugadores en Configurar), El Rosco, Palabras Cruzadas («📊 Partidas» bajo el tablero). |
+| **3.165.0** | 2026-12-12 | Arcade sin «Más opciones»: Podio en la pantalla de Inicio (Serpiente, Vuela Alto, Pinball, Bloques, Catapulta, Rompe-Ladrillos), Editor de niveles en Configurar partida, «📊 Partidas» en Billar; Armas y Pasar turno de Guerra de Orugas solo en sus botones. |
+| **3.165.1** | 2026-12-12 | Bingo Live y Bingo Mobile: «Sí, salir» vuelve a la categoría Arcade (apuntaba a Estrategia). |
+| **3.166.0** | 2026-12-12 | Avisos y confirmaciones («Partida en curso», «¿Reiniciar?»…) como ventana estándar pegada abajo con margen igual al lateral; Fin de partida con mismo tamaño y lugar en todos los juegos; Configurar: check con hueco reservado, «Nombre / tamaño» en dos líneas y «Personalizar» → «Editar»; scroll sobre el tablero en Nonogram, Deslizadas y Puentes Hashi; CruciSumas 3–6; Encajados y Match-Up (Dos jugadores, Contra la CPU, sin secciones). |
+| **3.166.1** | 2026-12-12 | CruciSumas: tableros de 3×3 a 5×5 en Ecuaciones y Cuadro de Sumas (se quita el 6×6). |
+| **3.166.2** | 2026-12-12 | Configurar partida: las cajas desplegables de sección ya no aparecen solo con ciertas opciones (Bombardeo/Editar, Código Cifrado/Editar, Match-Up). |
+| **3.166.3** | 2026-12-12 | Dominó: el modo «Por parejas (2 contra 2)» pasa a llamarse «Dos contra dos»; se oculta el doble 9 (código conservado) y se quita la opción Fichas de Configurar: siempre doble 6. |
+| **3.166.4** | 2026-12-12 | CruciSumas: los tamaños se llaman 4×4, 5×5 y 6×6 (cuentan también la fila y columna de totales). Solo cambia el nombre. |
+| **3.166.5** | 2026-12-12 | Apariencia: «Restablecer» respeta el color de Tablero por defecto de cada modo (Aguamarina en noche, Azul eléctrico en día). Dominó: fichas un ~18 % más grandes. |
+| **3.167.0** | 2026-12-12 | Juego de la Oca rediseñado: tablero rectangular 7×10 con casillas cuadradas, esquinas curvas y bordes que marcan el camino; jardín con lago y dados en el centro; paleta Tablero (Día/Noche); fichas coloreables «Fichas»; sin vista 3D, sin tapetes ni personajes; las casillas con imagen se amplían al tocarlas. Imágenes provisionales (se sustituirán por las nuevas). |
+| **3.167.1** | 2026-12-12 | La Oca: imágenes nuevas de las casillas (16 ilustraciones, un color por grupo) y casillas con la imagen a todo el cuadro. |
+| **3.167.2** | 2026-12-12 | La Oca: casillas y tablero con esquinas rectas; al caer en una casilla con imagen (oca, puente, dados, posada, pozo, laberinto, cárcel, muerte, rebote, meta) se abre su ventana grande con Aceptar y ✕. La ventana estándar (`api.modal`) admite opciones `boton`, `x` y `alCerrar`. |
+| **3.168.0** | 2026-12-12 | Fuera la Vista 3D del tablero en todos los juegos (Ajedrez, Damas, Batalla Naval, Billar, Código Cifrado, Deslizadas, Encajados, Texas Hold'em, Partxís, Póker cubierto, Ruleta Millonaria y Rummy): se elimina el código y los vista3d.js. Se mantienen los elementos 3D: dados, bombo y bolas del Bingo, etc. |
+| **3.169.0** | 2026-12-12 | «Trivia Quesitos» pasa a ser **Pasaporte**: temática de viajes, tablero ovalado 7:10 con anillo de 36 casillas, 6 radios-atajo que cruzan el centro, elección de destino tocando el tablero, 6 sellos de pasaporte y 6 categorías nuevas (Viajes y Destinos, Folklore y Tradiciones, Cuentos y Monumentos, Relatos y Museos, Naturaleza y Cultura, Curiosidades del Mundo). Paleta «Tablero» día/noche. Se retira la opción de 9 categorías. |
+| **3.170.0** | 2026-12-12 | Pasaporte: cada pregunta se responde en una **ventana emergente** (también la de la CPU, que se cierra sola) con aviso al conseguir un sello. Respuestas más difíciles según el nivel: en Medio y Difícil los distractores de las definiciones se parecen más a la respuesta (longitud, nº de palabras, mismo tema) y las preguntas clásicas mezclan respuestas de preguntas similares; con «Mezcla», cuanto más difícil, más definiciones y menos preguntas clásicas. |
+| **3.171.0** | 2026-12-12 | Pasaporte: primeras 24 preguntas clásicas nuevas de «Viajes y Destinos», de nivel medio y difícil, todas comprobadas en fuentes (registro en tools/verificacion_trivia_geo.md). Las preguntas clásicas llevan un nivel (1 fácil, 2 medio, 3 difícil) y el nivel de la partida decide cuáles salen. |
+| **3.172.0** | 2026-12-12 | Pasaporte: segundo lote de 24 preguntas clásicas nuevas, de «Cuentos y Monumentos» (nivel medio y difícil), todas comprobadas en fuentes (tools/verificacion_trivia_cuentos.md). |
+| **3.173.0** | 2026-12-12 | Pasaporte: tercer lote de 24 preguntas clásicas nuevas, de «Naturaleza y Cultura» (nivel medio y difícil), todas comprobadas en fuentes (tools/verificacion_trivia_naturaleza.md). |
+| **3.174.0** | 2026-12-12 | Pasaporte: cuarto lote de 24 preguntas clásicas nuevas, de «Relatos y Museos» (nivel medio y difícil), todas comprobadas en fuentes (tools/verificacion_trivia_relatos.md). |
+| **3.175.0** | 2026-12-12 | Pasaporte: quinto lote de 24 preguntas clásicas nuevas, de «Folklore y Tradiciones» (nivel medio y difícil), todas comprobadas en fuentes (tools/verificacion_trivia_folklore.md). |
+| **3.176.0** | 2026-12-12 | Pasaporte: sexto y último lote de 24 preguntas clásicas nuevas, de «Curiosidades del Mundo» (nivel medio y difícil), todas comprobadas en fuentes (tools/verificacion_trivia_curiosidades.md). |
+| **3.177.0** | 2026-12-13 | Pasaporte: integradas las 39 ilustraciones (sellos en los nudos, iconos en las casillas, vuelo directo, globo del centro, mapa de fondo, 9 adornos entre radios, banner de categoría en la ventana de preguntas, sello estampado y pantalla de ganador). |
+| **3.178.0** | 2026-12-13 | Pasaporte: el dado se tira tocando el centro del tablero (desaparece el botón de debajo), mensajes de turno, ayuda, ronda y sellos en las esquinas libres del óvalo, y se quitan las decoraciones del fondo. |
+| **3.179.0** | 2026-12-13 | Pasaporte: sellos recortados al círculo exacto y del mismo tamaño, sin tocar a las casillas vecinas (casillas de los radios con tamaño ajustado); «vuelo directo» más grande y con ventana emergente «¡Vuelo directo! Tiras otra vez»; destinos con contorno neón del color del tablero y la imagen parpadeando (sin círculos discontinuos); dado 3D común en el centro con su apariencia («Estilos de Dados»). |
+| **3.180.0** | 2026-12-13 | Pasaporte: nuevos brazos del tablero (6 casillas en los dos verticales y 3 en los cuatro oblicuos, casillas bien repartidas); las partidas guardadas con el tablero anterior se descartan; sello estampado sin fondo blanco y sin el emoji 🛂 en el aviso de sello conseguido. |
+| **3.181.0** | 2026-12-13 | Pasaporte: botón «🎨 Fichas» en Configurar partida y en la pantalla de preparación para elegir el color de la ficha de cada jugador (el color se aplica también al dado y al marcador); se quita el grupo «Estilos de Dados» de Apariencia (queda el dado normal con el color del jugador). |
+| **3.182.0** | 2026-12-13 | Ventana «Fichas» común (js/core/fichasJug.js) en Cumbre Blanca, Aeropuerto, Pasaporte, Juego de la Oca y Ruleta Millonaria: figura y color de cada jugador, 16 colores en dos filas de 8, sin marca de «en uso» (los colores de otros jugadores se atenúan). Pasaporte, Oca y Ruleta estrenan el botón «🎨 Fichas» y la figura propia de cada jugador (se quita de Apariencia el grupo de figura/color de ficha de Pasaporte y Oca). Todas las ventanas de la app y de los juegos quedan centradas con 16 px de margen por todos los lados (antes algunas iban pegadas al borde inferior). |
+| **3.183.0** | 2026-12-14 | Ruleta Millonaria vuelve a sus colores fijos (sin «Fichas»). Aeropuerto y Pasaporte pasan a las 36 fichas del Juego de la Oca (neutras, animales y vehículos). |
+| **3.184.0** | 2026-12-14 | Partxís: Apariencia con el Tablero estándar de colores de día y noche; las 36 fichas en Configurar Partida (sin selector de color: cada ficha lleva el color de su esquina); dificultad real de la CPU (Fácil, Media, Difícil) y Velocidad separada (movimiento de las fichas y respuesta de la CPU). |
+| **3.185.0** | 2026-12-14 | Partxís: tablero ilustrado (casas de esquina, casillas de piedra, pasillos, centro con trofeo); salidas con bandera blanca en baldosa de color; seguras turquesa y seguras de acceso al pasillo del color de su jugador; icono de captura nuevo; sin marco de imagen y el tablero ocupa casi todo el ancho de la pantalla con el marco de color del Tablero. |
+| **3.186.0** | 2026-12-14 | Partxís: pastilla con el nombre de cada jugador pegada al borde de su casa (arriba/abajo) y fila de dos columnas bajo el tablero: tarjeta cuadrada (jugador, acción, texto) y dado 3D más grande. |
+| **3.186.1** | 2026-12-14 | Partxís: tarjeta de texto más baja (≈ alto del dado), reparto 60/40 con el dado, caja semitransparente de borde discontinuo y menos huecos bajo el tablero. |
+| **3.187.0** | 2026-12-14 | Barra inferior común pegada al final de la pantalla en todos los juegos cuyo contenido cabe (sin hueco debajo: margen inferior 10 px + seguridad); el hueco sobrante pasa a ir encima de la barra. Partxís: tarjeta de texto ~30 % más baja y dado sin aviso. |
+| **3.187.1** | 2026-12-14 | Código Cifrado: sin hueco reservado bajo la barra inferior para el panel flotante (con scroll abajo del todo la barra queda al final, con el mismo margen que el resto de juegos). |
+| **3.188.0** | 2026-12-14 | Partxís: casillas de piedra más claras y blancas; modo noche con toques de neón (marco del tablero, bordes de casilla, fichas, casillas resaltadas, casa del turno, caja de texto y dado con brillo del color del jugador). |
+| **3.188.1** | 2026-12-14 | Partxís: historial en 2 columnas × 4 filas (8 jugadas, una línea cada una, tamaño fijo); caja del jugador sin textos amontonados (acción hasta 2 líneas, texto de apoyo en 1); corregido un scroll horizontal de ~13 px causado por el dado ampliado. |
+| **3.188.2** | 2026-12-14 | Partxís: historial centrado verticalmente en el hueco entre la caja del jugador/dado y la barra inferior (nuevo atributo genérico data-reparto en app.js). |
+| **3.189.0** | 2026-12-15 | Partxís: las frases del historial que no caben se desplazan para leerse enteras y vuelven al inicio; sin la burbuja de Goli «Pensando…» (la caja del jugador y el historial ya informan). |
+| **3.190.0** | 2026-12-15 | Partxís: las casillas seguras turquesa se tiñen con el color del Tablero elegido (día y noche) usando la misma imagen, sin imagen nueva. |
+| **3.191.0** | 2026-12-15 | Partxís: gráfica circular de % de victoria (avance de cada ficha: casa 0 %, meta 100 %; repartido entre los jugadores) en caja del 40 % junto al historial (60 %, una columna de 4 frases con desplazamiento si no caben); las 4 cajas (jugador, dado, gráfica, historial) con borde discontinuo semitransparente y brillo neón de noche. |
+| **3.191.1** | 2026-12-15 | Partxís: las 4 cajas (jugador, dado, gráfica, historial) con la misma altura (90 px) y separaciones iguales; el grupo queda centrado con el mismo margen con el tablero que con la barra inferior (12 px mínimo, el sobrante a partes iguales). |
+| **3.191.2** | 2026-12-15 | Partxís: leyenda de la gráfica con más margen derecho (cabe «100%» con holgura). |
+| **3.192.0** | 2026-12-16 | Partxís: textos de historial revisados (verbos variados al sacar, más sucesos: casilla segura, pasillo, barrera, salida ajena…), caja del jugador con textos personales (acto, decisión y consecuencia) y % de victoria más realista (100 % al ganar). |
+| **3.193.0** | 2026-12-16 | Lógica: Sudoku (error en rojo con números de color), Nonogram (sin texto sobre el tablero, colores estándar), Bombardeo (marcadores estándar con tiempo), Futoshiki (flechas nuevas del color del Tablero), CruciSumas (configuración plana y colores de día más apagados), Encajados (Tablero estándar, Nivel y Cajas fusionadas), Deslizadas y todos los juegos (letra uniforme en Configurar partida), Código Cifrado (menú de juego emergente), Puentes Hashi (una pista = un puente), Match-Up (Emoticonos; jugador 1 turquesa y jugador 2 morado). |
+| **3.194.0** | 2026-12-16 | Cuatro en Línea: diseño nuevo. Tablero de plástico con agujeros reales (las fichas se ven detrás y caen por dentro), teñido con los colores de Tablero de día y noche (antes: azul/morado/verde/coral/noche); patas bajo el tablero; fichas «Anillos», «Estrella», «Corazón» y «Girasol» con el mismo borde y tamaño; imágenes nuevas en img/c4 (se borran las antiguas) |
+| **3.195.0** | 2026-12-16 | Cuatro en Línea: 4 fondos (Arena, Lluvia, Panal, Puzzle) teñidos con tonos del Tablero de día/noche; «Fichas» en un solo desplegable (4 diseños en fila + colores de cada jugador, como Damas y Ajedrez; se quita el material); tercera pata en el centro |
+| **3.196.0** | 2026-12-16 | Cuatro en Línea: se quitan los fondos de imagen y el Tapete (el fondo es el de la app); tablero algo más ancho; solo queda «Tablero» (colores estándar); «Fichas · Primer jugador» y «Fichas · Segundo jugador»: cada uno elige su diseño y su color por separado |
+| **3.197.0** | 2026-12-16 | Cuatro en Línea: el tablero sube y queda a la misma distancia de los marcadores que en los demás juegos (se quita la fila de previsualización: la ficha fantasma y la pista se ven en el agujero de arriba de la columna); el texto de turno pasa a una tarjeta central entre Deshacer y Pista |
+| **3.198.0** | 2026-12-16 | Cuatro en Línea: el texto de turno vuelve a ir como texto bajo el tablero (sobre Deshacer/Pista, que quedan en dos casillas) y se reparten los márgenes verticales. |
+| **3.199.0** | 2026-12-16 | La categoría **Estrategia** vuelve a llamarse **Tablero** (menú, categorías, Pasaporte y textos de logros). |
+| **3.200.0** | 2026-12-16 | 3 en raya con el mismo formato que Cuatro en Línea: tablero de baldosas teñido con el Tablero de día y noche (`img/tresenraya/celda.webp`), sin tapete, fondo ni personajes y sin patas; 8 diseños de ficha coloreables (cruz, aro, estrella, corazón, sol, luna, girasol, diamante) con dos secciones «Fichas» (primer y segundo jugador: diseño en 2 filas de 4 y 12 colores); texto de turno bajo el tablero. Se retiran los símbolos y parejas de objetos antiguos. |
+| **3.201.0** | 2026-12-17 | Cuatro en Línea y 3 en raya: los jugadores pasan a llamarse «Jugador UNO» y «Jugador DOS» (marcadores en 2 jugadores, turno, victoria, series, resumen, reglas y accesibilidad) y las secciones de Apariencia, «Fichas Jug. UNO» y «Fichas Jug. DOS». Contra la CPU se mantiene «Tú / CPU». Nuevo ajuste `jugadores` en el motor de duelos. |
+| **3.202.0** | 2026-12-17 | «Jugador UNO / Jugador DOS» también en Ajedrez, ¿Qué Cara Tienes? y Batalla Naval (modo 2 jugadores). Las secciones de ficha por jugador se llaman «Fichas Jug. UNO» y «Fichas Jug. DOS» en Damas, Ajedrez, Cuatro en Línea y 3 en raya, con el mismo icono para UNO (1️⃣) y otro para DOS (2️⃣) en todos (`FICHAS_JUG` en `js/core/tinte.js`). |
+| **3.203.0** | 2026-12-17 | Ajedrez, Damas, Cuatro en Línea y 3 en raya con las mismas opciones: Modo (Contra CPU / 2 Jugadores), Dificultad CPU, Partidas (Rápida / Mejor de 3 / Mejor de 5) e Inicio según el Modo (CPU o Jug. DOS). Apariencia: «Fichas Jug. UNO» y «Fichas CPU» / «Fichas Jug. DOS» (según el Modo) con 3 iconos nuevos. Damas migradas al motor de duelo (nuevo modo 2 jugadores, series, marcador) |
+| **3.204.0** | 2026-12-18 | «Volver a la partida» solo con partida empezada y sin terminar. Colores de fichas: «Aleatorio» sustituye a «Según el tablero» (nunca repite el color del otro jugador; se sortea en cada partida nueva). Arreglados los bloques de colores duplicados en Apariencia (Cuatro en Línea, 3 en raya). Ajedrez: sin ajuste «Tablero» de una sola opción, «Jugadas» como tercera casilla con ventana emergente (✕) y «Gana Jugador UNO / DOS / CPU». Nonogram: icono Rellenar con el mismo diseño |
+| **3.205.0** | 2026-12-18 | Estándar visual de las casillas superiores: todos los juegos empiezan a 24 px del menú de categorías y dejan 10 px bajo sus marcadores. Ajedrez y Damas: bandeja de piezas comidas (caja con dos casilleros e icono de jugador; Damas 10×10 con las 20 fichas apretadas), sin el texto «Mueven las blancas» ni el de fichas comidas; fila «Tu turno» igual en ambos. Dale Otra Vez: corregido un `<div>` que se veía como texto. |
+| **3.206.0** | 2026-12-18 | Ajedrez como Damas: las piezas se mueven solo tocando (sin arrastrar), así el tablero entero permite hacer scroll. Puntos de movimientos posibles y casilla seleccionada iguales en Ajedrez y Damas: color de resalte del Tablero elegido (día y noche/neón), borde oscuro y el mismo tamaño y latido. |
+| **3.207.0** | 2026-12-18 | La opción «Tablero» de Apariencia (colores estándar día/noche) pasa a llamarse **«Paleta de color»** en todos los juegos que la tienen. Ajedrez y Damas: nueva opción **«Tableros»** con estilos preconfigurados (marco + fondo de mesa + texturas de casilla): Torneo de madera, Mármol clásico, Mapa antiguo, Castillo de piedra, Jardín (día) y Ébano y latón, Pizarra nocturna (noche), más «Personalizado» (Paleta de color + Textura como hasta ahora). Cada textura tiene 4 variantes por color repartidas por el tablero; madera sin nudos. Con un estilo elegido se oculta «Textura». |
+| **3.208.0** | 2026-12-18 | «Tableros» (Ajedrez y Damas): se quita «Personalizado» y la fila «Textura»; los 7 estilos (Torneo de madera, Mármol clásico, Mapa antiguo, Castillo de piedra, Jardín, Ébano y latón, Pizarra nocturna) valen en cualquier modo, sin separar día y noche, y se añade **Aleatorio** (uno distinto en cada partida nueva, opción por defecto). Rejilla de 4 columnas × 2 filas. |
+| **3.209.0** | 2026-12-18 | Tableros: la mesa rodea el tablero con el mismo margen (8 px) por los cuatro lados, antes era más ancha a los lados y parecía marco. En Damas la mesa ya no incluye la caja de piezas comidas, que queda como en Ajedrez. |
+| **3.210.0** | 2026-12-19 | Tableros de Ajedrez y Damas rehechos con imágenes propias: Madera de torneo, Mármol, Cuero y latón, Piedra de castillo, Pergamino, Chapa de metal e Hielo y cristal (más «Aleatorio», en 2 filas de 4). Cada casilla usa la imagen completa, con giros distintos para que no se repita. Nuevos marcos, mesas y miniaturas. El rey en jaque se marca también con estos tableros. |
+| **3.211.0** | 2026-12-19 | Batalla Naval: pestañas «Mar enemigo» / «Tu flota» (con aviso de disparos nuevos), caja con el último disparo, texto de turno estándar bajo el tablero, apuntar y «¡Fuego!» (también con Pista), ventana con tu flota solo cuando la CPU te toca o hunde un barco, y palabra grande Agua / Tocado / Hundido (0,5 s) con letras y colores variados. |
+| **3.211.1** | 2026-12-19 | Batalla Naval: la caja de último disparo y turno pasa debajo del tablero, integrada en una sola con el borde discontinuo estándar; nombres estándar Jug. UNO / CPU / Jug. DOS en todo el juego (Configurar partida incluida); pestañas «Flota Jug. UNO» y «Flota CPU / Jug. DOS»; arreglo al guardar en la pantalla de pasar el móvil. |
+| **3.211.2** | 2026-12-19 | Batalla Naval: recupera el margen estándar bajo el menú de categorías (caja vacía oculta), se quitan las cabeceras «Flota …», «Barcos de …» y los cuadros de barcos, y los textos de turno y disparo solo aparecen dentro de la caja discontinua (se elimina el registro duplicado de abajo). |
+| **3.211.3** | 2026-12-20 | Batalla Naval: las instrucciones de colocar la flota van en la caja de borde discontinuo estándar, una frase por línea. |
+| **3.211.4** | 2026-12-20 | Batalla Naval: la bandeja de colocación muestra miniaturas de los barcos (las mismas ilustraciones del tablero) en lugar de cuadrados. |
+| **3.212.0** | 2026-12-21 | Bombardeo: las casillas abiertas ya no usan imagen, sino un tinte translúcido del color de cada Área con borde difuminado, para que se vea mejor el fondo. |
+| **3.212.1** | 2026-12-21 | Se quita la «N» suelta que aparecía delante del nombre de 42 fondos/tapetes (ej. «N almacen»): ahora tienen nombre propio («Almacén», «Cuaderno 1», «Mesa de madera»…). El generador de barajas ya no deja esa «n-» en los nombres nuevos. |
+| **3.213.0** | 2026-12-21 | Bombardeo: 7 tableros preconfigurados (Campo, Desierto, Volcán, Isla, Puerto, Ruinas, Alpes), cada uno con su fondo y su Área de casillas, de día y de noche, más «Aleatorio». Fondos nuevos de 576×1024 y casillas de 192×192 iguales de tamaño. El tinte de las casillas abiertas depende del tablero. En tableros que no son 9:16 el fondo se enfoca en la zona con los detalles (faro, ballena, caseta, cráter…). Se quitan los fondos y Áreas antiguos. |
+| 3.5.1 | 23/10/2026 | 🪱 Worms: los avatares de Apariencia se ven sólidos (sobre un disco blanco con el color del equipo), el salto alto se puede dirigir (recto, o inclinado si mantienes ◀ ▶) y en el aire ◀ ▶ empujan al gusano; botones inferiores (Pasar turno, Nueva partida, Apariencia, Salir) y menú de ajustes sin fondo de imagen. 🎱 Billar: nueva **bola de efecto** en el panel de tiro para elegir dónde das a la blanca (alto: sigue tras el choque · bajo: retrocede · izquierda/derecha: efecto lateral que cambia el rebote en banda). |
+| 3.5.0 | 23/10/2026 | 🪱 **Worms** (Arcade, juego 40 y último): ver la descripción de arriba. Nuevos tapetes-escenario (Bosque, Ciudad, Estadio, Desierto, Espacio, Infierno, Lago y Medieval; ahora 20 en total) disponibles en «Tapetes» y «Fondo de Tablero» de todos los juegos. Nuevos sonidos (explosión, disparo, chapuzón…). Se retira una carpeta sobrante del Minigolf. |
+| 3.4.0 | 23/10/2026 | 🔡 **Scrabble** (Palabras, juego 39): tablero clásico de premios, 100 fichas en español con CH/LL/RR y comodines, de 2 a 4 jugadores contra la CPU (Fácil, Medio, Difícil) o entre personas, vista previa de palabras y puntos antes de jugar, pista, cambiar fichas, historial de jugadas y 🎨 Apariencia (fondo con todos los tapetes, tablero, fichas y rótulos). |
+| 3.3.1 | 23/10/2026 | 🎱 Billar: la mesa se ajusta al alto de la pantalla (debajo de la barra superior) en vez de al ancho, y deja margen a los lados para hacer scroll con el dedo fuera de la mesa. Al empezar, la página se coloca sola con la mesa entera a la vista. |
+| 3.3.0 | 23/10/2026 | 🎱 **Billar**: mesa más grande y de tamaño fijo (casi todo el ancho de la pantalla; ya no encoge al hacer scroll en el móvil), bolas más grandes con números y rayas más claros, controles de tiro flotantes que se arrastran a cualquier sitio (📍 Recolocar controles), caja de 🧺 bolas metidas bajo la mesa e icono de lisas/rayadas junto a cada jugador en cuanto entra la primera bola (también en el saque). Arreglo: al acabar la partida no se apuntaba en estadísticas y «Otra partida» salía desactivado. Limpieza: fuera la carpeta del antiguo Minigolf y las copias de la guía con «Ñ» mal codificada. |
+| 3.2.0 | 22/10/2026 | 🔠 **Cifras y Letras** (Palabras): rondas de letras con el diccionario de LibreOffice y de cifras con solución calculada, contra la CPU (3 niveles) o en solitario, reto del día y tapetes de fondo (🎲 aleatorio por defecto). |
+| 3.1.0 | 19/10/2026 | 🎱 **Billar** (Pool 8, Pool 9 y Snooker de 6 rojas, contra la CPU o 2 jugadores) sustituye al Minigolf. Número de versión al pie de Ajustes. Guía `docs/ANADIR-JUEGO.md` sin «Ñ» en el nombre. |
+| 3.0.0 | 10/2026 | Nueva 🎨 Apariencia: cada categoría en su propia ventana, tapetes de imagen, dorsos y barajas aleatorios, «Fondo de Tablero» y «Personajes» en todos los juegos; iconos de oficinas/sede elegibles en Magnate. |
+| 2.6.0 | 10/2026 | Corazones, Kakuro, Sokoban, Póker cubierto y Air Hockey. Diccionario español (LibreOffice). |
+| 2.5.0 | 10/2026 | Magnate Urbano. Menú superior por categorías, fichas 3:2 y estadísticas por categoría. |
+| 2.0.0 | 10/2026 | Auditoría completa: logros, reto del día, podio, compartir, IA en segundo plano, mejoras en todos los juegos. |
